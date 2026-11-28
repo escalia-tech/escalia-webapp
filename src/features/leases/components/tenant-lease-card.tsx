@@ -1,0 +1,35 @@
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+
+import { Callout } from "@/components/feedback/callout";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import type { TenantLease } from "../schemas/leases.schema";
+
+/** The card a party reads at the top of their lease; the landlord's preview shows the same one (FR-TEN-01 AC-9). */
+export async function TenantLeaseCard({ lease }: { lease: TenantLease }) {
+  const [t, locale, format] = await Promise.all([getTranslations("leases"), getLocale(), getFormatter()]);
+  const english = locale.startsWith("en");
+  const summary = english ? lease.solidaritySummary?.en : lease.solidaritySummary?.fr;
+  return (
+    <Card className="max-w-xl">
+      <CardHeader>
+        <CardTitle>{t(`roles.${lease.role}`)}</CardTitle>
+      </CardHeader>
+      <CardContent className="grid gap-3 text-sm">
+        {lease.access === "PENDING" ? <Callout tone="info">{t("tenant.pending")}</Callout> : null}
+        {summary ? (
+          <div>
+            <div className="text-muted-foreground">{t("tenant.summary")}</div>
+            <p>{summary}</p>
+          </div>
+        ) : null}
+        {lease.shareBasisPoints !== null && lease.shareBasisPoints !== undefined ? (
+          <div>
+            <div className="text-muted-foreground">{t("tenant.share")}</div>
+            <p>{format.number(lease.shareBasisPoints / 10000, { style: "percent", maximumFractionDigits: 2 })}</p>
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}

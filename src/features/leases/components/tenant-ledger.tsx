@@ -6,7 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { pick, type TenantLedger as View } from "../schemas/ledger.schema";
 
 /** FR-LEDG-01 section 9: a tenant reads every line of their lease, a guarantor the balance only. */
-export async function TenantLedger({ view }: { view: View }) {
+/** `preview`: the landlord's "Voir comme le locataire", without the tenant's own download. */
+export async function TenantLedger({ view, preview = false }: { view: View; preview?: boolean }) {
   const [t, locale, format] = await Promise.all([getTranslations("leases.ledger"), getLocale(), getFormatter()]);
   const money = (cents: number) => format.number(cents / 100, { style: "currency", currency: "CAD" });
   return (
@@ -63,7 +64,7 @@ export async function TenantLedger({ view }: { view: View }) {
             </table>
           </div>
         ) : null}
-        {view.role === "TENANT" ? (
+        {view.role === "TENANT" && !preview ? (
           <div>
             <a className="underline" href={`/api/bff/ledger/csv?leaseId=${view.leaseId}&as=tenant`} download>
               {t("csv")}
