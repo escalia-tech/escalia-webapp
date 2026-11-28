@@ -1,0 +1,281 @@
+import { hasLocale } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
+
+import { Callout } from "@/components/feedback/callout";
+import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { homePath, navAudience } from "@/config/navigation";
+import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
+import { Link, redirect } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+import { formatMoney } from "@/lib/format";
+import { fetchShellRoles } from "@/server/auth/shell";
+import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
+import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
+
+import { type PaymentsPage, type PaymentsQuery, parsePaymentsQuery } from "../schemas/payments.schema";
+import { fetchPayments } from "../server/payments.service";
+import { MonthCsvButton } from "./month-csv-button";
+
+type RawQuery = Record<string, string | string[] | undefined>;
+
+function href(query: PaymentsQuery, view: PaymentsQuery["view"]): `/${string}` {
+  const params = new URLSearchParams();
+  if (view === "month") params.set("view", "month");
+  if (query.building) params.set("building", query.building);
+  if (query.late) params.set("late", "true");
+  if (query.q) params.set("q", query.q);
+  if (query.month) params.set("month", query.month);
+  const text = params.toString();
+  return text ? `/payments?${text}` : "/payments";
+}
+
+/** The payments of the organization: balances by lease and one month by unit (FR-LEDG-06), fed by the BFF. */
+export async function PaymentsRoute({ rawQuery }: { rawQuery: RawQuery }) {
+  const [t, tNav, locale] = await Promise.all([
+    getTranslations("payments"),
+    getTranslations("shell.nav.items"),
+    getLocale(),
+  ]);
+  const appLocale = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
+  // A lease party has no landlord pages: their home is "Mes baux".
+  if (homePath(navAudience(await fetchShellRoles(locale))) === "/tenant")
+    redirect({ href: "/tenant", locale: appLocale });
+  const query = parsePaymentsQuery(rawQuery);
+  const header = (
+    <PageHeader
+      title={t("title")}
+      description={t("description")}
+      breadcrumbs={[{ label: tNav("dashboard"), href: "/dashboard" }, { label: t("title") }]}
+    />
+  );
+  let data: PaymentsPage;
+  try {
+    data = await fetchPayments(query, locale);
+  } catch (error) {
+    redirectIfUnauthenticated(error, locale, "/payments");
+    return (
+      <>
+        {header}
+        {isMissingOrganization(error) ? (
+          <CreateOrganizationCard />
+        ) : (
+          <Callout tone="warning">{t(`states.${failureState(error)}`)}</Callout>
+        )}
+      </>
+    );
+  }
+  return (
+    <>
+      {header}
+      <Overview data={data} query={query} locale={locale} />
+    </>
+  );
+}
+
+async function Overview({ data, query, locale }: { data: PaymentsPage; query: PaymentsQuery; locale: string }) {
+  const t = await getTranslations("payments");
+  const unavailable = t("unavailable");
+  const buildings = [...new Map(data.rows.map((row) => [row.buildingId, row.buildingName])).entries()];
+  return (
+    <div className="grid gap-5">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Figure label={t("totals.owed")} value={formatMoney(data.totals.owedCents, locale) ?? unavailable} />
+        <Figure label={t("totals.credit")} value={formatMoney(data.totals.creditCents, locale) ?? unavailable} />
+        <Figure label={t("totals.late")} value={String(data.totals.lateLeases)} />
+      </div>
+      {data.totals.missingLeases > 0 ? (
+        <Callout tone="warning">{t("totals.missing", { count: data.totals.missingLeases })}</Callout>
+      ) : null}
+      {data.unavailable.length > 0 ? (
+        <Callout tone="warning">{t("partial", { sources: data.unavailable.join(", ") })}</Callout>
+      ) : null}
+
+      <nav aria-label={t("views.label")} className="flex gap-2">
+        {(["balances", "month"] as const).map((view) => (
+          <Button key={view} asChild size="sm" variant={query.view === view ? "default" : "outline"}>
+            <Link href={href(query, view)} aria-current={query.view === view ? "page" : undefined}>
+              {t(`views.${view}`)}
+            </Link>
+          </Button>
+        ))}
+      </nav>
+
+      <form method="get" className="flex flex-wrap items-end gap-3">
+        {query.view === "month" ? <input type="hidden" name="view" value="month" /> : null}
+        <div className="grid gap-1 text-sm">
+          <label htmlFor="payments-building">{t("filters.building")}</label>
+          <NativeSelect id="payments-building" name="building" defaultValue={query.building ?? ""}>
+            <option value="">{t("filters.allBuildings")}</option>
+            {buildings.map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+        <div className="grid gap-1 text-sm">
+          <label htmlFor="payments-q">{t("filters.search")}</label>
+          <Input
+            id="payments-q"
+            name="q"
+            defaultValue={query.q ?? ""}
+            placeholder={t("filters.searchPlaceholder")}
+            maxLength={40}
+          />
+        </div>
+        {query.view === "month" ? (
+          <div className="grid gap-1 text-sm">
+            <label htmlFor="payments-month">{t("filters.month")}</label>
+            <Input id="payments-month" type="month" name="month" defaultValue={data.month} />
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 pb-2 text-sm">
+            <input id="payments-late" type="checkbox" name="late" value="true" defaultChecked={query.late} />
+            <label htmlFor="payments-late">{t("filters.late")}</label>
+          </div>
+        )}
+        <Button type="submit" variant="outline">
+          {t("filters.apply")}
+        </Button>
+      </form>
+
+      {query.view === "month" ? (
+        <MonthTable data={data} locale={locale} />
+      ) : (
+        <BalancesTable
+          data={data}
+          filtered={query.building !== undefined || query.late || query.q !== undefined}
+          locale={locale}
+        />
+      )}
+    </div>
+  );
+}
+
+function Figure({ label, value }: { label: string; value: string }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-muted-foreground text-sm font-medium">{label}</CardTitle>
+      </CardHeader>
+      <CardContent className="text-2xl font-semibold tabular-nums">{value}</CardContent>
+    </Card>
+  );
+}
+
+async function BalancesTable({ data, filtered, locale }: { data: PaymentsPage; filtered: boolean; locale: string }) {
+  const t = await getTranslations("payments");
+  const unavailable = t("unavailable");
+  if (data.rows.length === 0) {
+    return (
+      <Callout tone="info">
+        {filtered ? t("balances.noMatch") : t("balances.empty")}{" "}
+        {filtered ? null : (
+          <Link className="underline" href="/leases">
+            {t("balances.emptyAction")}
+          </Link>
+        )}
+      </Callout>
+    );
+  }
+  return (
+    <Table>
+      <caption className="sr-only">{t("balances.caption")}</caption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t("balances.columns.building")}</TableHead>
+          <TableHead>{t("balances.columns.unit")}</TableHead>
+          <TableHead>{t("balances.columns.tenants")}</TableHead>
+          <TableHead className="text-right">{t("balances.columns.balance")}</TableHead>
+          <TableHead className="text-right">{t("balances.columns.credit")}</TableHead>
+          <TableHead className="text-right">{t("balances.columns.daysLate")}</TableHead>
+          <TableHead>{t("balances.columns.lastPayment")}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {data.rows.map((row) => (
+          <TableRow key={row.leaseId}>
+            <TableCell>{row.buildingName}</TableCell>
+            <TableCell>
+              <Link
+                className="underline"
+                href={`/leases/${row.leaseId}`}
+                aria-label={t("balances.open", { unit: row.unitLabel })}
+              >
+                {row.unitLabel}
+              </Link>
+            </TableCell>
+            <TableCell>{row.tenants.join(", ")}</TableCell>
+            <TableCell className="text-right tabular-nums">
+              {formatMoney(row.balanceCents ?? null, locale) ?? unavailable}
+            </TableCell>
+            <TableCell className="text-right tabular-nums">
+              {formatMoney(row.creditCents ?? null, locale) ?? unavailable}
+            </TableCell>
+            <TableCell className="text-right tabular-nums">{row.daysLate ?? unavailable}</TableCell>
+            <TableCell>
+              {row.lastPaymentOn
+                ? `${row.lastPaymentOn} · ${formatMoney(row.lastPaymentCents ?? null, locale) ?? unavailable}`
+                : t("balances.noPayment")}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string }) {
+  const t = await getTranslations("payments");
+  const unavailable = t("unavailable");
+  if (data.months.length === 0) return <Callout tone="info">{t("month.empty")}</Callout>;
+  const charged = data.months.reduce((sum, row) => sum + (row.chargedCents ?? 0), 0);
+  const received = data.months.reduce((sum, row) => sum + (row.receivedCents ?? 0), 0);
+  return (
+    <div className="grid gap-3">
+      <div className="flex justify-end">
+        <MonthCsvButton rows={data.months} month={data.month} />
+      </div>
+      <Table>
+        <caption className="sr-only">{t("month.caption", { month: data.month })}</caption>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("month.columns.building")}</TableHead>
+            <TableHead>{t("month.columns.unit")}</TableHead>
+            <TableHead className="text-right">{t("month.columns.charged")}</TableHead>
+            <TableHead className="text-right">{t("month.columns.received")}</TableHead>
+            <TableHead className="text-right">{t("month.columns.difference")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {data.months.map((row) => (
+            <TableRow key={`${row.buildingName}-${row.unitLabel}`}>
+              <TableCell>{row.buildingName}</TableCell>
+              <TableCell>{row.vacant ? `${row.unitLabel} (${t("month.vacant")})` : row.unitLabel}</TableCell>
+              <TableCell className="text-right tabular-nums">
+                {row.vacant ? "" : (formatMoney(row.chargedCents ?? null, locale) ?? unavailable)}
+              </TableCell>
+              <TableCell className="text-right tabular-nums">
+                {row.vacant ? "" : (formatMoney(row.receivedCents ?? null, locale) ?? unavailable)}
+              </TableCell>
+              <TableCell className="text-right tabular-nums">
+                {row.vacant ? "" : (formatMoney(row.differenceCents ?? null, locale) ?? unavailable)}
+              </TableCell>
+            </TableRow>
+          ))}
+          <TableRow className="font-medium">
+            <TableCell colSpan={2}>{t("month.total")}</TableCell>
+            <TableCell className="text-right tabular-nums">{formatMoney(charged, locale)}</TableCell>
+            <TableCell className="text-right tabular-nums">{formatMoney(received, locale)}</TableCell>
+            <TableCell className="text-right tabular-nums">{formatMoney(charged - received, locale)}</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </div>
+  );
+}

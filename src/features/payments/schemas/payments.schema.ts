@@ -1,0 +1,81 @@
+import { z } from "zod";
+
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+const SOURCES = z.array(z.enum(["buildings", "leases", "ledgers"]));
+
+/** `PaymentsPage` of escalia-bff `pages.yaml` (FR-LEDG-06): balances by lease, totals and one month by unit. */
+export const paymentsPageSchema = z.object({
+  month: z.string(),
+  rows: z.array(
+    z.object({
+      leaseId: z.string(),
+      buildingId: z.string(),
+      buildingName: z.string(),
+      unitLabel: z.string(),
+      tenants: z.array(z.string()),
+      balanceCents: z.number().nullable().optional(),
+      creditCents: z.number().nullable().optional(),
+      daysLate: z.number().nullable().optional(),
+      lastPaymentOn: z.string().nullable().optional(),
+      lastPaymentCents: z.number().nullable().optional(),
+    }),
+  ),
+  totals: z.object({
+    owedCents: z.number(),
+    creditCents: z.number(),
+    lateLeases: z.number(),
+    missingLeases: z.number(),
+  }),
+  months: z.array(
+    z.object({
+      buildingName: z.string(),
+      unitLabel: z.string(),
+      vacant: z.boolean(),
+      chargedCents: z.number().nullable().optional(),
+      receivedCents: z.number().nullable().optional(),
+      differenceCents: z.number().nullable().optional(),
+    }),
+  ),
+  unavailable: SOURCES,
+});
+export type PaymentsPage = z.infer<typeof paymentsPageSchema>;
+
+export const CELL_STATUSES = ["PAID", "PARTIAL", "UNPAID", "NO_LEASE", "UNAVAILABLE"] as const;
+export type CellStatus = (typeof CELL_STATUSES)[number];
+
+/** `LoyersPage` of escalia-bff `pages.yaml`: units by the last twelve months, one status per cell. */
+export const loyersPageSchema = z.object({
+  months: z.array(z.string()),
+  units: z.array(z.object({ unitId: z.string(), label: z.string(), cells: z.array(z.enum(CELL_STATUSES)) })),
+  unavailable: SOURCES,
+});
+export type LoyersPage = z.infer<typeof loyersPageSchema>;
+
+export type PaymentsView = "balances" | "month";
+export interface PaymentsQuery {
+  view: PaymentsView;
+  building: string | undefined;
+  late: boolean;
+  q: string | undefined;
+  month: string | undefined;
+}
+
+function one(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+/** The query of the page, from the address: anything that does not look right is dropped. */
+export function parsePaymentsQuery(raw: Record<string, string | string[] | undefined>): PaymentsQuery {
+  const building = one(raw.building);
+  const month = one(raw.month);
+  const q = one(raw.q)?.trim();
+  return {
+    view: one(raw.view) === "month" ? "month" : "balances",
+    building: building && ID.test(building) ? building : undefined,
+    late: one(raw.late) === "true",
+    q: q ? q.slice(0, 40) : undefined,
+    month: month && MONTH.test(month) ? month : undefined,
+  };
+}
