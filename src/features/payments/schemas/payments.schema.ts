@@ -3,6 +3,9 @@ import { z } from "zod";
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+/** A rent that is closed: the day it was due, the day the last payment landed and the days between. */
+const SETTLED = z.object({ dueOn: z.string(), paidOn: z.string(), lateDays: z.number() });
+
 const SOURCES = z.array(z.enum(["buildings", "leases", "ledgers"]));
 
 /** `PaymentsPage` of escalia-bff `pages.yaml` (FR-LEDG-06): balances by lease, totals and one month by unit. */
@@ -37,8 +40,7 @@ export const paymentsPageSchema = z.object({
       chargedCents: z.number().nullable().optional(),
       receivedCents: z.number().nullable().optional(),
       differenceCents: z.number().nullable().optional(),
-      paidOn: z.string().nullable().optional(),
-      paidLateDays: z.number().nullable().optional(),
+      settled: SETTLED.nullable().optional(),
     }),
   ),
   unavailable: SOURCES,
@@ -56,7 +58,7 @@ export const loyersPageSchema = z.object({
       unitId: z.string(),
       label: z.string(),
       cells: z.array(z.enum(CELL_STATUSES)),
-      lateDays: z.array(z.number().nullable()).optional(),
+      late: z.array(SETTLED.nullable()).optional(),
     }),
   ),
   unavailable: SOURCES,
