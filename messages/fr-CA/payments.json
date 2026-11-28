@@ -48,7 +48,8 @@
       "received": "Reçu",
       "difference": "Écart",
       "paidOn": "Payé le",
-      "lateDays": "Jours de retard"
+      "lateDays": "Jours de retard",
+      "dueOn": "Dû le"
     },
     "total": "Total",
     "csv": "Exporter en CSV",
@@ -79,7 +80,8 @@
       "NO_LEASE": "Sans bail",
       "UNAVAILABLE": "Indisponible",
       "PAID_LATE": "Payé en retard (+{days} j)"
-    }
+    },
+    "detail": "Dû le {due} · payé le {paid}"
   },
   "paidLate": "payé avec {days} j de retard"
 }

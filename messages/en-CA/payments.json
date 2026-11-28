@@ -48,7 +48,8 @@
       "received": "Received",
       "difference": "Difference",
       "paidOn": "Paid on",
-      "lateDays": "Days late"
+      "lateDays": "Days late",
+      "dueOn": "Due on"
     },
     "total": "Total",
     "csv": "Export as CSV",
@@ -79,7 +80,8 @@
       "NO_LEASE": "No lease",
       "UNAVAILABLE": "Unavailable",
       "PAID_LATE": "Paid late (+{days} d)"
-    }
+    },
+    "detail": "Due {due} · paid {paid}"
   },
   "paidLate": "paid {days} days late"
 }

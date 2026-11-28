@@ -254,6 +254,7 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
             <TableHead className="text-right">{t("month.columns.charged")}</TableHead>
             <TableHead className="text-right">{t("month.columns.received")}</TableHead>
             <TableHead className="text-right">{t("month.columns.difference")}</TableHead>
+            <TableHead>{t("month.columns.dueOn")}</TableHead>
             <TableHead>{t("month.columns.paidOn")}</TableHead>
           </TableRow>
         </TableHeader>
@@ -271,10 +272,11 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
               <TableCell className="text-right tabular-nums">
                 {row.vacant ? "" : (formatMoney(row.differenceCents ?? null, locale) ?? unavailable)}
               </TableCell>
+              <TableCell>{row.settled?.dueOn ?? ""}</TableCell>
               <TableCell>
-                {row.paidOn ?? ""}
-                {row.paidLateDays ? (
-                  <span className="block text-sm">{t("paidLate", { days: row.paidLateDays })}</span>
+                {row.settled?.paidOn ?? ""}
+                {row.settled?.lateDays ? (
+                  <span className="block text-sm">{t("paidLate", { days: row.settled.lateDays })}</span>
                 ) : null}
               </TableCell>
             </TableRow>
@@ -284,6 +286,7 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
             <TableCell className="text-right tabular-nums">{formatMoney(charged, locale)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatMoney(received, locale)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatMoney(charged - received, locale)}</TableCell>
+            <TableCell />
             <TableCell />
           </TableRow>
         </TableBody>
