@@ -57,5 +57,8 @@
     "summary": "{from}–{to} sur {total}",
     "page": "Page {page} sur {pageCount}",
     "rowsPerPage": "Lignes par page"
+  },
+  "offline": {
+    "banner": "Hors ligne – données du {date} à {time}. Les actions sont désactivées jusqu'au retour du réseau."
   }
 }

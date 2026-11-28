@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { NavAudienceProvider } from "@/components/layout/nav-audience";
+import { OfflineSupport } from "@/components/pwa/offline-support";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import type { NavAudience } from "@/config/navigation";
 import type { NotificationsState } from "@/features/notifications/types";
@@ -19,6 +20,8 @@ interface AppShellProps {
   notifications: NotificationsState;
   /** Which menu entries this person sees (landlord, lease party, or both). */
   navAudience: NavAudience;
+  /** Ties the offline page cache to one sign-in, and dates the page for the offline banner. */
+  offline: { sessionKey: string; renderedAt: string };
 }
 
 /**
@@ -26,7 +29,7 @@ interface AppShellProps {
  * area. The content scrolls with the page; header and sidebar stay fixed. A skip link is the first
  * focusable element for keyboard users.
  */
-export function AppShell({ children, defaultSidebarOpen, user, notifications, navAudience }: AppShellProps) {
+export function AppShell({ children, defaultSidebarOpen, user, notifications, navAudience, offline }: AppShellProps) {
   const t = useTranslations("common.a11y");
 
   return (
@@ -43,6 +46,7 @@ export function AppShell({ children, defaultSidebarOpen, user, notifications, na
         </a>
         <AppHeader user={user} notifications={notifications} />
         <AppSidebar />
+        <OfflineSupport sessionKey={offline.sessionKey} renderedAt={offline.renderedAt} />
         <SidebarInset id="main-content" tabIndex={-1} className="min-w-0 pt-(--header-height) outline-none">
           <div className="pb-safe mx-auto w-full max-w-[1600px] flex-1 p-4 md:p-6">{children}</div>
         </SidebarInset>

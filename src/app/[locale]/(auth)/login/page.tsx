@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { ClearOfflineCache } from "@/components/pwa/offline-support";
 import { AuthHeading } from "@/features/auth/components/auth-heading";
 import { DemoEntry } from "@/features/auth/components/demo-entry";
 import { DevSignIn } from "@/features/auth/components/dev-sign-in";
@@ -36,6 +37,7 @@ export default async function LoginPage({
 
   return (
     <>
+      <ClearOfflineCache />
       <AuthHeading title={t("title")} subtitle={t("subtitle")} />
       {devSignInAvailable ? <DevSignIn returnTo={returnTo} /> : null}
       <LoginForm />

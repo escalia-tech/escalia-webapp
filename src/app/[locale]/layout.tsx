@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: t("meta.title"), template: `%s · ${APP_CONFIG.name}` },
     description: t("meta.description"),
     applicationName: APP_CONFIG.name,
+    manifest: "/manifest.webmanifest",
     icons: {
       icon: [
         { url: "/branding/favicon/favicon.svg", type: "image/svg+xml" },

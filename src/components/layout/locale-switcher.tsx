@@ -56,7 +56,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
         >
           <Globe2 className="size-4" aria-hidden />
           <span>{LOCALE_META[locale].short}</span>
-          <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden />
+          <ChevronDown className="text-muted-foreground size-3.5" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-48">
