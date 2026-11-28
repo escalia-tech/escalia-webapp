@@ -536,5 +536,14 @@
       "date": "A date is not valid (YYYY-MM-DD).",
       "id": "Lease not found."
     }
+  },
+  "preview": {
+    "title": "Tenant's view",
+    "link": "See as the tenant",
+    "linkOne": "See the lease as {name} sees it",
+    "bannerTitle": "Preview: what {name} sees",
+    "banner": "Read only. Nothing can be done in the tenant's name from here.",
+    "back": "Back to the lease",
+    "notParty": "This person is not a party of this lease."
   }
 }

@@ -536,5 +536,14 @@
       "date": "Une date n'est pas valide (AAAA-MM-JJ).",
       "id": "Bail introuvable."
     }
+  },
+  "preview": {
+    "title": "Vue du locataire",
+    "link": "Voir comme le locataire",
+    "linkOne": "Voir le bail comme {name} le voit",
+    "bannerTitle": "Aperçu : ce que voit {name}",
+    "banner": "Lecture seule. Rien ne peut être fait au nom du locataire à partir d'ici.",
+    "back": "Retour au bail",
+    "notParty": "Cette personne n'est pas partie à ce bail."
   }
 }
