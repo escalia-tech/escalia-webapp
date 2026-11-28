@@ -41,6 +41,9 @@ export function Findings({ findings }: { findings: LeaseFinding[] }) {
       {findings.map((finding) => (
         <li key={finding.ruleKey}>
           <Callout tone={finding.outcome === "BLOCK" ? "danger" : finding.outcome === "WARN" ? "warning" : "info"}>
+            {finding.outcome === "WARN" ? (
+              <span className="mr-1 rounded-sm border px-1 text-xs font-semibold uppercase">{t("terms.toCheck")}</span>
+            ) : null}
             <strong>{pick(finding.title)}</strong> {pick(finding.sentence)}
             {finding.alternative ? <> {pick(finding.alternative)}</> : null}
             {finding.citation ? <span className="text-muted-foreground"> ({finding.citation})</span> : null}
