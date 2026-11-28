@@ -4,7 +4,17 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
-import { createOrganization, type OrganizationOutcome, renameOrganization } from "./organization.service";
+import { redirect } from "@/i18n/navigation";
+
+import {
+  type AcceptCoOwnerOutcome,
+  acceptCoOwnerInvitation,
+  createOrganization,
+  type InviteCoOwnerOutcome,
+  inviteCoOwner,
+  type OrganizationOutcome,
+  renameOrganization,
+} from "./organization.service";
 
 export type OrganizationFormState = OrganizationOutcome | undefined;
 
@@ -24,5 +34,22 @@ export async function renameOrganizationAction(
 ): Promise<OrganizationFormState> {
   const outcome = await renameOrganization(String(form.get("name") ?? ""), await getLocale());
   if (outcome.status === "saved") revalidatePath("/settings/organization", "page");
+  return outcome;
+}
+
+export type InviteCoOwnerState = InviteCoOwnerOutcome | undefined;
+
+export async function inviteCoOwnerAction(_previous: InviteCoOwnerState, form: FormData): Promise<InviteCoOwnerState> {
+  return inviteCoOwner(String(form.get("email") ?? ""), await getLocale());
+}
+
+/** The invited person clicks "Rejoindre": once joined, they land on their new organization's settings. */
+export async function acceptCoOwnerInvitationAction(token: string): Promise<AcceptCoOwnerOutcome> {
+  const locale = await getLocale();
+  const outcome = await acceptCoOwnerInvitation(token, locale);
+  if (outcome.status === "joined") {
+    revalidatePath("/", "layout");
+    redirect({ href: "/settings/organization", locale: locale as "fr-CA" | "en-CA" });
+  }
   return outcome;
 }

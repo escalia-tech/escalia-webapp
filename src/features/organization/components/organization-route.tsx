@@ -7,6 +7,7 @@ import { failureState, isMissingOrganization } from "@/server/bff-pages/failure"
 
 import { fetchOrganization } from "../server/organization.service";
 import { CreateOrganizationCard } from "./create-organization-card";
+import { InviteCoOwnerForm } from "./invite-co-owner-form";
 import { RenameOrganizationForm } from "./rename-organization-form";
 
 /** Settings → Organization (FR-PORT-01): the name, who manages it, and creating it when there is none. */
@@ -51,6 +52,7 @@ export async function OrganizationRoute() {
               ))}
             </ul>
           </section>
+          {organization.role === "OWNER" ? <InviteCoOwnerForm /> : null}
         </CardContent>
       </Card>
     );

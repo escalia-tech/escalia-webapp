@@ -1,0 +1,49 @@
+"use client";
+
+import { useActionState } from "react";
+
+import { useFormatter, useTranslations } from "next-intl";
+
+import { Callout } from "@/components/feedback/callout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+import { type InviteCoOwnerState, inviteCoOwnerAction } from "../server/organization.actions";
+
+/** FR-PORT-01 BR-15: the owner invites a co-owner by email; the link is valid 7 days and works once. */
+export function InviteCoOwnerForm() {
+  const t = useTranslations("organization.invite");
+  const format = useFormatter();
+  const [state, action, pending] = useActionState<InviteCoOwnerState, FormData>(inviteCoOwnerAction, undefined);
+
+  return (
+    <form action={action} className="grid gap-3">
+      <h3 className="text-sm font-semibold">{t("title")}</h3>
+      <p className="text-muted-foreground text-sm">{t("description")}</p>
+      <div aria-live="polite">
+        {state?.status === "sent" ? (
+          <Callout tone="success">
+            {state.expiresAt
+              ? t("sentUntil", {
+                  email: state.email,
+                  date: format.dateTime(new Date(state.expiresAt), { dateStyle: "medium" }),
+                })
+              : t("sent", { email: state.email })}
+          </Callout>
+        ) : null}
+        {state?.status === "invalid" ? <Callout tone="danger">{t("invalid")}</Callout> : null}
+        {state?.status === "refused" ? <Callout tone="danger">{state.message ?? t("refused")}</Callout> : null}
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="co-owner-email">{t("email")}</Label>
+        <div className="flex flex-wrap gap-2">
+          <Input id="co-owner-email" name="email" type="email" required autoComplete="off" className="max-w-sm" />
+          <Button type="submit" disabled={pending} aria-busy={pending}>
+            {t("submit")}
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+}
