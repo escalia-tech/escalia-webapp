@@ -15,7 +15,11 @@ function dollars(cents: number | null | undefined): string {
 }
 
 /** The month view as a CSV for the accountant: the same rows and totals as the screen (FR-LEDG-06 AC-8). */
-export function monthCsv(rows: MonthRow[], headers: readonly [string, string, string, string, string], vacant: string) {
+export function monthCsv(
+  rows: MonthRow[],
+  headers: readonly [string, string, string, string, string, string, string],
+  vacant: string,
+) {
   const lines = [headers.map(cell).join(",")];
   let charged = 0;
   let received = 0;
@@ -29,9 +33,11 @@ export function monthCsv(rows: MonthRow[], headers: readonly [string, string, st
         dollars(row.chargedCents),
         dollars(row.receivedCents),
         dollars(row.differenceCents),
+        row.paidOn ?? "",
+        row.paidLateDays === null || row.paidLateDays === undefined ? "" : String(row.paidLateDays),
       ].join(","),
     );
   }
-  lines.push(["", "", dollars(charged), dollars(received), dollars(charged - received)].join(","));
+  lines.push(["", "", dollars(charged), dollars(received), dollars(charged - received), "", ""].join(","));
   return `﻿${lines.join("\r\n")}\r\n`;
 }

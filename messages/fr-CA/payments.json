@@ -46,11 +46,14 @@
       "unit": "Logement",
       "charged": "Loyer facturé",
       "received": "Reçu",
-      "difference": "Écart"
+      "difference": "Écart",
+      "paidOn": "Payé le",
+      "lateDays": "Jours de retard"
     },
     "total": "Total",
     "csv": "Exporter en CSV",
-    "empty": "Aucun logement à afficher."
+    "empty": "Aucun logement à afficher.",
+    "note": "Les loyers sont rattachés au mois de la charge qu'ils règlent, et non au mois où le paiement est daté. La date de paiement et les jours de retard sont des faits, sans conséquence légale indiquée."
   },
   "unavailable": "Indisponible",
   "states": {
@@ -74,7 +77,9 @@
       "PARTIAL": "Partiel",
       "UNPAID": "Impayé",
       "NO_LEASE": "Sans bail",
-      "UNAVAILABLE": "Indisponible"
+      "UNAVAILABLE": "Indisponible",
+      "PAID_LATE": "Payé en retard (+{days} j)"
     }
-  }
+  },
+  "paidLate": "payé avec {days} j de retard"
 }
