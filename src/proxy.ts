@@ -32,10 +32,17 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
  * Whether the page may ask the browser to upgrade its requests to HTTPS. Not for plain HTTP on a loopback host
  * (the e2e stack, a local production build): Chromium and Firefox exempt loopback from the upgrade, but WebKit
  * does not, so it would fetch every style and script from https://localhost and render the page unstyled.
+ * The host and scheme are the ones the browser used (Host, X-Forwarded-Proto): behind the standalone server,
+ * `nextUrl` carries the address the server listens on, not the one the browser asked for.
  */
-export function upgradesInsecureRequests(url: URL): boolean {
-  const loopback = LOOPBACK_HOSTS.has(url.hostname) || url.hostname.endsWith(".localhost");
-  return !(url.protocol === "http:" && loopback);
+export function upgradesInsecureRequests(request: NextRequest): boolean {
+  const scheme =
+    request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || request.nextUrl.protocol.slice(0, -1);
+  const host = request.headers.get("host") ?? request.nextUrl.host;
+  if (!URL.canParse(`http://${host}`)) return true;
+  const { hostname } = new URL(`http://${host}`);
+  const loopback = LOOPBACK_HOSTS.has(hostname) || hostname.endsWith(".localhost");
+  return !(scheme === "http" && loopback);
 }
 
 function buildCsp(nonce: string, upgradeInsecure: boolean): string {
@@ -82,7 +89,7 @@ export function proxy(request: NextRequest) {
   const correlationId = resolveCorrelationId(request.headers.get(CORRELATION_ID_HEADER));
   const trace = resolveTraceContext(request.headers.get(TRACEPARENT_HEADER));
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const csp = buildCsp(nonce, upgradesInsecureRequests(request.nextUrl));
+  const csp = buildCsp(nonce, upgradesInsecureRequests(request));
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(CORRELATION_ID_HEADER, correlationId);
