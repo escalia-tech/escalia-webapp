@@ -1,0 +1,80 @@
+{
+  "title": "Paiements",
+  "description": "Ce que chaque bail doit et a payé, d'un seul coup d'œil. Pour enregistrer un paiement ou corriger une écriture, ouvrez le bail.",
+  "totals": {
+    "owed": "Solde total dû",
+    "credit": "Crédits détenus",
+    "late": "Baux en retard",
+    "missing": "{count, plural, one {# bail dont le compte n'a pas répondu} other {# baux dont le compte n'a pas répondu}}"
+  },
+  "views": {
+    "label": "Vue",
+    "balances": "Soldes",
+    "month": "Mois"
+  },
+  "filters": {
+    "building": "Immeuble",
+    "allBuildings": "Tous les immeubles",
+    "search": "Logement",
+    "searchPlaceholder": "Numéro du logement",
+    "late": "En retard seulement",
+    "month": "Mois",
+    "apply": "Appliquer"
+  },
+  "balances": {
+    "empty": "Aucun bail en vigueur pour l'instant.",
+    "emptyAction": "Voir les baux",
+    "noMatch": "Aucun bail ne correspond à ces filtres.",
+    "caption": "Soldes des baux en vigueur, du plus en retard au moins en retard",
+    "columns": {
+      "building": "Immeuble",
+      "unit": "Logement",
+      "tenants": "Locataires",
+      "balance": "Solde dû",
+      "credit": "Crédit",
+      "daysLate": "Jours de retard",
+      "lastPayment": "Dernier paiement"
+    },
+    "open": "Ouvrir le bail du logement {unit}",
+    "noPayment": "Aucun"
+  },
+  "month": {
+    "caption": "Loyer facturé et reçu en {month}, par logement",
+    "vacant": "Vacant",
+    "columns": {
+      "building": "Immeuble",
+      "unit": "Logement",
+      "charged": "Loyer facturé",
+      "received": "Reçu",
+      "difference": "Écart"
+    },
+    "total": "Total",
+    "csv": "Exporter en CSV",
+    "empty": "Aucun logement à afficher."
+  },
+  "unavailable": "Indisponible",
+  "states": {
+    "notConnected": "Le service des paiements n'est pas connecté dans cet environnement.",
+    "unauthenticated": "Connectez-vous pour voir les paiements.",
+    "forbidden": "Vous n'avez pas le droit de voir les paiements.",
+    "notFound": "Les paiements de cette organisation n'ont pas été trouvés.",
+    "unavailable": "Les paiements n'ont pas pu être chargés. Réessayez dans un instant."
+  },
+  "partial": "Des sources n'ont pas répondu ({sources}). Les chiffres concernés sont marqués « Indisponible », jamais à zéro.",
+  "loyers": {
+    "tab": "Loyers",
+    "units": "Logements",
+    "title": "Loyers des 12 derniers mois",
+    "description": "Pour chaque logement, l'état du loyer de chaque mois. Le texte de chaque case est la source de vérité, la couleur ne fait que l'appuyer.",
+    "caption": "Loyers par logement et par mois",
+    "unit": "Logement",
+    "empty": "Aucun logement dans cet immeuble.",
+    "status": {
+      "PAID": "Payé",
+      "PARTIAL": "Partiel",
+      "UNPAID": "Impayé",
+      "NO_LEASE": "Sans bail",
+      "UNAVAILABLE": "Indisponible"
+    }
+  }
+}
