@@ -26,7 +26,19 @@ const handleI18n = createIntlMiddleware(routing);
  * It deliberately performs NO authorisation: access control lives in server layouts and BFF handlers.
  */
 
-function buildCsp(nonce: string): string {
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/**
+ * Whether the page may ask the browser to upgrade its requests to HTTPS. Not for plain HTTP on a loopback host
+ * (the e2e stack, a local production build): Chromium and Firefox exempt loopback from the upgrade, but WebKit
+ * does not, so it would fetch every style and script from https://localhost and render the page unstyled.
+ */
+export function upgradesInsecureRequests(url: URL): boolean {
+  const loopback = LOOPBACK_HOSTS.has(url.hostname) || url.hostname.endsWith(".localhost");
+  return !(url.protocol === "http:" && loopback);
+}
+
+function buildCsp(nonce: string, upgradeInsecure: boolean): string {
   const isDev = process.env.NODE_ENV === "development";
   const directives = [
     "default-src 'self'",
@@ -45,7 +57,7 @@ function buildCsp(nonce: string): string {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    ...(isDev ? [] : ["upgrade-insecure-requests"]),
+    ...(!isDev && upgradeInsecure ? ["upgrade-insecure-requests"] : []),
   ];
   return directives.join("; ");
 }
@@ -70,7 +82,7 @@ export function proxy(request: NextRequest) {
   const correlationId = resolveCorrelationId(request.headers.get(CORRELATION_ID_HEADER));
   const trace = resolveTraceContext(request.headers.get(TRACEPARENT_HEADER));
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const csp = buildCsp(nonce);
+  const csp = buildCsp(nonce, upgradesInsecureRequests(request.nextUrl));
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(CORRELATION_ID_HEADER, correlationId);
