@@ -126,3 +126,9 @@
     padding-top: env(safe-area-inset-top);
   }
 }
+
+/* FR-TEN-01 BR-9: offline, a page cached for reading takes no action (the banner says why). */
+html[data-offline] main :is(button, input, select, textarea, a[download]) {
+  pointer-events: none;
+  opacity: 0.5;
+}

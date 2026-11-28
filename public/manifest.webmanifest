@@ -1,0 +1,16 @@
+{
+  "name": "Escalia",
+  "short_name": "Escalia",
+  "description": "Votre bail, votre loyer et vos avis, au même endroit.",
+  "lang": "fr-CA",
+  "start_url": "/tenant",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1d5c4f",
+  "icons": [
+    { "src": "/branding/icons/escalia-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/branding/icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/branding/icons/escalia-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -50,6 +50,7 @@ export default async function AppLayout({
       user={{ displayName: session.user.displayName, initials: session.user.initials }}
       notifications={notifications}
       navAudience={navAudience(roles)}
+      offline={{ sessionKey: session.id, renderedAt: new Date().toISOString() }}
     >
       {children}
     </AppShell>
