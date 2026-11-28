@@ -20,6 +20,7 @@ export const paymentsPageSchema = z.object({
       daysLate: z.number().nullable().optional(),
       lastPaymentOn: z.string().nullable().optional(),
       lastPaymentCents: z.number().nullable().optional(),
+      lastPaidLateDays: z.number().nullable().optional(),
     }),
   ),
   totals: z.object({
@@ -36,19 +37,28 @@ export const paymentsPageSchema = z.object({
       chargedCents: z.number().nullable().optional(),
       receivedCents: z.number().nullable().optional(),
       differenceCents: z.number().nullable().optional(),
+      paidOn: z.string().nullable().optional(),
+      paidLateDays: z.number().nullable().optional(),
     }),
   ),
   unavailable: SOURCES,
 });
 export type PaymentsPage = z.infer<typeof paymentsPageSchema>;
 
-export const CELL_STATUSES = ["PAID", "PARTIAL", "UNPAID", "NO_LEASE", "UNAVAILABLE"] as const;
+export const CELL_STATUSES = ["PAID", "PAID_LATE", "PARTIAL", "UNPAID", "NO_LEASE", "UNAVAILABLE"] as const;
 export type CellStatus = (typeof CELL_STATUSES)[number];
 
 /** `LoyersPage` of escalia-bff `pages.yaml`: units by the last twelve months, one status per cell. */
 export const loyersPageSchema = z.object({
   months: z.array(z.string()),
-  units: z.array(z.object({ unitId: z.string(), label: z.string(), cells: z.array(z.enum(CELL_STATUSES)) })),
+  units: z.array(
+    z.object({
+      unitId: z.string(),
+      label: z.string(),
+      cells: z.array(z.enum(CELL_STATUSES)),
+      lateDays: z.array(z.number().nullable()).optional(),
+    }),
+  ),
   unavailable: SOURCES,
 });
 export type LoyersPage = z.infer<typeof loyersPageSchema>;

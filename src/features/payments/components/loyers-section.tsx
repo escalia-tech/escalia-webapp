@@ -11,6 +11,7 @@ import { fetchLoyers } from "../server/payments.service";
 
 const TONE: Record<CellStatus, "default" | "secondary" | "destructive" | "outline"> = {
   PAID: "secondary",
+  PAID_LATE: "outline",
   PARTIAL: "outline",
   UNPAID: "destructive",
   NO_LEASE: "outline",
@@ -54,7 +55,11 @@ export async function LoyersSection({ buildingId }: { buildingId: string }) {
                 <TableCell className="font-medium">{unit.label}</TableCell>
                 {unit.cells.map((cell, index) => (
                   <TableCell key={grid.months[index]}>
-                    <Badge variant={TONE[cell]}>{t(`status.${cell}`)}</Badge>
+                    <Badge variant={TONE[cell]}>
+                      {cell === "PAID_LATE"
+                        ? t("status.PAID_LATE", { days: unit.lateDays?.[index] ?? 0 })
+                        : t(`status.${cell}`)}
+                    </Badge>
                   </TableCell>
                 ))}
               </TableRow>

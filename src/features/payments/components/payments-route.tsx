@@ -222,6 +222,9 @@ async function BalancesTable({ data, filtered, locale }: { data: PaymentsPage; f
               {row.lastPaymentOn
                 ? `${row.lastPaymentOn} · ${formatMoney(row.lastPaymentCents ?? null, locale) ?? unavailable}`
                 : t("balances.noPayment")}
+              {row.lastPaidLateDays ? (
+                <span className="block text-sm">{t("paidLate", { days: row.lastPaidLateDays })}</span>
+              ) : null}
             </TableCell>
           </TableRow>
         ))}
@@ -238,6 +241,7 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
   const received = data.months.reduce((sum, row) => sum + (row.receivedCents ?? 0), 0);
   return (
     <div className="grid gap-3">
+      <p className="text-muted-foreground text-sm">{t("month.note")}</p>
       <div className="flex justify-end">
         <MonthCsvButton rows={data.months} month={data.month} />
       </div>
@@ -250,6 +254,7 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
             <TableHead className="text-right">{t("month.columns.charged")}</TableHead>
             <TableHead className="text-right">{t("month.columns.received")}</TableHead>
             <TableHead className="text-right">{t("month.columns.difference")}</TableHead>
+            <TableHead>{t("month.columns.paidOn")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -266,6 +271,12 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
               <TableCell className="text-right tabular-nums">
                 {row.vacant ? "" : (formatMoney(row.differenceCents ?? null, locale) ?? unavailable)}
               </TableCell>
+              <TableCell>
+                {row.paidOn ?? ""}
+                {row.paidLateDays ? (
+                  <span className="block text-sm">{t("paidLate", { days: row.paidLateDays })}</span>
+                ) : null}
+              </TableCell>
             </TableRow>
           ))}
           <TableRow className="font-medium">
@@ -273,6 +284,7 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
             <TableCell className="text-right tabular-nums">{formatMoney(charged, locale)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatMoney(received, locale)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatMoney(charged - received, locale)}</TableCell>
+            <TableCell />
           </TableRow>
         </TableBody>
       </Table>

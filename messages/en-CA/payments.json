@@ -46,11 +46,14 @@
       "unit": "Unit",
       "charged": "Rent charged",
       "received": "Received",
-      "difference": "Difference"
+      "difference": "Difference",
+      "paidOn": "Paid on",
+      "lateDays": "Days late"
     },
     "total": "Total",
     "csv": "Export as CSV",
-    "empty": "No unit to show."
+    "empty": "No unit to show.",
+    "note": "Rents are counted in the month of the charge they settle, not the month the payment is dated. The paid date and the days late are facts only, with no legal consequence stated."
   },
   "unavailable": "Unavailable",
   "states": {
@@ -74,7 +77,9 @@
       "PARTIAL": "Partial",
       "UNPAID": "Unpaid",
       "NO_LEASE": "No lease",
-      "UNAVAILABLE": "Unavailable"
+      "UNAVAILABLE": "Unavailable",
+      "PAID_LATE": "Paid late (+{days} d)"
     }
-  }
+  },
+  "paidLate": "paid {days} days late"
 }
