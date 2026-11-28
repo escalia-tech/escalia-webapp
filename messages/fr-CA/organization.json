@@ -30,5 +30,24 @@
       "notFound": "L'organisation est introuvable.",
       "unavailable": "L'organisation n'a pas pu être chargée. Réessayez dans un instant."
     }
+  },
+  "invite": {
+    "title": "Inviter un copropriétaire",
+    "description": "La personne reçoit un lien par courriel, valable 7 jours et utilisable une fois. Elle gère ensuite les immeubles avec vous.",
+    "email": "Courriel",
+    "submit": "Envoyer l'invitation",
+    "sent": "Invitation envoyée à {email}.",
+    "sentUntil": "Invitation envoyée à {email}, valable jusqu'au {date}.",
+    "invalid": "Entrez une adresse courriel valide.",
+    "refused": "L'invitation n'a pas pu être envoyée."
+  },
+  "accept": {
+    "title": "Rejoindre une organisation",
+    "description": "On vous invite à gérer une organisation sur Escalia comme copropriétaire. Rejoindre vous donne accès à ses immeubles et à ses baux.",
+    "submit": "Rejoindre l'organisation",
+    "invalid": "Ce lien d'invitation n'est pas valide.",
+    "expired": "Cette invitation a expiré ou a déjà été utilisée. Demandez-en une nouvelle au propriétaire.",
+    "notFound": "Cette invitation est introuvable.",
+    "refused": "L'invitation n'a pas pu être acceptée."
   }
 }
