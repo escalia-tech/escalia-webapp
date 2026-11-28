@@ -25,6 +25,7 @@ export async function LoyersSection({ buildingId }: { buildingId: string }) {
     getTranslations("payments"),
     getLocale(),
   ]);
+  const detail = (late: { dueOn: string; paidOn: string }) => t("detail", { due: late.dueOn, paid: late.paidOn });
   try {
     const grid = await fetchLoyers(buildingId, locale);
     if (grid.units.length === 0) return <Callout tone="info">{t("empty")}</Callout>;
@@ -55,11 +56,16 @@ export async function LoyersSection({ buildingId }: { buildingId: string }) {
                 <TableCell className="font-medium">{unit.label}</TableCell>
                 {unit.cells.map((cell, index) => (
                   <TableCell key={grid.months[index]}>
-                    <Badge variant={TONE[cell]}>
-                      {cell === "PAID_LATE"
-                        ? t("status.PAID_LATE", { days: unit.lateDays?.[index] ?? 0 })
+                    <Badge
+                      variant={TONE[cell]}
+                      tabIndex={unit.late?.[index] ? 0 : undefined}
+                      title={unit.late?.[index] ? detail(unit.late[index]) : undefined}
+                    >
+                      {unit.late?.[index]
+                        ? t("status.PAID_LATE", { days: unit.late[index].lateDays })
                         : t(`status.${cell}`)}
                     </Badge>
+                    {unit.late?.[index] ? <span className="sr-only">{detail(unit.late[index])}</span> : null}
                   </TableCell>
                 ))}
               </TableRow>
