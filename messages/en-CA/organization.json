@@ -30,5 +30,24 @@
       "notFound": "The organization could not be found.",
       "unavailable": "The organization could not be loaded. Try again in a moment."
     }
+  },
+  "invite": {
+    "title": "Invite a co-owner",
+    "description": "They receive a link by email, valid 7 days and usable once. They then manage the buildings with you.",
+    "email": "Email",
+    "submit": "Send the invitation",
+    "sent": "Invitation sent to {email}.",
+    "sentUntil": "Invitation sent to {email}, valid until {date}.",
+    "invalid": "Enter a valid email address.",
+    "refused": "The invitation could not be sent."
+  },
+  "accept": {
+    "title": "Join an organization",
+    "description": "You are invited to manage an organization on Escalia as a co-owner. Joining gives you access to its buildings and leases.",
+    "submit": "Join the organization",
+    "invalid": "This invitation link is not valid.",
+    "expired": "This invitation has expired or was already used. Ask the owner for a new one.",
+    "notFound": "This invitation cannot be found.",
+    "refused": "The invitation could not be accepted."
   }
 }

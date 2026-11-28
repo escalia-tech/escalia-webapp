@@ -19,3 +19,9 @@ export type OrganizationPage = z.infer<typeof organizationPageSchema>;
 
 /** The organization's name, as the core accepts it (1 to 120 characters). */
 export const organizationNameSchema = z.string().trim().min(1).max(120);
+
+/** `Invitation` of the core: what the owner sees once the link is sent. */
+export const invitationSentSchema = z.object({ email: z.string(), expiresAt: z.string() });
+
+/** A co-owner invitation link token, as the core accepts it (20 to 128 characters). */
+export const coOwnerTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{20,128}$/);

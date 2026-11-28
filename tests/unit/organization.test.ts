@@ -8,6 +8,8 @@ vi.mock("next/headers", () => ({ cookies: async () => store }));
 const revalidatePath = vi.fn();
 vi.mock("next/cache", () => ({ revalidatePath: (...args: unknown[]) => revalidatePath(...args) }));
 vi.mock("next-intl/server", () => ({ getLocale: async () => "fr-CA" }));
+const redirect = vi.fn();
+vi.mock("@/i18n/navigation", () => ({ redirect: (...args: unknown[]) => redirect(...args) }));
 
 const answer = (status: number, body: unknown) => vi.fn(async () => new Response(JSON.stringify(body), { status }));
 const sentBody = (fetcher: ReturnType<typeof answer>, call = 0) =>
@@ -80,5 +82,43 @@ describe("organization (FR-PORT-01)", () => {
 
     vi.stubGlobal("fetch", answer(403, { code: "auth.forbidden" }));
     expect(await renameOrganizationAction(undefined, form({ name: "Autre" }))).toMatchObject({ status: "refused" });
+  });
+
+  it("invites a co-owner by email and says until when the link works (FR-PORT-01 BR-15)", async () => {
+    const { inviteCoOwnerAction } = await import("@/features/organization/server/organization.actions");
+    const fetcher = answer(201, { id: "i1", email: "conjoint@example.test", expiresAt: "2026-12-05T12:00:00Z" });
+    vi.stubGlobal("fetch", fetcher);
+    expect(await inviteCoOwnerAction(undefined, form({ email: " conjoint@example.test " }))).toEqual({
+      status: "sent",
+      email: "conjoint@example.test",
+      expiresAt: "2026-12-05T12:00:00Z",
+    });
+    expect(sentBody(fetcher)).toEqual({ email: "conjoint@example.test" });
+    vi.stubGlobal("fetch", answer(201, { odd: true }));
+    expect(await inviteCoOwnerAction(undefined, form({ email: "a@example.test" }))).toMatchObject({
+      status: "sent",
+      expiresAt: undefined,
+    });
+    expect(await inviteCoOwnerAction(undefined, form({ email: "not-an-email" }))).toEqual({ status: "invalid" });
+    expect(await inviteCoOwnerAction(undefined, new FormData())).toEqual({ status: "invalid" });
+    vi.stubGlobal("fetch", answer(403, { code: "identity.invitation.owner_only" }));
+    expect(await inviteCoOwnerAction(undefined, form({ email: "a@example.test" }))).toMatchObject({
+      status: "refused",
+    });
+  });
+
+  it("joins with a valid link only, and says why a link no longer works", async () => {
+    const { acceptCoOwnerInvitationAction } = await import("@/features/organization/server/organization.actions");
+    const token = "a".repeat(43);
+    vi.stubGlobal("fetch", answer(200, { personId: "p1", displayName: "Lou", role: "CO_OWNER" }));
+    expect(await acceptCoOwnerInvitationAction(token)).toEqual({ status: "joined" });
+    expect(redirect).toHaveBeenCalledWith({ href: "/settings/organization", locale: "fr-CA" });
+    expect(await acceptCoOwnerInvitationAction("short")).toEqual({ status: "invalid" });
+    vi.stubGlobal("fetch", answer(410, { code: "identity.invitation.expired" }));
+    expect(await acceptCoOwnerInvitationAction(token)).toMatchObject({ status: "refused", reason: "expired" });
+    vi.stubGlobal("fetch", answer(404, { code: "identity.invitation.not_found" }));
+    expect(await acceptCoOwnerInvitationAction(token)).toMatchObject({ status: "refused", reason: "notFound" });
+    vi.stubGlobal("fetch", answer(422, { code: "identity.invitation.other" }));
+    expect(await acceptCoOwnerInvitationAction(token)).toMatchObject({ status: "refused", reason: undefined });
   });
 });
