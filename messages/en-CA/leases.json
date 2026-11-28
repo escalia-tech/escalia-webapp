@@ -189,7 +189,7 @@
     "yes": "Yes",
     "no": "No",
     "findings": "Findings from the rules",
-    "acknowledge": "I have read and accept this warning",
+    "acknowledge": "I understand and want to continue",
     "termKind": "Term",
     "termKinds": {
       "FIXED": "Fixed term",
@@ -237,7 +237,8 @@
     "save": "Save the terms",
     "preview": "See the preview (PDF)",
     "previewNote": "The preview is a working draft, not the official TAL form.",
-    "cancel": "Cancel this lease"
+    "cancel": "Cancel this lease",
+    "toCheck": "To check"
   },
   "language": {
     "title": "Lease language",

@@ -189,7 +189,7 @@
     "yes": "Oui",
     "no": "Non",
     "findings": "Constats des règles",
-    "acknowledge": "J'ai lu et j'accepte cet avertissement",
+    "acknowledge": "J'ai compris et je veux continuer",
     "termKind": "Durée",
     "termKinds": {
       "FIXED": "Durée fixe",
@@ -237,7 +237,8 @@
     "save": "Enregistrer les conditions",
     "preview": "Voir l'aperçu (PDF)",
     "previewNote": "L'aperçu est un brouillon de travail, pas le formulaire officiel du TAL.",
-    "cancel": "Annuler ce bail"
+    "cancel": "Annuler ce bail",
+    "toCheck": "À vérifier"
   },
   "language": {
     "title": "Langue du bail",
