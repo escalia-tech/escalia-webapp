@@ -21,6 +21,8 @@ export function MonthCsvButton({ rows, month }: { rows: PaymentsPage["months"]; 
         t("month.columns.charged"),
         t("month.columns.received"),
         t("month.columns.difference"),
+        t("month.columns.paidOn"),
+        t("month.columns.lateDays"),
       ],
       t("month.vacant"),
     );

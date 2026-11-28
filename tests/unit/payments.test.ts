@@ -28,7 +28,7 @@ describe("the query of the payments page", () => {
 });
 
 describe("the month view as a CSV", () => {
-  const headers = ["Immeuble", "Logement", "Facturé", "Reçu", "Écart"] as const;
+  const headers = ["Immeuble", "Logement", "Facturé", "Reçu", "Écart", "Payé le", "Jours de retard"] as const;
 
   it("has the rows of the screen and a total, with vacant units marked", () => {
     const csv = monthCsv(
@@ -40,6 +40,8 @@ describe("the month view as a CSV", () => {
           chargedCents: 100_000,
           receivedCents: 50_000,
           differenceCents: 50_000,
+          paidOn: "2026-11-06",
+          paidLateDays: 5,
         },
         { buildingName: "6-plex", unitLabel: "2", vacant: true },
         { buildingName: "6-plex", unitLabel: "3", vacant: false },
@@ -48,7 +50,7 @@ describe("the month view as a CSV", () => {
       "Vacant",
     );
     expect(csv).toBe(
-      "﻿Immeuble,Logement,Facturé,Reçu,Écart\r\n6-plex,1,1000.00,500.00,500.00\r\n6-plex,2 (Vacant),,,\r\n6-plex,3,,,\r\n,,1000.00,500.00,500.00\r\n",
+      "﻿Immeuble,Logement,Facturé,Reçu,Écart,Payé le,Jours de retard\r\n6-plex,1,1000.00,500.00,500.00,2026-11-06,5\r\n6-plex,2 (Vacant),,,,,\r\n6-plex,3,,,,,\r\n,,1000.00,500.00,500.00,,\r\n",
     );
   });
 
@@ -62,12 +64,14 @@ describe("the month view as a CSV", () => {
           chargedCents: 0,
           receivedCents: 0,
           differenceCents: 0,
+          paidOn: null,
+          paidLateDays: null,
         },
       ],
       headers,
       "Vacant",
     );
-    expect(csv).toContain(`"'=SUM(A1) ""x"", y",1,0.00,0.00,0.00`);
+    expect(csv).toContain(`"'=SUM(A1) ""x"", y",1,0.00,0.00,0.00,,`);
   });
 });
 
