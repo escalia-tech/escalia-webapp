@@ -57,5 +57,8 @@
     "summary": "{from}–{to} of {total}",
     "page": "Page {page} of {pageCount}",
     "rowsPerPage": "Rows per page"
+  },
+  "offline": {
+    "banner": "Offline – data from {date} at {time}. Actions are disabled until the network is back."
   }
 }

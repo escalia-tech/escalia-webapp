@@ -39,6 +39,9 @@ function buildCsp(nonce: string): string {
     "font-src 'self'",
     `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
     "object-src 'none'",
+    // The service worker of the tenant pages (FR-TEN-01 BR-9): 'strict-dynamic' would otherwise refuse it.
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
