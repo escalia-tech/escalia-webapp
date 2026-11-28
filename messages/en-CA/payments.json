@@ -1,0 +1,80 @@
+{
+  "title": "Payments",
+  "description": "What each lease owes and has paid, at a glance. To record a payment or correct an entry, open the lease.",
+  "totals": {
+    "owed": "Total balance owed",
+    "credit": "Credits held",
+    "late": "Late leases",
+    "missing": "{count, plural, one {# lease whose account did not answer} other {# leases whose account did not answer}}"
+  },
+  "views": {
+    "label": "View",
+    "balances": "Balances",
+    "month": "Month"
+  },
+  "filters": {
+    "building": "Building",
+    "allBuildings": "All buildings",
+    "search": "Unit",
+    "searchPlaceholder": "Unit number",
+    "late": "Late only",
+    "month": "Month",
+    "apply": "Apply"
+  },
+  "balances": {
+    "empty": "No lease in force yet.",
+    "emptyAction": "See leases",
+    "noMatch": "No lease matches these filters.",
+    "caption": "Balances of the leases in force, most late first",
+    "columns": {
+      "building": "Building",
+      "unit": "Unit",
+      "tenants": "Tenants",
+      "balance": "Balance owed",
+      "credit": "Credit",
+      "daysLate": "Days late",
+      "lastPayment": "Last payment"
+    },
+    "open": "Open the lease of unit {unit}",
+    "noPayment": "None"
+  },
+  "month": {
+    "caption": "Rent charged and received in {month}, by unit",
+    "vacant": "Vacant",
+    "columns": {
+      "building": "Building",
+      "unit": "Unit",
+      "charged": "Rent charged",
+      "received": "Received",
+      "difference": "Difference"
+    },
+    "total": "Total",
+    "csv": "Export as CSV",
+    "empty": "No unit to show."
+  },
+  "unavailable": "Unavailable",
+  "states": {
+    "notConnected": "The payments service is not connected in this environment.",
+    "unauthenticated": "Sign in to see payments.",
+    "forbidden": "You are not allowed to see payments.",
+    "notFound": "The payments of this organization were not found.",
+    "unavailable": "Payments could not be loaded. Try again in a moment."
+  },
+  "partial": "Some sources did not answer ({sources}). The figures that depend on them are marked \"Unavailable\", never shown as zero.",
+  "loyers": {
+    "tab": "Rents",
+    "units": "Units",
+    "title": "Rent over the last 12 months",
+    "description": "For each unit, the state of each month's rent. The text in each cell is what counts; the colour only supports it.",
+    "caption": "Rent by unit and month",
+    "unit": "Unit",
+    "empty": "No unit in this building.",
+    "status": {
+      "PAID": "Paid",
+      "PARTIAL": "Partial",
+      "UNPAID": "Unpaid",
+      "NO_LEASE": "No lease",
+      "UNAVAILABLE": "Unavailable"
+    }
+  }
+}

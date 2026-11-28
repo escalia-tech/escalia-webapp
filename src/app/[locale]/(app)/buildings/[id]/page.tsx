@@ -47,7 +47,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BuildingDetailPage({ params, searchParams }: PageProps) {
   const [{ id }, rawSearch, locale] = await Promise.all([params, searchParams, getLocale()]);
-  if (getServerEnv().bffBaseUrl) return <BuildingRoute id={id} />;
+  if (getServerEnv().bffBaseUrl) {
+    const tab = Array.isArray(rawSearch.tab) ? rawSearch.tab[0] : rawSearch.tab;
+    return <BuildingRoute id={id} tab={tab} />;
+  }
   const [t, tList, tTypes, tDash, tNav, { building, meta }] = await Promise.all([
     getTranslations("buildings.detail"),
     getTranslations("buildings"),

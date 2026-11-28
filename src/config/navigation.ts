@@ -50,7 +50,7 @@ export const MAIN_NAV: readonly NavItem[] = [
   { key: "buildings", href: "/buildings", icon: Building2, status: "available", audience: "landlord" },
   { key: "leases", href: "/leases", icon: FileSignature, status: "available", audience: "landlord" },
   { key: "tenant", href: "/tenant", icon: KeyRound, status: "available", audience: "party" },
-  { key: "payments", href: "/payments", icon: Wallet, status: "planned", audience: "landlord" },
+  { key: "payments", href: "/payments", icon: Wallet, status: "available", audience: "landlord" },
   { key: "maintenance", href: "/maintenance", icon: Wrench, status: "planned", audience: "landlord" },
   { key: "documents", href: "/documents", icon: FileText, status: "planned", audience: "landlord" },
   { key: "reports", href: "/reports", icon: BarChart3, status: "planned", audience: "landlord" },
