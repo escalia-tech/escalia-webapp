@@ -1,9 +1,8 @@
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { failureState } from "@/server/bff-pages/failure";
 
@@ -14,6 +13,7 @@ import { fetchTenantSigning } from "../server/signing.service";
 import { AcceptInvitationForm } from "./accept-invitation-form";
 import { LanguageChoice } from "./language-choice";
 import { TenantAnnexes } from "./tenant-annexes";
+import { TenantLeaseCard } from "./tenant-lease-card";
 import { TenantLedger } from "./tenant-ledger";
 import { TenantSigning } from "./tenant-signing";
 
@@ -74,11 +74,10 @@ export async function TenantLeasesRoute() {
 
 /** One joined lease: a tenant of a signed lease sees their share and who answers for the rent (BR-4). */
 export async function TenantLeaseRoute({ id }: { id: string }) {
-  const [t, tPortfolio, locale, format] = await Promise.all([
+  const [t, tPortfolio, locale] = await Promise.all([
     getTranslations("leases"),
     getTranslations("portfolio"),
     getLocale(),
-    getFormatter(),
   ]);
   try {
     const lease = await fetchTenantLease(id, locale);
@@ -88,11 +87,6 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
       lease.role === "OCCUPANT" ? undefined : fetchTenantSigning(id, locale),
       lease.role === "OCCUPANT" ? undefined : fetchTenantLedger(id, locale),
     ]);
-    const summary = lease.solidaritySummary
-      ? locale.startsWith("en")
-        ? lease.solidaritySummary.en
-        : lease.solidaritySummary.fr
-      : undefined;
     return (
       <>
         <PageHeader
@@ -104,26 +98,7 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
             { label: t("one.title") },
           ]}
         />
-        <Card className="max-w-xl">
-          <CardHeader>
-            <CardTitle>{t(`roles.${lease.role}`)}</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-3 text-sm">
-            {lease.access === "PENDING" ? <Callout tone="info">{t("tenant.pending")}</Callout> : null}
-            {summary ? (
-              <div>
-                <div className="text-muted-foreground">{t("tenant.summary")}</div>
-                <p>{summary}</p>
-              </div>
-            ) : null}
-            {lease.shareBasisPoints !== null && lease.shareBasisPoints !== undefined ? (
-              <div>
-                <div className="text-muted-foreground">{t("tenant.share")}</div>
-                <p>{format.number(lease.shareBasisPoints / 10000, { style: "percent", maximumFractionDigits: 2 })}</p>
-              </div>
-            ) : null}
-          </CardContent>
-        </Card>
+        <TenantLeaseCard lease={lease} />
         <TenantAnnexes leaseId={id} annexes={annexes} />
         {signing ? <TenantSigning view={signing} /> : null}
         {ledger ? <TenantLedger view={ledger} /> : null}

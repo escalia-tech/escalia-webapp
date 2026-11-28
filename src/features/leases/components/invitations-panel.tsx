@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Callout } from "@/components/feedback/callout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Link } from "@/i18n/navigation";
 
 import { type InvitationState, invitationState, type Lease } from "../schemas/leases.schema";
 import { inviteAction } from "../server/leases.actions";
@@ -67,9 +68,16 @@ export function InvitationsPanel({ lease }: { lease: Lease }) {
             <li key={party.personId} className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium">
                 {party.legalName}{" "}
-                <span className="font-normal text-muted-foreground">({t(`roles.${party.role}`)})</span>
+                <span className="text-muted-foreground font-normal">({t(`roles.${party.role}`)})</span>{" "}
+                <Link
+                  className="text-xs font-normal underline"
+                  href={`/leases/${lease.id}/tenant-preview?person=${party.personId}` as `/${string}`}
+                  aria-label={t("preview.linkOne", { name: party.legalName })}
+                >
+                  {t("preview.link")}
+                </Link>
               </span>
-              <span className="flex items-center gap-2 text-muted-foreground">
+              <span className="text-muted-foreground flex items-center gap-2">
                 <Status state={state} />
                 {state.kind === "joined" || state.kind === "noEmail" ? null : (
                   <Button
