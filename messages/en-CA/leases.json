@@ -650,7 +650,9 @@
   },
   "byBuilding": {
     "count": "{count, plural, one {# lease} other {# leases}}",
-    "unit": "Unit {label}"
+    "unit": "Unit {label}",
+    "tab": "Leases",
+    "none": "No lease in this building yet."
   },
   "schedule": {
     "title": "Rent schedule",
