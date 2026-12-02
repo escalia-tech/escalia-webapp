@@ -212,7 +212,9 @@
       "invalid": "cette valeur n’est pas valide.",
       "uncertain": "vérifiez cette valeur, puis cochez « Valeur vérifiée ».",
       "overlap": "Chevauche le bail de {tenant} ({period}).",
-      "refused": "Le bail n’a pas pu être créé. Corrigez les valeurs, puis importez-le de nouveau."
+      "refused": "Le bail n’a pas pu être créé. Corrigez les valeurs, puis importez-le de nouveau.",
+      "no_contact": "Le locataire n’a ni courriel ni téléphone. Il ne pourra pas être invité à son espace.",
+      "overlap_lease": "Chevauche le bail de {tenant} déjà dans Escalia ({period})."
     },
     "reviewRefusals": {
       "notFound": "Ce fichier n’existe pas, ou il n’appartient pas à votre organisation.",
@@ -220,6 +222,7 @@
       "closed": "Ce fichier ne peut plus être modifié.",
       "notFailed": "Seul un fichier illisible peut être relu.",
       "unknown": "Ce champ n’existe pas."
-    }
+    },
+    "seeLease": "Voir ce bail"
   }
 }

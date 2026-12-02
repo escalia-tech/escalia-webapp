@@ -11,6 +11,7 @@ import {
   type ImportFile,
   leaseExtractionSchema,
   MAX_LEASE_BYTES,
+  overlapHref,
   parseLeaseFile,
   period,
   REVIEW_GROUPS,
@@ -204,6 +205,11 @@ describe("the review of a file (FR-PORT-03 BR-12 to BR-15)", () => {
   it("names each check, the period of an overlap, and groups the files by address", () => {
     expect(checkKey({ code: "overlap" })).toBe("checks.overlap");
     expect(checkKey({ code: "lease.unit.taken" })).toBe("checks.refused");
+    expect(checkKey({ code: "overlap_lease" })).toBe("checks.overlap_lease");
+    expect(checkKey({ code: "no_contact" })).toBe("checks.no_contact");
+    expect(overlapHref({ leaseId: "l1", fileId: null })).toBe("/leases/l1");
+    expect(overlapHref({ fileId: "f1" })).toBe("/imports/leases/files/f1");
+    expect(overlapHref({})).toBeUndefined();
     expect(period({ startDate: "2027-07-01", endDate: "2028-06-30" })).toBe("2027-07-01 – 2028-06-30");
     expect(period({ startDate: null })).toBe("? – ?");
     expect(editable("FAILED")).toBe(true);

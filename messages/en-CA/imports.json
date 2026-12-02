@@ -212,7 +212,9 @@
       "invalid": "this value is not valid.",
       "uncertain": "check this value, then tick “Value verified”.",
       "overlap": "Overlaps the lease of {tenant} ({period}).",
-      "refused": "The lease could not be created. Correct the values, then import it again."
+      "refused": "The lease could not be created. Correct the values, then import it again.",
+      "no_contact": "The tenant has neither email nor phone. They cannot be invited to their space.",
+      "overlap_lease": "Overlaps the lease of {tenant} already in Escalia ({period})."
     },
     "reviewRefusals": {
       "notFound": "This file does not exist, or it does not belong to your organization.",
@@ -220,6 +222,7 @@
       "closed": "This file can no longer be changed.",
       "notFailed": "Only an unreadable file can be read again.",
       "unknown": "This field does not exist."
-    }
+    },
+    "seeLease": "See this lease"
   }
 }
