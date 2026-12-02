@@ -1,0 +1,31 @@
+{
+  "moreInfo": "Plus d’information : {term}",
+  "terms": {
+    "lease": {
+      "clauseG": "Section G du bail : le locateur indique le loyer le plus bas payé dans les 12 mois avant le bail. Le nouveau locataire peut s’en servir pour contester une hausse. C.c.Q., art. 1896",
+      "clauseF": "Section F du bail : pour un immeuble neuf ou dont l’usage a changé depuis cinq ans ou moins, le loyer peut être fixé sans contrôle du Tribunal pendant cette période. Se vérifie avec la date où l’immeuble était prêt.",
+      "solidarity": "Locataires solidaires : chacun peut être tenu de payer la totalité du loyer, pas seulement sa part.",
+      "occupant": "Un occupant vit dans le logement sans être locataire : il ne signe pas le bail et n’est pas responsable du loyer."
+    },
+    "ledger": {
+      "balance": "Solde : ce que le locataire doit encore. Un solde négatif veut dire qu’il a payé de trop.",
+      "credit": "Crédit : montant payé en trop, appliqué aux prochains loyers.",
+      "daysLate": "Jours de retard : nombre de jours depuis la date d’échéance du loyer, tant qu’il n’est pas payé.",
+      "dueOn": "Dû le : date à laquelle le loyer doit être payé. Le loyer est dû le premier jour de chaque période de paiement.",
+      "paidOn": "Payé le : date où le paiement a été reçu, pas la date où il a été inscrit."
+    },
+    "import": {
+      "confidence": "« À vérifier » : Escalia n’est pas certain d’avoir bien lu cette valeur. Comparez-la avec le document à droite.",
+      "signature": "Escalia vérifie la présence d’une signature dans la case, pas l’identité du signataire."
+    },
+    "documents": {
+      "retention": "Durée de conservation : Escalia garde le document au moins jusqu’à cette date, puis il peut être retiré, sauf s’il est sous conservation juridique."
+    },
+    "contracts": {
+      "renewal": "Renouvellement : automatique, le contrat continue seul sauf avis avant la date limite ; manuel, vous décidez avant la fin."
+    },
+    "notifications": {
+      "critical": "Un avis critique ne peut pas être désactivé : il protège vos droits ou ceux de l’autre partie."
+    }
+  }
+}
