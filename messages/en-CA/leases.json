@@ -343,7 +343,15 @@
     "sign": "Sign the lease",
     "signHint": "Read and confirm the annexes above first: signing is refused until that is done.",
     "signed": "You signed this lease.",
-    "waiting": "The lease is not open for signature yet."
+    "waiting": "The lease is not open for signature yet.",
+    "sealed": "Signed PDF sealed",
+    "finalizing": "Signatures recorded. The PDF is being finalized.",
+    "copiesReady": "Copies are available.",
+    "copiesPreparing": "Copies are being prepared.",
+    "download": "Download signed PDF",
+    "downloadFailed": "The signed PDF could not be downloaded. Try again.",
+    "documentDetails": "Document details",
+    "refresh": "Refresh signing status"
   },
   "ledger": {
     "title": "Tenant account",
@@ -384,7 +392,15 @@
       "oldest": "Oldest first",
       "submit": "Record the payment",
       "done": "Payment recorded.",
-      "hint": "Unless you pick one, the payment goes to the oldest charge. Anything beyond that becomes a credit."
+      "hint": "Unless you pick one, the payment goes to the oldest charge. Anything beyond that becomes a credit.",
+      "pending": "Recording payment.",
+      "unknown": "We could not confirm that the payment was recorded. You can resume the same attempt without recording it twice.",
+      "conflict": "This attempt conflicts with a payment already submitted. Review the ledger before continuing.",
+      "session": "This payment attempt cannot be resumed in your current session. Review the ledger before continuing.",
+      "storage": "Payment recovery is unavailable. Refresh the page and try again.",
+      "resume": "Resume payment attempt",
+      "review": "Refresh and review the ledger",
+      "closeAttempt": "Close attempt after reviewing"
     },
     "methods": {
       "INTERAC": "Interac transfer",
@@ -425,7 +441,8 @@
       "amount": "The amount must be in dollars, for example 1500 or 1500.50.",
       "method": "Choose the payment method.",
       "type": "Choose the type of entry.",
-      "reason": "Give the reason, in 200 characters or fewer."
+      "reason": "Give the reason, in 200 characters or fewer.",
+      "note": "Limit the note to 200 characters."
     },
     "tenant": {
       "title": "My statement",
@@ -541,7 +558,7 @@
   "preview": {
     "title": "Tenant's view",
     "link": "See as the tenant",
-    "linkOne": "See the lease as {name} sees it",
+    "linkOne": "See as the tenant – {name}",
     "bannerTitle": "Preview: what {name} sees",
     "banner": "Read only. Nothing can be done in the tenant's name from here.",
     "back": "Back to the lease",

@@ -4,15 +4,22 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
-import { addEntry, type LedgerOutcome, recordPayment, reverseEntry } from "./ledger.service";
+import { addEntry, type LedgerOutcome, postPayment, reverseEntry } from "./ledger.service";
+import { openPaymentAttempt, preparePaymentAttempt } from "./payment-attempt";
 
 async function changed(outcome: LedgerOutcome): Promise<LedgerOutcome> {
   if (outcome.status === "done") revalidatePath("/leases/[leaseId]", "page");
   return outcome;
 }
 
-export async function recordPaymentAction(leaseId: string, key: string, form: FormData): Promise<LedgerOutcome> {
-  return changed(await recordPayment(leaseId, key, form, await getLocale()));
+export async function preparePaymentAttemptAction(leaseId: string, form: FormData) {
+  return preparePaymentAttempt(leaseId, form);
+}
+
+export async function recordPaymentAction(leaseId: string, token: string): Promise<LedgerOutcome> {
+  const attempt = await openPaymentAttempt(leaseId, token);
+  if (!attempt) return { status: "session" };
+  return changed(await postPayment(leaseId, attempt.key, attempt.body, await getLocale()));
 }
 
 export async function addEntryAction(leaseId: string, key: string, form: FormData): Promise<LedgerOutcome> {

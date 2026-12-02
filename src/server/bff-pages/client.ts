@@ -29,19 +29,23 @@ export async function postBffAction(
   body: unknown,
   language: string,
   idempotencyKey?: string,
+  timeoutMs?: number,
 ): Promise<BffActionResult> {
   const store = await cookies();
   const baseUrl = getServerEnv().bffBaseUrl;
-  return withTimeout(operation, (signal) =>
-    callBffAction({
-      baseUrl,
-      path,
-      body,
-      cookie: store.toString(),
-      xsrfToken: store.get("XSRF-TOKEN")?.value,
-      language,
-      idempotencyKey,
-      signal,
-    }),
+  return withTimeout(
+    operation,
+    (signal) =>
+      callBffAction({
+        baseUrl,
+        path,
+        body,
+        cookie: store.toString(),
+        xsrfToken: store.get("XSRF-TOKEN")?.value,
+        language,
+        idempotencyKey,
+        signal,
+      }),
+    timeoutMs,
   );
 }
