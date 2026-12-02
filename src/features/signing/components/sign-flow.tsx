@@ -83,6 +83,10 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
 
   return (
     <div className="grid max-w-3xl gap-4">
+      {needsCode ? (
+        // FR-LEASE-04 AC-10: nothing of the document shows before the link's code is verified; the core sends none.
+        <Callout tone="info">{t("code.first")}</Callout>
+      ) : (
       <Card>
         <CardHeader>
           <CardTitle>{view.title}</CardTitle>
@@ -102,12 +106,13 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
           </p>
         </CardContent>
       </Card>
+      )}
 
       <div aria-live="polite" className="grid gap-2">
         {notice ? <Callout tone={notice.tone}>{notice.text}</Callout> : null}
       </div>
 
-      {!view.consented ? (
+      {!view.consented && !needsCode ? (
         <Card>
           <CardHeader>
             <CardTitle>{t("consent.title")}</CardTitle>

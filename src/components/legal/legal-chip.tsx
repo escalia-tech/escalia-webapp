@@ -1,0 +1,53 @@
+"use client";
+
+import { useRef } from "react";
+
+import { ScaleIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+type LegalChipProps = {
+  /** The legal source, for example "C.c.Q., art. 1904". */
+  citation: string;
+  /** The rule's title, shown at the top of the panel. */
+  title: string;
+  sentence: string;
+  alternative?: string | null;
+};
+
+/**
+ * FR-JUR-02 BR-6, BR-7, AC-7: the legal source as a chip. It is a button: Enter, Space, a click or a tap opens the
+ * "En savoir plus" panel and moves the focus into it; Escape closes it and gives the focus back to the chip.
+ */
+export function LegalChip({ citation, title, sentence, alternative }: LegalChipProps) {
+  const t = useTranslations("rules.chip");
+  const panel = useRef<HTMLElement>(null);
+  return (
+    <Popover>
+      <PopoverTrigger
+        className="border-border bg-secondary text-secondary-foreground focus-visible:ring-ring inline-flex min-h-6 items-center gap-1 rounded-full border px-2 align-middle text-xs font-medium focus-visible:ring-2 focus-visible:outline-none"
+        aria-label={t("open", { citation })}
+      >
+        <ScaleIcon aria-hidden className="size-3" />
+        {citation}
+      </PopoverTrigger>
+      <PopoverContent
+        className="w-80 max-w-[calc(100vw-2rem)]"
+        aria-label={t("panel")}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          panel.current?.focus();
+        }}
+      >
+        <section ref={panel} className="grid gap-2 outline-none" tabIndex={-1} data-testid="legal-panel">
+          <h3 className="font-semibold">{title}</h3>
+          <p>{sentence}</p>
+          {alternative ? <p>{alternative}</p> : null}
+          <p className="text-muted-foreground text-xs">{citation}</p>
+          <p className="text-muted-foreground text-xs">{t("disclaimer")}</p>
+        </section>
+      </PopoverContent>
+    </Popover>
+  );
+}
