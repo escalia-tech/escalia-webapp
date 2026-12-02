@@ -112,5 +112,90 @@
       "language": "langue",
       "address": "adresse postale"
     }
+  },
+  "leases": {
+    "title": "Importer mes baux signés",
+    "description": "Déposez jusqu’à 50 baux du TAL déjà signés (PDF ou photos, 15 Mo chacun). Escalia les lit en arrière-plan et vous montre ce qui manque. Aucun bail n’est créé avant votre vérification.",
+    "start": "Commencer un lot",
+    "refused": "Le lot n’a pas pu être ouvert. Réessayez dans un instant.",
+    "batchLine": "{files, plural, =0 {Aucun bail} one {# bail} other {# baux}} · {ready} prêt(s)",
+    "batchStates": {
+      "OPEN": "En cours",
+      "DONE": "Terminé"
+    },
+    "batch": "Lot de baux",
+    "steps": "1. Déposer · 2. Vérifier · 3. Créer · 4. Confirmer les signatures",
+    "deposit": "1. Déposer",
+    "drop": "Déposez jusqu’à {max} baux signés (PDF ou photos, 15 Mo chacun).",
+    "tooMany": "Ce lot n’a de place que pour {room} baux de plus. Les autres n’ont pas été envoyés.",
+    "review": "2. Vérifier",
+    "summary": "{files} fichiers : {reading} en lecture, {ready} prêts, {review} à compléter, {failed} illisibles.",
+    "empty": "Aucun fichier pour l’instant.",
+    "toComplete": "{count, plural, =0 {Rien à compléter} one {# champ à compléter} other {# champs à compléter}}",
+    "back": "Revenir au lot",
+    "notForm": "Ce document ne semble pas être un bail du TAL.",
+    "page": "Lu à la page {page}",
+    "progress": {
+      "waiting": "En attente",
+      "sending": "Envoi…"
+    },
+    "states": {
+      "UPLOADED": "Reçu",
+      "READING": "En lecture",
+      "NEEDS_REVIEW": "À compléter",
+      "READY": "Prêt",
+      "IMPORTED": "Importé",
+      "FAILED": "Illisible",
+      "DUPLICATE": "En double",
+      "SKIPPED": "Mis de côté"
+    },
+    "invalid": {
+      "file": "Choisissez un fichier.",
+      "size": "Le fichier dépasse 15 Mo.",
+      "type": "Envoyez un PDF ou une photo JPEG ou PNG du bail signé.",
+      "id": "Ce lot est introuvable."
+    },
+    "refusals": {
+      "notFound": "Ce lot n’existe pas, ou il n’appartient pas à votre organisation.",
+      "done": "Ce lot est terminé.",
+      "full": "Ce lot compte déjà 50 baux. Commencez un autre lot pour les suivants.",
+      "size": "Le fichier dépasse 15 Mo.",
+      "file": "Le fichier est vide.",
+      "type": "Envoyez un PDF ou une photo JPEG ou PNG du bail signé.",
+      "unreadable": "Nous n’arrivons pas à ouvrir cette photo. Envoyez-la en PDF."
+    },
+    "failures": {
+      "UNREADABLE_FILE": "Nous n’arrivons pas à lire ce fichier.",
+      "TOO_MANY_PAGES": "Le fichier compte plus de 12 pages.",
+      "ENCRYPTED_PDF": "Ce PDF est protégé par un mot de passe. Envoyez une copie sans mot de passe.",
+      "ENGINE_TIMEOUT": "La lecture a pris trop de temps. Réessayez plus tard.",
+      "ENGINE_ERROR": "La lecture a échoué. Réessayez plus tard."
+    },
+    "field": {
+      "read": "Lu",
+      "uncertain": "À vérifier",
+      "required": "Obligatoire",
+      "missing": "Non lu"
+    },
+    "groups": {
+      "dwelling": "Immeuble et logement",
+      "tenants": "Locataires",
+      "term": "Durée et loyer"
+    },
+    "fields": {
+      "address": "Adresse",
+      "unit": "Logement",
+      "city": "Municipalité",
+      "postal_code": "Code postal",
+      "rooms": "Nombre de pièces",
+      "tenant_1_name": "Locataire 1 : nom",
+      "tenant_1_email": "Locataire 1 : courriel",
+      "tenant_1_phone": "Locataire 1 : téléphone",
+      "tenant_1_address": "Locataire 1 : adresse",
+      "start_date": "Début du bail",
+      "end_date": "Fin du bail",
+      "rent": "Loyer",
+      "due_day": "Jour du paiement"
+    }
   }
 }
