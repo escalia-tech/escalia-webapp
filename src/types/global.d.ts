@@ -8,6 +8,7 @@ import type dashboard from "../../messages/fr-CA/dashboard.json";
 import type documents from "../../messages/fr-CA/documents.json";
 import type feedback from "../../messages/fr-CA/feedback.json";
 import type gallery from "../../messages/fr-CA/gallery.json";
+import type help from "../../messages/fr-CA/help.json";
 import type imports from "../../messages/fr-CA/imports.json";
 import type leases from "../../messages/fr-CA/leases.json";
 import type legal from "../../messages/fr-CA/legal.json";
@@ -27,6 +28,7 @@ declare module "next-intl" {
     Messages: {
       common: typeof common;
       assist: typeof assist;
+      help: typeof help;
       shell: typeof shell;
       auth: typeof auth;
       legal: typeof legal;

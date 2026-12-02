@@ -33,5 +33,6 @@ export const MESSAGE_DOMAINS = [
   "modules",
   "gallery",
   "assist",
+  "help",
 ] as const;
 export type MessageDomain = (typeof MESSAGE_DOMAINS)[number];

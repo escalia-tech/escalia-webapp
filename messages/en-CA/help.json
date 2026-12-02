@@ -1,0 +1,31 @@
+{
+  "moreInfo": "More information: {term}",
+  "terms": {
+    "lease": {
+      "clauseG": "Lease section G: the landlord states the lowest rent paid in the 12 months before the lease. The new tenant can use it to challenge an increase. C.c.Q., art. 1896",
+      "clauseF": "Lease section F: for a new building, or one whose use changed five years ago or less, rent can be set without Tribunal control during that period. Checked against the date the building was ready.",
+      "solidarity": "Joint tenants: each one can be held to pay the whole rent, not only their share.",
+      "occupant": "An occupant lives in the dwelling without being a tenant: they do not sign the lease and are not responsible for the rent."
+    },
+    "ledger": {
+      "balance": "Balance: what the tenant still owes. A negative balance means they paid too much.",
+      "credit": "Credit: an amount paid in excess, applied to the next rents.",
+      "daysLate": "Days late: the number of days since the rent due date, while it is unpaid.",
+      "dueOn": "Due on: the date the rent must be paid. Rent is due on the first day of each payment period.",
+      "paidOn": "Paid on: the date the payment was received, not the date it was recorded."
+    },
+    "import": {
+      "confidence": "“To check”: Escalia is not sure it read this value correctly. Compare it with the document on the right.",
+      "signature": "Escalia checks that a signature is present in the box, not who signed."
+    },
+    "documents": {
+      "retention": "Retention: Escalia keeps the document at least until this date, then it may be removed unless it is under a legal hold."
+    },
+    "contracts": {
+      "renewal": "Renewal: automatic, the contract continues on its own unless notice is given before the deadline; manual, you decide before it ends."
+    },
+    "notifications": {
+      "critical": "A critical notice cannot be turned off: it protects your rights or the other party's."
+    }
+  }
+}
