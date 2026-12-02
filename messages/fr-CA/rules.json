@@ -26,5 +26,10 @@
     "unauthenticated": "Connectez-vous pour voir les règles en vigueur.",
     "forbidden": "Vous n'avez pas le droit de voir les règles.",
     "unavailable": "Impossible de charger les règles. Réessayez dans un instant."
+  },
+  "chip": {
+    "open": "Source légale : {citation}. Ouvrir l'explication",
+    "panel": "En savoir plus",
+    "disclaimer": "Information juridique générale, pas un avis juridique."
   }
 }

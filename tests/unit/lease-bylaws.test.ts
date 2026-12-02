@@ -183,3 +183,124 @@ describe("by-laws service, actions and PDF (FR-LEASE-03)", () => {
     expect(response.status).toBe(200);
   });
 });
+
+describe("annexes the landlord adds and documents a party reads (FR-LEASE-03 AC-5, FR-DOC-01 AC-6)", () => {
+  const DOC = "0197a000-0000-7000-8000-000000000003";
+  const pdf = (size = 10, type = "application/pdf") => new File([new Uint8Array(size)], "a.pdf", { type });
+  const annexForm = (file: File | undefined, title: string) => {
+    const data = new FormData();
+    if (file) data.set("file", file);
+    data.set("title", title);
+    return data;
+  };
+  const sequence = (...answers: Array<[number, unknown]>) => {
+    const queue = [...answers];
+    return vi.fn(async () => {
+      const [status, body] = queue.shift() ?? [500, {}];
+      return new Response(JSON.stringify(body), { status });
+    });
+  };
+
+  beforeEach(() => {
+    vi.resetModules();
+    revalidatePath.mockClear();
+    vi.stubEnv("ESCALIA_BFF_URL", "http://bff.test");
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("checks the annex form: one PDF of at most 10 MB and a title", async () => {
+    const { parseAnnexForm, MAX_ANNEX_BYTES } = await import("@/features/leases/schemas/bylaws.schema");
+    expect(parseAnnexForm(annexForm(pdf(), " Stationnement "))).toMatchObject({ ok: true, title: "Stationnement" });
+    expect(parseAnnexForm(annexForm(pdf(3, ""), "A"))).toMatchObject({ ok: true });
+    expect(parseAnnexForm(annexForm(undefined, "A"))).toEqual({ ok: false, reason: "annexFile" });
+    expect(parseAnnexForm(annexForm(pdf(0), "A"))).toEqual({ ok: false, reason: "annexFile" });
+    expect(parseAnnexForm(annexForm(pdf(3, "image/png"), "A"))).toEqual({ ok: false, reason: "annexFile" });
+    expect(parseAnnexForm(annexForm(pdf(MAX_ANNEX_BYTES + 1), "A"))).toEqual({ ok: false, reason: "annexTooLarge" });
+    expect(parseAnnexForm(annexForm(pdf(), " "))).toEqual({ ok: false, reason: "annexTitle" });
+    expect(parseAnnexForm(annexForm(pdf(), "x".repeat(121)))).toEqual({ ok: false, reason: "annexTitle" });
+  });
+
+  it("uploads the PDF under the lease, then attaches it; the 11th is refused", async () => {
+    const service = await import("@/features/leases/server/bylaws.service");
+    const fetcher = sequence(
+      [201, { document: { id: DOC } }],
+      [201, { items: [{ id: ANNEX, kind: "OTHER", title: "A", acknowledgedBy: [], documentId: DOC }] }],
+    );
+    vi.stubGlobal("fetch", fetcher);
+    expect(await service.addAnnex(ID, annexForm(pdf(), "A"), "fr-CA")).toMatchObject({
+      status: "added",
+      items: [{ documentId: DOC }],
+    });
+    const calls = fetcher.mock.calls as unknown as Array<[string, RequestInit]>;
+    expect(String(calls[0]?.[0])).toContain("/actions/upload-document");
+    const sent = calls[0]?.[1].body as FormData;
+    expect(sent.get("subjectType")).toBe("LEASE");
+    expect(sent.get("subjectId")).toBe(ID);
+    expect(String(calls[1]?.[0])).toContain(`/actions/add-lease-annex/${ID}`);
+    expect(JSON.parse(String(calls[1]?.[1].body))).toEqual({ documentId: DOC, title: "A" });
+
+    vi.stubGlobal("fetch", sequence([201, { document: { id: DOC } }], [422, { code: "lease.annex.limit" }]));
+    expect(await service.addAnnex(ID, annexForm(pdf(), "B"), "fr-CA")).toMatchObject({
+      status: "refused",
+      reason: "annexLimit",
+    });
+    vi.stubGlobal("fetch", sequence([422, { code: "documents.type" }]));
+    expect(await service.addAnnex(ID, annexForm(pdf(), "B"), "fr-CA")).toMatchObject({ status: "refused" });
+    vi.stubGlobal("fetch", sequence([201, { odd: true }]));
+    expect(await service.addAnnex(ID, annexForm(pdf(), "B"), "fr-CA")).toMatchObject({ status: "refused" });
+    vi.stubGlobal("fetch", sequence([201, { document: { id: DOC } }], [201, { odd: true }]));
+    expect(await service.addAnnex(ID, annexForm(pdf(), "B"), "fr-CA")).toEqual({ status: "added", items: undefined });
+    expect(await service.addAnnex("x", annexForm(pdf(), "B"), "fr-CA")).toEqual({ status: "invalid", reason: "id" });
+    expect(await service.addAnnex(ID, annexForm(undefined, "B"), "fr-CA")).toEqual({
+      status: "invalid",
+      reason: "annexFile",
+    });
+  });
+
+  it("lists the party's documents and opens a link; anything not theirs is refused", async () => {
+    const service = await import("@/features/leases/server/bylaws.service");
+    vi.stubGlobal(
+      "fetch",
+      answer(200, {
+        items: [
+          {
+            id: DOC,
+            category: "LEASE",
+            title: "Annexe",
+            currentVersion: 1,
+            sizeBytes: 45,
+            createdAt: "2027-01-01T00:00:00Z",
+            contentDestroyed: false,
+          },
+        ],
+      }),
+    );
+    expect((await service.fetchTenantDocuments(ID, "fr-CA"))[0]?.title).toBe("Annexe");
+    const fetcher = answer(200, { url: "https://files.example/x", expiresAt: "2027-01-01T00:05:00Z" });
+    vi.stubGlobal("fetch", fetcher);
+    expect(await service.tenantDocumentLink(ID, DOC, "fr-CA")).toEqual({
+      status: "link",
+      url: "https://files.example/x",
+    });
+    expect(String((fetcher.mock.calls[0] as unknown[])[0])).toContain(
+      `/actions/tenant-document-download-url/${ID}/${DOC}`,
+    );
+    vi.stubGlobal("fetch", answer(404, { code: "documents.document.not_found" }));
+    expect(await service.tenantDocumentLink(ID, DOC, "fr-CA")).toMatchObject({ status: "refused" });
+    vi.stubGlobal("fetch", answer(200, { odd: true }));
+    expect(await service.tenantDocumentLink(ID, DOC, "fr-CA")).toMatchObject({ status: "refused" });
+    expect(await service.tenantDocumentLink("x", DOC, "fr-CA")).toEqual({ status: "invalid" });
+  });
+
+  it("the annex action revalidates the lease page only when the annex was added", async () => {
+    const actions = await import("@/features/leases/server/bylaws.actions");
+    vi.stubGlobal("fetch", sequence([201, { document: { id: DOC } }], [201, { items: [] }]));
+    await actions.addAnnexAction(ID, undefined, annexForm(pdf(), "A"));
+    expect(revalidatePath).toHaveBeenCalledWith("/leases/[leaseId]", "page");
+    revalidatePath.mockClear();
+    await actions.addAnnexAction(ID, undefined, annexForm(undefined, "A"));
+    expect(revalidatePath).not.toHaveBeenCalled();
+    vi.stubGlobal("fetch", answer(200, { url: "https://files.example/y", expiresAt: "2027-01-01T00:05:00Z" }));
+    expect(await actions.tenantDocumentLinkAction(ID, DOC)).toMatchObject({ status: "link" });
+  });
+});
