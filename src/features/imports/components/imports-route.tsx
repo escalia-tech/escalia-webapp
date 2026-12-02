@@ -9,6 +9,7 @@ import { failureState } from "@/server/bff-pages/failure";
 
 import { rowErrorKey } from "../schemas/imports.schema";
 import { fetchImport, fetchImports } from "../server/imports.service";
+import { LeaseBatchesCard } from "./lease-batches-route";
 import { MappingForm } from "./mapping-form";
 import { RunButton } from "./run-button";
 import { UploadForm } from "./upload-form";
@@ -33,6 +34,7 @@ export async function ImportsRoute() {
     return (
       <>
         {header}
+        <LeaseBatchesCard />
         <Card>
           <CardHeader>
             <CardTitle>{t("upload.title")}</CardTitle>

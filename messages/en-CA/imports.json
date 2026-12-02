@@ -112,5 +112,90 @@
       "language": "language",
       "address": "postal address"
     }
+  },
+  "leases": {
+    "title": "Import my signed leases",
+    "description": "Drop up to 50 signed TAL leases (PDF or photos, 15 MB each). Escalia reads them in the background and shows you what is missing. No lease is created before you review it.",
+    "start": "Start a batch",
+    "refused": "The batch could not be opened. Try again in a moment.",
+    "batchLine": "{files, plural, =0 {No lease} one {# lease} other {# leases}} · {ready} ready",
+    "batchStates": {
+      "OPEN": "In progress",
+      "DONE": "Done"
+    },
+    "batch": "Lease batch",
+    "steps": "1. Drop · 2. Review · 3. Create · 4. Confirm the signatures",
+    "deposit": "1. Drop",
+    "drop": "Drop up to {max} signed leases (PDF or photos, 15 MB each).",
+    "tooMany": "This batch has room for {room} more leases only. The others were not sent.",
+    "review": "2. Review",
+    "summary": "{files} files: {reading} being read, {ready} ready, {review} to complete, {failed} unreadable.",
+    "empty": "No file yet.",
+    "toComplete": "{count, plural, =0 {Nothing to complete} one {# field to complete} other {# fields to complete}}",
+    "back": "Back to the batch",
+    "notForm": "This document does not look like a TAL lease.",
+    "page": "Read on page {page}",
+    "progress": {
+      "waiting": "Waiting",
+      "sending": "Sending…"
+    },
+    "states": {
+      "UPLOADED": "Received",
+      "READING": "Being read",
+      "NEEDS_REVIEW": "To complete",
+      "READY": "Ready",
+      "IMPORTED": "Imported",
+      "FAILED": "Unreadable",
+      "DUPLICATE": "Duplicate",
+      "SKIPPED": "Set aside"
+    },
+    "invalid": {
+      "file": "Choose a file.",
+      "size": "The file is larger than 15 MB.",
+      "type": "Send a PDF, or a JPEG or PNG photo, of the signed lease.",
+      "id": "This batch cannot be found."
+    },
+    "refusals": {
+      "notFound": "This batch does not exist, or it does not belong to your organization.",
+      "done": "This batch is finished.",
+      "full": "This batch already holds 50 leases. Start another batch for the next ones.",
+      "size": "The file is larger than 15 MB.",
+      "file": "The file is empty.",
+      "type": "Send a PDF, or a JPEG or PNG photo, of the signed lease.",
+      "unreadable": "We cannot open this photo. Send it as a PDF."
+    },
+    "failures": {
+      "UNREADABLE_FILE": "We cannot read this file.",
+      "TOO_MANY_PAGES": "The file has more than 12 pages.",
+      "ENCRYPTED_PDF": "This PDF is password-protected. Send a copy without a password.",
+      "ENGINE_TIMEOUT": "Reading took too long. Try again later.",
+      "ENGINE_ERROR": "Reading failed. Try again later."
+    },
+    "field": {
+      "read": "Read",
+      "uncertain": "To verify",
+      "required": "Required",
+      "missing": "Not read"
+    },
+    "groups": {
+      "dwelling": "Building and unit",
+      "tenants": "Tenants",
+      "term": "Term and rent"
+    },
+    "fields": {
+      "address": "Address",
+      "unit": "Unit",
+      "city": "Municipality",
+      "postal_code": "Postal code",
+      "rooms": "Number of rooms",
+      "tenant_1_name": "Tenant 1: name",
+      "tenant_1_email": "Tenant 1: email",
+      "tenant_1_phone": "Tenant 1: phone",
+      "tenant_1_address": "Tenant 1: address",
+      "start_date": "Start of the lease",
+      "end_date": "End of the lease",
+      "rent": "Rent",
+      "due_day": "Payment day"
+    }
   }
 }
