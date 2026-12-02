@@ -1,6 +1,7 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
+import { InfoTip } from "@/components/help/info-tip";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCalendarDate } from "@/lib/dates";
 
@@ -20,11 +21,17 @@ export async function TenantLedger({ view, preview = false }: { view: View; prev
       <CardContent className="grid gap-4 text-sm">
         <dl className="grid gap-3 sm:grid-cols-2">
           <div>
-            <dt className="text-muted-foreground">{t("balance")}</dt>
+            <dt className="text-muted-foreground">
+              {t("balance")}
+              <InfoTip id="ledger.balance" />
+            </dt>
             <dd className="text-2xl font-semibold">{money(view.balanceCents)}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">{t("credit")}</dt>
+            <dt className="text-muted-foreground">
+              {t("credit")}
+              <InfoTip id="ledger.credit" />
+            </dt>
             <dd className="text-2xl font-semibold">{money(view.creditCents)}</dd>
           </div>
         </dl>

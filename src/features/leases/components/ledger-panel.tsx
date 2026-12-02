@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { InfoTip } from "@/components/help/info-tip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -400,13 +401,19 @@ export function LedgerPanel({
         {view.blocked ? <Callout tone="warning">{t("blocked")}</Callout> : null}
         <dl className="grid gap-3 sm:grid-cols-2">
           <div>
-            <dt className="text-muted-foreground">{t("balance")}</dt>
+            <dt className="text-muted-foreground">
+              {t("balance")}
+              <InfoTip id="ledger.balance" />
+            </dt>
             <dd className="text-2xl font-semibold">
               <Money cents={view.balanceCents} />
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">{t("credit")}</dt>
+            <dt className="text-muted-foreground">
+              {t("credit")}
+              <InfoTip id="ledger.credit" />
+            </dt>
             <dd className="text-2xl font-semibold">
               <Money cents={view.creditCents} />
             </dd>

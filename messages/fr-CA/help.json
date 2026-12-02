@@ -1,0 +1,67 @@
+{
+  "tip": {
+    "open": "Plus d'information : {term}"
+  },
+  "lease": {
+    "clauseG": {
+      "term": "Clause G",
+      "text": "Section G du bail : le locateur doit indiquer le loyer le plus bas payé dans les 12 mois avant le bail. Le nouveau locataire peut s'en servir pour contester une hausse. C.c.Q., art. 1896"
+    },
+    "clauseF": {
+      "term": "Clause F",
+      "text": "Section F du bail : dans un immeuble neuf ou changé d'usage depuis cinq ans ou moins, ni le locataire ni le locateur ne peuvent faire fixer le loyer par le Tribunal, si le bail le mentionne. C.c.Q., art. 1955"
+    },
+    "solidarity": {
+      "term": "Solidarité",
+      "text": "Locataires solidaires : chacun peut être tenu de payer la totalité du loyer, pas seulement sa part. C.c.Q., art. 1523"
+    },
+    "occupant": {
+      "term": "Occupant",
+      "text": "Un occupant habite le logement sans signer le bail. Il ne paie pas le loyer au locateur et ne voit ni le registre ni le bail, seulement les avis qui le concernent."
+    }
+  },
+  "ledger": {
+    "balance": {
+      "term": "Solde",
+      "text": "Solde : ce qui reste à payer après tous les loyers, frais et paiements inscrits au registre du bail."
+    },
+    "credit": {
+      "term": "Crédit",
+      "text": "Crédit : montant payé en trop, appliqué aux prochains loyers."
+    },
+    "dueOn": {
+      "term": "Dû le",
+      "text": "« Dû le » : la date où le loyer devait être payé selon le bail."
+    },
+    "paidOn": {
+      "term": "Payé le",
+      "text": "« Payé le » : la date où le paiement a été reçu, celle qui sert au calcul des jours de retard."
+    },
+    "daysLate": {
+      "term": "Jours de retard",
+      "text": "Jours de retard : le nombre de jours entre « Dû le » et « Payé le ». Zéro quand le loyer est payé à temps."
+    }
+  },
+  "documents": {
+    "retention": {
+      "term": "Conservation",
+      "text": "Escalia garde les documents d'un bail pendant le délai que prévoit le catalogue de conservation, puis en retire le contenu. La ligne du document reste, avec sa catégorie, ses dates et son empreinte."
+    }
+  },
+  "import": {
+    "confidence": {
+      "term": "À vérifier",
+      "text": "« À vérifier » : Escalia n'est pas certain d'avoir bien lu cette valeur. Comparez-la avec le document à droite."
+    },
+    "signature": {
+      "term": "Signature",
+      "text": "Escalia vérifie la présence d'une signature dans la case, pas l'identité du signataire."
+    }
+  },
+  "notifications": {
+    "critical": {
+      "term": "Avis essentiels",
+      "text": "Certains avis ne peuvent pas être désactivés, comme ceux qui touchent la sécurité de votre compte ou un délai légal."
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { RentTrendChart } from "@/components/charts/rent-trend-chart";
 import { Callout } from "@/components/feedback/callout";
+import { InfoTip } from "@/components/help/info-tip";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,8 +21,9 @@ export const metadata: Metadata = { title: "Components", robots: { index: false,
 export default async function ComponentGalleryPage() {
   if (!isDemoModeEnabled()) notFound();
 
-  const [t, locale, { building }] = await Promise.all([
+  const [t, tHelp, locale, { building }] = await Promise.all([
     getTranslations("gallery"),
+    getTranslations("help"),
     getLocale(),
     getBuilding("demo-cedre"),
   ]);
@@ -109,6 +111,20 @@ export default async function ComponentGalleryPage() {
               </TableRow>
             </TableBody>
           </Table>
+        </section>
+
+        <section aria-labelledby="g-infotips" className="space-y-3" data-testid="gallery-infotips">
+          <h2 id="g-infotips" className="text-lg font-semibold">
+            {t("sections.infoTips")}
+          </h2>
+          <p className="text-sm font-medium">
+            {tHelp("lease.clauseG.term")}
+            <InfoTip id="lease.clauseG" />
+          </p>
+          <p className="text-sm font-medium">
+            {tHelp("ledger.credit.term")}
+            <InfoTip id="ledger.credit" />
+          </p>
         </section>
 
         <section aria-labelledby="g-charts" className="space-y-3">

@@ -2,6 +2,7 @@ import { hasLocale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
+import { InfoTip } from "@/components/help/info-tip";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -191,9 +192,18 @@ async function BalancesTable({ data, filtered, locale }: { data: PaymentsPage; f
           <TableHead>{t("balances.columns.building")}</TableHead>
           <TableHead>{t("balances.columns.unit")}</TableHead>
           <TableHead>{t("balances.columns.tenants")}</TableHead>
-          <TableHead className="text-right">{t("balances.columns.balance")}</TableHead>
-          <TableHead className="text-right">{t("balances.columns.credit")}</TableHead>
-          <TableHead className="text-right">{t("balances.columns.daysLate")}</TableHead>
+          <TableHead className="text-right">
+            {t("balances.columns.balance")}
+            <InfoTip id="ledger.balance" />
+          </TableHead>
+          <TableHead className="text-right">
+            {t("balances.columns.credit")}
+            <InfoTip id="ledger.credit" />
+          </TableHead>
+          <TableHead className="text-right">
+            {t("balances.columns.daysLate")}
+            <InfoTip id="ledger.daysLate" />
+          </TableHead>
           <TableHead>{t("balances.columns.lastPayment")}</TableHead>
         </TableRow>
       </TableHeader>
@@ -254,8 +264,14 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
             <TableHead className="text-right">{t("month.columns.charged")}</TableHead>
             <TableHead className="text-right">{t("month.columns.received")}</TableHead>
             <TableHead className="text-right">{t("month.columns.difference")}</TableHead>
-            <TableHead>{t("month.columns.dueOn")}</TableHead>
-            <TableHead>{t("month.columns.paidOn")}</TableHead>
+            <TableHead>
+              {t("month.columns.dueOn")}
+              <InfoTip id="ledger.dueOn" />
+            </TableHead>
+            <TableHead>
+              {t("month.columns.paidOn")}
+              <InfoTip id="ledger.paidOn" />
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

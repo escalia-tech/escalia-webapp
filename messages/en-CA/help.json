@@ -1,0 +1,67 @@
+{
+  "tip": {
+    "open": "More information: {term}"
+  },
+  "lease": {
+    "clauseG": {
+      "term": "Clause G",
+      "text": "Section G of the lease: the landlord must give the lowest rent paid in the 12 months before the lease. The new tenant can use it to contest an increase. C.C.Q., art. 1896"
+    },
+    "clauseF": {
+      "term": "Clause F",
+      "text": "Section F of the lease: in a building built or changed to housing five years ago or less, neither tenant nor landlord can have the rent fixed by the Tribunal, if the lease says so. C.C.Q., art. 1955"
+    },
+    "solidarity": {
+      "term": "Solidarity",
+      "text": "Solidary tenants: each one can be held to pay the whole rent, not only their share. C.C.Q., art. 1523"
+    },
+    "occupant": {
+      "term": "Occupant",
+      "text": "An occupant lives in the dwelling without signing the lease. They do not pay rent to the landlord and see neither the ledger nor the lease, only the notices meant for them."
+    }
+  },
+  "ledger": {
+    "balance": {
+      "term": "Balance",
+      "text": "Balance: what remains to pay after every rent, fee and payment recorded in the lease ledger."
+    },
+    "credit": {
+      "term": "Credit",
+      "text": "Credit: an amount paid in excess, applied to the next rents."
+    },
+    "dueOn": {
+      "term": "Due on",
+      "text": "\"Due on\": the date the rent had to be paid under the lease."
+    },
+    "paidOn": {
+      "term": "Paid on",
+      "text": "\"Paid on\": the date the payment was received, the one used to count days late."
+    },
+    "daysLate": {
+      "term": "Days late",
+      "text": "Days late: the number of days between \"Due on\" and \"Paid on\". Zero when the rent is paid on time."
+    }
+  },
+  "documents": {
+    "retention": {
+      "term": "Retention",
+      "text": "Escalia keeps a lease's documents for the period the retention catalogue sets, then removes their content. The document's line stays, with its category, dates and fingerprint."
+    }
+  },
+  "import": {
+    "confidence": {
+      "term": "To check",
+      "text": "\"To check\": Escalia is not sure it read this value correctly. Compare it with the document on the right."
+    },
+    "signature": {
+      "term": "Signature",
+      "text": "Escalia checks that the box holds a signature, not who signed."
+    }
+  },
+  "notifications": {
+    "critical": {
+      "term": "Essential notices",
+      "text": "Some notices cannot be turned off, such as those about your account's security or a legal deadline."
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { useActionState, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { InfoTip } from "@/components/help/info-tip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -89,7 +90,10 @@ function ClauseG({ lease }: { lease: Lease }) {
     });
   return (
     <fieldset className="grid gap-3 rounded-md border p-3">
-      <legend className="px-1 text-sm font-medium">{t("terms.clauseG.title")}</legend>
+      <legend className="px-1 text-sm font-medium">
+        {t("terms.clauseG.title")}
+        <InfoTip id="lease.clauseG" />
+      </legend>
       <p className="text-muted-foreground text-sm">{t("terms.clauseG.help")}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-sm">
