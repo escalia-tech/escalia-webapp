@@ -576,6 +576,78 @@
     "back": "Retour au bail",
     "notParty": "Cette personne n'est pas partie à ce bail."
   },
+  "documents": {
+    "title": "Documents du bail",
+    "description": "Les documents que votre locateur a partagés avec vous.",
+    "empty": "Vos documents (bail, reçus, avis) apparaîtront ici.",
+    "open": "Ouvrir",
+    "destroyed": "Retiré à la fin de la conservation",
+    "unavailable": "Ce document n'est plus disponible."
+  },
+  "home": {
+    "title": "Mon logement",
+    "description": "Votre logement tel que le bail le décrit.",
+    "dwelling": "Le logement",
+    "services": "Services et conditions",
+    "empty": "Le bail ne précise pas encore les détails du logement.",
+    "rooms": "{rooms} pièces",
+    "habitationOnly": "Loué à des fins d'habitation seulement",
+    "mixedUse": "Habitation et autre usage",
+    "condo": "Unité d'une copropriété divise",
+    "parkingOutdoor": "Stationnement extérieur : {count}",
+    "parkingIndoor": "Stationnement intérieur : {count}",
+    "storage": "Remise ou rangement : {count}",
+    "otherAccessories": "Autres accessoires et dépendances",
+    "furnished": "Meublé",
+    "appliances": "Appareils",
+    "furniture": "Meubles",
+    "paid": {
+      "HEATING": {
+        "LANDLORD": "Chauffage : payé par le locateur",
+        "TENANT": "Chauffage : payé par le locataire"
+      },
+      "HOT_WATER": {
+        "LANDLORD": "Eau chaude : payée par le locateur",
+        "TENANT": "Eau chaude : payée par le locataire"
+      },
+      "ELECTRICITY": {
+        "LANDLORD": "Électricité : payée par le locateur",
+        "TENANT": "Électricité : payée par le locataire"
+      }
+    },
+    "heatingSource": {
+      "ELECTRICITY": "Chauffage à l'électricité",
+      "GAS": "Chauffage au gaz",
+      "OIL": "Chauffage au mazout"
+    },
+    "smokeFree": {
+      "yes": "Logement sans fumée",
+      "no": "Logement où il est permis de fumer"
+    },
+    "pets": {
+      "yes": "Animaux permis",
+      "no": "Animaux non permis"
+    },
+    "landAccess": {
+      "yes": "Accès au terrain",
+      "no": "Pas d'accès au terrain"
+    },
+    "item": {
+      "STOVE": "cuisinière",
+      "MICROWAVE": "micro-ondes",
+      "DISHWASHER": "lave-vaisselle",
+      "REFRIGERATOR": "réfrigérateur",
+      "WASHER": "laveuse",
+      "DRYER": "sécheuse",
+      "TABLE": "table",
+      "CHAIR": "chaises",
+      "DRESSER": "commode",
+      "SOFA": "canapé",
+      "ARMCHAIR": "fauteuil",
+      "BED": "lit"
+    },
+    "list": "{label} : {items}"
+  },
   "byBuilding": {
     "count": "{count, plural, one {# bail} other {# baux}}",
     "unit": "Logement {label}"
