@@ -11,7 +11,8 @@
     "forms": "Form fields",
     "states": "Loading, empty, error and success states",
     "table": "Table",
-    "charts": "Chart"
+    "charts": "Chart",
+    "infoTips": "Info bubbles (InfoTip)"
   },
   "typography": {
     "accents": "French accents: é è ê à ç ô î û É À Ç — « quotes » · œ",
