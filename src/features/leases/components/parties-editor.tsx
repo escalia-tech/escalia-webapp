@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Callout } from "@/components/feedback/callout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoTip } from "@/components/ui/info-tip";
 
 import {
   GUARANTEE_DURATIONS,
@@ -204,7 +205,10 @@ function PartiesForm({ lease }: { lease: Lease }) {
         <Outcome state={state} />
       </div>
       <fieldset className="grid gap-2">
-        <legend className="text-sm font-medium">{t("solidarity.title")}</legend>
+        <legend className="text-sm font-medium">
+          {t("solidarity.title")}
+          <InfoTip help="lease.solidarity" term={t("solidarity.title")} />
+        </legend>
         <p className="text-muted-foreground text-sm">{t("solidarity.help")}</p>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {SOLIDARITIES.filter((one) => one !== "NOT_APPLICABLE").map((value) => (
@@ -333,7 +337,10 @@ export function PartiesEditor({ lease }: { lease: Lease }) {
       )}
       <Card>
         <CardHeader>
-          <CardTitle>{t("occupants.title")}</CardTitle>
+          <CardTitle>
+            {t("occupants.title")}
+            <InfoTip help="lease.occupant" term={t("occupants.title")} />
+          </CardTitle>
           <CardDescription>{t("occupants.description")}</CardDescription>
         </CardHeader>
         <CardContent>

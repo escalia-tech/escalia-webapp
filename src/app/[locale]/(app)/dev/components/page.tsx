@@ -8,6 +8,7 @@ import { Callout } from "@/components/feedback/callout";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { InfoTip } from "@/components/ui/info-tip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getBuilding } from "@/features/buildings/server/buildings.service";
 import { GalleryInteractive } from "@/features/gallery/components/gallery-interactive";
@@ -109,6 +110,20 @@ export default async function ComponentGalleryPage() {
               </TableRow>
             </TableBody>
           </Table>
+        </section>
+
+        <section aria-labelledby="g-infotips" className="space-y-3">
+          <h2 id="g-infotips" className="text-lg font-semibold">
+            {t("sections.infoTips")}
+          </h2>
+          <p className="text-sm font-medium">
+            Clause G
+            <InfoTip help="lease.clauseG" term="Clause G" />
+          </p>
+          <p className="text-sm font-medium">
+            Crédit
+            <InfoTip help="ledger.credit" term="Crédit" />
+          </p>
         </section>
 
         <section aria-labelledby="g-charts" className="space-y-3">

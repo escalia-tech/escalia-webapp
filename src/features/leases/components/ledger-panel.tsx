@@ -8,6 +8,7 @@ import { Callout } from "@/components/feedback/callout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoTip } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
 import { useRouter } from "@/i18n/navigation";
 import { formatCalendarDate } from "@/lib/dates";
@@ -400,13 +401,19 @@ export function LedgerPanel({
         {view.blocked ? <Callout tone="warning">{t("blocked")}</Callout> : null}
         <dl className="grid gap-3 sm:grid-cols-2">
           <div>
-            <dt className="text-muted-foreground">{t("balance")}</dt>
+            <dt className="text-muted-foreground">
+              {t("balance")}
+              <InfoTip help="ledger.balance" term={t("balance")} />
+            </dt>
             <dd className="text-2xl font-semibold">
               <Money cents={view.balanceCents} />
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">{t("credit")}</dt>
+            <dt className="text-muted-foreground">
+              {t("credit")}
+              <InfoTip help="ledger.credit" term={t("credit")} />
+            </dt>
             <dd className="text-2xl font-semibold">
               <Money cents={view.creditCents} />
             </dd>
