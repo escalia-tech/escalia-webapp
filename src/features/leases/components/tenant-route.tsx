@@ -9,9 +9,11 @@ import { failureState } from "@/server/bff-pages/failure";
 import { fetchTenantAnnexes, fetchTenantDocuments } from "../server/bylaws.service";
 import { fetchTenantHome, fetchTenantLanguage, fetchTenantLease, fetchTenantLeases } from "../server/leases.service";
 import { fetchTenantLedger } from "../server/ledger.service";
+import { fetchTenantSchedule } from "../server/schedule.service";
 import { fetchTenantSigning } from "../server/signing.service";
 import { AcceptInvitationForm } from "./accept-invitation-form";
 import { LanguageChoice } from "./language-choice";
+import { TenantSchedule } from "./schedule-panel";
 import { TenantAnnexes } from "./tenant-annexes";
 import { TenantDocuments } from "./tenant-documents";
 import { TenantHome } from "./tenant-home";
@@ -83,13 +85,14 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
   ]);
   try {
     const lease = await fetchTenantLease(id, locale);
-    const [home, language, annexes, documents, signing, ledger] = await Promise.all([
+    const [home, language, annexes, documents, signing, ledger, schedule] = await Promise.all([
       fetchTenantHome(id, locale),
       lease.role === "OCCUPANT" ? undefined : fetchTenantLanguage(id, locale),
       fetchTenantAnnexes(id, locale),
       fetchTenantDocuments(id, locale),
       lease.role === "OCCUPANT" ? undefined : fetchTenantSigning(id, locale),
       lease.role === "OCCUPANT" ? undefined : fetchTenantLedger(id, locale),
+      lease.role === "TENANT" ? fetchTenantSchedule(id, locale) : null,
     ]);
     return (
       <>
@@ -107,6 +110,7 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
         <TenantAnnexes leaseId={id} annexes={annexes} />
         <TenantDocuments leaseId={id} documents={documents} />
         {signing ? <TenantSigning view={signing} /> : null}
+        {schedule ? <TenantSchedule schedule={schedule} /> : null}
         {ledger ? <TenantLedger view={ledger} /> : null}
         {language ? <LanguageChoice leaseId={id} state={language} /> : null}
       </>

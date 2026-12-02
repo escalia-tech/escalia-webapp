@@ -651,5 +651,34 @@
   "byBuilding": {
     "count": "{count, plural, one {# lease} other {# leases}}",
     "unit": "Unit {label}"
+  },
+  "schedule": {
+    "title": "Rent schedule",
+    "description": "The coming rent, from this month to the end of the lease. Each line is added to the tenant's account on its due date.",
+    "unavailable": "The rent schedule could not be loaded. The rest of the lease is up to date.",
+    "empty": "No schedule yet: it is created when the lease is signed.",
+    "columns": {
+      "dueOn": "Due on",
+      "period": "Period",
+      "amount": "Amount",
+      "state": "State"
+    },
+    "period": "from {from} to {to}",
+    "proration": "{rent} × {days} / {month} days = {amount}",
+    "types": {
+      "RENT": "Rent",
+      "PARKING": "Parking",
+      "SERVICE": "Services"
+    },
+    "states": {
+      "PLANNED": "Planned",
+      "POSTED": "Added to the account",
+      "CANCELLED": "Cancelled"
+    },
+    "tenant": {
+      "title": "My next payments",
+      "next": "Next rent: {amount} on {date}",
+      "empty": "No payment planned for now."
+    }
   }
 }
