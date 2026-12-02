@@ -12,6 +12,7 @@ import { failureState, isMissingOrganization } from "@/server/bff-pages/failure"
 import { fetchLeaseAnnexes } from "../server/bylaws.service";
 import { fetchLease, fetchLeaseLanguage, fetchLeases, fetchLeasesByBuilding } from "../server/leases.service";
 import { fetchLeaseLedger } from "../server/ledger.service";
+import { fetchLeaseSchedule } from "../server/schedule.service";
 import { fetchLeaseSigning } from "../server/signing.service";
 import { fetchLeaseForm } from "../server/tal-form.service";
 import { AnnexesPanel } from "./annexes-panel";
@@ -21,6 +22,7 @@ import { InviteAllTenants } from "./invite-all-tenants";
 import { LanguagePanel } from "./language-panel";
 import { LedgerPanel } from "./ledger-panel";
 import { PartiesEditor } from "./parties-editor";
+import { SchedulePanel } from "./schedule-panel";
 import { SigningPanel } from "./signing-panel";
 import { TalFormPanel } from "./tal-form-panel";
 import { TermsEditor } from "./terms-editor";
@@ -106,13 +108,14 @@ export async function LeaseRoute({ id }: { id: string }) {
     getLocale(),
   ]);
   try {
-    const [lease, language, annexes, signing, ledger, talForm] = await Promise.all([
+    const [lease, language, annexes, signing, ledger, talForm, schedule] = await Promise.all([
       fetchLease(id, locale),
       fetchLeaseLanguage(id, locale),
       fetchLeaseAnnexes(id, locale),
       fetchLeaseSigning(id, locale),
       fetchLeaseLedger(id, locale),
       fetchLeaseForm(id, locale),
+      fetchLeaseSchedule(id, locale),
     ]);
     const title = t("one.title");
     return (
@@ -133,6 +136,7 @@ export async function LeaseRoute({ id }: { id: string }) {
         <AnnexesPanel lease={lease} annexes={annexes} />
         <SigningPanel lease={lease} signing={signing} />
         <LedgerPanel leaseId={lease.id} ledger={ledger} businessDate={signing.businessDate} />
+        <SchedulePanel schedule={schedule} />
         <LanguagePanel leaseId={lease.id} language={language} />
       </>
     );

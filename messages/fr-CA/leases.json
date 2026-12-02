@@ -651,5 +651,34 @@
   "byBuilding": {
     "count": "{count, plural, one {# bail} other {# baux}}",
     "unit": "Logement {label}"
+  },
+  "schedule": {
+    "title": "Échéancier",
+    "description": "Les loyers à venir, du mois en cours à la fin du bail. Chaque ligne s'inscrit au compte du locataire le jour de son échéance.",
+    "unavailable": "L'échéancier n'a pas pu être chargé. Le reste du bail est à jour.",
+    "empty": "Pas encore d'échéancier : il est créé quand le bail est signé.",
+    "columns": {
+      "dueOn": "Échéance",
+      "period": "Période",
+      "amount": "Montant",
+      "state": "État"
+    },
+    "period": "du {from} au {to}",
+    "proration": "{rent} × {days} / {month} jours = {amount}",
+    "types": {
+      "RENT": "Loyer",
+      "PARKING": "Stationnement",
+      "SERVICE": "Services"
+    },
+    "states": {
+      "PLANNED": "Prévu",
+      "POSTED": "Inscrit au compte",
+      "CANCELLED": "Annulé"
+    },
+    "tenant": {
+      "title": "Mes prochains paiements",
+      "next": "Prochain loyer : {amount} le {date}",
+      "empty": "Aucun paiement prévu pour le moment."
+    }
   }
 }
