@@ -133,7 +133,6 @@
     "empty": "Aucun fichier pour l’instant.",
     "toComplete": "{count, plural, =0 {Rien à compléter} one {# champ à compléter} other {# champs à compléter}}",
     "back": "Revenir au lot",
-    "notForm": "Ce document ne semble pas être un bail du TAL.",
     "page": "Lu à la page {page}",
     "progress": {
       "waiting": "En attente",
@@ -196,6 +195,31 @@
       "end_date": "Fin du bail",
       "rent": "Loyer",
       "due_day": "Jour du paiement"
+    },
+    "noAddress": "Adresse non lue",
+    "unitLabel": "Logement {unit}",
+    "save": "Enregistrer",
+    "readValue": "Valeur lue : {value}",
+    "verified": "Valeur vérifiée",
+    "retry": "Relire",
+    "skip": "Mettre de côté",
+    "importReady": "{count, plural, =0 {Aucun bail prêt} one {Importer le bail prêt} other {Importer les # baux prêts}}",
+    "openLease": "Ouvrir le bail créé",
+    "seeFile": "Voir ce fichier",
+    "checks": {
+      "not_tal_form": "Ce document ne semble pas être un bail du TAL. Vérifiez chaque valeur.",
+      "required": "cette valeur est obligatoire.",
+      "invalid": "cette valeur n’est pas valide.",
+      "uncertain": "vérifiez cette valeur, puis cochez « Valeur vérifiée ».",
+      "overlap": "Chevauche le bail de {tenant} ({period}).",
+      "refused": "Le bail n’a pas pu être créé. Corrigez les valeurs, puis importez-le de nouveau."
+    },
+    "reviewRefusals": {
+      "notFound": "Ce fichier n’existe pas, ou il n’appartient pas à votre organisation.",
+      "done": "Ce lot est terminé.",
+      "closed": "Ce fichier ne peut plus être modifié.",
+      "notFailed": "Seul un fichier illisible peut être relu.",
+      "unknown": "Ce champ n’existe pas."
     }
   }
 }
