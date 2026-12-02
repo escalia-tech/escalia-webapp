@@ -682,5 +682,14 @@
       "next": "Prochain loyer : {amount} le {date}",
       "empty": "Aucun paiement prévu pour le moment."
     }
+  },
+  "summary": "{count, plural, one {# bail} other {# baux}} · {toConfirm} à confirmer",
+  "filters": {
+    "status": "État",
+    "allStatuses": "Tous les états",
+    "search": "Logement ou locataire",
+    "searchPlaceholder": "Numéro ou nom",
+    "apply": "Appliquer",
+    "none": "Aucun bail ne correspond à ces filtres."
   }
 }

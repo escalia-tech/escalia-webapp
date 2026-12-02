@@ -11,8 +11,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   // Leases live in the platform core; the demo data has none.
   if (!getServerEnv().bffBaseUrl) notFound();
-  return <LeasesRoute />;
+  return <LeasesRoute rawQuery={await searchParams} />;
 }
