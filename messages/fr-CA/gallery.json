@@ -11,7 +11,8 @@
     "forms": "Champs de formulaire",
     "states": "États de chargement, vide, erreur et succès",
     "table": "Tableau",
-    "charts": "Graphique"
+    "charts": "Graphique",
+    "infoTips": "Bulles d’information (InfoTip)"
   },
   "typography": {
     "accents": "Accents français : é è ê à ç ô î û É À Ç — « guillemets » · œ",

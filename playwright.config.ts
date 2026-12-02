@@ -31,7 +31,7 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
   },
   projects: [
-    { name: "e2e", testMatch: /(smoke|responsive)\.spec\.ts/ },
+    { name: "e2e", testMatch: /(smoke|responsive|info-tip)\.spec\.ts/ },
     { name: "a11y", testMatch: /a11y\.spec\.ts/ },
   ],
   webServer: {
