@@ -6,10 +6,13 @@ import {
   type BylawsSaved,
   bylawsListSchema,
   bylawsSavedSchema,
+  type LeaseAnnex,
   leaseAnnexesSchema,
+  parseAnnexForm,
   parseBylawsForm,
   type TenantAnnex,
   tenantAnnexesSchema,
+  tenantDocumentListSchema,
 } from "../schemas/bylaws.schema";
 import { type RefusalKey, refusalKey } from "../schemas/leases.schema";
 
@@ -37,6 +40,18 @@ export async function fetchTenantAnnexes(leaseId: string, language: string) {
       "tenant.annexes",
       `/pages/tenant/leases/${encodeURIComponent(leaseId)}/annexes`,
       tenantAnnexesSchema,
+      { language },
+    )
+  ).items;
+}
+
+/** FR-DOC-01 BR-12: the documents of the lease the party may read; the core answers 404 for anything else. */
+export async function fetchTenantDocuments(leaseId: string, language: string) {
+  return (
+    await fetchBffPage(
+      "tenant.documents",
+      `/pages/tenant/leases/${encodeURIComponent(leaseId)}/documents`,
+      tenantDocumentListSchema,
       { language },
     )
   ).items;
@@ -81,4 +96,54 @@ export async function acknowledgeAnnex(
   if (!result.ok) return { status: "refused", reason: refusalKey(result.code), message: result.message };
   const parsed = tenantAnnexesSchema.safeParse(result.body);
   return { status: "acknowledged", items: parsed.success ? parsed.data.items : undefined };
+}
+
+export type AddAnnexOutcome =
+  | { status: "added"; items: LeaseAnnex[] | undefined }
+  | { status: "invalid"; reason: "id" | "annexFile" | "annexTooLarge" | "annexTitle" }
+  | Refused;
+
+/**
+ * FR-LEASE-03 BR-6, AC-5: the PDF goes to the vault under the lease, then becomes an annex. The core refuses the 11th,
+ * another lease's document, and any annex after signing.
+ */
+export async function addAnnex(leaseId: string, form: FormData, language: string): Promise<AddAnnexOutcome> {
+  if (!ID.test(leaseId)) return { status: "invalid", reason: "id" };
+  const parsed = parseAnnexForm(form);
+  if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
+  const upload = new FormData();
+  upload.set("file", parsed.file);
+  upload.set("subjectType", "LEASE");
+  upload.set("subjectId", leaseId);
+  upload.set("category", "LEASE");
+  upload.set("title", parsed.title);
+  const stored = await postBffAction("annex.upload", "/actions/upload-document", upload, language);
+  if (!stored.ok) return { status: "refused", reason: refusalKey(stored.code), message: stored.message };
+  const documentId = (stored.body as { document?: { id?: unknown } } | undefined)?.document?.id;
+  if (typeof documentId !== "string") return { status: "refused", reason: undefined, message: undefined };
+  const result = await postBffAction(
+    "annex.add",
+    `/actions/add-lease-annex/${leaseId}`,
+    { documentId, title: parsed.title },
+    language,
+  );
+  if (!result.ok) return { status: "refused", reason: refusalKey(result.code), message: result.message };
+  const annexes = leaseAnnexesSchema.safeParse(result.body);
+  return { status: "added", items: annexes.success ? annexes.data.items : undefined };
+}
+
+export type LinkOutcome = { status: "link"; url: string } | { status: "invalid" } | Refused;
+
+/** A five-minute link to a document of the party's lease (FR-DOC-01 BR-6); 404 for what is not theirs. */
+export async function tenantDocumentLink(leaseId: string, documentId: string, language: string): Promise<LinkOutcome> {
+  if (!ID.test(leaseId) || !ID.test(documentId)) return { status: "invalid" };
+  const result = await postBffAction(
+    "tenant.document-link",
+    `/actions/tenant-document-download-url/${leaseId}/${documentId}`,
+    {},
+    language,
+  );
+  if (!result.ok) return { status: "refused", reason: refusalKey(result.code), message: result.message };
+  const url = (result.body as { url?: unknown } | undefined)?.url;
+  return typeof url === "string" ? { status: "link", url } : { status: "refused", reason: undefined, message: undefined };
 }
