@@ -127,6 +127,42 @@ export const leasesByBuildingPageSchema = z.object({
 });
 export type LeasesByBuilding = z.infer<typeof leasesByBuildingPageSchema>["groups"];
 
+export interface LeasesQuery {
+  status: (typeof LEASE_STATUSES)[number] | undefined;
+  q: string | undefined;
+}
+
+function one(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+/** The filters of the leases list, from the address: anything that does not look right is dropped. */
+export function parseLeasesQuery(raw: Record<string, string | string[] | undefined>): LeasesQuery {
+  const status = one(raw.status);
+  const q = one(raw.q)?.trim();
+  return {
+    status: LEASE_STATUSES.find((candidate) => candidate === status),
+    q: q ? q.slice(0, 40) : undefined,
+  };
+}
+
+/** Keeps the leases of the chosen state whose unit or tenants match the text; a group left empty is dropped. */
+export function filterLeaseGroups(groups: LeasesByBuilding, query: LeasesQuery): LeasesByBuilding {
+  const needle = query.q?.toLowerCase() ?? "";
+  return groups
+    .map((group) => ({
+      ...group,
+      leases: group.leases.filter(
+        (lease) =>
+          (!query.status || lease.status === query.status) &&
+          (needle === "" ||
+            lease.unitLabel.toLowerCase().includes(needle) ||
+            lease.tenants.some((tenant) => tenant.toLowerCase().includes(needle))),
+      ),
+    }))
+    .filter((group) => group.leases.length > 0);
+}
+
 /** What a person who joined a lease sees of it (`TenantLeasePage` in `pages.yaml`). */
 const tenantLeaseSchema = z.object({
   leaseId: z.string(),

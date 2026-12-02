@@ -376,3 +376,44 @@ describe("invitations and the tenant pages (FR-TEN-01)", () => {
     expect(await actions.requestNewInvitationAction(TOKEN)).toEqual({ status: "requested" });
   });
 });
+
+describe("the filters of the leases list", () => {
+  const groups = [
+    {
+      buildingId: "b1",
+      code: "VIL",
+      displayName: "6-plex",
+      leases: [
+        { id: "l1", unitId: "u1", unitLabel: "1", status: "RECORDED" as const, tenants: ["Ana Roy"] },
+        { id: "l2", unitId: "u2", unitLabel: "2", status: "ACTIVE" as const, tenants: [] },
+      ],
+    },
+    {
+      buildingId: "b2",
+      code: "OTH",
+      displayName: "Other",
+      leases: [{ id: "l3", unitId: "u3", unitLabel: "A", status: "ACTIVE" as const, tenants: ["Bo"] }],
+    },
+  ];
+
+  it("keeps what looks right in the address and drops the rest", async () => {
+    const { parseLeasesQuery } = await import("@/features/leases/schemas/leases.schema");
+    expect(parseLeasesQuery({})).toEqual({ status: undefined, q: undefined });
+    expect(parseLeasesQuery({ status: ["RECORDED", "x"], q: " ana " })).toEqual({ status: "RECORDED", q: "ana" });
+    expect(parseLeasesQuery({ status: "nope", q: "  " })).toEqual({ status: undefined, q: undefined });
+    expect(parseLeasesQuery({ q: "x".repeat(80) }).q).toHaveLength(40);
+  });
+
+  it("filters by state and by unit or tenant, and drops a building left empty", async () => {
+    const { filterLeaseGroups } = await import("@/features/leases/schemas/leases.schema");
+    expect(filterLeaseGroups(groups, { status: undefined, q: undefined })).toEqual(groups);
+    expect(filterLeaseGroups(groups, { status: "ACTIVE", q: undefined }).map((g) => g.buildingId)).toEqual([
+      "b1",
+      "b2",
+    ]);
+    expect(filterLeaseGroups(groups, { status: "RECORDED", q: undefined })[0]?.leases).toHaveLength(1);
+    expect(filterLeaseGroups(groups, { status: undefined, q: "ANA" })[0]?.leases[0]?.id).toBe("l1");
+    expect(filterLeaseGroups(groups, { status: undefined, q: "2" })[0]?.leases[0]?.id).toBe("l2");
+    expect(filterLeaseGroups(groups, { status: "ENDED", q: undefined })).toEqual([]);
+  });
+});
