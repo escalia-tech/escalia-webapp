@@ -5,6 +5,7 @@ import { Callout } from "@/components/feedback/callout";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoTip } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -191,9 +192,18 @@ async function BalancesTable({ data, filtered, locale }: { data: PaymentsPage; f
           <TableHead>{t("balances.columns.building")}</TableHead>
           <TableHead>{t("balances.columns.unit")}</TableHead>
           <TableHead>{t("balances.columns.tenants")}</TableHead>
-          <TableHead className="text-right">{t("balances.columns.balance")}</TableHead>
-          <TableHead className="text-right">{t("balances.columns.credit")}</TableHead>
-          <TableHead className="text-right">{t("balances.columns.daysLate")}</TableHead>
+          <TableHead className="text-right">
+            {t("balances.columns.balance")}
+            <InfoTip help="ledger.balance" term={t("balances.columns.balance")} />
+          </TableHead>
+          <TableHead className="text-right">
+            {t("balances.columns.credit")}
+            <InfoTip help="ledger.credit" term={t("balances.columns.credit")} />
+          </TableHead>
+          <TableHead className="text-right">
+            {t("balances.columns.daysLate")}
+            <InfoTip help="ledger.daysLate" term={t("balances.columns.daysLate")} />
+          </TableHead>
           <TableHead>{t("balances.columns.lastPayment")}</TableHead>
         </TableRow>
       </TableHeader>
@@ -254,8 +264,14 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
             <TableHead className="text-right">{t("month.columns.charged")}</TableHead>
             <TableHead className="text-right">{t("month.columns.received")}</TableHead>
             <TableHead className="text-right">{t("month.columns.difference")}</TableHead>
-            <TableHead>{t("month.columns.dueOn")}</TableHead>
-            <TableHead>{t("month.columns.paidOn")}</TableHead>
+            <TableHead>
+              {t("month.columns.dueOn")}
+              <InfoTip help="ledger.dueOn" term={t("month.columns.dueOn")} />
+            </TableHead>
+            <TableHead>
+              {t("month.columns.paidOn")}
+              <InfoTip help="ledger.paidOn" term={t("month.columns.paidOn")} />
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

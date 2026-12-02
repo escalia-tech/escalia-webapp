@@ -8,6 +8,7 @@ import { Callout } from "@/components/feedback/callout";
 import { LegalChip } from "@/components/legal/legal-chip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoTip } from "@/components/ui/info-tip";
 
 import { CLAUSE_G_KINDS, type Lease, type LeaseFinding, PAYMENT_METHODS, TERM_KINDS } from "../schemas/leases.schema";
 import {
@@ -100,7 +101,10 @@ function ClauseG({ lease }: { lease: Lease }) {
     });
   return (
     <fieldset className="grid gap-3 rounded-md border p-3">
-      <legend className="px-1 text-sm font-medium">{t("terms.clauseG.title")}</legend>
+      <legend className="px-1 text-sm font-medium">
+        {t("terms.clauseG.title")}
+        <InfoTip help="lease.clauseG" term={t("terms.clauseG.title")} />
+      </legend>
       <p className="text-muted-foreground text-sm">{t("terms.clauseG.help")}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-sm">
