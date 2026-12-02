@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 import type { TenantAnnex } from "../schemas/bylaws.schema";
 import { acknowledgeAnnexAction } from "../server/bylaws.actions";
+import { DocumentLinkButton } from "./document-link-button";
 
 function Done({ annex }: { annex: TenantAnnex }) {
   const t = useTranslations("leases");
@@ -62,6 +63,11 @@ export function TenantAnnexes({ leaseId, annexes }: { leaseId: string; annexes: 
               <h3 className="font-medium">{annex.title}</h3>
               {body ? (
                 <p className="bg-muted/40 max-h-64 overflow-auto rounded-md p-3 whitespace-pre-wrap">{body}</p>
+              ) : null}
+              {annex.documentId ? (
+                <div>
+                  <DocumentLinkButton leaseId={leaseId} documentId={annex.documentId} label={t("documents.open")} />
+                </div>
               ) : null}
               {english && annex.textEn ? (
                 <p className="text-muted-foreground text-xs">{t("annexes.translation")}</p>

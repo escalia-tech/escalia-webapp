@@ -28,6 +28,7 @@ import {
   tenantLeasePageSchema,
   tenantLeasesPageSchema,
 } from "../schemas/leases.schema";
+import { type TenantHome, tenantHomeSchema } from "../schemas/tenant-home.schema";
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -92,6 +93,13 @@ export async function fetchTenantLease(id: string, language: string): Promise<Te
       language,
     })
   ).lease;
+}
+
+/** "Mon logement" of one joined lease (FR-TEN-01 BR-13). */
+export async function fetchTenantHome(id: string, language: string): Promise<TenantHome> {
+  return fetchBffPage("tenant.home", `/pages/tenant/leases/${encodeURIComponent(id)}/home`, tenantHomeSchema, {
+    language,
+  });
 }
 
 export type InviteOutcome =

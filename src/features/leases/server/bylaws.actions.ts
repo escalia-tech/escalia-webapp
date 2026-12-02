@@ -35,7 +35,11 @@ export async function acknowledgeAnnexAction(leaseId: string, annexId: string): 
 
 export type AddAnnexState = AddAnnexOutcome | undefined;
 
-export async function addAnnexAction(leaseId: string, _previous: AddAnnexState, form: FormData): Promise<AddAnnexState> {
+export async function addAnnexAction(
+  leaseId: string,
+  _previous: AddAnnexState,
+  form: FormData,
+): Promise<AddAnnexState> {
   const outcome = await addAnnex(leaseId, form, await getLocale());
   if (outcome.status === "added") revalidatePath("/leases/[leaseId]", "page");
   return outcome;
