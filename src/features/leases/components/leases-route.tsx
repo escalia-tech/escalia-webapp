@@ -4,13 +4,16 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Callout } from "@/components/feedback/callout";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { Link } from "@/i18n/navigation";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
 
-import type { LeasesByBuilding } from "../schemas/leases.schema";
+import { filterLeaseGroups, LEASE_STATUSES, type LeasesByBuilding, parseLeasesQuery } from "../schemas/leases.schema";
 import { fetchLeaseAnnexes } from "../server/bylaws.service";
 import { fetchLease, fetchLeaseLanguage, fetchLeases, fetchLeasesByBuilding } from "../server/leases.service";
 import { fetchLeaseLedger } from "../server/ledger.service";
@@ -76,7 +79,7 @@ export async function BuildingLeases({ buildingId }: { buildingId: string }) {
 }
 
 /** The leases of the organization; a lease is started from its unit. */
-export async function LeasesRoute() {
+export async function LeasesRoute({ rawQuery = {} }: { rawQuery?: Record<string, string | string[] | undefined> }) {
   const [t, tPortfolio, locale] = await Promise.all([
     getTranslations("leases"),
     getTranslations("portfolio"),
@@ -86,14 +89,49 @@ export async function LeasesRoute() {
     <PageHeader title={t("title")} description={t("description")} breadcrumbs={await crumbs(t("title"))} />
   );
   try {
-    const groups = await fetchLeasesByBuilding(locale);
+    const all = await fetchLeasesByBuilding(locale);
+    const query = parseLeasesQuery(rawQuery);
+    const groups = filterLeaseGroups(all, query);
+    const total = all.reduce((sum, group) => sum + group.leases.length, 0);
+    const toConfirm = all.reduce(
+      (sum, group) => sum + group.leases.filter((lease) => lease.status === "RECORDED").length,
+      0,
+    );
     return (
       <>
         {header}
-        {groups.length === 0 ? (
+        {total === 0 ? (
           <p className="text-muted-foreground text-sm">{t("empty")}</p>
         ) : (
           <div className="grid gap-4">
+            <p className="text-muted-foreground text-sm">{t("summary", { count: total, toConfirm })}</p>
+            <form method="get" className="flex flex-wrap items-end gap-3">
+              <div className="grid gap-1 text-sm">
+                <label htmlFor="leases-status">{t("filters.status")}</label>
+                <NativeSelect id="leases-status" name="status" defaultValue={query.status ?? ""}>
+                  <option value="">{t("filters.allStatuses")}</option>
+                  {LEASE_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {t(`status.${status}`)}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
+              <div className="grid gap-1 text-sm">
+                <label htmlFor="leases-q">{t("filters.search")}</label>
+                <Input
+                  id="leases-q"
+                  name="q"
+                  defaultValue={query.q ?? ""}
+                  placeholder={t("filters.searchPlaceholder")}
+                  maxLength={40}
+                />
+              </div>
+              <Button type="submit" variant="outline">
+                {t("filters.apply")}
+              </Button>
+            </form>
+            {groups.length === 0 ? <p className="text-muted-foreground text-sm">{t("filters.none")}</p> : null}
             <InviteAllTenants />
             {groups.map((group) => (
               <details key={group.buildingId} open className="rounded-lg border">

@@ -682,5 +682,14 @@
       "next": "Next rent: {amount} on {date}",
       "empty": "No payment planned for now."
     }
+  },
+  "summary": "{count, plural, one {# lease} other {# leases}} · {toConfirm} to confirm",
+  "filters": {
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "search": "Unit or tenant",
+    "searchPlaceholder": "Number or name",
+    "apply": "Apply",
+    "none": "No lease matches these filters."
   }
 }
