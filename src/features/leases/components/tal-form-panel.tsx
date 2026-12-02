@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { Callout } from "@/components/feedback/callout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoTip } from "@/components/ui/info-tip";
+import type { HelpKey } from "@/lib/help-keys";
 
 import type { Lease } from "../schemas/leases.schema";
 import {
@@ -52,10 +54,13 @@ function YesNo({ name, label, value, t }: { name: string; label: string; value?:
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, help, children }: { title: string; help?: HelpKey; children: React.ReactNode }) {
   return (
     <fieldset className="grid gap-3 rounded-md border p-3">
-      <legend className="px-1 text-sm font-medium">{title}</legend>
+      <legend className="flex items-center px-1 text-sm font-medium">
+        {title}
+        {help ? <InfoTip help={help} term={title} /> : null}
+      </legend>
       <div className="grid gap-3 sm:grid-cols-2">{children}</div>
     </fieldset>
   );
@@ -207,7 +212,7 @@ function Clauses({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
   const g = form.clauseG;
   return (
     <>
-      <Section title={t("clauseF")}>
+      <Section title={t("clauseF")} help="lease.clauseF">
         <label className="grid gap-1 text-sm">
           {t("fKind")}
           <select name="fKind" defaultValue={f?.kind ?? ""} className={INPUT}>
@@ -218,7 +223,7 @@ function Clauses({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
         </label>
         <Text name="fReady" label={t("fReady")} value={f?.readyOn} />
       </Section>
-      <Section title={t("clauseG")}>
+      <Section title={t("clauseG")} help="lease.clauseG">
         <Text name="gLastOn" label={t("gLastOn")} value={g?.lastRentOn} />
         <Text name="gLast" label={t("gLast")} value={g?.lastRentCents ? String(g.lastRentCents / 100) : ""} />
         <label className="flex items-center gap-2 text-sm sm:col-span-2">

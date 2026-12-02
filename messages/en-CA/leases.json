@@ -576,6 +576,10 @@
     "back": "Back to the lease",
     "notParty": "This person is not a party of this lease."
   },
+  "byBuilding": {
+    "count": "{count, plural, one {# lease} other {# leases}}",
+    "unit": "Unit {label}"
+  },
   "documents": {
     "title": "Lease documents",
     "description": "The documents your landlord shared with you.",

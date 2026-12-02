@@ -576,6 +576,10 @@
     "back": "Retour au bail",
     "notParty": "Cette personne n'est pas partie à ce bail."
   },
+  "byBuilding": {
+    "count": "{count, plural, one {# bail} other {# baux}}",
+    "unit": "Logement {label}"
+  },
   "documents": {
     "title": "Documents du bail",
     "description": "Les documents que votre locateur a partagés avec vous.",
