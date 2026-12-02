@@ -133,7 +133,6 @@
     "empty": "No file yet.",
     "toComplete": "{count, plural, =0 {Nothing to complete} one {# field to complete} other {# fields to complete}}",
     "back": "Back to the batch",
-    "notForm": "This document does not look like a TAL lease.",
     "page": "Read on page {page}",
     "progress": {
       "waiting": "Waiting",
@@ -196,6 +195,31 @@
       "end_date": "End of the lease",
       "rent": "Rent",
       "due_day": "Payment day"
+    },
+    "noAddress": "Address not read",
+    "unitLabel": "Unit {unit}",
+    "save": "Save",
+    "readValue": "Value read: {value}",
+    "verified": "Value verified",
+    "retry": "Read again",
+    "skip": "Set aside",
+    "importReady": "{count, plural, =0 {No lease ready} one {Import the ready lease} other {Import the # ready leases}}",
+    "openLease": "Open the created lease",
+    "seeFile": "See this file",
+    "checks": {
+      "not_tal_form": "This document does not look like a TAL lease. Check each value.",
+      "required": "this value is required.",
+      "invalid": "this value is not valid.",
+      "uncertain": "check this value, then tick “Value verified”.",
+      "overlap": "Overlaps the lease of {tenant} ({period}).",
+      "refused": "The lease could not be created. Correct the values, then import it again."
+    },
+    "reviewRefusals": {
+      "notFound": "This file does not exist, or it does not belong to your organization.",
+      "done": "This batch is finished.",
+      "closed": "This file can no longer be changed.",
+      "notFailed": "Only an unreadable file can be read again.",
+      "unknown": "This field does not exist."
     }
   }
 }

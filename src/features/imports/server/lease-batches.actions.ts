@@ -2,7 +2,19 @@
 
 import { getLocale } from "next-intl/server";
 
-import { type OpenOutcome, openLeaseBatch, type SendOutcome, sendLeaseFile } from "./lease-batches.service";
+import type { ImportFile, LeaseBatch, LeaseExtraction } from "../schemas/lease-batches.schema";
+import {
+  changeExtractedField,
+  type FieldChange,
+  importReadyLeases,
+  type OpenOutcome,
+  openLeaseBatch,
+  type ReviewOutcome,
+  retryImportFile,
+  type SendOutcome,
+  sendLeaseFile,
+  skipImportFile,
+} from "./lease-batches.service";
 
 export async function openLeaseBatchAction(): Promise<OpenOutcome> {
   return openLeaseBatch(await getLocale());
@@ -11,4 +23,23 @@ export async function openLeaseBatchAction(): Promise<OpenOutcome> {
 /** One file of the drop zone; the page sends them one after the other to show a line of progress each. */
 export async function sendLeaseFileAction(batchId: string, form: FormData): Promise<SendOutcome> {
   return sendLeaseFile(batchId, form, await getLocale());
+}
+
+export async function changeExtractedFieldAction(
+  fileId: string,
+  change: FieldChange,
+): Promise<ReviewOutcome<LeaseExtraction>> {
+  return changeExtractedField(fileId, change, await getLocale());
+}
+
+export async function skipImportFileAction(fileId: string): Promise<ReviewOutcome<ImportFile>> {
+  return skipImportFile(fileId, await getLocale());
+}
+
+export async function retryImportFileAction(fileId: string): Promise<ReviewOutcome<ImportFile>> {
+  return retryImportFile(fileId, await getLocale());
+}
+
+export async function importReadyLeasesAction(batchId: string): Promise<ReviewOutcome<LeaseBatch>> {
+  return importReadyLeases(batchId, await getLocale());
 }

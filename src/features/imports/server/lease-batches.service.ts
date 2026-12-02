@@ -7,13 +7,18 @@ import { ID } from "../schemas/imports.schema";
 import {
   type BatchRefusalKey,
   batchRefusalKey,
+  FIELD_PATHS,
   type ImportFile,
   importFileSchema,
+  type LeaseBatch,
+  type LeaseExtraction,
   type LeaseFileReason,
   leaseBatchListSchema,
   leaseBatchSchema,
   leaseExtractionSchema,
   parseLeaseFile,
+  type ReviewRefusalKey,
+  reviewRefusalKey,
 } from "../schemas/lease-batches.schema";
 
 export function fetchLeaseBatches(language: string) {
@@ -73,4 +78,66 @@ export async function sendLeaseFile(batchId: string, raw: FormData, language: st
   return file.success
     ? { status: "done", file: file.data }
     : { status: "refused", reason: undefined, message: undefined };
+}
+
+export type ReviewOutcome<T> =
+  | { status: "done"; value: T }
+  | { status: "invalid" }
+  | { status: "refused"; reason: ReviewRefusalKey | undefined; message: string | undefined };
+
+type Schema<T> = { safeParse(body: unknown): { success: true; data: T } | { success: false } };
+
+async function review<T>(
+  operation: string,
+  path: `/actions/${string}`,
+  body: unknown,
+  schema: Schema<T>,
+  language: string,
+): Promise<ReviewOutcome<T>> {
+  const result = await postBffAction(operation, path, body, language);
+  if (!result.ok) return { status: "refused", reason: reviewRefusalKey(result.code), message: result.message };
+  const parsed = schema.safeParse(result.body);
+  return parsed.success
+    ? { status: "done", value: parsed.data }
+    : { status: "refused", reason: undefined, message: undefined };
+}
+
+export type FieldChange = { path: string; value?: string | null; verified?: boolean };
+
+/** BR-12 and BR-14: a value typed or "Valeur vérifiée" ticked; the core saves it and runs the checks again. */
+export function changeExtractedField(
+  fileId: string,
+  change: FieldChange,
+  language: string,
+): Promise<ReviewOutcome<LeaseExtraction>> {
+  if (!ID.test(fileId) || !(FIELD_PATHS as readonly string[]).includes(change.path)) {
+    return Promise.resolve({ status: "invalid" });
+  }
+  const typed = change.value !== undefined;
+  const body = typed ? { path: change.path, value: change.value?.trim() || null } : change;
+  return review(
+    typed ? "imports.set-field" : "imports.verify-field",
+    `/actions/${typed ? "set" : "verify"}-extracted-field/${fileId}`,
+    body,
+    leaseExtractionSchema,
+    language,
+  );
+}
+
+/** "Mettre de côté": the file is left out of the batch. */
+export function skipImportFile(fileId: string, language: string): Promise<ReviewOutcome<ImportFile>> {
+  if (!ID.test(fileId)) return Promise.resolve({ status: "invalid" });
+  return review("imports.skip-file", `/actions/skip-import-file/${fileId}`, {}, importFileSchema, language);
+}
+
+/** "Relire": an unreadable file is read again. */
+export function retryImportFile(fileId: string, language: string): Promise<ReviewOutcome<ImportFile>> {
+  if (!ID.test(fileId)) return Promise.resolve({ status: "invalid" });
+  return review("imports.retry-file", `/actions/retry-import-file/${fileId}`, {}, importFileSchema, language);
+}
+
+/** BR-15 "Importer les baux prêts": the core creates a lease for each READY file. */
+export function importReadyLeases(batchId: string, language: string): Promise<ReviewOutcome<LeaseBatch>> {
+  if (!ID.test(batchId)) return Promise.resolve({ status: "invalid" });
+  return review("imports.create-leases", `/actions/import-ready-leases/${batchId}`, {}, leaseBatchSchema, language);
 }
