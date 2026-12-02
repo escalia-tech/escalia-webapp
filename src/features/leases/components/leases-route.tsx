@@ -10,7 +10,7 @@ import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
 
 import { fetchLeaseAnnexes } from "../server/bylaws.service";
-import { fetchLease, fetchLeaseLanguage, fetchLeases } from "../server/leases.service";
+import { fetchLease, fetchLeaseLanguage, fetchLeases, fetchLeasesByBuilding } from "../server/leases.service";
 import { fetchLeaseLedger } from "../server/ledger.service";
 import { fetchLeaseSigning } from "../server/signing.service";
 import { fetchLeaseForm } from "../server/tal-form.service";
@@ -41,35 +41,44 @@ export async function LeasesRoute() {
     <PageHeader title={t("title")} description={t("description")} breadcrumbs={await crumbs(t("title"))} />
   );
   try {
-    const leases = await fetchLeases(locale);
+    const groups = await fetchLeasesByBuilding(locale);
     return (
       <>
         {header}
-        {leases.length === 0 ? (
+        {groups.length === 0 ? (
           <p className="text-muted-foreground text-sm">{t("empty")}</p>
         ) : (
           <div className="grid gap-4">
             <InviteAllTenants />
-            <ul className="grid gap-3">
-              {leases.map((lease) => (
-                <li key={lease.id}>
-                  <Link
-                    href={`/leases/${lease.id}` as `/${string}`}
-                    className="hover:bg-muted block rounded-lg border p-4"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-sm font-medium">
-                        {lease.parties
-                          .filter((one) => one.role === "TENANT")
-                          .map((one) => one.legalName)
-                          .join(", ") || t("noTenant")}
-                      </span>
-                      <Badge variant="outline">{t(`status.${lease.status}`)}</Badge>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {groups.map((group) => (
+              <details key={group.buildingId} open className="rounded-lg border">
+                <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 p-4 text-sm font-medium">
+                  <span>{group.displayName}</span>
+                  <span className="text-muted-foreground font-normal">
+                    {t("byBuilding.count", { count: group.leases.length })}
+                  </span>
+                </summary>
+                <ul className="grid gap-2 p-4 pt-0">
+                  {group.leases.map((lease) => (
+                    <li key={lease.id}>
+                      <Link
+                        href={`/leases/${lease.id}` as `/${string}`}
+                        className="hover:bg-muted block rounded-lg border p-3"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-sm">
+                            <span className="font-medium">{t("byBuilding.unit", { label: lease.unitLabel })}</span>
+                            {" · "}
+                            {lease.tenants.join(", ") || t("noTenant")}
+                          </span>
+                          <Badge variant="outline">{t(`status.${lease.status}`)}</Badge>
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
           </div>
         )}
       </>

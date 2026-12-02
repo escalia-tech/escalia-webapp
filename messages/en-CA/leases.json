@@ -563,5 +563,9 @@
     "banner": "Read only. Nothing can be done in the tenant's name from here.",
     "back": "Back to the lease",
     "notParty": "This person is not a party of this lease."
+  },
+  "byBuilding": {
+    "count": "{count, plural, one {# lease} other {# leases}}",
+    "unit": "Unit {label}"
   }
 }
