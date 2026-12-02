@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 import type { LeaseAnnex } from "../schemas/bylaws.schema";
 import type { Lease } from "../schemas/leases.schema";
+import { AddAnnexForm } from "./add-annex-form";
 
 /** What the lease carries and who acknowledged it, for the landlord (FR-LEASE-03 BR-6, BR-8). */
 export async function AnnexesPanel({ lease, annexes }: { lease: Lease; annexes: LeaseAnnex[] }) {
@@ -38,6 +39,7 @@ export async function AnnexesPanel({ lease, annexes }: { lease: Lease; annexes: 
             </li>
           ))}
         </ul>
+        <AddAnnexForm leaseId={lease.id} />
       </CardContent>
     </Card>
   );

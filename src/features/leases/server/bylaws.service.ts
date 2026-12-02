@@ -145,5 +145,7 @@ export async function tenantDocumentLink(leaseId: string, documentId: string, la
   );
   if (!result.ok) return { status: "refused", reason: refusalKey(result.code), message: result.message };
   const url = (result.body as { url?: unknown } | undefined)?.url;
-  return typeof url === "string" ? { status: "link", url } : { status: "refused", reason: undefined, message: undefined };
+  return typeof url === "string"
+    ? { status: "link", url }
+    : { status: "refused", reason: undefined, message: undefined };
 }

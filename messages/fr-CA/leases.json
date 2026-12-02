@@ -33,7 +33,10 @@
     "rent": "Le loyer et le premier paiement doivent être en dollars, et le jour d'échéance de 1 à 28 ou LAST.",
     "payment": "Choisissez au moins un mode de paiement.",
     "clauseG": "Vérifiez la situation, le montant et les dates de la clause G.",
-    "clauseF": "Le loyer maximal de la clause F doit être en dollars."
+    "clauseF": "Le loyer maximal de la clause F doit être en dollars.",
+    "annexFile": "Choisissez un fichier PDF.",
+    "annexTooLarge": "Le PDF dépasse 10 Mo.",
+    "annexTitle": "Donnez un titre de 120 caractères au plus."
   },
   "refusals": {
     "shares": "Les parts du loyer doivent totaliser 100 %.",
@@ -75,7 +78,10 @@
     "creditUsed": "Le crédit de ce paiement a déjà servi à payer une charge.",
     "exceedsBalance": "Le montant dépasse ce qui est dû sur le bail.",
     "designatedInvalid": "La charge choisie n'existe pas ou est déjà payée.",
-    "formIncomplete": "Le formulaire du TAL n'est pas complet."
+    "formIncomplete": "Le formulaire du TAL n'est pas complet.",
+    "annexLimit": "Un bail peut avoir au plus 10 annexes ajoutées.",
+    "annexDocument": "L'annexe doit être un PDF classé sous ce bail.",
+    "annexLocked": "On ne peut plus ajouter d'annexe à ce bail."
   },
   "roles": {
     "TENANT": "Locataire",
@@ -303,7 +309,13 @@
     "done": "Réception confirmée le {date}.",
     "doneNoDate": "Réception confirmée.",
     "acknowledge": "J'ai reçu et lu ce document",
-    "readOnly": "Ce document vous est présenté pour information."
+    "readOnly": "Ce document vous est présenté pour information.",
+    "add": "Ajouter une annexe",
+    "annexTitle": "Titre de l'annexe",
+    "file": "Fichier PDF",
+    "limits": "Un PDF de 10 Mo au plus. Au plus 10 annexes ajoutées par bail, avant la signature.",
+    "addButton": "Ajouter l'annexe",
+    "added": "Annexe ajoutée. Les locataires la verront dans leurs annexes."
   },
   "signing": {
     "title": "Signature du bail",
@@ -563,6 +575,78 @@
     "banner": "Lecture seule. Rien ne peut être fait au nom du locataire à partir d'ici.",
     "back": "Retour au bail",
     "notParty": "Cette personne n'est pas partie à ce bail."
+  },
+  "documents": {
+    "title": "Documents du bail",
+    "description": "Les documents que votre locateur a partagés avec vous.",
+    "empty": "Vos documents (bail, reçus, avis) apparaîtront ici.",
+    "open": "Ouvrir",
+    "destroyed": "Retiré à la fin de la conservation",
+    "unavailable": "Ce document n'est plus disponible."
+  },
+  "home": {
+    "title": "Mon logement",
+    "description": "Votre logement tel que le bail le décrit.",
+    "dwelling": "Le logement",
+    "services": "Services et conditions",
+    "empty": "Le bail ne précise pas encore les détails du logement.",
+    "rooms": "{rooms} pièces",
+    "habitationOnly": "Loué à des fins d'habitation seulement",
+    "mixedUse": "Habitation et autre usage",
+    "condo": "Unité d'une copropriété divise",
+    "parkingOutdoor": "Stationnement extérieur : {count}",
+    "parkingIndoor": "Stationnement intérieur : {count}",
+    "storage": "Remise ou rangement : {count}",
+    "otherAccessories": "Autres accessoires et dépendances",
+    "furnished": "Meublé",
+    "appliances": "Appareils",
+    "furniture": "Meubles",
+    "paid": {
+      "HEATING": {
+        "LANDLORD": "Chauffage : payé par le locateur",
+        "TENANT": "Chauffage : payé par le locataire"
+      },
+      "HOT_WATER": {
+        "LANDLORD": "Eau chaude : payée par le locateur",
+        "TENANT": "Eau chaude : payée par le locataire"
+      },
+      "ELECTRICITY": {
+        "LANDLORD": "Électricité : payée par le locateur",
+        "TENANT": "Électricité : payée par le locataire"
+      }
+    },
+    "heatingSource": {
+      "ELECTRICITY": "Chauffage à l'électricité",
+      "GAS": "Chauffage au gaz",
+      "OIL": "Chauffage au mazout"
+    },
+    "smokeFree": {
+      "yes": "Logement sans fumée",
+      "no": "Logement où il est permis de fumer"
+    },
+    "pets": {
+      "yes": "Animaux permis",
+      "no": "Animaux non permis"
+    },
+    "landAccess": {
+      "yes": "Accès au terrain",
+      "no": "Pas d'accès au terrain"
+    },
+    "item": {
+      "STOVE": "cuisinière",
+      "MICROWAVE": "micro-ondes",
+      "DISHWASHER": "lave-vaisselle",
+      "REFRIGERATOR": "réfrigérateur",
+      "WASHER": "laveuse",
+      "DRYER": "sécheuse",
+      "TABLE": "table",
+      "CHAIR": "chaises",
+      "DRESSER": "commode",
+      "SOFA": "canapé",
+      "ARMCHAIR": "fauteuil",
+      "BED": "lit"
+    },
+    "list": "{label} : {items}"
   },
   "byBuilding": {
     "count": "{count, plural, one {# bail} other {# baux}}",
