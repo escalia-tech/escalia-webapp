@@ -110,7 +110,8 @@ export const extractionCheckSchema = z.object({
   path: z.string().nullish(),
   overlap: z
     .object({
-      fileId: z.string(),
+      fileId: z.string().nullish(),
+      leaseId: z.string().nullish(),
       tenant: z.string().nullish(),
       startDate: z.string().nullish(),
       endDate: z.string().nullish(),
@@ -186,7 +187,15 @@ export function editable(state: FileState): boolean {
   return state === "NEEDS_REVIEW" || state === "READY" || state === "FAILED";
 }
 
-const CHECK_CODES = ["not_tal_form", "required", "invalid", "uncertain", "overlap"] as const;
+const CHECK_CODES = [
+  "not_tal_form",
+  "no_contact",
+  "required",
+  "invalid",
+  "uncertain",
+  "overlap",
+  "overlap_lease",
+] as const;
 export type CheckKey = `checks.${(typeof CHECK_CODES)[number] | "refused"}`;
 
 /** The message of a check; any other code is a refusal met when the lease was created (BR-15). */
@@ -199,6 +208,12 @@ export function checkKey(check: Pick<ExtractionCheck, "code">): CheckKey {
 /** The period of an overlapping lease, "2027-07-01 – 2028-06-30", with a dash for a date not read. */
 export function period(overlap: { startDate?: string | null; endDate?: string | null }): string {
   return `${overlap.startDate ?? "?"} – ${overlap.endDate ?? "?"}`;
+}
+
+/** Where an overlapping lease can be opened: the other file of the batch, or the lease already in Escalia. */
+export function overlapHref(overlap: { fileId?: string | null; leaseId?: string | null }): `/${string}` | undefined {
+  if (overlap.leaseId) return `/leases/${overlap.leaseId}`;
+  return overlap.fileId ? `/imports/leases/files/${overlap.fileId}` : undefined;
 }
 
 /** Section 7: the files of a batch grouped by building address, in the order of the first file of each address. */
