@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
@@ -9,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
 
+import type { LeasesByBuilding } from "../schemas/leases.schema";
 import { fetchLeaseAnnexes } from "../server/bylaws.service";
 import { fetchLease, fetchLeaseLanguage, fetchLeases, fetchLeasesByBuilding } from "../server/leases.service";
 import { fetchLeaseLedger } from "../server/ledger.service";
@@ -30,6 +32,47 @@ import { TermsEditor } from "./terms-editor";
 async function crumbs(title: string) {
   const tNav = await getTranslations("shell.nav.items");
   return [{ label: tNav("dashboard"), href: "/dashboard" as const }, { label: title }];
+}
+
+/** The leases of one group as a list of links; each says its unit, tenants and status. */
+export function LeaseRows({ leases, className }: { leases: LeasesByBuilding[number]["leases"]; className?: string }) {
+  const t = useTranslations("leases");
+  return (
+    <ul className={`grid gap-2 ${className ?? ""}`}>
+      {leases.map((lease) => (
+        <li key={lease.id}>
+          <Link href={`/leases/${lease.id}` as `/${string}`} className="hover:bg-muted block rounded-lg border p-3">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm">
+                <span className="font-medium">{t("byBuilding.unit", { label: lease.unitLabel })}</span>
+                {" · "}
+                {lease.tenants.join(", ") || t("noTenant")}
+              </span>
+              <Badge variant="outline">{t(`status.${lease.status}`)}</Badge>
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The leases of one building, for its "Baux" tab. */
+export async function BuildingLeases({ buildingId }: { buildingId: string }) {
+  const [t, tPortfolio, locale] = await Promise.all([
+    getTranslations("leases"),
+    getTranslations("portfolio"),
+    getLocale(),
+  ]);
+  try {
+    const group = (await fetchLeasesByBuilding(locale)).find((candidate) => candidate.buildingId === buildingId);
+    if (!group || group.leases.length === 0)
+      return <p className="text-muted-foreground text-sm">{t("byBuilding.none")}</p>;
+    return <LeaseRows leases={group.leases} />;
+  } catch (error) {
+    redirectIfUnauthenticated(error, locale, `/buildings/${buildingId}?tab=leases`);
+    return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
+  }
 }
 
 /** The leases of the organization; a lease is started from its unit. */
@@ -60,25 +103,7 @@ export async function LeasesRoute() {
                     {t("byBuilding.count", { count: group.leases.length })}
                   </span>
                 </summary>
-                <ul className="grid gap-2 p-4 pt-0">
-                  {group.leases.map((lease) => (
-                    <li key={lease.id}>
-                      <Link
-                        href={`/leases/${lease.id}` as `/${string}`}
-                        className="hover:bg-muted block rounded-lg border p-3"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-sm">
-                            <span className="font-medium">{t("byBuilding.unit", { label: lease.unitLabel })}</span>
-                            {" · "}
-                            {lease.tenants.join(", ") || t("noTenant")}
-                          </span>
-                          <Badge variant="outline">{t(`status.${lease.status}`)}</Badge>
-                        </div>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <LeaseRows leases={group.leases} className="p-4 pt-0" />
               </details>
             ))}
           </div>

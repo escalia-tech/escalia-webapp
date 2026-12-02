@@ -650,7 +650,9 @@
   },
   "byBuilding": {
     "count": "{count, plural, one {# bail} other {# baux}}",
-    "unit": "Logement {label}"
+    "unit": "Logement {label}",
+    "tab": "Baux",
+    "none": "Aucun bail dans cet immeuble pour l'instant."
   },
   "schedule": {
     "title": "Échéancier",
