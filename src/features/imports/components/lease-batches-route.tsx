@@ -16,6 +16,7 @@ import {
   groupFields,
   type ImportFile,
   MAX_LEASE_FILES,
+  overlapHref,
   period,
   REVIEW_GROUPS,
   stillReading,
@@ -207,11 +208,11 @@ export async function LeaseFileRoute({ id }: { id: string }) {
               tenant: check.overlap?.tenant ?? "?",
               period: check.overlap ? period(check.overlap) : "",
             })}
-            {check.overlap ? (
+            {check.overlap && overlapHref(check.overlap) ? (
               <>
                 {" "}
-                <Link href={`/imports/leases/files/${check.overlap.fileId}` as `/${string}`} className="underline">
-                  {t("seeFile")}
+                <Link href={overlapHref(check.overlap) as `/${string}`} className="underline">
+                  {t(check.overlap.leaseId ? "seeLease" : "seeFile")}
                 </Link>
               </>
             ) : null}
