@@ -45,6 +45,11 @@ export const importFileSchema = z.object({
   pages: z.number().int().nullish(),
   missing: z.number().int(),
   uncertain: z.number().int(),
+  blocking: z.number().int(),
+  address: z.string().nullish(),
+  unit: z.string().nullish(),
+  tenant: z.string().nullish(),
+  leaseId: z.string().nullish(),
   createdAt: z.string(),
 });
 export type ImportFile = z.infer<typeof importFileSchema>;
@@ -81,6 +86,7 @@ export const FIELD_PATHS = [
   "rent",
   "due_day",
 ] as const;
+export type FieldPath = (typeof FIELD_PATHS)[number];
 
 export const extractedFieldSchema = z.object({
   path: z.string(),
@@ -89,11 +95,29 @@ export const extractedFieldSchema = z.object({
   status: z.enum(["EXTRACTED", "UNCERTAIN", "MISSING"]),
   required: z.boolean(),
   verified: z.boolean(),
+  corrected: z.boolean(),
+  extractedValue: z.string().nullish(),
   source: z
     .object({ page: z.number().int(), x: z.number(), y: z.number(), width: z.number(), height: z.number() })
     .nullish(),
 });
 export type ExtractedField = z.infer<typeof extractedFieldSchema>;
+
+/** BR-13: what keeps a file from being created (BLOCK), or what the landlord should know (WARN). */
+export const extractionCheckSchema = z.object({
+  level: z.enum(["BLOCK", "WARN"]),
+  code: z.string(),
+  path: z.string().nullish(),
+  overlap: z
+    .object({
+      fileId: z.string(),
+      tenant: z.string().nullish(),
+      startDate: z.string().nullish(),
+      endDate: z.string().nullish(),
+    })
+    .nullish(),
+});
+export type ExtractionCheck = z.infer<typeof extractionCheckSchema>;
 
 export const leaseExtractionSchema = z.object({
   fileId: z.string(),
@@ -104,6 +128,8 @@ export const leaseExtractionSchema = z.object({
   documentId: z.string().nullish(),
   formRecognized: z.boolean(),
   fields: z.array(extractedFieldSchema),
+  checks: z.array(extractionCheckSchema),
+  leaseId: z.string().nullish(),
 });
 export type LeaseExtraction = z.infer<typeof leaseExtractionSchema>;
 
@@ -153,6 +179,60 @@ export function parseLeaseFile(raw: FormData): { ok: true; form: FormData } | { 
   const form = new FormData();
   form.set("file", file);
   return { ok: true, form };
+}
+
+/** A file whose fields can still be changed (BR-12): not yet created, set aside or being read. */
+export function editable(state: FileState): boolean {
+  return state === "NEEDS_REVIEW" || state === "READY" || state === "FAILED";
+}
+
+const CHECK_CODES = ["not_tal_form", "required", "invalid", "uncertain", "overlap"] as const;
+export type CheckKey = `checks.${(typeof CHECK_CODES)[number] | "refused"}`;
+
+/** The message of a check; any other code is a refusal met when the lease was created (BR-15). */
+export function checkKey(check: Pick<ExtractionCheck, "code">): CheckKey {
+  return (CHECK_CODES as readonly string[]).includes(check.code)
+    ? `checks.${check.code as (typeof CHECK_CODES)[number]}`
+    : "checks.refused";
+}
+
+/** The period of an overlapping lease, "2027-07-01 – 2028-06-30", with a dash for a date not read. */
+export function period(overlap: { startDate?: string | null; endDate?: string | null }): string {
+  return `${overlap.startDate ?? "?"} – ${overlap.endDate ?? "?"}`;
+}
+
+/** Section 7: the files of a batch grouped by building address, in the order of the first file of each address. */
+export function byAddress(files: ImportFile[]): Array<{ address: string | undefined; files: ImportFile[] }> {
+  const groups = new Map<string | undefined, ImportFile[]>();
+  for (const file of files) {
+    const key = file.address ?? undefined;
+    groups.set(key, [...(groups.get(key) ?? []), file]);
+  }
+  return Array.from(groups, ([address, grouped]) => ({ address, files: grouped }));
+}
+
+const REVIEW_REFUSALS = {
+  "imports.batch.not_found": "notFound",
+  "imports.file.not_found": "notFound",
+  "imports.batch.done": "done",
+  "imports.file.closed": "closed",
+  "imports.file.not_failed": "notFailed",
+  "imports.field.unknown": "unknown",
+} as const;
+export type ReviewRefusalKey = (typeof REVIEW_REFUSALS)[keyof typeof REVIEW_REFUSALS];
+
+export function reviewRefusalKey(code: string | undefined): ReviewRefusalKey | undefined {
+  return code !== undefined && code in REVIEW_REFUSALS
+    ? REVIEW_REFUSALS[code as keyof typeof REVIEW_REFUSALS]
+    : undefined;
+}
+
+/** The message key of a review action that did not go through: what the core refused, or a generic failure. */
+export function reviewFailureKey(outcome: {
+  status: string;
+  reason?: ReviewRefusalKey | undefined;
+}): `reviewRefusals.${ReviewRefusalKey}` | "refused" {
+  return outcome.status === "refused" && outcome.reason ? `reviewRefusals.${outcome.reason}` : "refused";
 }
 
 const REFUSALS = {

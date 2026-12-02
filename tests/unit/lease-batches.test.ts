@@ -2,13 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   batchRefusalKey,
+  byAddress,
+  checkKey,
   type ExtractedField,
+  editable,
   fieldStatusKey,
   groupFields,
+  type ImportFile,
   leaseExtractionSchema,
   MAX_LEASE_BYTES,
   parseLeaseFile,
+  period,
   REVIEW_GROUPS,
+  reviewFailureKey,
+  reviewRefusalKey,
   stillReading,
   toComplete,
 } from "@/features/imports/schemas/lease-batches.schema";
@@ -40,6 +47,7 @@ const file = (state: string) => ({
   state,
   missing: 0,
   uncertain: 0,
+  blocking: 0,
   createdAt: "2027-01-01T10:00:00Z",
 });
 const batch = { id: BATCH, state: "OPEN", counts, files: [file("READING")], createdAt: "2027-01-01T10:00:00Z" };
@@ -52,6 +60,7 @@ const field = (
   status,
   required: false,
   verified: false,
+  corrected: false,
   ...extra,
 });
 
@@ -96,6 +105,7 @@ describe("a batch of signed leases (FR-PORT-03 BR-1, BR-3, BR-7, BR-14)", () => 
         state: "READY",
         formRecognized: true,
         fields,
+        checks: [{ level: "BLOCK", code: "overlap", overlap: { fileId: FILE, tenant: "Sam" } }],
       }).fields,
     ).toHaveLength(5);
   });
@@ -137,6 +147,7 @@ describe("the lease batch pages and actions", () => {
         failure: "ENCRYPTED_PDF",
         formRecognized: false,
         fields: [],
+        checks: [],
       }),
     );
     expect((await service.fetchLeaseExtraction(FILE, "fr-CA")).failure).toBe("ENCRYPTED_PDF");
@@ -169,5 +180,102 @@ describe("the lease batch pages and actions", () => {
     expect(full.status === "refused" && full.reason).toBe("full");
     vi.stubGlobal("fetch", answer(201, { odd: true }));
     expect((await actions.sendLeaseFileAction(BATCH, form("bail.pdf", 10))).status).toBe("refused");
+  });
+});
+
+describe("the review of a file (FR-PORT-03 BR-12 to BR-15)", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubEnv("ESCALIA_BFF_URL", "http://bff.test");
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const extraction = {
+    fileId: FILE,
+    batchId: BATCH,
+    fileName: "b.pdf",
+    state: "READY",
+    formRecognized: true,
+    fields: [field("rent", "EXTRACTED", { value: "1250", corrected: true, extractedValue: "125" })],
+    checks: [],
+  };
+  const done = { ...batch, state: "DONE", files: [{ ...file("IMPORTED"), leaseId: FILE }] };
+
+  it("names each check, the period of an overlap, and groups the files by address", () => {
+    expect(checkKey({ code: "overlap" })).toBe("checks.overlap");
+    expect(checkKey({ code: "lease.unit.taken" })).toBe("checks.refused");
+    expect(period({ startDate: "2027-07-01", endDate: "2028-06-30" })).toBe("2027-07-01 – 2028-06-30");
+    expect(period({ startDate: null })).toBe("? – ?");
+    expect(editable("FAILED")).toBe(true);
+    expect(editable("IMPORTED")).toBe(false);
+    const a = { ...file("READY"), id: "a", address: "10 rue Main" } as ImportFile;
+    const b = { ...file("READY"), id: "b" } as ImportFile;
+    const c = { ...file("READY"), id: "c", address: "10 rue Main" } as ImportFile;
+    expect(byAddress([a, b, c]).map((group) => [group.address, group.files.map((one) => one.id)])).toEqual([
+      ["10 rue Main", ["a", "c"]],
+      [undefined, ["b"]],
+    ]);
+    expect(reviewRefusalKey("imports.file.closed")).toBe("closed");
+    expect(reviewRefusalKey("imports.other")).toBeUndefined();
+    expect(reviewRefusalKey(undefined)).toBeUndefined();
+    expect(reviewFailureKey({ status: "refused", reason: "notFailed" })).toBe("reviewRefusals.notFailed");
+    expect(reviewFailureKey({ status: "refused" })).toBe("refused");
+    expect(reviewFailureKey({ status: "invalid" })).toBe("refused");
+  });
+
+  it("types a value or ticks it verified, and refuses a bad id or field before calling", async () => {
+    const actions = await import("@/features/imports/server/lease-batches.actions");
+    const typed = answer(200, extraction);
+    vi.stubGlobal("fetch", typed);
+    const outcome = await actions.changeExtractedFieldAction(FILE, { path: "rent", value: " 1250 " });
+    expect(outcome.status === "done" && outcome.value.fields[0]?.corrected).toBe(true);
+    const [url, init] = typed.mock.calls[0] as unknown as [string, RequestInit];
+    expect(String(url)).toContain(`/actions/set-extracted-field/${FILE}`);
+    expect(JSON.parse(String(init.body))).toEqual({ path: "rent", value: "1250" });
+    const cleared = answer(200, extraction);
+    vi.stubGlobal("fetch", cleared);
+    await actions.changeExtractedFieldAction(FILE, { path: "unit", value: "  " });
+    expect(JSON.parse(String((cleared.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({
+      path: "unit",
+      value: null,
+    });
+    const ticked = answer(200, extraction);
+    vi.stubGlobal("fetch", ticked);
+    await actions.changeExtractedFieldAction(FILE, { path: "rent", verified: true });
+    expect(String((ticked.mock.calls[0] as unknown[])[0])).toContain(`/actions/verify-extracted-field/${FILE}`);
+    expect(await actions.changeExtractedFieldAction("nope", { path: "rent", value: "1" })).toEqual({
+      status: "invalid",
+    });
+    expect(await actions.changeExtractedFieldAction(FILE, { path: "pets", value: "1" })).toEqual({
+      status: "invalid",
+    });
+    vi.stubGlobal("fetch", problem(422, "imports.file.closed"));
+    const closed = await actions.changeExtractedFieldAction(FILE, { path: "rent", value: "1" });
+    expect(closed.status === "refused" && closed.reason).toBe("closed");
+    vi.stubGlobal("fetch", answer(200, { odd: true }));
+    expect((await actions.changeExtractedFieldAction(FILE, { path: "rent", value: "1" })).status).toBe("refused");
+  });
+
+  it("sets a file aside, reads it again, and imports the ready leases", async () => {
+    const actions = await import("@/features/imports/server/lease-batches.actions");
+    const skipped = answer(200, file("SKIPPED"));
+    vi.stubGlobal("fetch", skipped);
+    expect((await actions.skipImportFileAction(FILE)).status).toBe("done");
+    expect(String((skipped.mock.calls[0] as unknown[])[0])).toContain(`/actions/skip-import-file/${FILE}`);
+    const retried = answer(200, file("READING"));
+    vi.stubGlobal("fetch", retried);
+    expect((await actions.retryImportFileAction(FILE)).status).toBe("done");
+    expect(String((retried.mock.calls[0] as unknown[])[0])).toContain(`/actions/retry-import-file/${FILE}`);
+    vi.stubGlobal("fetch", problem(422, "imports.file.not_failed"));
+    const refused = await actions.retryImportFileAction(FILE);
+    expect(refused.status === "refused" && refused.reason).toBe("notFailed");
+    const created = answer(200, done);
+    vi.stubGlobal("fetch", created);
+    const result = await actions.importReadyLeasesAction(BATCH);
+    expect(result.status === "done" && result.value.files[0]?.leaseId).toBe(FILE);
+    expect(String((created.mock.calls[0] as unknown[])[0])).toContain(`/actions/import-ready-leases/${BATCH}`);
+    expect(await actions.skipImportFileAction("nope")).toEqual({ status: "invalid" });
+    expect(await actions.retryImportFileAction("nope")).toEqual({ status: "invalid" });
+    expect(await actions.importReadyLeasesAction("nope")).toEqual({ status: "invalid" });
   });
 });

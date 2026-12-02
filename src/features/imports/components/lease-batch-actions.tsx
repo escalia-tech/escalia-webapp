@@ -6,16 +6,27 @@ import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { useRouter } from "@/i18n/navigation";
 
 import {
   type BatchRefusalKey,
+  type ExtractedField,
   type FileState,
   type LeaseFileReason,
   MAX_LEASE_FILES,
+  reviewFailureKey,
 } from "../schemas/lease-batches.schema";
-import { openLeaseBatchAction, sendLeaseFileAction } from "../server/lease-batches.actions";
-import type { SendOutcome } from "../server/lease-batches.service";
+import {
+  changeExtractedFieldAction,
+  importReadyLeasesAction,
+  openLeaseBatchAction,
+  retryImportFileAction,
+  sendLeaseFileAction,
+  skipImportFileAction,
+} from "../server/lease-batches.actions";
+import type { ReviewOutcome, SendOutcome } from "../server/lease-batches.service";
 
 /** "Importer mes baux signés": opens an empty batch and goes to its drop zone. */
 export function OpenBatchButton() {
@@ -146,4 +157,141 @@ export function RefreshWhileReading({ reading }: { reading: boolean }) {
     return () => window.clearInterval(timer);
   }, [reading, router]);
   return null;
+}
+
+/** Runs a review action, then reloads the page, or shows why the core refused it. */
+function useReview() {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [failure, setFailure] = useState<ReturnType<typeof reviewFailureKey>>();
+  function run(action: () => Promise<ReviewOutcome<unknown>>) {
+    start(async () => {
+      let outcome: ReviewOutcome<unknown>;
+      try {
+        outcome = await action();
+      } catch {
+        outcome = { status: "refused", reason: undefined, message: undefined };
+      }
+      setFailure(outcome.status === "done" ? undefined : reviewFailureKey(outcome));
+      if (outcome.status === "done") router.refresh();
+    });
+  }
+  return { pending, failure, run };
+}
+
+/** One field of the review (BR-12, BR-14): the value can be typed again, and a value to check can be ticked as verified. */
+export function FieldEditor({
+  fileId,
+  field,
+  label,
+  status,
+  page,
+  editable,
+}: {
+  fileId: string;
+  field: ExtractedField;
+  label: string;
+  status: string;
+  page: string;
+  editable: boolean;
+}) {
+  const t = useTranslations("imports.leases");
+  const { pending, failure, run } = useReview();
+  const [value, setValue] = useState(field.value ?? "");
+  const inputId = `field-${field.path}`;
+  const flagged = field.status === "UNCERTAIN" || (field.status === "MISSING" && field.required);
+  return (
+    <form
+      className={`grid gap-2 rounded-md border p-2 text-sm ${flagged && !field.verified ? "border-amber-500" : ""}`}
+      onSubmit={(event) => {
+        event.preventDefault();
+        run(() => changeExtractedFieldAction(fileId, { path: field.path, value }));
+      }}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={inputId} className="font-medium">
+          {label}
+        </label>
+        <span className="text-muted-foreground text-xs">{status}</span>
+      </div>
+      <div className="flex gap-2">
+        <Input
+          id={inputId}
+          value={value}
+          disabled={!editable || pending}
+          onChange={(event) => setValue(event.currentTarget.value)}
+        />
+        {editable && value !== (field.value ?? "") ? (
+          <Button type="submit" size="sm" disabled={pending}>
+            {t("save")}
+          </Button>
+        ) : null}
+      </div>
+      {field.corrected ? (
+        <span className="text-muted-foreground text-xs">{t("readValue", { value: field.extractedValue ?? "-" })}</span>
+      ) : null}
+      {field.source ? <span className="text-muted-foreground text-xs">{page}</span> : null}
+      {field.status === "UNCERTAIN" && field.value ? (
+        <span className="flex items-center gap-2">
+          <Checkbox
+            id={`${inputId}-verified`}
+            checked={field.verified}
+            disabled={!editable || pending}
+            onCheckedChange={(checked) =>
+              run(() => changeExtractedFieldAction(fileId, { path: field.path, verified: checked === true }))
+            }
+          />
+          <label htmlFor={`${inputId}-verified`}>{t("verified")}</label>
+        </span>
+      ) : null}
+      {failure ? <Callout tone="danger">{t(failure)}</Callout> : null}
+    </form>
+  );
+}
+
+/** "Mettre de côté" for a file not yet created, and "Relire" for an unreadable one. */
+export function FileActions({ fileId, state }: { fileId: string; state: FileState }) {
+  const t = useTranslations("imports.leases");
+  const { pending, failure, run } = useReview();
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap gap-2">
+        {state === "FAILED" ? (
+          <Button type="button" size="sm" disabled={pending} onClick={() => run(() => retryImportFileAction(fileId))}>
+            {t("retry")}
+          </Button>
+        ) : null}
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={pending}
+          onClick={() => run(() => skipImportFileAction(fileId))}
+        >
+          {t("skip")}
+        </Button>
+      </div>
+      {failure ? <Callout tone="danger">{t(failure)}</Callout> : null}
+    </div>
+  );
+}
+
+/** BR-15 "Importer les baux prêts": creates a lease for each ready file of the batch. */
+export function ImportReadyButton({ batchId, ready }: { batchId: string; ready: number }) {
+  const t = useTranslations("imports.leases");
+  const { pending, failure, run } = useReview();
+  return (
+    <div className="grid gap-2">
+      <div>
+        <Button
+          type="button"
+          disabled={pending || ready === 0}
+          onClick={() => run(() => importReadyLeasesAction(batchId))}
+        >
+          {t("importReady", { count: ready })}
+        </Button>
+      </div>
+      {failure ? <Callout tone="danger">{t(failure)}</Callout> : null}
+    </div>
+  );
 }

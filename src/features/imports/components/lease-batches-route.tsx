@@ -8,17 +8,27 @@ import { Link } from "@/i18n/navigation";
 import { failureState } from "@/server/bff-pages/failure";
 
 import {
-  type ExtractedField,
+  byAddress,
+  checkKey,
+  editable,
+  type FieldPath,
   fieldStatusKey,
   groupFields,
   type ImportFile,
   MAX_LEASE_FILES,
+  period,
   REVIEW_GROUPS,
   stillReading,
-  toComplete,
 } from "../schemas/lease-batches.schema";
 import { fetchLeaseBatch, fetchLeaseBatches, fetchLeaseExtraction } from "../server/lease-batches.service";
-import { LeaseDropZone, OpenBatchButton, RefreshWhileReading } from "./lease-batch-actions";
+import {
+  FieldEditor,
+  FileActions,
+  ImportReadyButton,
+  LeaseDropZone,
+  OpenBatchButton,
+  RefreshWhileReading,
+} from "./lease-batch-actions";
 
 async function crumbs(title?: string) {
   const [tNav, t] = await Promise.all([getTranslations("shell.nav.items"), getTranslations("imports")]);
@@ -68,6 +78,32 @@ export async function LeaseBatchesCard() {
   );
 }
 
+/** One file of the batch: its unit and tenant once read, its state, and what still blocks it. */
+async function FileLine({ file }: { file: ImportFile }) {
+  const t = await getTranslations("imports.leases");
+  const label = [file.unit ? t("unitLabel", { unit: file.unit }) : undefined, file.tenant].filter(Boolean).join(" · ");
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 border-b pb-2 text-sm">
+      <span className="grid">
+        {REVIEWABLE.includes(file.state) ? (
+          <Link href={`/imports/leases/files/${file.id}` as `/${string}`} className="underline">
+            {file.fileName}
+          </Link>
+        ) : (
+          <span>{file.fileName}</span>
+        )}
+        {label ? <span className="text-muted-foreground text-xs">{label}</span> : null}
+      </span>
+      <span className="flex items-center gap-2">
+        {file.state === "NEEDS_REVIEW" ? (
+          <span className="text-muted-foreground">{t("toComplete", { count: file.blocking })}</span>
+        ) : null}
+        <Badge variant={file.state === "FAILED" ? "destructive" : "outline"}>{t(`states.${file.state}`)}</Badge>
+      </span>
+    </li>
+  );
+}
+
 /** One batch: the drop zone, then each file with its state chip and what is left to complete. */
 export async function LeaseBatchRoute({ id }: { id: string }) {
   const [t, tPortfolio, locale] = await Promise.all([
@@ -105,33 +141,23 @@ export async function LeaseBatchRoute({ id }: { id: string }) {
               })}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="grid gap-4">
+            {batch.state === "OPEN" ? <ImportReadyButton batchId={batch.id} ready={counts.ready} /> : null}
             {batch.files.length === 0 ? (
               <p className="text-muted-foreground text-sm">{t("empty")}</p>
             ) : (
-              <ul className="grid gap-2">
-                {batch.files.map((file) => (
-                  <li key={file.id} className="flex flex-wrap items-center justify-between gap-3 border-b pb-2 text-sm">
-                    {REVIEWABLE.includes(file.state) ? (
-                      <Link href={`/imports/leases/files/${file.id}` as `/${string}`} className="underline">
-                        {file.fileName}
-                      </Link>
-                    ) : (
-                      <span>{file.fileName}</span>
-                    )}
-                    <span className="flex items-center gap-2">
-                      {file.state === "NEEDS_REVIEW" ? (
-                        <span className="text-muted-foreground">
-                          {t("toComplete", { count: file.missing + file.uncertain })}
-                        </span>
-                      ) : null}
-                      <Badge variant={file.state === "FAILED" ? "destructive" : "outline"}>
-                        {t(`states.${file.state}`)}
-                      </Badge>
-                    </span>
-                  </li>
+              <div className="grid gap-4">
+                {byAddress(batch.files).map((group) => (
+                  <section key={group.address ?? "-"} className="grid gap-2">
+                    <h3 className="text-sm font-semibold">{group.address ?? t("noAddress")}</h3>
+                    <ul className="grid gap-2">
+                      {group.files.map((file) => (
+                        <FileLine key={file.id} file={file} />
+                      ))}
+                    </ul>
+                  </section>
                 ))}
-              </ul>
+              </div>
             )}
           </CardContent>
         </Card>
@@ -142,33 +168,7 @@ export async function LeaseBatchRoute({ id }: { id: string }) {
   }
 }
 
-function FieldRow({
-  field,
-  label,
-  status,
-  page,
-}: {
-  field: ExtractedField;
-  label: string;
-  status: string;
-  page: string;
-}) {
-  const tone = field.status === "MISSING" && field.required ? "destructive" : "outline";
-  return (
-    <div
-      className={`grid gap-1 rounded-md border p-2 text-sm ${field.status === "UNCERTAIN" ? "border-amber-500" : ""} ${field.status === "MISSING" && field.required ? "border-red-500" : ""}`}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-medium">{label}</span>
-        <Badge variant={tone}>{status}</Badge>
-      </div>
-      <span>{field.value ?? "-"}</span>
-      {field.source ? <span className="text-muted-foreground text-xs">{page}</span> : null}
-    </div>
-  );
-}
-
-/** What was read from one signed lease, by tab of the review (read-only in this slice; edits come next). */
+/** What was read from one signed lease, by tab of the review: each value can be corrected or verified (BR-12, BR-14). */
 export async function LeaseFileRoute({ id }: { id: string }) {
   const [t, tPortfolio, locale] = await Promise.all([
     getTranslations("imports.leases"),
@@ -192,13 +192,32 @@ export async function LeaseFileRoute({ id }: { id: string }) {
         {file.state === "FAILED" && file.failure ? (
           <Callout tone="danger">{t(`failures.${file.failure}`)}</Callout>
         ) : null}
-        {file.state !== "FAILED" && file.state !== "READING" && !file.formRecognized ? (
-          <Callout tone="warning">{t("notForm")}</Callout>
-        ) : null}
         {file.state === "READING" ? <Callout tone="info">{t("states.READING")}</Callout> : null}
-        {file.state === "NEEDS_REVIEW" ? (
-          <Callout tone="warning">{t("toComplete", { count: toComplete(file.fields) })}</Callout>
+        {file.state === "IMPORTED" && file.leaseId ? (
+          <Callout tone="success">
+            <Link href={`/leases/${file.leaseId}` as `/${string}`} className="underline">
+              {t("openLease")}
+            </Link>
+          </Callout>
         ) : null}
+        {file.checks.map((check, index) => (
+          <Callout key={`${check.code}-${check.path ?? index}`} tone={check.level === "BLOCK" ? "warning" : "info"}>
+            {check.path ? <strong>{t(`fields.${check.path as FieldPath}`)} </strong> : null}
+            {t(checkKey(check), {
+              tenant: check.overlap?.tenant ?? "?",
+              period: check.overlap ? period(check.overlap) : "",
+            })}
+            {check.overlap ? (
+              <>
+                {" "}
+                <Link href={`/imports/leases/files/${check.overlap.fileId}` as `/${string}`} className="underline">
+                  {t("seeFile")}
+                </Link>
+              </>
+            ) : null}
+          </Callout>
+        ))}
+        {editable(file.state) ? <FileActions fileId={file.fileId} state={file.state} /> : null}
         {REVIEW_GROUPS.map((group) => (
           <Card key={group.key}>
             <CardHeader>
@@ -206,8 +225,10 @@ export async function LeaseFileRoute({ id }: { id: string }) {
             </CardHeader>
             <CardContent className="grid gap-2 sm:grid-cols-2">
               {groupFields(file.fields, group.paths).map((field) => (
-                <FieldRow
-                  key={field.path}
+                <FieldEditor
+                  key={`${field.path}-${field.value ?? ""}`}
+                  fileId={file.fileId}
+                  editable={editable(file.state)}
                   field={field}
                   label={t(`fields.${field.path}`)}
                   status={t(fieldStatusKey(field))}
