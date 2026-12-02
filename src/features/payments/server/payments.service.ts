@@ -4,6 +4,8 @@ import { ApplicationError } from "@/lib/observability/errors/application-error";
 import { fetchBffPage } from "@/server/bff-pages/client";
 
 import {
+  type BuildingOverview,
+  buildingOverviewSchema,
   type LoyersPage,
   loyersPageSchema,
   type PaymentsPage,
@@ -30,4 +32,12 @@ export function fetchPayments(query: PaymentsQuery, language: string): Promise<P
 export function fetchLoyers(buildingId: string, language: string): Promise<LoyersPage> {
   if (!ID.test(buildingId)) throw new ApplicationError("resource.not_found", "Building not found");
   return fetchBffPage("payments.loyers", `/pages/buildings/${buildingId}/loyers`, loyersPageSchema, { language });
+}
+
+/** The finance cards of one building for the current month. */
+export function fetchOverview(buildingId: string, language: string): Promise<BuildingOverview> {
+  if (!ID.test(buildingId)) throw new ApplicationError("resource.not_found", "Building not found");
+  return fetchBffPage("payments.overview", `/pages/buildings/${buildingId}/overview`, buildingOverviewSchema, {
+    language,
+  });
 }

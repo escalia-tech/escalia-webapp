@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { UnitLeases } from "@/features/leases/components/leases-route";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { LoyersSection } from "@/features/payments/components/loyers-section";
+import { OverviewSection } from "@/features/payments/components/overview-section";
 import { Link } from "@/i18n/navigation";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
@@ -64,42 +65,44 @@ export async function BuildingsRoute({ rawQuery }: { rawQuery: RawQuery }) {
 
 /** One building with its units and common areas, and its rent grid on the "Loyers" tab (FR-LEDG-06). */
 export async function BuildingRoute({ id, tab }: { id: string; tab?: string | undefined }) {
-  const [t, tPayments, locale] = await Promise.all([
+  const [t, tPayments, tOverview, locale] = await Promise.all([
     getTranslations("portfolio"),
     getTranslations("payments.loyers"),
+    getTranslations("payments.overview"),
     getLocale(),
   ]);
   try {
     const building = await fetchBuilding(id, locale);
-    const loyers = tab === "loyers";
+    const current = tab === "loyers" || tab === "units" ? tab : "overview";
     return (
       <>
         <PageHeader title={building.displayName} breadcrumbs={await crumbs(building.displayName)} />
         <nav aria-label={building.displayName} className="mb-4 flex gap-2">
           {[
-            { key: "units", href: `/buildings/${id}` as const, label: tPayments("units"), active: !loyers },
-            { key: "loyers", href: `/buildings/${id}?tab=loyers` as const, label: tPayments("tab"), active: loyers },
+            { key: "overview", href: `/buildings/${id}` as const, label: tOverview("tab") },
+            { key: "units", href: `/buildings/${id}?tab=units` as const, label: tPayments("units") },
+            { key: "loyers", href: `/buildings/${id}?tab=loyers` as const, label: tPayments("tab") },
           ].map((item) => (
             <Link
               key={item.key}
               href={item.href}
-              aria-current={item.active ? "page" : undefined}
-              className={`rounded-md border px-3 py-1.5 text-sm ${item.active ? "bg-primary text-primary-foreground" : ""}`}
+              aria-current={item.key === current ? "page" : undefined}
+              className={`rounded-md border px-3 py-1.5 text-sm ${item.key === current ? "bg-primary text-primary-foreground" : ""}`}
             >
               {item.label}
             </Link>
           ))}
         </nav>
-        {loyers ? (
-          <LoyersSection buildingId={building.id} />
-        ) : (
+        {current === "overview" ? <OverviewSection buildingId={building.id} /> : null}
+        {current === "loyers" ? <LoyersSection buildingId={building.id} /> : null}
+        {current === "units" ? (
           <>
             <BuildingView building={building} />
             <div className="mt-5">
               <DocumentsSection subjectType="BUILDING" subjectId={building.id} />
             </div>
           </>
-        )}
+        ) : null}
       </>
     );
   } catch (error) {

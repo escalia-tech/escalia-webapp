@@ -65,6 +65,26 @@ export const loyersPageSchema = z.object({
 });
 export type LoyersPage = z.infer<typeof loyersPageSchema>;
 
+/** `BuildingOverviewPage` of escalia-bff `pages.yaml`: the finance cards of one building for a month. */
+export const buildingOverviewSchema = z.object({
+  month: z.string(),
+  rent: z.object({ chargedCents: z.number(), receivedCents: z.number(), gapCents: z.number() }).nullable().optional(),
+  late: z.object({ units: z.number(), totalCents: z.number(), longestDays: z.number() }),
+  creditCents: z.number(),
+  occupation: z.object({ rented: z.number(), vacant: z.number(), endingWithinSixMonths: z.number() }),
+  latest: z.array(
+    z.object({
+      leaseId: z.string(),
+      unitLabel: z.string(),
+      tenants: z.array(z.string()),
+      balanceCents: z.number(),
+      daysLate: z.number(),
+    }),
+  ),
+  unavailable: SOURCES,
+});
+export type BuildingOverview = z.infer<typeof buildingOverviewSchema>;
+
 export type PaymentsView = "balances" | "month";
 export interface PaymentsQuery {
   view: PaymentsView;

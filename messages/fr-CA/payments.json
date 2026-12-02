@@ -83,5 +83,39 @@
     },
     "detail": "Dû le {due} · payé le {paid}"
   },
-  "paidLate": "payé avec {days} j de retard"
+  "paidLate": "payé avec {days} j de retard",
+  "overview": {
+    "tab": "Aperçu",
+    "title": "Finances du mois",
+    "month": "Mois de référence : {month}",
+    "empty": "Le suivi des loyers commence après la confirmation des baux.",
+    "rent": {
+      "title": "Loyers du mois",
+      "charged": "Facturé",
+      "received": "Reçu",
+      "gap": "Écart",
+      "info": "Le facturé et le reçu sont deux mesures distinctes. L'écart est ce qui reste à recevoir pour le mois."
+    },
+    "late": {
+      "title": "Retards",
+      "units": "{count, plural, =0 {Aucun bail en retard} one {# bail en retard} other {# baux en retard}}",
+      "total": "Montant dû : {amount}",
+      "longest": "Plus long retard : {days, plural, one {# jour} other {# jours}}"
+    },
+    "credit": {
+      "title": "Crédits détenus"
+    },
+    "occupation": {
+      "title": "Occupation",
+      "rented": "{count, plural, one {# logement loué} other {# logements loués}}",
+      "vacant": "{count, plural, =0 {Aucun logement vacant} one {# logement vacant} other {# logements vacants}}",
+      "ending": "{count, plural, =0 {Aucun bail ne se termine d'ici 6 mois} one {# bail se termine d'ici 6 mois} other {# baux se terminent d'ici 6 mois}}"
+    },
+    "latest": {
+      "title": "Derniers retards",
+      "none": "Aucun retard pour l'instant.",
+      "open": "Ouvrir le bail du logement {unit}",
+      "line": "Logement {unit} : {amount}, {days, plural, one {# jour} other {# jours}} de retard"
+    }
+  }
 }
