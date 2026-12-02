@@ -106,6 +106,27 @@ export const leasePageSchema = z.object({ lease: leaseSchema });
 export const leasesPageSchema = z.object({ items: z.array(leaseSchema) });
 export const leaseSchemaOnly = leaseSchema;
 
+/** The leases grouped by building (`LeasesByBuildingPage` in `pages.yaml`). */
+export const leasesByBuildingPageSchema = z.object({
+  groups: z.array(
+    z.object({
+      buildingId: z.string(),
+      code: z.string(),
+      displayName: z.string(),
+      leases: z.array(
+        z.object({
+          id: z.string(),
+          unitId: z.string(),
+          unitLabel: z.string(),
+          status: z.enum(LEASE_STATUSES),
+          tenants: z.array(z.string()),
+        }),
+      ),
+    }),
+  ),
+});
+export type LeasesByBuilding = z.infer<typeof leasesByBuildingPageSchema>["groups"];
+
 /** What a person who joined a lease sees of it (`TenantLeasePage` in `pages.yaml`). */
 const tenantLeaseSchema = z.object({
   leaseId: z.string(),

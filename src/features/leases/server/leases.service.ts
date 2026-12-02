@@ -10,9 +10,11 @@ import {
   type LanguageCode,
   type Lease,
   type LeaseLanguage,
+  type LeasesByBuilding,
   leaseLanguageSchema,
   leasePageSchema,
   leaseSchemaOnly,
+  leasesByBuildingPageSchema,
   leasesPageSchema,
   PRIVACY_VERSION,
   parseOccupantForm,
@@ -33,6 +35,12 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export async function fetchLeases(language: string, unitId?: string): Promise<Lease[]> {
   return (await fetchBffPage("leases.list", "/pages/leases", leasesPageSchema, { language, query: { unitId } })).items;
+}
+
+export async function fetchLeasesByBuilding(language: string): Promise<LeasesByBuilding> {
+  return (
+    await fetchBffPage("leases.byBuilding", "/pages/leases/by-building", leasesByBuildingPageSchema, { language })
+  ).groups;
 }
 
 export async function fetchLease(id: string, language: string): Promise<Lease> {
