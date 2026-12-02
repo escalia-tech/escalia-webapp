@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { monthCsv } from "@/features/payments/lib/month-csv";
-import { loyersPageSchema, parsePaymentsQuery } from "@/features/payments/schemas/payments.schema";
+import {
+  buildingOverviewSchema,
+  loyersPageSchema,
+  parsePaymentsQuery,
+} from "@/features/payments/schemas/payments.schema";
 
 vi.mock("next/headers", () => ({ cookies: async () => ({ toString: () => "ESCALIA_SESSION=abc" }) }));
 vi.mock("next-intl/server", () => ({ getLocale: async () => "fr-CA" }));
@@ -112,5 +116,44 @@ describe("payments server code", () => {
     await expect(fetchLoyers(ID, "fr-CA")).resolves.toEqual(loyersPageSchema.parse(grid));
     expect(() => fetchLoyers("nope", "fr-CA")).toThrow("Building not found");
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the building overview", () => {
+  it("is fetched for one building, and an id that is not a UUID is refused before calling anything", async () => {
+    const body = {
+      month: "2026-11",
+      rent: null,
+      late: { units: 0, totalCents: 0, longestDays: 0 },
+      creditCents: 0,
+      occupation: { rented: 0, vacant: 1, endingWithinSixMonths: 0 },
+      latest: [],
+      unavailable: [],
+    };
+    const fetcher = answer(body);
+    vi.stubGlobal("fetch", fetcher);
+    const { fetchOverview } = await import("@/features/payments/server/payments.service");
+
+    await expect(fetchOverview(ID, "fr-CA")).resolves.toEqual(buildingOverviewSchema.parse(body));
+    expect(() => fetchOverview("nope", "fr-CA")).toThrow("Building not found");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads the cards of the BFF, with or without a rent card", () => {
+    const base = {
+      month: "2026-11",
+      late: { units: 1, totalCents: 50_000, longestDays: 26 },
+      creditCents: 0,
+      occupation: { rented: 2, vacant: 0, endingWithinSixMonths: 0 },
+      latest: [{ leaseId: ID, unitLabel: "1", tenants: ["Ana"], balanceCents: 50_000, daysLate: 26 }],
+      unavailable: [],
+    };
+    const withRent = buildingOverviewSchema.parse({
+      ...base,
+      rent: { chargedCents: 100_000, receivedCents: 50_000, gapCents: 50_000 },
+    });
+    expect(withRent.rent?.gapCents).toBe(50_000);
+    expect(buildingOverviewSchema.parse({ ...base, rent: null }).rent).toBeNull();
+    expect(buildingOverviewSchema.safeParse({ ...base, unavailable: ["x"] }).success).toBe(false);
   });
 });
