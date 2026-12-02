@@ -21,7 +21,7 @@ export const PAYMENT_METHODS = ["INTERAC", "CHEQUE", "CASH", "BANK_TRANSFER", "O
 export const LEDGER_ROLES = ["TENANT", "GUARANTOR"] as const;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MAX_REASON = 200;
 
 /** One line of a lease ledger, as the landlord sees it (`LedgerEntry` of the core). */
@@ -102,24 +102,28 @@ function field(form: FormData, name: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export interface PaymentBody {
-  date: string;
-  amountCents: number;
-  method: PaymentMethod;
-  note?: string;
-  designatedEntryId?: string;
-}
-export type ParsedPayment = { ok: true; body: PaymentBody } | { ok: false; reason: "date" | "amount" | "method" };
+export const paymentBodySchema = z.object({
+  date: z.iso.date(),
+  amountCents: z.number().int().positive(),
+  method: z.enum(PAYMENT_METHODS),
+  note: z.string().max(MAX_REASON).optional(),
+  designatedEntryId: z.string().regex(ID).optional(),
+});
+export type PaymentBody = z.infer<typeof paymentBodySchema>;
+export type ParsedPayment =
+  | { ok: true; body: PaymentBody }
+  | { ok: false; reason: "date" | "amount" | "method" | "note" };
 
 /** A payment typed in the form: the day received, dollars, how it was paid, a note, a charge to pay first. */
 export function parsePayment(form: FormData): ParsedPayment {
   const date = field(form, "date");
-  if (!DAY.test(date)) return { ok: false, reason: "date" };
+  if (!paymentBodySchema.shape.date.safeParse(date).success) return { ok: false, reason: "date" };
   const amountCents = dollarsToCents(field(form, "amount"));
   if (amountCents === undefined) return { ok: false, reason: "amount" };
   const method = field(form, "method");
   if (!PAYMENT_METHODS.includes(method as PaymentMethod)) return { ok: false, reason: "method" };
   const note = field(form, "note");
+  if (note.length > MAX_REASON) return { ok: false, reason: "note" };
   const designated = field(form, "designated");
   return {
     ok: true,

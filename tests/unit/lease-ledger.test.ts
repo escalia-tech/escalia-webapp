@@ -13,7 +13,10 @@ import {
 
 const store = {
   toString: () => "ESCALIA_SESSION=abc; XSRF-TOKEN=tok",
-  get: (name: string) => (name === "XSRF-TOKEN" ? { value: "tok" } : undefined),
+  get: (name: string) => {
+    if (name === "XSRF-TOKEN") return { value: "tok" };
+    if (name === "ESCALIA_SESSION") return { value: "test-session" };
+  },
 };
 vi.mock("next/headers", () => ({ cookies: async () => store }));
 const revalidatePath = vi.fn();
@@ -142,7 +145,7 @@ describe("ledger service and actions (FR-LEDG-01)", () => {
     vi.stubGlobal("fetch", fetcher);
 
     expect(
-      await service.recordPayment(ID, KEY, form({ date: "2027-01-12", amount: "100", method: "INTERAC" }), "fr-CA"),
+      await service.postPayment(ID, KEY, { date: "2027-01-12", amountCents: 10000, method: "INTERAC" }, "fr-CA"),
     ).toMatchObject({ status: "done", ledger: { balanceCents: 100000 } });
     const [url, init] = fetcher.mock.calls[0] as unknown as [URL, RequestInit];
     expect(String(url)).toBe(`http://bff.test/actions/record-payment/${ID}`);
@@ -178,12 +181,11 @@ describe("ledger service and actions (FR-LEDG-01)", () => {
     const service = await import("@/features/leases/server/ledger.service");
     const fetcher = answer(200, LEDGER);
     vi.stubGlobal("fetch", fetcher);
-    const pay = form({ date: "2027-01-12", amount: "100", method: "INTERAC" });
+    const { preparePaymentAttempt } = await import("@/features/leases/server/payment-attempt");
     const entry = form({ type: "CREDIT", date: "2027-01-12", amount: "5", reason: "Rabais" });
 
-    expect(await service.recordPayment("x", KEY, pay, "fr-CA")).toEqual({ status: "invalid", reason: "id" });
-    expect(await service.recordPayment(ID, "short", pay, "fr-CA")).toEqual({ status: "invalid", reason: "key" });
-    expect(await service.recordPayment(ID, KEY, form({}), "fr-CA")).toEqual({ status: "invalid", reason: "date" });
+    expect(await preparePaymentAttempt("x", form({}))).toEqual({ status: "invalid", reason: "id" });
+    expect(await preparePaymentAttempt(ID, form({}))).toEqual({ status: "invalid", reason: "date" });
     expect(await service.addEntry("x", KEY, entry, "fr-CA")).toEqual({ status: "invalid", reason: "id" });
     expect(await service.addEntry(ID, "short", entry, "fr-CA")).toEqual({ status: "invalid", reason: "key" });
     expect(await service.addEntry(ID, KEY, form({}), "fr-CA")).toEqual({ status: "invalid", reason: "type" });
@@ -223,10 +225,45 @@ describe("ledger service and actions (FR-LEDG-01)", () => {
     });
   });
 
+  it("reuses the key and normalized payment after an ambiguous reply, and rejects a token from another lease", async () => {
+    const actions = await import("@/features/leases/server/ledger.actions");
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("upstream unavailable", { status: 504 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(LEDGER), { status: 201 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ code: "ledger.idempotency.conflict" }), { status: 409 }));
+    vi.stubGlobal("fetch", fetcher);
+    const attempt = await actions.preparePaymentAttemptAction(
+      ID,
+      form({ date: "2027-01-12", amount: "12,34", method: "CASH", note: " cash receipt ", designated: ENTRY }),
+    );
+    if (attempt.status !== "prepared") throw new Error("Payment was not prepared");
+    expect(attempt.token).not.toContain("cash receipt");
+
+    await expect(actions.recordPaymentAction(ENTRY, attempt.token)).resolves.toEqual({ status: "session" });
+    expect(fetcher).not.toHaveBeenCalled();
+    await expect(actions.recordPaymentAction(ID, attempt.token)).resolves.toEqual({ status: "unknown" });
+    await expect(actions.recordPaymentAction(ID, attempt.token)).resolves.toMatchObject({ status: "done" });
+    await expect(actions.recordPaymentAction(ID, attempt.token)).resolves.toEqual({ status: "conflict" });
+
+    const first = fetcher.mock.calls[0]?.[1];
+    const retry = fetcher.mock.calls[1]?.[1];
+    expect(first.headers["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(retry.headers["idempotency-key"]).toBe(first.headers["idempotency-key"]);
+    expect(retry.body).toBe(first.body);
+    expect(JSON.parse(first.body)).toMatchObject({ amountCents: 1234, note: "cash receipt", designatedEntryId: ENTRY });
+  });
+
   it("refreshes the lease page after a change and not after a refusal", async () => {
     const actions = await import("@/features/leases/server/ledger.actions");
     vi.stubGlobal("fetch", answer(201, LEDGER));
-    await actions.recordPaymentAction(ID, KEY, form({ date: "2027-01-12", amount: "100", method: "CASH" }));
+    const prepared = await actions.preparePaymentAttemptAction(
+      ID,
+      form({ date: "2027-01-12", amount: "100", method: "CASH", designated: ENTRY }),
+    );
+    if (prepared.status !== "prepared") throw new Error("Payment was not prepared");
+    const token = prepared.token;
+    await actions.recordPaymentAction(ID, token);
     await actions.addEntryAction(ID, KEY, form({ type: "CREDIT", date: "2027-01-12", amount: "5", reason: "Rabais" }));
     await actions.reverseEntryAction(ID, ENTRY, KEY, form({ reason: "Erreur" }));
     expect(revalidatePath).toHaveBeenCalledTimes(3);
@@ -234,7 +271,7 @@ describe("ledger service and actions (FR-LEDG-01)", () => {
 
     revalidatePath.mockClear();
     vi.stubGlobal("fetch", answer(422, { code: "ledger.blocked" }));
-    await actions.recordPaymentAction(ID, KEY, form({ date: "2027-01-12", amount: "100", method: "CASH" }));
+    await actions.recordPaymentAction(ID, token);
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

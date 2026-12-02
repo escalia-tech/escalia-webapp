@@ -56,9 +56,13 @@ export async function changeSharing(documentId: string, share: boolean, language
   return result.ok ? { status: "done" } : { status: "refused", message: result.message };
 }
 
-export async function downloadLink(documentId: string, language: string): Promise<DocumentOutcome> {
-  if (!ID.test(documentId)) return { status: "invalid", reason: "id" };
-  const result = await relay("documents.download", `/actions/document-download-url/${documentId}`, {}, language);
+export async function downloadLink(documentId: string, language: string, version?: number): Promise<DocumentOutcome> {
+  if (!ID.test(documentId) || (version !== undefined && (!Number.isSafeInteger(version) || version < 1))) {
+    return { status: "invalid", reason: "id" };
+  }
+  const path =
+    `/actions/document-download-url/${documentId}${version === undefined ? "" : `?version=${version}`}` as const;
+  const result = await relay("documents.download", path, {}, language);
   if (!result.ok) return { status: "refused", message: result.message };
   const url = (result.body as { url?: unknown }).url;
   return typeof url === "string" ? { status: "link", url } : { status: "refused", message: undefined };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useRouter } from "@/i18n/navigation";
+import { formatCalendarDate } from "@/lib/dates";
 
 import {
   correctable,
@@ -19,34 +21,38 @@ import {
   PAYMENT_METHODS,
   pick,
 } from "../schemas/ledger.schema";
-import { addEntryAction, recordPaymentAction, reverseEntryAction } from "../server/ledger.actions";
+import {
+  addEntryAction,
+  preparePaymentAttemptAction,
+  recordPaymentAction,
+  reverseEntryAction,
+} from "../server/ledger.actions";
 import type { LedgerOutcome } from "../server/ledger.service";
 
 const SELECT = "border-input bg-background h-9 rounded-md border px-2 text-sm";
 type Message = { tone: "success" | "danger"; text: string };
-
-function today(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 function newKey(): string {
   return crypto.randomUUID();
 }
 
 /** Says what happened in the page's words: the core's refusal when we have no words of our own. */
-function useOutcome(onLedger: (ledger: LeaseLedger) => void, setMessage: (message: Message) => void) {
+function useOutcome(setMessage: (message: Message) => void) {
   const t = useTranslations("leases");
+  const router = useRouter();
   return (done: string) => (outcome: LedgerOutcome) => {
     if (outcome.status === "done") {
-      if (outcome.ledger) onLedger(outcome.ledger);
+      router.refresh();
       setMessage({ tone: "success", text: done });
     } else if (outcome.status === "refused") {
       setMessage({
         tone: "danger",
         text: outcome.reason ? t(`refusals.${outcome.reason}`) : (outcome.message ?? t("refused")),
       });
-    } else {
+    } else if (outcome.status === "invalid") {
       setMessage({ tone: "danger", text: t(`ledger.invalid.${outcome.reason}`) });
+    } else {
+      setMessage({ tone: "danger", text: t(`ledger.payment.${outcome.status}`) });
     }
   };
 }
@@ -67,16 +73,13 @@ function EntryRow({
 }) {
   const t = useTranslations("leases.ledger");
   const locale = useLocale();
-  const format = useFormatter();
   const [open, setOpen] = useState(false);
   const [key, setKey] = useState(newKey);
   const [pending, start] = useTransition();
   const field = useId();
   return (
     <tr className="border-t align-top">
-      <td className="py-2 pr-3 whitespace-nowrap">
-        {format.dateTime(new Date(`${entry.effectiveOn}T12:00:00`), { dateStyle: "medium" })}
-      </td>
+      <td className="py-2 pr-3 whitespace-nowrap">{formatCalendarDate(entry.effectiveOn, locale)}</td>
       <td className="py-2 pr-3">
         <div>{pick(entry.description, locale)}</div>
         <div className="mt-1 flex flex-wrap gap-1">
@@ -85,7 +88,7 @@ function EntryRow({
           {entry.backdatedOn ? (
             <Badge variant="outline">
               {t("backdated", {
-                date: format.dateTime(new Date(`${entry.backdatedOn}T12:00:00`), { dateStyle: "medium" }),
+                date: formatCalendarDate(entry.backdatedOn, locale),
               })}
             </Badge>
           ) : null}
@@ -131,33 +134,143 @@ function EntryRow({
 function PaymentForm({
   leaseId,
   view,
+  businessDate,
   onDone,
 }: {
   leaseId: string;
   view: LeaseLedger;
+  businessDate?: string;
   onDone: (o: LedgerOutcome) => void;
 }) {
   const t = useTranslations("leases.ledger");
   const locale = useLocale();
-  const [key, setKey] = useState(newKey);
+  const router = useRouter();
+  const storageKey = `escalia:payment-attempt:${leaseId}`;
+  const [ready, setReady] = useState(false);
+  const [attempt, setAttempt] = useState<string>();
+  const [reviewed, setReviewed] = useState(false);
+  const [resolution, setResolution] = useState<"unknown" | "conflict" | "session">("unknown");
+  const [storageError, setStorageError] = useState(false);
+  const submitting = useRef(false);
   const [pending, start] = useTransition();
   const id = useId();
   const charges = openCharges(view.entries);
+
+  useEffect(() => {
+    try {
+      setAttempt(sessionStorage.getItem(storageKey) ?? undefined);
+      setReady(true);
+    } catch {
+      setStorageError(true);
+    }
+  }, [storageKey]);
+
+  function clearAttempt() {
+    try {
+      sessionStorage.removeItem(storageKey);
+      setAttempt(undefined);
+      setReviewed(false);
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }
+
+  async function submit(token: string, recovering: boolean) {
+    try {
+      const outcome = await recordPaymentAction(leaseId, token);
+      if (outcome.status === "unknown" || outcome.status === "conflict" || outcome.status === "session") {
+        setResolution(outcome.status);
+        setReviewed(false);
+        return;
+      }
+      if (outcome.status === "done" || !recovering) clearAttempt();
+      onDone(outcome);
+    } catch {
+      setResolution("unknown");
+      setReviewed(false);
+    }
+  }
+
+  if (attempt) {
+    return (
+      <div className="grid gap-2">
+        <h3 className="font-medium">{t("payment.title")}</h3>
+        <Callout tone="warning">
+          <p role="status">{t(pending ? "payment.pending" : `payment.${resolution}`)}</p>
+        </Callout>
+        {storageError ? <Callout tone="danger">{t("payment.storage")}</Callout> : null}
+        <div className="flex flex-wrap gap-2">
+          {resolution === "unknown" ? (
+            <Button type="button" disabled={pending} onClick={() => start(async () => submit(attempt, true))}>
+              {t("payment.resume")}
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            disabled={pending}
+            onClick={() =>
+              start(() => {
+                router.refresh();
+                document.getElementById("payment-ledger-entries")?.focus();
+                setReviewed(true);
+              })
+            }
+          >
+            {t("payment.review")}
+          </Button>
+          {reviewed ? (
+            <Button type="button" variant="outline" disabled={pending} onClick={clearAttempt}>
+              {t("payment.closeAttempt")}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <form
       className="grid gap-3 sm:grid-cols-2"
-      action={(form) =>
+      aria-labelledby={`${id}-title`}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!ready || pending || attempt || submitting.current) return;
+        submitting.current = true;
+        const form = new FormData(event.currentTarget);
         start(async () => {
-          const outcome = await recordPaymentAction(leaseId, key, form);
-          if (outcome.status === "done") setKey(newKey());
-          onDone(outcome);
-        })
-      }
+          try {
+            const prepared = await preparePaymentAttemptAction(leaseId, form);
+            if (prepared.status !== "prepared") {
+              onDone(prepared);
+              return;
+            }
+            sessionStorage.setItem(storageKey, prepared.token);
+            setAttempt(prepared.token);
+            await submit(prepared.token, false);
+          } catch {
+            setStorageError(true);
+          } finally {
+            submitting.current = false;
+          }
+        });
+      }}
     >
-      <h3 className="font-medium sm:col-span-2">{t("payment.title")}</h3>
+      {storageError ? (
+        <Callout tone="danger" className="sm:col-span-2">
+          {t("payment.storage")}
+        </Callout>
+      ) : null}
+      <p role="status" className="sr-only">
+        {pending ? t("payment.pending") : null}
+      </p>
+      <h3 id={`${id}-title`} className="font-medium sm:col-span-2">
+        {t("payment.title")}
+      </h3>
       <label htmlFor={`${id}-date`} className="grid gap-1 text-sm">
         {t("payment.date")}
-        <Input id={`${id}-date`} name="date" type="date" required defaultValue={today()} max={today()} />
+        <Input id={`${id}-date`} name="date" type="date" required defaultValue={businessDate} max={businessDate} />
       </label>
       <label htmlFor={`${id}-amount`} className="grid gap-1 text-sm">
         {t("payment.amount")}
@@ -190,7 +303,7 @@ function PaymentForm({
       </label>
       <p className="text-muted-foreground text-xs sm:col-span-2">{t("payment.hint")}</p>
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={pending || view.blocked}>
+        <Button type="submit" disabled={!ready || pending || view.blocked}>
           {t("payment.submit")}
         </Button>
       </div>
@@ -201,10 +314,12 @@ function PaymentForm({
 function EntryForm({
   leaseId,
   blocked,
+  businessDate,
   onDone,
 }: {
   leaseId: string;
   blocked: boolean;
+  businessDate?: string;
   onDone: (o: LedgerOutcome) => void;
 }) {
   const t = useTranslations("leases.ledger");
@@ -235,7 +350,7 @@ function EntryForm({
       </label>
       <label htmlFor={`${id}-date`} className="grid gap-1 text-sm">
         {t("entry.date")}
-        <Input id={`${id}-date`} name="date" type="date" required defaultValue={today()} />
+        <Input id={`${id}-date`} name="date" type="date" required defaultValue={businessDate} />
       </label>
       <label htmlFor={`${id}-amount`} className="grid gap-1 text-sm">
         {t("entry.amount")}
@@ -256,11 +371,18 @@ function EntryForm({
 }
 
 /** FR-LEDG-01: what the tenants owe and paid, the age of the debt, a payment, an entry by hand and a correction. */
-export function LedgerPanel({ leaseId, ledger }: { leaseId: string; ledger: LeaseLedger }) {
+export function LedgerPanel({
+  leaseId,
+  ledger: view,
+  businessDate,
+}: {
+  leaseId: string;
+  ledger: LeaseLedger;
+  businessDate?: string;
+}) {
   const t = useTranslations("leases.ledger");
-  const [view, setView] = useState(ledger);
   const [message, setMessage] = useState<Message | undefined>();
-  const outcome = useOutcome(setView, setMessage);
+  const outcome = useOutcome(setMessage);
   const ageing = [
     ["current", view.ageing.currentCents],
     ["d1", view.ageing.days1to7Cents],
@@ -303,9 +425,14 @@ export function LedgerPanel({ leaseId, ledger }: { leaseId: string; ledger: Leas
             ))}
           </dl>
         </div>
-        <PaymentForm leaseId={leaseId} view={view} onDone={outcome(t("payment.done"))} />
-        <EntryForm leaseId={leaseId} blocked={view.blocked} onDone={outcome(t("entry.done"))} />
-        <div className="overflow-x-auto">
+        <PaymentForm leaseId={leaseId} view={view} businessDate={businessDate} onDone={outcome(t("payment.done"))} />
+        <EntryForm
+          leaseId={leaseId}
+          blocked={view.blocked}
+          businessDate={businessDate}
+          onDone={outcome(t("entry.done"))}
+        />
+        <section id="payment-ledger-entries" tabIndex={-1} aria-label={t("title")} className="overflow-x-auto">
           {view.entries.length === 0 ? (
             <p className="text-muted-foreground">{t("empty")}</p>
           ) : (
@@ -327,7 +454,7 @@ export function LedgerPanel({ leaseId, ledger }: { leaseId: string; ledger: Leas
               </tbody>
             </table>
           )}
-        </div>
+        </section>
         <div>
           <a className="underline" href={`/api/bff/ledger/csv?leaseId=${leaseId}`} download>
             {t("csv")}

@@ -37,6 +37,10 @@ export const leaseSigningSchema = z.object({
   expiresAt: z.string().nullish(),
   documentSha256: z.string().nullish(),
   finalSha256: z.string().nullish(),
+  finalDocumentId: z.uuid().nullish(),
+  finalVersion: z.number().int().positive().nullish(),
+  propertyTimeZone: z.string().optional(),
+  businessDate: z.iso.date().optional(),
   signers: z.array(signerSchema),
   copies: z.array(copySchema),
 });

@@ -37,8 +37,8 @@ export async function sharingAction(documentId: string, share: boolean): Promise
   return finish(await changeSharing(documentId, share, await getLocale()));
 }
 
-export async function downloadAction(documentId: string): Promise<DocumentOutcome> {
-  return downloadLink(documentId, await getLocale());
+export async function downloadAction(documentId: string, version?: number): Promise<DocumentOutcome> {
+  return downloadLink(documentId, await getLocale(), version);
 }
 
 export async function placeHoldAction(

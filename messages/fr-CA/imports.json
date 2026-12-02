@@ -1,18 +1,21 @@
 {
   "title": "Importer mon parc",
-  "description": "Apportez vos immeubles, vos logements, vos baux déjà signés et vos locataires depuis un fichier CSV. Rien n'est enregistré avant votre confirmation.",
+  "description": "Importez vos immeubles, vos logements, vos baux déjà signés et vos locataires. Aucun bail n’est créé avant votre confirmation.",
   "history": "Imports précédents",
   "empty": "Aucun import pour l'instant.",
   "refused": "L'import a été refusé.",
   "upload": {
     "title": "1. Fichier",
-    "description": "Un fichier CSV (UTF-8 ou Windows-1252), au plus 2 Mo et 1 000 lignes. Une ligne par logement, avec son bail et jusqu'à 4 locataires.",
-    "label": "Fichier CSV",
+    "description": "Au plus 2 Mo de données transmises et 1 000 lignes. Pour un tableau CSV ou Excel, prévoyez une ligne par logement, avec son bail et jusqu’à 4 locataires.",
+    "label": "Fichier CSV, XLSX ou bail du TAL en PDF",
     "hint": "Les colonnes du formulaire du TAL (adresse, durée, loyer, services, pièces, animaux) sont reconnues. Ce qui manque reste à compléter sur le bail. Vous pouvez aussi déposer un bail du TAL en PDF (sections A à D lues) ; les copies numérisées sont lues par reconnaissance de texte (OCR), vérifiez ce qui a été lu.",
-    "submit": "Lire le fichier"
+    "submit": "Lire le fichier",
+    "reading": "Lecture du fichier en cours. Un PDF numérisé peut prendre plus de temps.",
+    "unknown": "Nous ne pouvons pas confirmer la lecture du fichier. Vérifiez les imports précédents avant de le renvoyer.",
+    "review": "Actualiser les imports précédents"
   },
   "invalid": {
-    "file": "Choisissez un fichier CSV.",
+    "file": "Choisissez un fichier CSV, XLSX ou un bail du TAL en PDF.",
     "size": "Le fichier dépasse 2 Mo.",
     "id": "Cet import est introuvable."
   },

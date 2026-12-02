@@ -1,6 +1,8 @@
 import "server-only";
 
+import { isApplicationError } from "@/lib/observability/errors/application-error";
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
+import { getServerEnv } from "@/server/config/env";
 
 import {
   ID,
@@ -27,8 +29,14 @@ export type ImportOutcome =
   | { status: "invalid"; reason: "id" | UploadReason }
   | { status: "refused"; reason: ImportRefusalKey | undefined; message: string | undefined };
 
-async function send(operation: string, path: `/actions/${string}`, body: unknown, language: string) {
-  const result = await postBffAction(operation, path, body, language);
+async function send(
+  operation: string,
+  path: `/actions/${string}`,
+  body: unknown,
+  language: string,
+  timeoutMs?: number,
+) {
+  const result = await postBffAction(operation, path, body, language, undefined, timeoutMs);
   if (!result.ok) {
     return { status: "refused", reason: importRefusalKey(result.code), message: result.message } as const;
   }
@@ -36,11 +44,28 @@ async function send(operation: string, path: `/actions/${string}`, body: unknown
   return { status: "done", job: job.success ? job.data : undefined } as const;
 }
 
-/** Sends the CSV file; the core reads it, proposes the mapping and keeps the text until the import is done. */
-export async function uploadImport(form: FormData, language: string): Promise<ImportOutcome> {
+export type UploadOutcome = ImportOutcome | { status: "unknown" };
+
+/** The core reads the file and saves the import before returning its mapping. */
+export async function uploadImport(form: FormData, language: string): Promise<UploadOutcome> {
   const parsed = await parseUpload(form);
   if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
-  return send("imports.upload", "/actions/upload-import-file", parsed.body, language);
+  try {
+    const outcome = await send(
+      "imports.upload",
+      "/actions/upload-import-file",
+      parsed.body,
+      language,
+      getServerEnv().importUploadTimeoutMs,
+    );
+    return outcome.status === "done" && !outcome.job ? { status: "unknown" } : outcome;
+  } catch (error) {
+    if (isApplicationError(error) && error.code === "auth.unauthenticated") {
+      return { status: "refused", reason: undefined, message: undefined };
+    }
+    // A timeout or lost reply can follow a committed import. Let the user recover from history.
+    return { status: "unknown" };
+  }
 }
 
 /** Saves the mapping; the core checks every row with the rules of manual entry. */

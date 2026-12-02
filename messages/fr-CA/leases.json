@@ -343,7 +343,15 @@
     "sign": "Signer le bail",
     "signHint": "Lisez et confirmez d'abord les annexes ci-dessus : la signature est refusée tant que ce n'est pas fait.",
     "signed": "Vous avez signé ce bail.",
-    "waiting": "Le bail n'est pas encore ouvert à la signature."
+    "waiting": "Le bail n'est pas encore ouvert à la signature.",
+    "sealed": "PDF signé et scellé",
+    "finalizing": "Signatures enregistrées. Le PDF est en cours de finalisation.",
+    "copiesReady": "Les copies sont disponibles.",
+    "copiesPreparing": "Préparation des copies en cours.",
+    "download": "Télécharger le PDF signé",
+    "downloadFailed": "Le PDF signé n’a pas pu être téléchargé. Réessayez.",
+    "documentDetails": "Détails du document",
+    "refresh": "Actualiser le suivi des signatures"
   },
   "ledger": {
     "title": "Compte du locataire",
@@ -384,7 +392,15 @@
       "oldest": "La plus ancienne d'abord",
       "submit": "Enregistrer le paiement",
       "done": "Paiement enregistré.",
-      "hint": "Sans indication, le paiement sert à la plus ancienne charge. Ce qui dépasse devient un crédit."
+      "hint": "Sans indication, le paiement sert à la plus ancienne charge. Ce qui dépasse devient un crédit.",
+      "pending": "Enregistrement du paiement en cours.",
+      "unknown": "Nous ne pouvons pas confirmer l’enregistrement du paiement. Vous pouvez reprendre la même tentative sans enregistrer le paiement deux fois.",
+      "conflict": "Cette tentative entre en conflit avec un paiement déjà soumis. Vérifiez le grand livre avant de poursuivre.",
+      "session": "Cette tentative ne peut pas être reprise dans la session actuelle. Vérifiez le grand livre avant de poursuivre.",
+      "storage": "La reprise n’est pas disponible. Actualisez la page et réessayez.",
+      "resume": "Reprendre la tentative de paiement",
+      "review": "Actualiser et vérifier le grand livre",
+      "closeAttempt": "Fermer la tentative après vérification"
     },
     "methods": {
       "INTERAC": "Virement Interac",
@@ -425,7 +441,8 @@
       "amount": "Le montant doit être en dollars, par exemple 1500 ou 1500,50.",
       "method": "Choisissez le mode de paiement.",
       "type": "Choisissez le type d'écriture.",
-      "reason": "Indiquez la raison, en 200 caractères ou moins."
+      "reason": "Indiquez la raison, en 200 caractères ou moins.",
+      "note": "Limitez la note à 200 caractères."
     },
     "tenant": {
       "title": "Mon relevé",
@@ -541,7 +558,7 @@
   "preview": {
     "title": "Vue du locataire",
     "link": "Voir comme le locataire",
-    "linkOne": "Voir le bail comme {name} le voit",
+    "linkOne": "Voir comme le locataire – {name}",
     "bannerTitle": "Aperçu : ce que voit {name}",
     "banner": "Lecture seule. Rien ne peut être fait au nom du locataire à partir d'ici.",
     "back": "Retour au bail",

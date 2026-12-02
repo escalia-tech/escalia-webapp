@@ -1,19 +1,19 @@
 import "server-only";
 
+import { isApplicationError } from "@/lib/observability/errors/application-error";
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import { type RefusalKey, refusalKey } from "../schemas/leases.schema";
 import {
+  ID,
   type LeaseLedger,
   leaseLedgerSchema,
+  type PaymentBody,
   parseEntry,
-  parsePayment,
   parseReason,
   tenantLedgerSchema,
   validKey,
 } from "../schemas/ledger.schema";
-
-const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export async function fetchLeaseLedger(leaseId: string, language: string) {
   return fetchBffPage("lease.ledger", `/pages/leases/${encodeURIComponent(leaseId)}/ledger`, leaseLedgerSchema, {
@@ -30,9 +30,15 @@ export async function fetchTenantLedger(leaseId: string, language: string) {
   );
 }
 
+export type LedgerInvalid = {
+  status: "invalid";
+  reason: "id" | "key" | "date" | "amount" | "method" | "type" | "reason" | "note";
+};
+
 export type LedgerOutcome =
   | { status: "done"; ledger: LeaseLedger | undefined }
-  | { status: "invalid"; reason: "id" | "key" | "date" | "amount" | "method" | "type" | "reason" }
+  | LedgerInvalid
+  | { status: "unknown" | "conflict" | "session" }
   | { status: "refused"; reason: RefusalKey | undefined; message: string | undefined };
 
 async function act(
@@ -48,18 +54,33 @@ async function act(
   return { status: "done", ledger: parsed.success ? parsed.data : undefined };
 }
 
-/** The landlord records a payment received (FR-LEDG-01 BR-8); the key makes a double click post once. */
-export async function recordPayment(
+/** Record a payment using the original core idempotency key on every attempt. */
+export async function postPayment(
   leaseId: string,
   key: string,
-  form: FormData,
+  body: PaymentBody,
   language: string,
 ): Promise<LedgerOutcome> {
-  if (!ID.test(leaseId)) return { status: "invalid", reason: "id" };
-  if (!validKey(key)) return { status: "invalid", reason: "key" };
-  const parsed = parsePayment(form);
-  if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
-  return act("lease.ledger.payment", `/actions/record-payment/${leaseId}`, parsed.body, key, language);
+  try {
+    const result = await postBffAction(
+      "lease.ledger.payment",
+      `/actions/record-payment/${leaseId}`,
+      body,
+      language,
+      key,
+    );
+    if (!result.ok) {
+      if (result.code === "ledger.idempotency.conflict") return { status: "conflict" };
+      return { status: "refused", reason: refusalKey(result.code), message: result.message };
+    }
+    const parsed = leaseLedgerSchema.safeParse(result.body);
+    return parsed.success && parsed.data.leaseId === leaseId
+      ? { status: "done", ledger: parsed.data }
+      : { status: "unknown" };
+  } catch (error) {
+    if (isApplicationError(error) && error.code === "auth.unauthenticated") return { status: "session" };
+    return { status: "unknown" };
+  }
 }
 
 /** The landlord adds a charge, credit, bank charge, interest or write-off, with a reason (BR-12). */

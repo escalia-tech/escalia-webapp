@@ -43,7 +43,9 @@ export async function ImportsRoute() {
           </CardContent>
         </Card>
         <section className="grid gap-3">
-          <h2 className="text-base font-semibold">{t("history")}</h2>
+          <h2 id="import-history" tabIndex={-1} className="text-base font-semibold">
+            {t("history")}
+          </h2>
           {items.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("empty")}</p>
           ) : (

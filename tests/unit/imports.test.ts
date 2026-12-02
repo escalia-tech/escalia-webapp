@@ -18,8 +18,6 @@ vi.mock("next/headers", () => ({ cookies: async () => store }));
 const revalidatePath = vi.fn();
 vi.mock("next/cache", () => ({ revalidatePath: (...args: unknown[]) => revalidatePath(...args) }));
 vi.mock("next-intl/server", () => ({ getLocale: async () => "fr-CA" }));
-const redirect = vi.fn();
-vi.mock("@/i18n/navigation", () => ({ redirect: (...args: unknown[]) => redirect(...args) }));
 
 const ID = "0197a000-0000-7000-8000-000000000001";
 const COUNTS = { total: 2, valid: 1, invalid: 1, duplicate: 0, imported: 0, failed: 0 };
@@ -98,7 +96,6 @@ describe("imports through the BFF", () => {
     vi.resetModules();
     vi.stubEnv("ESCALIA_BFF_URL", "http://bff.test");
     revalidatePath.mockReset();
-    redirect.mockReset();
   });
 
   it("reads the list of imports and one import", async () => {
@@ -119,12 +116,11 @@ describe("imports through the BFF", () => {
     const done = await uploadImportAction(undefined, upload("a\n1"));
 
     expect(done.status).toBe("done");
-    expect(redirect).toHaveBeenCalledWith({ href: `/imports/${ID}`, locale: "fr-CA" });
-    redirect.mockReset();
     expect(await uploadImportAction(undefined, new FormData())).toEqual({ status: "invalid", reason: "file" });
     vi.stubGlobal("fetch", answer(200, { surprise: true }));
-    await uploadImportAction(undefined, upload("a\n1"));
-    expect(redirect).not.toHaveBeenCalled();
+    expect(await uploadImportAction(undefined, upload("a\n1"))).toEqual({ status: "unknown" });
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("connection dropped")));
+    expect(await uploadImportAction(undefined, upload("a\n1"))).toEqual({ status: "unknown" });
     vi.stubGlobal("fetch", answer(400, { code: "imports.file.empty", title: "x", status: 400 }));
     expect(await uploadImportAction(undefined, upload("a\n1"))).toMatchObject({
       status: "refused",

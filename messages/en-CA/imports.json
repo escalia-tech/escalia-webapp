@@ -1,18 +1,21 @@
 {
   "title": "Import my portfolio",
-  "description": "Bring in your buildings, units, signed leases and tenants from a CSV file. Nothing is saved before you confirm.",
+  "description": "Import your buildings, units, signed leases, and tenants. No leases are created until you confirm.",
   "history": "Previous imports",
   "empty": "No imports yet.",
   "refused": "The import was refused.",
   "upload": {
     "title": "1. File",
-    "description": "A CSV file (UTF-8 or Windows-1252), at most 2 MB and 1,000 rows. One row per unit, with its lease and up to 4 tenants.",
-    "label": "CSV file",
+    "description": "Up to 2 MB of transmitted data and 1,000 rows. For CSV or Excel, use one row per unit with its lease and up to four tenants.",
+    "label": "CSV, XLSX or TAL lease PDF",
     "hint": "The columns of the TAL form (address, term, rent, services, rooms, pets) are recognised. What is missing stays to complete on the lease. You can also drop a TAL lease PDF (sections A to D are read); scanned copies are read by text recognition (OCR), so check what was read.",
-    "submit": "Read the file"
+    "submit": "Read the file",
+    "reading": "Reading your file. Scanned PDFs can take longer.",
+    "unknown": "We could not confirm that the file was read. Check previous imports before uploading it again.",
+    "review": "Refresh previous imports"
   },
   "invalid": {
-    "file": "Choose a CSV file.",
+    "file": "Choose a CSV, XLSX or TAL lease PDF.",
     "size": "The file is larger than 2 MB.",
     "id": "This import was not found."
   },

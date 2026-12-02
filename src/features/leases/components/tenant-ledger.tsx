@@ -2,6 +2,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatCalendarDate } from "@/lib/dates";
 
 import { pick, type TenantLedger as View } from "../schemas/ledger.schema";
 
@@ -46,9 +47,7 @@ export async function TenantLedger({ view, preview = false }: { view: View; prev
               <tbody>
                 {view.entries.map((entry) => (
                   <tr key={entry.id} className="border-t">
-                    <td className="py-2 pr-3 whitespace-nowrap">
-                      {format.dateTime(new Date(`${entry.effectiveOn}T12:00:00`), { dateStyle: "medium" })}
-                    </td>
+                    <td className="py-2 pr-3 whitespace-nowrap">{formatCalendarDate(entry.effectiveOn, locale)}</td>
                     <td className="py-2 pr-3">
                       {pick(entry.description, locale)}
                       {entry.correction ? <span className="text-muted-foreground"> · {t("correction")}</span> : null}
