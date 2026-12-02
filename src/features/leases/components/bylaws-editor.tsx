@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { LegalChip } from "@/components/legal/legal-chip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -25,7 +26,17 @@ function Warnings({ saved }: { saved: BylawsSaved | undefined }) {
           <Callout tone="warning">
             <strong>{pick(finding.title)}</strong> {pick(finding.sentence)}
             {finding.alternative ? <> {pick(finding.alternative)}</> : null}
-            {finding.citation ? <span className="text-muted-foreground"> ({finding.citation})</span> : null}
+            {finding.citation ? (
+              <>
+                {" "}
+                <LegalChip
+                  citation={finding.citation}
+                  title={pick(finding.title)}
+                  sentence={pick(finding.sentence)}
+                  alternative={finding.alternative ? pick(finding.alternative) : null}
+                />
+              </>
+            ) : null}
           </Callout>
         </li>
       ))}

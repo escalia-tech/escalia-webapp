@@ -6,13 +6,15 @@ import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { failureState } from "@/server/bff-pages/failure";
 
-import { fetchTenantAnnexes } from "../server/bylaws.service";
-import { fetchTenantLanguage, fetchTenantLease, fetchTenantLeases } from "../server/leases.service";
+import { fetchTenantAnnexes, fetchTenantDocuments } from "../server/bylaws.service";
+import { fetchTenantHome, fetchTenantLanguage, fetchTenantLease, fetchTenantLeases } from "../server/leases.service";
 import { fetchTenantLedger } from "../server/ledger.service";
 import { fetchTenantSigning } from "../server/signing.service";
 import { AcceptInvitationForm } from "./accept-invitation-form";
 import { LanguageChoice } from "./language-choice";
 import { TenantAnnexes } from "./tenant-annexes";
+import { TenantDocuments } from "./tenant-documents";
+import { TenantHome } from "./tenant-home";
 import { TenantLeaseCard } from "./tenant-lease-card";
 import { TenantLedger } from "./tenant-ledger";
 import { TenantSigning } from "./tenant-signing";
@@ -81,9 +83,11 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
   ]);
   try {
     const lease = await fetchTenantLease(id, locale);
-    const [language, annexes, signing, ledger] = await Promise.all([
+    const [home, language, annexes, documents, signing, ledger] = await Promise.all([
+      fetchTenantHome(id, locale),
       lease.role === "OCCUPANT" ? undefined : fetchTenantLanguage(id, locale),
       fetchTenantAnnexes(id, locale),
+      fetchTenantDocuments(id, locale),
       lease.role === "OCCUPANT" ? undefined : fetchTenantSigning(id, locale),
       lease.role === "OCCUPANT" ? undefined : fetchTenantLedger(id, locale),
     ]);
@@ -98,8 +102,10 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
             { label: t("one.title") },
           ]}
         />
+        <TenantHome home={home} />
         <TenantLeaseCard lease={lease} />
         <TenantAnnexes leaseId={id} annexes={annexes} />
+        <TenantDocuments leaseId={id} documents={documents} />
         {signing ? <TenantSigning view={signing} /> : null}
         {ledger ? <TenantLedger view={ledger} /> : null}
         {language ? <LanguageChoice leaseId={id} state={language} /> : null}

@@ -83,31 +83,36 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
 
   return (
     <div className="grid max-w-3xl gap-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>{view.title}</CardTitle>
-          <CardDescription>
-            {t("meta", { role: view.role, date: format.dateTime(new Date(view.expiresAt), { dateStyle: "long" }) })}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-3">
-          <iframe
-            title={t("document")}
-            src={documentUrl(who)}
-            className="h-[28rem] w-full rounded-md border"
-            sandbox=""
-          />
-          <p className="text-muted-foreground text-xs break-all">
-            {t("fingerprint")} {view.sha256}
-          </p>
-        </CardContent>
-      </Card>
+      {needsCode ? (
+        // FR-LEASE-04 AC-10: nothing of the document shows before the link's code is verified; the core sends none.
+        <Callout tone="info">{t("code.first")}</Callout>
+      ) : (
+        <Card>
+          <CardHeader>
+            <CardTitle>{view.title}</CardTitle>
+            <CardDescription>
+              {t("meta", { role: view.role, date: format.dateTime(new Date(view.expiresAt), { dateStyle: "long" }) })}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-3">
+            <iframe
+              title={t("document")}
+              src={documentUrl(who)}
+              className="h-[28rem] w-full rounded-md border"
+              sandbox=""
+            />
+            <p className="text-muted-foreground text-xs break-all">
+              {t("fingerprint")} {view.sha256}
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       <div aria-live="polite" className="grid gap-2">
         {notice ? <Callout tone={notice.tone}>{notice.text}</Callout> : null}
       </div>
 
-      {!view.consented ? (
+      {!view.consented && !needsCode ? (
         <Card>
           <CardHeader>
             <CardTitle>{t("consent.title")}</CardTitle>

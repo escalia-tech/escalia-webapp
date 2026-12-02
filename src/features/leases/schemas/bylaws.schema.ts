@@ -30,6 +30,7 @@ export const leaseAnnexSchema = z.object({
   bylawsVersion: z.number().int().nullish(),
   versionDate: z.string().nullish(),
   acknowledgedBy: z.array(z.string()),
+  documentId: z.string().nullish(),
 });
 export const leaseAnnexesSchema = z.object({ items: z.array(leaseAnnexSchema) });
 export type LeaseAnnex = z.infer<typeof leaseAnnexSchema>;
@@ -45,7 +46,40 @@ export const tenantAnnexSchema = z.object({
   acknowledged: z.boolean(),
   acknowledgedAt: z.string().nullish(),
   canAcknowledge: z.boolean(),
+  documentId: z.string().nullish(),
 });
+
+/** FR-LEASE-03 BR-6: an annex the landlord adds is one PDF of at most 10 MB, with a title. */
+export const MAX_ANNEX_BYTES = 10 * 1024 * 1024;
+
+export type AnnexParse =
+  | { ok: true; file: File; title: string }
+  | { ok: false; reason: "annexFile" | "annexTooLarge" | "annexTitle" };
+
+export function parseAnnexForm(raw: FormData): AnnexParse {
+  const file = raw.get("file");
+  if (!(file instanceof File) || file.size === 0 || (file.type !== "" && file.type !== "application/pdf")) {
+    return { ok: false, reason: "annexFile" };
+  }
+  if (file.size > MAX_ANNEX_BYTES) return { ok: false, reason: "annexTooLarge" };
+  const title = raw.get("title");
+  const text = typeof title === "string" ? title.trim() : "";
+  if (text === "" || text.length > 120) return { ok: false, reason: "annexTitle" };
+  return { ok: true, file, title: text };
+}
+
+/** What a party sees of a document of their lease (`TenantDocument` of the core, FR-DOC-01 BR-12). */
+export const tenantDocumentSchema = z.object({
+  id: z.string(),
+  category: z.string(),
+  title: z.string(),
+  currentVersion: z.number().int(),
+  sizeBytes: z.number(),
+  createdAt: z.string(),
+  contentDestroyed: z.boolean(),
+});
+export const tenantDocumentListSchema = z.object({ items: z.array(tenantDocumentSchema) });
+export type TenantDocument = z.infer<typeof tenantDocumentSchema>;
 export const tenantAnnexesSchema = z.object({ items: z.array(tenantAnnexSchema) });
 export type TenantAnnex = z.infer<typeof tenantAnnexSchema>;
 

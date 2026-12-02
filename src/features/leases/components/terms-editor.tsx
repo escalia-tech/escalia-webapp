@@ -5,6 +5,7 @@ import { useActionState, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { LegalChip } from "@/components/legal/legal-chip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -46,7 +47,17 @@ export function Findings({ findings }: { findings: LeaseFinding[] }) {
             ) : null}
             <strong>{pick(finding.title)}</strong> {pick(finding.sentence)}
             {finding.alternative ? <> {pick(finding.alternative)}</> : null}
-            {finding.citation ? <span className="text-muted-foreground"> ({finding.citation})</span> : null}
+            {finding.citation ? (
+              <>
+                {" "}
+                <LegalChip
+                  citation={finding.citation}
+                  title={pick(finding.title)}
+                  sentence={pick(finding.sentence)}
+                  alternative={finding.alternative ? pick(finding.alternative) : null}
+                />
+              </>
+            ) : null}
             {finding.outcome === "WARN" ? (
               <label className="mt-2 flex items-center gap-2 text-sm">
                 <input

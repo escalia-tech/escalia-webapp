@@ -26,5 +26,10 @@
     "unauthenticated": "Sign in to see the rules in force.",
     "forbidden": "You are not allowed to see the rules.",
     "unavailable": "The rules could not be loaded. Try again in a moment."
+  },
+  "chip": {
+    "open": "Legal source: {citation}. Open the explanation",
+    "panel": "Learn more",
+    "disclaimer": "General legal information, not legal advice."
   }
 }

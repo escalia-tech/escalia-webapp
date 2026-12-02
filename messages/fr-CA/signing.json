@@ -29,7 +29,8 @@
     "send": "Envoyer le code",
     "sent": "Code envoyé à {email}.",
     "label": "Code à six chiffres",
-    "verify": "Vérifier le code"
+    "verify": "Vérifier le code",
+    "first": "Pour protéger le document, confirmez d'abord votre identité avec le code envoyé par courriel. Le document s'affichera ensuite."
   },
   "sign": {
     "title": "Signer",

@@ -29,7 +29,8 @@
     "send": "Send the code",
     "sent": "Code sent to {email}.",
     "label": "Six-digit code",
-    "verify": "Verify the code"
+    "verify": "Verify the code",
+    "first": "To protect the document, first confirm your identity with the code sent by email. The document will then show."
   },
   "sign": {
     "title": "Sign",
