@@ -25,6 +25,7 @@ export const MESSAGE_DOMAINS = [
   "documents",
   "leases",
   "payments",
+  "contracts",
   "imports",
   "signing",
   "settings",

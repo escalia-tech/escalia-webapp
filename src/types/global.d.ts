@@ -4,6 +4,7 @@ import type assist from "../../messages/fr-CA/assist.json";
 import type auth from "../../messages/fr-CA/auth.json";
 import type buildings from "../../messages/fr-CA/buildings.json";
 import type common from "../../messages/fr-CA/common.json";
+import type contracts from "../../messages/fr-CA/contracts.json";
 import type dashboard from "../../messages/fr-CA/dashboard.json";
 import type documents from "../../messages/fr-CA/documents.json";
 import type feedback from "../../messages/fr-CA/feedback.json";
@@ -36,6 +37,7 @@ declare module "next-intl" {
       buildings: typeof buildings;
       rules: typeof rules;
       payments: typeof payments;
+      contracts: typeof contracts;
       portfolio: typeof portfolio;
       documents: typeof documents;
       leases: typeof leases;
