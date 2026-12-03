@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
@@ -9,7 +9,14 @@ import { LegalChip } from "@/components/legal/legal-chip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-import { BYLAWS_MAX, type BylawsSaved, type BylawsVersion, NOTE_MAX } from "../schemas/bylaws.schema";
+import {
+  BYLAWS_MAX,
+  type BylawsSaved,
+  type BylawsTemplate,
+  type BylawsVersion,
+  NOTE_MAX,
+  placeholdersOf,
+} from "../schemas/bylaws.schema";
 import { type BylawsFormState, saveBylawsAction } from "../server/bylaws.actions";
 
 const AREA = "border-input bg-background rounded-md border p-2 text-sm";
@@ -57,8 +64,20 @@ function Outcome({ state }: { state: BylawsFormState }) {
 }
 
 /** FR-LEASE-03: each save is a new version; the one in force is attached to the leases drafted after it. */
-export function BylawsEditor({ buildingId, current }: { buildingId: string; current: BylawsVersion | undefined }) {
+export function BylawsEditor({
+  buildingId,
+  current,
+  template,
+}: {
+  buildingId: string;
+  current: BylawsVersion | undefined;
+  template: BylawsTemplate | undefined;
+}) {
   const t = useTranslations("leases");
+  const [text, setText] = useState(current?.text ?? "");
+  const [textEn, setTextEn] = useState(current?.textEn ?? "");
+  const [templateVersion, setTemplateVersion] = useState("");
+  const left = templateVersion === "" ? [] : placeholdersOf(text, textEn);
   const [state, action, pending] = useActionState<BylawsFormState, FormData>(
     saveBylawsAction.bind(null, buildingId),
     undefined,
@@ -71,6 +90,26 @@ export function BylawsEditor({ buildingId, current }: { buildingId: string; curr
       </CardHeader>
       <CardContent>
         <form action={action} className="grid gap-4">
+          {template ? (
+            <div className="grid gap-2 rounded-md border p-3">
+              {template.preliminary ? <Callout tone="warning">{t("bylaws.template.draft")}</Callout> : null}
+              <div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setText(template.text);
+                    setTextEn(template.textEn);
+                    setTemplateVersion(template.version);
+                  }}
+                >
+                  {t("bylaws.template.start")}
+                </Button>
+              </div>
+              <p className="text-muted-foreground text-xs">{t("bylaws.template.help")}</p>
+            </div>
+          ) : null}
+          <input type="hidden" name="templateVersion" value={templateVersion} />
           <label className="grid gap-1 text-sm">
             {t("bylaws.text")}
             <textarea
@@ -78,7 +117,8 @@ export function BylawsEditor({ buildingId, current }: { buildingId: string; curr
               required
               rows={10}
               maxLength={BYLAWS_MAX}
-              defaultValue={current?.text ?? ""}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
               className={AREA}
             />
           </label>
@@ -88,7 +128,8 @@ export function BylawsEditor({ buildingId, current }: { buildingId: string; curr
               name="textEn"
               rows={6}
               maxLength={BYLAWS_MAX}
-              defaultValue={current?.textEn ?? ""}
+              value={textEn}
+              onChange={(event) => setTextEn(event.target.value)}
               className={AREA}
             />
             <span className="text-muted-foreground text-xs">{t("bylaws.textEnHelp")}</span>
@@ -101,6 +142,18 @@ export function BylawsEditor({ buildingId, current }: { buildingId: string; curr
               className="border-input bg-background h-9 rounded-md border px-2 text-sm"
             />
           </label>
+          {left.length > 0 ? (
+            <div role="status" className="grid gap-1">
+              <p className="text-sm font-medium">{t("bylaws.template.left", { count: left.length })}</p>
+              <ul className="flex flex-wrap gap-1">
+                {left.map((name) => (
+                  <li key={name} className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs text-amber-900">
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <Warnings saved={state?.status === "saved" ? state.saved : undefined} />
           <Outcome state={state} />
           <div>

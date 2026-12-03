@@ -4,8 +4,10 @@ import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import {
   type BylawsSaved,
+  type BylawsTemplate,
   bylawsListSchema,
   bylawsSavedSchema,
+  bylawsTemplateSchema,
   type LeaseAnnex,
   leaseAnnexesSchema,
   parseAnnexForm,
@@ -55,6 +57,23 @@ export async function fetchTenantDocuments(leaseId: string, language: string) {
       { language },
     )
   ).items;
+}
+
+/** The template of the pack, or nothing where the core does not offer it (a draft hidden in production, BR-13). */
+export async function fetchBylawsTemplate(buildingId: string, language: string): Promise<BylawsTemplate | undefined> {
+  if (!ID.test(buildingId)) return undefined;
+  try {
+    return await fetchBffPage(
+      "bylaws.template",
+      `/pages/buildings/${buildingId}/bylaws/template`,
+      bylawsTemplateSchema,
+      {
+        language,
+      },
+    );
+  } catch {
+    return undefined;
+  }
 }
 
 type Refused = { status: "refused"; reason: RefusalKey | undefined; message: string | undefined };

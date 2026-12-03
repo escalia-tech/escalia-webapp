@@ -294,6 +294,13 @@
       "textEn": "The translation is too long.",
       "note": "The note is too long.",
       "id": "Invalid building."
+    },
+    "tab": "By-laws",
+    "template": {
+      "start": "Start from the template",
+      "help": "Fills the French text and the English translation with the template. Complete every field in braces, then remove or edit the clauses that do not suit you. The French text prevails.",
+      "draft": "Preliminary template: have it reviewed before you use it.",
+      "left": "{count, plural, one {# field to complete} other {# fields to complete}} before saving:"
     }
   },
   "annexes": {
