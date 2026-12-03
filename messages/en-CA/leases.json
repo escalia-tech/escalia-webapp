@@ -481,6 +481,7 @@
     "no": "No",
     "unanswered": "Not stated",
     "landlord": "Landlord (section A)",
+    "coLandlord": "Second landlord (section A)",
     "lName": "Name or company name",
     "lStreet": "Street and number",
     "lUnit": "Unit",

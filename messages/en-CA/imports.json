@@ -178,6 +178,7 @@
     },
     "groups": {
       "dwelling": "Building and unit",
+      "landlords": "Landlords",
       "tenants": "Tenants",
       "term": "Term and rent"
     },
@@ -187,6 +188,14 @@
       "city": "Municipality",
       "postal_code": "Postal code",
       "rooms": "Number of rooms",
+      "landlord_1_name": "Landlord 1: name",
+      "landlord_1_email": "Landlord 1: email",
+      "landlord_1_phone": "Landlord 1: phone",
+      "landlord_1_address": "Landlord 1: address",
+      "landlord_2_name": "Landlord 2: name",
+      "landlord_2_email": "Landlord 2: email",
+      "landlord_2_phone": "Landlord 2: phone",
+      "landlord_2_address": "Landlord 2: address",
       "tenant_1_name": "Tenant 1: name",
       "tenant_1_email": "Tenant 1: email",
       "tenant_1_phone": "Tenant 1: phone",
