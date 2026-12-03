@@ -294,6 +294,13 @@
       "textEn": "La traduction est trop longue.",
       "note": "La note est trop longue.",
       "id": "Immeuble invalide."
+    },
+    "tab": "Règlement",
+    "template": {
+      "start": "Partir du modèle",
+      "help": "Remplit le texte français et la traduction anglaise avec le modèle. Complétez chaque champ entre accolades, puis retirez ou modifiez les clauses qui ne vous conviennent pas. Le français fait foi.",
+      "draft": "Modèle en version préliminaire : à faire valider avant de l'utiliser.",
+      "left": "{count, plural, one {# champ à compléter} other {# champs à compléter}} avant d'enregistrer :"
     }
   },
   "annexes": {
