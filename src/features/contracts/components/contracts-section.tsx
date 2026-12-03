@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { fetchBuildings } from "@/features/portfolio/server/portfolio.service";
 import { formatMoney } from "@/lib/format";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState } from "@/server/bff-pages/failure";
@@ -14,9 +15,10 @@ export async function ContractsSection({ buildingId }: { buildingId: string }) {
   const [t, locale] = await Promise.all([getTranslations("contracts"), getLocale()]);
   const money = (cents: number) => formatMoney(cents, locale) ?? "";
   try {
-    const [page, contractors] = await Promise.all([
+    const [page, contractors, buildings] = await Promise.all([
       fetchBuildingContracts(buildingId, locale),
       fetchContractors(locale),
+      fetchBuildings({ q: undefined, page: 1, includeArchived: false }, locale),
     ]);
     return (
       <section aria-labelledby="contracts-title" className="grid gap-4">
@@ -79,7 +81,17 @@ export async function ContractsSection({ buildingId }: { buildingId: string }) {
                     <td className="py-2 pr-3 text-right tabular-nums">
                       {money(contract.amountCents)} · {t(`billing.${contract.billingPeriod}`)}
                     </td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{money(contract.monthlyCents)}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">
+                      {money(
+                        contract.buildings.find((share) => share.buildingId === buildingId)?.monthlyCents ??
+                          contract.monthlyCents,
+                      )}
+                      {contract.buildings.length > 1 ? (
+                        <div className="text-muted-foreground text-xs">
+                          {t("sharedWith", { count: contract.buildings.length - 1 })}
+                        </div>
+                      ) : null}
+                    </td>
                     <td className="py-2">
                       {contract.state === "ENDED" ? null : <EndContractForm contractId={contract.id} />}
                     </td>
@@ -90,7 +102,13 @@ export async function ContractsSection({ buildingId }: { buildingId: string }) {
           </div>
         )}
         <AddContractorForm />
-        <AddContractForm buildingId={buildingId} contractors={contractors.filter((c) => !c.archived)} />
+        <AddContractForm
+          buildingId={buildingId}
+          contractors={contractors.filter((c) => !c.archived)}
+          others={buildings.items
+            .filter((row) => row.id !== buildingId)
+            .map((row) => ({ id: row.id, name: row.displayName }))}
+        />
       </section>
     );
   } catch (error) {

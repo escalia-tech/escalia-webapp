@@ -29,7 +29,15 @@ function Result({ state }: { state: ContractFormState }) {
 }
 
 /** The new-contract form; the contract covers the whole building. */
-export function AddContractForm({ buildingId, contractors }: { buildingId: string; contractors: Contractor[] }) {
+export function AddContractForm({
+  buildingId,
+  contractors,
+  others,
+}: {
+  buildingId: string;
+  contractors: Contractor[];
+  others: { id: string; name: string }[];
+}) {
   const t = useTranslations("contracts");
   const [state, action, pending] = useActionState(addContractAction.bind(null, buildingId), undefined);
   return (
@@ -106,6 +114,37 @@ export function AddContractForm({ buildingId, contractors }: { buildingId: strin
           <input name="noticeDays" type="number" min={1} className={INPUT} />
         </label>
       </div>
+      {others.length > 0 ? (
+        <fieldset className="grid gap-2 rounded-md border p-3">
+          <legend className="px-1 text-sm font-medium">{t("share.title")}</legend>
+          <p className="text-muted-foreground text-xs">{t("share.help")}</p>
+          <label className="flex items-center gap-2 text-sm">
+            <span className="grow">{t("share.thisBuilding")}</span>
+            <input
+              name={`percent:${buildingId}`}
+              inputMode="decimal"
+              aria-label={t("share.percentOf", { name: t("share.thisBuilding") })}
+              className={`${INPUT} w-24`}
+            />
+            <span>%</span>
+          </label>
+          {others.map((other) => (
+            <div key={other.id} className="flex items-center gap-2 text-sm">
+              <label className="flex grow items-center gap-2">
+                <input name="buildingId" type="checkbox" value={other.id} />
+                {other.name}
+              </label>
+              <input
+                name={`percent:${other.id}`}
+                inputMode="decimal"
+                aria-label={t("share.percentOf", { name: other.name })}
+                className={`${INPUT} w-24`}
+              />
+              <span>%</span>
+            </div>
+          ))}
+        </fieldset>
+      ) : null}
       <Result state={state} />
       <div>
         <Button type="submit" disabled={pending}>

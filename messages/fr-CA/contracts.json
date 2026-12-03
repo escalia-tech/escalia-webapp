@@ -87,7 +87,8 @@
     "renewal": "Choisissez un renouvellement.",
     "billing": "Choisissez une facturation.",
     "endedOn": "Indiquez la date de fin.",
-    "name": "Indiquez le nom du prestataire (120 caractères au plus)."
+    "name": "Indiquez le nom du prestataire (120 caractères au plus).",
+    "shares": "Les parts des immeubles doivent totaliser 100 %, chacune d'au moins 0,01 %."
   },
   "states": {
     "notConnected": "Le service des contrats n'est pas connecté dans cet environnement.",
@@ -95,5 +96,12 @@
     "forbidden": "Vous n'avez pas le droit de voir ces contrats.",
     "notFound": "Cet immeuble n'existe pas, ou il n'appartient pas à votre organisation.",
     "unavailable": "Les contrats n'ont pas pu être chargés. Réessayez dans un instant."
+  },
+  "sharedWith": "{count, plural, one {Partagé avec # autre immeuble} other {Partagé avec # autres immeubles}}",
+  "share": {
+    "title": "Partager avec d'autres immeubles",
+    "help": "Cochez les immeubles couverts par ce contrat. Sans pourcentage, le coût est réparti également ; sinon les parts doivent totaliser 100 %.",
+    "thisBuilding": "Cet immeuble",
+    "percentOf": "Part de {name} (%)"
   }
 }
