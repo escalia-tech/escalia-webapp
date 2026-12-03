@@ -141,6 +141,7 @@
   },
   "invitations": {
     "title": "Invitations",
+    "recorded": "This imported lease is waiting for its signatures to be confirmed. Once it is confirmed, invite its tenants from here or from the signatures panel.",
     "description": "Invite the people on this lease to join Escalia. The link is valid for 30 days; sending again replaces the previous one. Occupants are invited one by one, only when the tenant asks.",
     "send": "Send the invitations",
     "resend": "Send again",

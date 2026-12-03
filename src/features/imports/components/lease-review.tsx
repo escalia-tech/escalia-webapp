@@ -28,8 +28,8 @@ import {
 import { changeExtractedFieldAction } from "../server/lease-batches.actions";
 import { FieldEditor } from "./lease-batch-actions";
 
-/** The tab row wraps on a narrow screen: each tab keeps its own height instead of the row's (FR-PORT-03 section 7). */
-const WRAPPED_TAB = "h-8 flex-none";
+/** The tab row wraps on a narrow screen: each tab keeps its own height instead of the row's (FR-PORT-03 section 7), and an inactive label keeps AA contrast on the muted row. */
+const WRAPPED_TAB = "h-8 flex-none text-foreground/80";
 
 const VERDICT_TONE = { MARK: "secondary", EMPTY: "destructive", UNSURE: "outline" } as const;
 

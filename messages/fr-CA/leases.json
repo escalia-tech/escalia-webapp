@@ -141,6 +141,7 @@
   },
   "invitations": {
     "title": "Invitations",
+    "recorded": "Ce bail importé attend la confirmation de ses signatures. Une fois confirmé, invitez ses locataires d’ici ou depuis le panneau des signatures.",
     "description": "Invitez les personnes de ce bail à joindre Escalia. Le lien est valable 30 jours; un nouvel envoi remplace le précédent. Les occupants sont invités un à un, seulement si le locataire le demande.",
     "send": "Envoyer les invitations",
     "resend": "Renvoyer",
