@@ -44,6 +44,8 @@ export function InvitationsPanel({ lease }: { lease: Lease }) {
   );
   const again = parties.some(({ state }) => state.kind === "invited" || state.kind === "expired");
   const send = (personId?: string) => start(async () => setOutcome(await inviteAction(lease.id, personId)));
+  // FR-PORT-03 BR-22: an imported lease is invited to only once its signatures are confirmed.
+  const recorded = lease.status === "RECORDED";
 
   return (
     <Card>
@@ -79,7 +81,7 @@ export function InvitationsPanel({ lease }: { lease: Lease }) {
               </span>
               <span className="text-muted-foreground flex items-center gap-2">
                 <Status state={state} />
-                {state.kind === "joined" || state.kind === "noEmail" ? null : (
+                {recorded || state.kind === "joined" || state.kind === "noEmail" ? null : (
                   <Button
                     type="button"
                     size="sm"
@@ -97,7 +99,8 @@ export function InvitationsPanel({ lease }: { lease: Lease }) {
             </li>
           ))}
         </ul>
-        {waiting ? (
+        {recorded ? <p className="text-muted-foreground text-sm">{t("invitations.recorded")}</p> : null}
+        {waiting && !recorded ? (
           <div>
             <Button type="button" disabled={pending} onClick={() => send()}>
               {again ? t("invitations.resendAll") : t("invitations.send")}

@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { inviteAction } from "@/features/leases/server/leases.actions";
+import type { InviteOutcome } from "@/features/leases/server/leases.service";
 import { useRouter } from "@/i18n/navigation";
 
 import {
@@ -164,7 +166,52 @@ export function SignaturePanel({ check }: { check: SignatureCheck }) {
           {check.reasonText ? ` : ${check.reasonText}` : ""}
         </p>
       ) : null}
+      {check.confirmedAt ? <InviteLeaseTenants leaseId={check.leaseId} /> : null}
     </section>
+  );
+}
+
+/**
+ * FR-PORT-03 BR-22: nothing is sent when a lease is confirmed; once it is, this button sends its tenants the link to
+ * join Escalia (those who have not joined, with an email).
+ */
+export function InviteLeaseTenants({ leaseId }: { leaseId: string }) {
+  const t = useTranslations("imports.leases.signatures");
+  const tLeases = useTranslations("leases");
+  const [pending, start] = useTransition();
+  const [outcome, setOutcome] = useState<InviteOutcome | undefined>();
+  return (
+    <div className="grid gap-2">
+      <p className="text-muted-foreground">{t("inviteHint")}</p>
+      <div>
+        <Button
+          type="button"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              try {
+                setOutcome(await inviteAction(leaseId));
+              } catch {
+                setOutcome({ status: "refused", reason: undefined, message: undefined });
+              }
+            })
+          }
+        >
+          {t("invite")}
+        </Button>
+      </div>
+      <div aria-live="polite">
+        {outcome?.status === "sent" ? (
+          <Callout tone="success">{tLeases("invitations.sent", { count: outcome.count })}</Callout>
+        ) : null}
+        {outcome?.status === "invalid" ? <Callout tone="danger">{tLeases("invalid.id")}</Callout> : null}
+        {outcome?.status === "refused" ? (
+          <Callout tone="danger">
+            {outcome.reason ? tLeases(`refusals.${outcome.reason}`) : (outcome.message ?? tLeases("refused"))}
+          </Callout>
+        ) : null}
+      </div>
+    </div>
   );
 }
 

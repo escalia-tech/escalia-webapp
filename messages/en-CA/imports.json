@@ -274,6 +274,8 @@
         "OTHER": "Other"
       },
       "confirmedAt": "Confirmed signed on {at}",
+      "invite": "Invite the tenants",
+      "inviteHint": "The lease is confirmed. No invitation is sent on its own: this button sends the tenants who have not joined Escalia yet their access link.",
       "unavailable": "The signatures of this lease cannot be shown right now.",
       "proof": "Escalia checks that a signature is present, not who signed.",
       "noLinesRead": "No signature line was read in this file."

@@ -274,6 +274,8 @@
         "OTHER": "Autre"
       },
       "confirmedAt": "Confirmé signé le {at}",
+      "invite": "Inviter les locataires",
+      "inviteHint": "Le bail est confirmé. Aucune invitation n’est envoyée d’office : ce bouton envoie aux locataires qui n’ont pas encore rejoint Escalia leur lien d’accès.",
       "unavailable": "Les signatures de ce bail ne peuvent pas être affichées pour l’instant.",
       "proof": "Escalia vérifie la présence d’une signature, pas l’identité du signataire.",
       "noLinesRead": "Aucune ligne de signature n’a été lue dans ce fichier."
