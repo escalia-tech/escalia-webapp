@@ -14,6 +14,7 @@ import {
   endContract,
   fetchBuildingContracts,
   fetchContractors,
+  updateContract,
 } from "@/features/contracts/server/contracts.service";
 
 vi.mock("next/headers", () => ({
@@ -193,6 +194,24 @@ describe("the shares of a shared contract", () => {
   });
 });
 
+describe("an edited contract (BR-11, AC-N3)", () => {
+  const OTHER = "0197a000-0000-7000-8000-000000000002";
+  it("covers only the buildings ticked, with their shares", () => {
+    const data = form({ [`percent:${ID}`]: "60", [`percent:${OTHER}`]: "40" });
+    data.append("buildingId", ID);
+    data.append("buildingId", OTHER);
+    expect(parseShares(data)).toEqual([
+      { buildingId: ID, shareBp: 6000 },
+      { buildingId: OTHER, shareBp: 4000 },
+    ]);
+  });
+
+  it("needs at least one building", () => {
+    expect(parseShares(new FormData())).toBeUndefined();
+    expect(parseContractForm(form(VALID))).toEqual({ ok: false, reason: "shares" });
+  });
+});
+
 describe("the end and contractor forms", () => {
   it("need a date, and a name", () => {
     expect(parseEndForm(form({ endedOn: "2026-12-31", note: " fin " }))).toEqual({
@@ -250,10 +269,17 @@ describe("the contracts of a building", () => {
     expect(await addContract(ID, form(VALID), "fr-CA")).toEqual({ status: "saved" });
     expect(await endContract(ID, form({ endedOn: "2026-12-31" }), "fr-CA")).toEqual({ status: "saved" });
     expect(await addContractor(form({ name: "Roy" }), "fr-CA")).toEqual({ status: "saved" });
+    const edited = form(VALID);
+    edited.append("buildingId", ID);
+    expect(await updateContract(ID, edited, "fr-CA")).toEqual({ status: "saved" });
+    expect(String((vi.mocked(fetch).mock.calls.at(-1) as unknown[])[0])).toContain(
+      `/actions/save-service-contract/${ID}`,
+    );
     stubFetch(422, { code: "x", message: "no" });
     expect(await addContract(ID, form(VALID), "fr-CA")).toMatchObject({ status: "refused" });
     expect(await endContract(ID, form({ endedOn: "2026-12-31" }), "fr-CA")).toMatchObject({ status: "refused" });
     expect(await addContractor(form({ name: "Roy" }), "fr-CA")).toMatchObject({ status: "refused" });
+    expect(await updateContract(ID, edited, "fr-CA")).toMatchObject({ status: "refused" });
   });
 
   it("refuses bad input without calling the BFF", async () => {
@@ -264,6 +290,8 @@ describe("the contracts of a building", () => {
     expect(await endContract("nope", form({}), "fr-CA")).toEqual({ status: "invalid", reason: "id" });
     expect(await endContract(ID, form({}), "fr-CA")).toEqual({ status: "invalid", reason: "endedOn" });
     expect(await addContractor(form({}), "fr-CA")).toEqual({ status: "invalid", reason: "name" });
+    expect(await updateContract("nope", form(VALID), "fr-CA")).toEqual({ status: "invalid", reason: "id" });
+    expect(await updateContract(ID, form(VALID), "fr-CA")).toEqual({ status: "invalid", reason: "shares" });
     expect(fetcher).not.toHaveBeenCalled();
   });
 });

@@ -103,5 +103,14 @@
     "help": "Cochez les immeubles couverts par ce contrat. Sans pourcentage, le coût est réparti également ; sinon les parts doivent totaliser 100 %.",
     "thisBuilding": "Cet immeuble",
     "percentOf": "Part de {name} (%)"
-  }
+  },
+  "edit": {
+    "title": "Modifier le contrat",
+    "summary": "Modifier « {name} »",
+    "buildings": "Immeubles couverts",
+    "help": "Cochez les immeubles couverts et indiquez la part de chacun ; les parts doivent totaliser 100 %. Un immeuble décoché garde sa part passée dans l'historique.",
+    "button": "Enregistrer les modifications"
+  },
+  "sharedWithNames": "Partagé avec {names}",
+  "otherBuilding": "un autre immeuble"
 }

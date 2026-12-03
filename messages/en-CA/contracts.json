@@ -103,5 +103,14 @@
     "help": "Tick the buildings this contract covers. With no percentage the cost is split equally; otherwise the shares must total 100 %.",
     "thisBuilding": "This building",
     "percentOf": "Share of {name} (%)"
-  }
+  },
+  "edit": {
+    "title": "Edit the contract",
+    "summary": "Edit “{name}”",
+    "buildings": "Buildings covered",
+    "help": "Tick the buildings covered and give each one's share; the shares must total 100 %. A building unticked keeps its past share in the history.",
+    "button": "Save the changes"
+  },
+  "sharedWithNames": "Shared with {names}",
+  "otherBuilding": "another building"
 }

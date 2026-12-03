@@ -42,6 +42,20 @@ export async function addContract(buildingId: string, form: FormData, language: 
   return result.ok ? { status: "saved" } : { status: "refused", message: result.message };
 }
 
+/** Changes the one contract, wherever it is edited from; the buildings and shares are those ticked (BR-11, AC-N3). */
+export async function updateContract(contractId: string, form: FormData, language: string): Promise<ContractOutcome> {
+  if (!ID.test(contractId)) return { status: "invalid", reason: "id" };
+  const parsed = parseContractForm(form);
+  if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
+  const result = await postBffAction(
+    "contracts.update",
+    `/actions/save-service-contract/${contractId}`,
+    parsed.body,
+    language,
+  );
+  return result.ok ? { status: "saved" } : { status: "refused", message: result.message };
+}
+
 /** Ends a contract on a date; the core refuses a date before the start. */
 export async function endContract(contractId: string, form: FormData, language: string): Promise<ContractOutcome> {
   if (!ID.test(contractId)) return { status: "invalid", reason: "id" };
