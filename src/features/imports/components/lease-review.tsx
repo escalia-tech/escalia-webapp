@@ -28,6 +28,9 @@ import {
 import { changeExtractedFieldAction } from "../server/lease-batches.actions";
 import { FieldEditor } from "./lease-batch-actions";
 
+/** The tab row wraps on a narrow screen: each tab keeps its own height instead of the row's (FR-PORT-03 section 7). */
+const WRAPPED_TAB = "h-8 flex-none";
+
 const VERDICT_TONE = { MARK: "secondary", EMPTY: "destructive", UNSURE: "outline" } as const;
 
 /** The page a value was read on, with its source box framed (FR-PORT-03 section 7). */
@@ -138,19 +141,23 @@ export function LeaseReview({
         </p>
         {failure ? <Callout tone="danger">{t(failure)}</Callout> : null}
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="flex-wrap">
+          <TabsList className="flex-wrap justify-start group-data-horizontal/tabs:h-auto">
             {REVIEW_GROUPS.map((group) => {
               const left = toComplete(groupFields(file.fields, group.paths));
               return (
-                <TabsTrigger key={group.key} value={group.key}>
+                <TabsTrigger key={group.key} value={group.key} className={WRAPPED_TAB}>
                   {left > 0
                     ? t("reviewPane.tabCount", { title: t(`groups.${group.key}`), count: left })
                     : t(`groups.${group.key}`)}
                 </TabsTrigger>
               );
             })}
-            <TabsTrigger value="signatures">{t("reviewPane.tabs.signatures")}</TabsTrigger>
-            <TabsTrigger value="document">{t("reviewPane.tabs.document")}</TabsTrigger>
+            <TabsTrigger value="signatures" className={WRAPPED_TAB}>
+              {t("reviewPane.tabs.signatures")}
+            </TabsTrigger>
+            <TabsTrigger value="document" className={WRAPPED_TAB}>
+              {t("reviewPane.tabs.document")}
+            </TabsTrigger>
           </TabsList>
           {REVIEW_GROUPS.map((group) => (
             <TabsContent key={group.key} value={group.key} className="grid gap-2 sm:grid-cols-2">
