@@ -740,5 +740,72 @@
     "description": "The people named on the leases in force for this unit.",
     "none": "No lease in force: no occupant yet.",
     "noContact": "No email or phone"
+  },
+  "events": {
+    "title": "Lease events",
+    "description": "Assignment, sublet, notice of non-renewal, end of lease: each event has its date, its legal delay and its effect on the lease.",
+    "unavailable": "The lease events could not be loaded. The rest of the lease is up to date.",
+    "empty": "No events for this lease.",
+    "receivedOn": "Received on {date}",
+    "effectiveOn": "effective {date}",
+    "deadline": "Answer before {date} ({days, plural, =0 {last day} one {# day left} other {# days left}}). With no answer, the request is deemed accepted (C.c.Q., art. 1871).",
+    "deemed": "Delay expired: the request is deemed accepted.",
+    "types": {
+      "ASSIGNMENT_REQUEST": "Assignment request",
+      "SUBLET_REQUEST": "Sublet request",
+      "NON_RENEWAL_BY_TENANT": "Tenant's notice of non-renewal",
+      "NON_RENEWAL_BY_LANDLORD": "Landlord's non-renewal",
+      "CO_TENANT_DEPARTURE": "Co-tenant leaves",
+      "MUTUAL_TERMINATION": "End of lease by mutual agreement",
+      "STATUTORY_RESILIATION": "Statutory resiliation",
+      "DEATH_OF_TENANT": "Death of the tenant",
+      "TAL_DECISION": "Tribunal administratif du logement decision",
+      "RENEWAL": "Renewal",
+      "END_OF_LEASE": "End of lease"
+    },
+    "states": {
+      "OPEN": "Open",
+      "ACCEPTED": "Accepted",
+      "REFUSED": "Refused",
+      "DEEMED_ACCEPTED": "Deemed accepted",
+      "DONE": "Done",
+      "CANCELLED": "Cancelled"
+    },
+    "answer": {
+      "rule": "You have 15 days to answer. A refusal must give a serious reason; only reasonable expenses linked to the assignment may be asked (art. 1872).",
+      "label": "Answer",
+      "consent": "Consent",
+      "refuse": "Refuse with a serious reason",
+      "expenses": "Reasonable expenses ($)",
+      "reason": "Reason",
+      "submit": "Answer"
+    },
+    "cancel": {
+      "reason": "Reason for cancelling",
+      "submit": "Cancel the event"
+    },
+    "record": {
+      "open": "Record an event",
+      "title": "Record an event",
+      "type": "Type",
+      "receivedOn": "Received on",
+      "effectiveOn": "Effective on (optional)",
+      "endsOn": "Lease ends on",
+      "person": "Proposed person and their contact",
+      "notes": "Notes (optional)",
+      "counsel": "These situations need legal advice: Escalia keeps the record and decides nothing. See a lawyer.",
+      "submit": "Record",
+      "close": "Close"
+    },
+    "problems": {
+      "type": "Choose a type of event.",
+      "received": "Give the date it was received.",
+      "effective": "Give a valid date.",
+      "person": "Give the proposed person and their contact.",
+      "reason": "Give a reason.",
+      "expenses": "The expenses must be a valid amount.",
+      "id": "Reload the page and try again.",
+      "refused": "The lease refused this action. Check the details."
+    }
   }
 }
