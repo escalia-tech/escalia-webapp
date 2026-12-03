@@ -341,3 +341,74 @@ export type BatchRefusalKey = (typeof REFUSALS)[keyof typeof REFUSALS];
 export function batchRefusalKey(code: string | undefined): BatchRefusalKey | undefined {
   return code !== undefined && code in REFUSALS ? REFUSALS[code as keyof typeof REFUSALS] : undefined;
 }
+
+/** A field that still needs the landlord: a required value missing, or an uncertain one not verified (BR-8, BR-14). */
+export function needsLook(field: ExtractedField): boolean {
+  return (field.status === "MISSING" && field.required) || (field.status === "UNCERTAIN" && !field.verified);
+}
+
+/**
+ * "Champ suivant à compléter": the first field after {@code after}, in the order of the tabs, that still needs the
+ * landlord; it wraps around to the start. Undefined when none is left.
+ */
+export function nextToComplete(
+  fields: ExtractedField[],
+  after?: string,
+): { group: (typeof REVIEW_GROUPS)[number]["key"]; path: string } | undefined {
+  const ordered = REVIEW_GROUPS.flatMap((group) =>
+    groupFields(fields, group.paths).map((field) => ({ group: group.key, field })),
+  );
+  const start = after === undefined ? 0 : ordered.findIndex((one) => one.field.path === after) + 1;
+  const rotated = [...ordered.slice(start), ...ordered.slice(0, start)];
+  const found = rotated.find((one) => needsLook(one.field) && one.field.path !== after);
+  return found ? { group: found.group, path: found.field.path } : undefined;
+}
+
+const TO_REVIEW: FileState[] = ["NEEDS_REVIEW", "FAILED", "READY"];
+
+/**
+ * "Enregistrer et passer au suivant": the next file of the batch still to review (needing a look first, then ready),
+ * after the current one and wrapping around; undefined when none is left.
+ */
+export function nextFileToReview(files: ImportFile[], currentId: string): string | undefined {
+  const index = files.findIndex((file) => file.id === currentId);
+  const rotated = [...files.slice(index + 1), ...files.slice(0, Math.max(index, 0))].filter(
+    (file) => file.id !== currentId,
+  );
+  const urgent = rotated.find((file) => file.state === "NEEDS_REVIEW" || file.state === "FAILED");
+  return (urgent ?? rotated.find((file) => TO_REVIEW.includes(file.state)))?.id;
+}
+
+/** Pixels per PDF point on a page image the core renders (getImportFilePage). */
+export const PAGE_SCALE = 1.5;
+
+export type SourceBox = { page: number; x: number; y: number; width: number; height: number };
+
+/** Where the source box sits on the page image, in percent of its size, so it follows the image when it scales. */
+export function boxPercent(
+  box: SourceBox,
+  image: { width: number; height: number },
+): { left: string; top: string; width: string; height: string } | undefined {
+  if (image.width <= 0 || image.height <= 0) return undefined;
+  const percent = (value: number, size: number) => `${((value * PAGE_SCALE * 100) / size).toFixed(2)}%`;
+  return {
+    left: percent(box.x, image.width),
+    top: percent(box.y, image.height),
+    width: percent(box.width, image.width),
+    height: percent(box.height, image.height),
+  };
+}
+
+/** The address of the kept PDF, or of one of its pages as an image, through the webapp (same origin, never cached). */
+export function fileContentHref(fileId: string, page?: number): string {
+  const query = new URLSearchParams({ fileId });
+  if (page !== undefined) query.set("page", String(page));
+  return `/api/bff/imports/file?${query.toString()}`;
+}
+
+/** BR-22: the leases of the batch already confirmed SIGNED, whose tenants "Inviter les locataires" can reach. */
+export function confirmedCount(counts: Pick<BatchCounts, "imported" | "toConfirm">): number {
+  return Math.max(0, counts.imported - counts.toConfirm);
+}
+
+export const batchInvitationsSchema = z.object({ sent: z.number().int() });

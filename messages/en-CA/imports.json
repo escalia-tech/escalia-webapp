@@ -261,7 +261,29 @@
         "OTHER": "Other"
       },
       "confirmedAt": "Confirmed signed on {at}",
-      "unavailable": "The signatures of this lease cannot be shown right now."
+      "unavailable": "The signatures of this lease cannot be shown right now.",
+      "proof": "Escalia checks that a signature is present, not who signed.",
+      "noLinesRead": "No signature line was read in this file."
+    },
+    "invite": {
+      "button": "Invite the tenants",
+      "hint": "{count, plural, one {# lease of this batch is confirmed signed: its tenants can be invited.} other {# leases of this batch are confirmed signed: their tenants can be invited.}}",
+      "sent": "{count, plural, =0 {No invitation to send: the tenants already have an account or an open invitation.} one {# invitation sent.} other {# invitations sent.}}"
+    },
+    "reviewPane": {
+      "nextField": "Next field to complete",
+      "saveNext": "Save and go to the next one",
+      "noneLeft": "No field is left to complete in this lease.",
+      "tabCount": "{title} ({count})",
+      "tabs": {
+        "signatures": "Signatures",
+        "document": "Document"
+      },
+      "sourceHint": "Put the cursor on a field to see where it was read in the lease.",
+      "sourcePage": "Page {page} of the lease",
+      "sourceAlt": "Page {page} of the imported lease",
+      "documentTitle": "The imported lease: {name}",
+      "openPdf": "Open the PDF in a new tab"
     }
   }
 }

@@ -10,15 +10,14 @@ import { failureState } from "@/server/bff-pages/failure";
 import {
   byAddress,
   checkKey,
+  confirmedCount,
   editable,
   type FieldPath,
-  fieldStatusKey,
-  groupFields,
   type ImportFile,
   MAX_LEASE_FILES,
+  nextFileToReview,
   overlapHref,
   period,
-  REVIEW_GROUPS,
   stillReading,
 } from "../schemas/lease-batches.schema";
 import {
@@ -28,13 +27,14 @@ import {
   fetchSignatureCheck,
 } from "../server/lease-batches.service";
 import {
-  FieldEditor,
   FileActions,
   ImportReadyButton,
+  InviteTenantsButton,
   LeaseDropZone,
   OpenBatchButton,
   RefreshWhileReading,
 } from "./lease-batch-actions";
+import { LeaseReview } from "./lease-review";
 import { ConfirmSignedButton, SignaturePanel } from "./signature-panel";
 
 async function crumbs(title?: string) {
@@ -157,6 +157,7 @@ export async function LeaseBatchRoute({ id }: { id: string }) {
               batchId={batch.id}
               count={batch.files.filter((file) => file.confirmable === true).length}
             />
+            <InviteTenantsButton batchId={batch.id} confirmed={confirmedCount(counts)} />
             {batch.files.length === 0 ? (
               <p className="text-muted-foreground text-sm">{t("empty")}</p>
             ) : (
@@ -179,6 +180,16 @@ export async function LeaseBatchRoute({ id }: { id: string }) {
     );
   } catch (error) {
     return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
+  }
+}
+
+/** "Enregistrer et passer au suivant": the next file of the batch to review, or the batch once none is left. */
+async function nextHref(file: { fileId: string; batchId: string }, locale: string): Promise<string> {
+  try {
+    const next = nextFileToReview((await fetchLeaseBatch(file.batchId, locale)).files, file.fileId);
+    return next ? `/imports/leases/files/${next}` : `/imports/leases/${file.batchId}`;
+  } catch {
+    return `/imports/leases/${file.batchId}`;
   }
 }
 
@@ -233,26 +244,7 @@ export async function LeaseFileRoute({ id }: { id: string }) {
           </Callout>
         ))}
         {editable(file.state) ? <FileActions fileId={file.fileId} state={file.state} /> : null}
-        {REVIEW_GROUPS.map((group) => (
-          <Card key={group.key}>
-            <CardHeader>
-              <CardTitle>{t(`groups.${group.key}`)}</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-2 sm:grid-cols-2">
-              {groupFields(file.fields, group.paths).map((field) => (
-                <FieldEditor
-                  key={`${field.path}-${field.value ?? ""}`}
-                  fileId={file.fileId}
-                  editable={editable(file.state)}
-                  field={field}
-                  label={t(`fields.${field.path}`)}
-                  status={t(fieldStatusKey(field))}
-                  page={t("page", { page: field.source?.page ?? 0 })}
-                />
-              ))}
-            </CardContent>
-          </Card>
-        ))}
+        <LeaseReview file={file} editable={editable(file.state)} nextHref={await nextHref(file, locale)} />
       </>
     );
   } catch (error) {
