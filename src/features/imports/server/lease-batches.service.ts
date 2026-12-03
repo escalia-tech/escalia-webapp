@@ -10,9 +10,9 @@ import {
   batchRefusalKey,
   type Confirmation,
   confirmationProblem,
-  FIELD_PATHS,
   type ImportFile,
   importFileSchema,
+  isFieldPath,
   type LeaseBatch,
   type LeaseExtraction,
   type LeaseFileReason,
@@ -115,7 +115,7 @@ export function changeExtractedField(
   change: FieldChange,
   language: string,
 ): Promise<ReviewOutcome<LeaseExtraction>> {
-  if (!ID.test(fileId) || !(FIELD_PATHS as readonly string[]).includes(change.path)) {
+  if (!ID.test(fileId) || !isFieldPath(change.path)) {
     return Promise.resolve({ status: "invalid" });
   }
   const typed = change.value !== undefined;

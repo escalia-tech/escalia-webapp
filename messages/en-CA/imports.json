@@ -6,7 +6,7 @@
   "refused": "The import was refused.",
   "upload": {
     "title": "1. File",
-    "description": "Up to 2 MB of transmitted data and 1,000 rows. For CSV or Excel, use one row per unit with its lease and up to four tenants.",
+    "description": "Up to 2 MB of transmitted data and 1,000 rows. For CSV or Excel, use one row per unit with its lease and as many tenants and landlords as the lease names (20 at most).",
     "label": "CSV, XLSX or TAL lease PDF",
     "hint": "The columns of the TAL form (address, term, rent, services, rooms, pets) are recognised. What is missing stays to complete on the lease. You can also drop a TAL lease PDF (sections A to D are read); scanned copies are read by text recognition (OCR), so check what was read.",
     "submit": "Read the file",
@@ -124,6 +124,7 @@
     "opening_balance": "Opening balance",
     "opening_date": "Opening balance date",
     "tenant": "Tenant {n}: {part}",
+    "landlord": "Landlord {n}: {part}",
     "parts": {
       "name": "name",
       "email": "email",
@@ -209,6 +210,9 @@
       "city": "Municipality",
       "postal_code": "Postal code",
       "rooms": "Number of rooms",
+      "party": "{role} {n}: {part}",
+      "partyRoles": { "landlord": "Landlord", "tenant": "Tenant" },
+      "partyParts": { "name": "name", "email": "email", "phone": "phone", "address": "address" },
       "landlord_1_name": "Landlord 1: name",
       "landlord_1_email": "Landlord 1: email",
       "landlord_1_phone": "Landlord 1: phone",

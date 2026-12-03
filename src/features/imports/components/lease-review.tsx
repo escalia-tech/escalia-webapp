@@ -13,7 +13,7 @@ import { useRouter } from "@/i18n/navigation";
 
 import {
   boxPercent,
-  type FieldPath,
+  fieldLabel,
   fieldStatusKey,
   fileContentHref,
   groupFields,
@@ -22,6 +22,7 @@ import {
   nextToComplete,
   REVIEW_GROUPS,
   reviewFailureKey,
+  reviewPaths,
   type SourceBox,
   toComplete,
 } from "../schemas/lease-batches.schema";
@@ -143,7 +144,7 @@ export function LeaseReview({
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="flex-wrap justify-start group-data-horizontal/tabs:h-auto">
             {REVIEW_GROUPS.map((group) => {
-              const left = toComplete(groupFields(file.fields, group.paths));
+              const left = toComplete(groupFields(file.fields, reviewPaths(group, file.fields)));
               return (
                 <TabsTrigger key={group.key} value={group.key} className={WRAPPED_TAB}>
                   {left > 0
@@ -161,13 +162,13 @@ export function LeaseReview({
           </TabsList>
           {REVIEW_GROUPS.map((group) => (
             <TabsContent key={group.key} value={group.key} className="grid gap-2 sm:grid-cols-2">
-              {groupFields(file.fields, group.paths).map((field) => (
+              {groupFields(file.fields, reviewPaths(group, file.fields)).map((field) => (
                 <FieldEditor
                   key={`${field.path}-${field.value ?? ""}`}
                   fileId={file.fileId}
                   editable={editable}
                   field={field}
-                  label={t(`fields.${field.path as FieldPath}`)}
+                  label={fieldLabel(t as never, field.path)}
                   status={t(fieldStatusKey(field))}
                   page={t("page", { page: field.source?.page ?? 0 })}
                   onFocus={() => {

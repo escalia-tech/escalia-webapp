@@ -37,6 +37,7 @@ const contactSchema = z.object({
 export const leaseFormSchema = z.object({
   landlord: contactSchema.nullish(),
   coLandlord: contactSchema.nullish(),
+  otherLandlords: z.array(contactSchema).nullish(),
   dwelling: z
     .object({
       rooms: z.number().int().nullish(),
@@ -253,6 +254,19 @@ function extras(form: FormData): { rows: { label: string; costCents: number }[];
   return { rows, bad };
 }
 
+/** Landlords beyond the two blocks of section A, from an annex or section H; up to 20 in all. */
+export const OTHER_LANDLORDS = 18;
+
+/** The other landlord blocks that hold anything, in order; a block emptied is removed. */
+function otherLandlords(form: FormData) {
+  const found: ReturnType<typeof contact>[] = [];
+  for (let n = 1; n <= OTHER_LANDLORDS; n++) {
+    const one = contact(form, `o${n}`);
+    if (Object.keys(one).length > 0) found.push(one);
+  }
+  return found;
+}
+
 /** Reads the TAL form fields; the core checks what is missing, this only types the text. */
 export function parseTalForm(form: FormData): ParsedTalForm {
   const home = dwelling(form);
@@ -285,6 +299,7 @@ export function parseTalForm(form: FormData): ParsedTalForm {
   };
   const second = contact(form, "c");
   if (Object.keys(second).length > 0) body.coLandlord = second;
+  body.otherLandlords = otherLandlords(form);
   if (kind === "NEW_BUILDING" || kind === "CHANGE_OF_USE") {
     body.clauseF = { kind, ...given("readyOn", readyOn) };
   }
