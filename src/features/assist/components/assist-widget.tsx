@@ -48,7 +48,7 @@ export function AssistWidget() {
             type="button"
             size="icon-lg"
             aria-label={t("launcher.label")}
-            className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 size-14 rounded-full bg-primary text-primary-foreground shadow-lg shadow-black/15 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
+            className="bg-primary text-primary-foreground fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 size-14 rounded-full shadow-lg shadow-black/15 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
             onClick={() => setOpen(true)}
           >
             <MessageCircleMore className="size-6" aria-hidden />
@@ -62,11 +62,11 @@ export function AssistWidget() {
       <SheetContent
         side="right"
         aria-describedby="assist-description"
-        className="h-[min(560px,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-2rem))] w-[min(100%,23.75rem)] gap-0 overflow-hidden rounded-l-xl border bg-popover p-0 sm:right-4 sm:top-auto sm:bottom-4 sm:h-[min(560px,calc(100dvh-2rem))] sm:rounded-xl sm:border"
+        className="bg-popover h-[min(560px,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-2rem))] w-[min(100%,23.75rem)] gap-0 overflow-hidden rounded-l-xl border p-0 sm:top-auto sm:right-4 sm:bottom-4 sm:h-[min(560px,calc(100dvh-2rem))] sm:rounded-xl sm:border"
       >
         <SheetHeader className="border-b p-5 pr-12">
           <SheetTitle className="flex items-center gap-2">
-            <span className="relative inline-flex size-7 items-center justify-center rounded-md bg-secondary text-secondary-foreground">
+            <span className="bg-secondary text-secondary-foreground relative inline-flex size-7 items-center justify-center rounded-md">
               <Sparkles className="size-4" aria-hidden />
             </span>
             {t("panel.title")}

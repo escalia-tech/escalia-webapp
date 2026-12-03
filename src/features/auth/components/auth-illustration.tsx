@@ -32,6 +32,7 @@ export function AuthIllustration({ className }: { className?: string }) {
               const lit = (row * 3 + col * 5 + tower.x) % 7 === 0;
               return (
                 <rect
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a fixed grid of windows, never reordered
                   key={`${row}-${col}`}
                   x={tower.x + 8 + col * cellW + 3}
                   y={base - tower.h + 12 + row * cellH + 3}

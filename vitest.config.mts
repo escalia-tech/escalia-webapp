@@ -32,7 +32,7 @@ export default defineConfig({
       reportsDirectory: "reports/coverage",
       // Ratchet: these floors only go up, never down (escalia-tech/.github standards/testing.md).
       // Target 100 %. A file you add or change must reach 100 % line and branch coverage.
-      thresholds: { lines: 68, branches: 66, functions: 73, statements: 68 },
+      thresholds: { lines: 89, branches: 89, functions: 90, statements: 89 },
     },
   },
 });

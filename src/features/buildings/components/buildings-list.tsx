@@ -56,6 +56,18 @@ interface BuildingsListProps {
 
 type SortField = (typeof SORT_FIELDS)[number];
 
+const SKELETON_ROWS = ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"];
+
+function sortIcon(active: boolean, ascending: boolean) {
+  if (!active) return ArrowUpDown;
+  return ascending ? ArrowUp : ArrowDown;
+}
+
+function ariaSort(active: boolean, ascending: boolean): "ascending" | "descending" | "none" {
+  if (!active) return "none";
+  return ascending ? "ascending" : "descending";
+}
+
 export function BuildingsList({ initialData, initialQueryString }: BuildingsListProps) {
   const t = useTranslations("buildings.list");
   const tTypes = useTranslations("buildings.types");
@@ -110,7 +122,7 @@ export function BuildingsList({ initialData, initialQueryString }: BuildingsList
 
   const hasFilters = Boolean(query.q) || Boolean(query.type);
   const data = result.data;
-  const isInitialLoading = result.isPending;
+  const isInitialLoading: boolean = result.isPending;
   const showError = result.isError && !data;
   const refreshing = result.isFetching && !isInitialLoading;
   const error = showError ? toErrorMessage(result.error) : null;
@@ -133,17 +145,13 @@ export function BuildingsList({ initialData, initialQueryString }: BuildingsList
   const sortableHead = (field: SortField, label: string, align: "left" | "right" = "left") => {
     const active = query.sort === field;
     const ascending = query.dir === "asc";
-    const Icon = active ? (ascending ? ArrowUp : ArrowDown) : ArrowUpDown;
+    const Icon = sortIcon(active, ascending);
     const direction = ascending ? t("sort.asc") : t("sort.desc");
     // Activating an ascending (or inactive) column sorts ascending; an active ascending column flips to descending.
     const nextDescending = active && ascending;
     const actionLabel = t(nextDescending ? "sort.descending" : "sort.ascending", { column: label });
     return (
-      <TableHead
-        key={field}
-        aria-sort={active ? (ascending ? "ascending" : "descending") : "none"}
-        className={cn(align === "right" && "text-right")}
-      >
+      <TableHead key={field} aria-sort={ariaSort(active, ascending)} className={cn(align === "right" && "text-right")}>
         <button
           type="button"
           onClick={() => toggleSort(field)}
@@ -269,8 +277,8 @@ export function BuildingsList({ initialData, initialQueryString }: BuildingsList
                 </TableHeader>
                 <TableBody>
                   {isInitialLoading
-                    ? Array.from({ length: 8 }, (_, index) => (
-                        <TableRow key={index} className="h-(--row-height)">
+                    ? SKELETON_ROWS.map((row) => (
+                        <TableRow key={row} className="h-(--row-height)">
                           <TableCell>
                             <Skeleton className="h-4 w-40" />
                             <span className="sr-only">{tCommon("a11y.loading")}</span>

@@ -74,18 +74,18 @@ export function AuthBrandPanel() {
   }
 
   return (
-    <div className="relative flex h-full min-h-[42rem] flex-col overflow-hidden rounded-2xl border border-white/20 bg-secondary p-8 text-secondary-foreground dark:border-border dark:bg-[#151515] xl:p-10">
+    <div className="bg-secondary text-secondary-foreground dark:border-border relative flex h-full min-h-[42rem] flex-col overflow-hidden rounded-2xl border border-white/20 p-8 xl:p-10 dark:bg-[#151515]">
       <div className="relative z-10 flex items-start justify-between gap-6">
         <p className="max-w-sm text-2xl font-semibold tracking-tight text-balance xl:text-3xl">{t("slogan")}</p>
-        <span className="text-muted-foreground whitespace-nowrap text-xs">{t("illustrative")}</span>
+        <span className="text-muted-foreground text-xs whitespace-nowrap">{t("illustrative")}</span>
       </div>
 
       <div className="relative my-auto pt-8">
         <div
-          className="absolute inset-x-5 bottom-1 h-20 rounded-full bg-primary/15 blur-3xl dark:bg-primary/10"
+          className="bg-primary/15 dark:bg-primary/10 absolute inset-x-5 bottom-1 h-20 rounded-full blur-3xl"
           aria-hidden
         />
-        <div className="relative overflow-hidden rounded-xl border border-foreground/10 bg-background/30 shadow-xl shadow-black/10">
+        <div className="border-foreground/10 bg-background/30 relative overflow-hidden rounded-xl border shadow-xl shadow-black/10">
           <Image
             src={authApprovedConcept}
             alt=""
@@ -93,14 +93,14 @@ export function AuthBrandPanel() {
             sizes="(min-width: 1280px) 42vw, (min-width: 1024px) 45vw, 0px"
             className="aspect-[16/10] w-full object-cover dark:brightness-[0.58] dark:saturate-[0.72]"
           />
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-background/35 via-transparent to-transparent dark:from-[#101010]/70" />
+          <div className="from-background/35 pointer-events-none absolute inset-0 bg-linear-to-t via-transparent to-transparent dark:from-[#101010]/70" />
         </div>
       </div>
 
       <section aria-label={t("signatureLabel")} className="relative z-10 mt-12 min-h-60 max-w-md">
         <p
           aria-live="polite"
-          className={`text-balance font-semibold text-[1.75rem] leading-tight text-foreground xl:text-[2rem] ${
+          className={`text-foreground text-[1.75rem] leading-tight font-semibold text-balance xl:text-[2rem] ${
             isNavigatingSignature ? "opacity-0" : "opacity-100"
           } motion-safe:transition-opacity motion-safe:duration-[125ms]`}
         >
@@ -108,7 +108,7 @@ export function AuthBrandPanel() {
             “
           </span>
           {tSignature(`${signatureId}.main`)}{" "}
-          <em className="font-medium text-primary italic">{tSignature(`${signatureId}.accent`)}</em>
+          <em className="text-primary font-medium italic">{tSignature(`${signatureId}.accent`)}</em>
         </p>
 
         <div className="mt-5 h-px w-10 bg-[#E0A526]" aria-hidden />

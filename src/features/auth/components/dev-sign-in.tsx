@@ -37,7 +37,7 @@ export function DevSignIn({ returnTo }: { returnTo: string }) {
   }
 
   return (
-    <section aria-labelledby="dev-sign-in-title" className="mb-6 space-y-3 rounded-lg border bg-card p-4 shadow-xs">
+    <section aria-labelledby="dev-sign-in-title" className="bg-card mb-6 space-y-3 rounded-lg border p-4 shadow-xs">
       <h2 id="dev-sign-in-title" className="flex items-center gap-2 text-sm font-semibold">
         <FlaskConical className="size-4" aria-hidden />
         {t("title")}
