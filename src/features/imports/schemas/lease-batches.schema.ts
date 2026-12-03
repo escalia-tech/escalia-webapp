@@ -116,6 +116,14 @@ export const FIELD_PATHS = [
   "pets",
   "clause_f",
   "clause_f_ready",
+  "clause_f_max_rent",
+  "clause_g",
+  "clause_g_rent",
+  "clause_g_period",
+  "clause_g_last_rent_on",
+  "clause_g_last_rent",
+  "clause_g_previous_rent",
+  "clause_g_unchanged",
   "opening_balance",
   "opening_date",
 ] as const;
@@ -282,7 +290,21 @@ export const REVIEW_GROUPS = [
       "pets",
     ],
   },
-  { key: "clauses", paths: ["clause_f", "clause_f_ready"] },
+  {
+    key: "clauses",
+    paths: [
+      "clause_f",
+      "clause_f_ready",
+      "clause_f_max_rent",
+      "clause_g",
+      "clause_g_rent",
+      "clause_g_period",
+      "clause_g_last_rent_on",
+      "clause_g_last_rent",
+      "clause_g_previous_rent",
+      "clause_g_unchanged",
+    ],
+  },
 ] as const;
 
 /** The fields of one tab, in the order of the form; a path the core did not send is left out. */
