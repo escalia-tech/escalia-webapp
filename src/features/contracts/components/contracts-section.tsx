@@ -8,7 +8,7 @@ import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState } from "@/server/bff-pages/failure";
 
 import { fetchBuildingContracts, fetchContractors } from "../server/contracts.service";
-import { AddContractForm, AddContractorForm, EndContractForm } from "./contract-forms";
+import { AddContractForm, AddContractorForm, EditContractForm, EndContractForm } from "./contract-forms";
 
 /** The "Contrats récurrents" tab of a building: contracts, what they cost a month, and the forms (FR-PORT-06). */
 export async function ContractsSection({ buildingId }: { buildingId: string }) {
@@ -20,6 +20,8 @@ export async function ContractsSection({ buildingId }: { buildingId: string }) {
       fetchContractors(locale),
       fetchBuildings({ q: undefined, page: 1, includeArchived: false }, locale),
     ]);
+    const names = new Map(buildings.items.map((row) => [row.id, row.displayName]));
+    const active = contractors.filter((c) => !c.archived);
     return (
       <section aria-labelledby="contracts-title" className="grid gap-4">
         <h2 id="contracts-title" className="text-lg font-semibold">
@@ -63,8 +65,8 @@ export async function ContractsSection({ buildingId }: { buildingId: string }) {
                 </tr>
               </thead>
               <tbody>
-                {page.items.map((contract) => (
-                  <tr key={contract.id} className="border-b align-top">
+                {page.items.flatMap((contract) => [
+                  <tr key={contract.id} className="align-top">
                     <td className="py-2 pr-3">
                       <div className="font-medium">{contract.label ?? t(`category.${contract.category}`)}</div>
                       <div className="text-muted-foreground text-xs">
@@ -88,15 +90,34 @@ export async function ContractsSection({ buildingId }: { buildingId: string }) {
                       )}
                       {contract.buildings.length > 1 ? (
                         <div className="text-muted-foreground text-xs">
-                          {t("sharedWith", { count: contract.buildings.length - 1 })}
+                          {t("sharedWithNames", {
+                            names: contract.buildings
+                              .filter((share) => share.buildingId !== buildingId)
+                              .map((share) => names.get(share.buildingId) ?? t("otherBuilding"))
+                              .join(", "),
+                          })}
                         </div>
                       ) : null}
                     </td>
                     <td className="py-2">
                       {contract.state === "ENDED" ? null : <EndContractForm contractId={contract.id} />}
                     </td>
-                  </tr>
-                ))}
+                  </tr>,
+                  <tr key={`${contract.id}-edit`} className="border-b">
+                    <td colSpan={6} className="pb-3">
+                      <details>
+                        <summary className="cursor-pointer text-sm font-medium">
+                          {t("edit.summary", { name: contract.label ?? t(`category.${contract.category}`) })}
+                        </summary>
+                        <EditContractForm
+                          contract={contract}
+                          contractors={active}
+                          buildings={buildings.items.map((row) => ({ id: row.id, name: row.displayName }))}
+                        />
+                      </details>
+                    </td>
+                  </tr>,
+                ])}
               </tbody>
             </table>
           </div>
@@ -104,7 +125,7 @@ export async function ContractsSection({ buildingId }: { buildingId: string }) {
         <AddContractorForm />
         <AddContractForm
           buildingId={buildingId}
-          contractors={contractors.filter((c) => !c.archived)}
+          contractors={active}
           others={buildings.items
             .filter((row) => row.id !== buildingId)
             .map((row) => ({ id: row.id, name: row.displayName }))}
