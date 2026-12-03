@@ -169,6 +169,8 @@
       "line": "{type}, chauffage {heating}"
     },
     "yes": "inclus",
-    "no": "non inclus"
+    "no": "non inclus",
+    "tabTechnical": "Fiche technique",
+    "tabOccupants": "Occupants"
   }
 }

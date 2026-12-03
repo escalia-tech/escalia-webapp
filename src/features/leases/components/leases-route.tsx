@@ -249,3 +249,49 @@ export async function UnitLeases({ unitId }: { unitId: string }) {
     return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
   }
 }
+
+/** The people on the leases in force of one unit: tenants, occupants and guarantors, with how to reach them. */
+export async function UnitOccupants({ unitId }: { unitId: string }) {
+  const [t, tPortfolio, locale] = await Promise.all([
+    getTranslations("leases"),
+    getTranslations("portfolio"),
+    getLocale(),
+  ]);
+  try {
+    const inForce = (await fetchLeases(locale, unitId)).filter((lease) =>
+      ["SIGNED", "ACTIVE", "RECORDED"].includes(lease.status),
+    );
+    const people = inForce.flatMap((lease) => lease.parties.map((party) => ({ leaseId: lease.id, party })));
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("unitOccupants.title")}</CardTitle>
+          <CardDescription>{t("unitOccupants.description")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {people.length === 0 ? (
+            <p className="text-muted-foreground text-sm">{t("unitOccupants.none")}</p>
+          ) : (
+            <ul className="grid gap-2 text-sm">
+              {people.map(({ leaseId, party }) => (
+                <li key={`${leaseId}-${party.personId}`} className="flex flex-wrap items-center justify-between gap-3">
+                  <span>
+                    <Link href={`/leases/${leaseId}` as `/${string}`} className="font-medium underline">
+                      {party.legalName}
+                    </Link>
+                    <span className="text-muted-foreground ml-2">
+                      {party.email || party.phone || t("unitOccupants.noContact")}
+                    </span>
+                  </span>
+                  <Badge variant="outline">{t(`roles.${party.role}`)}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    );
+  } catch (error) {
+    return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
+  }
+}
