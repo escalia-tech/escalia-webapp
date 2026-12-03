@@ -6,8 +6,8 @@ import {
   importRefusalKey,
   parseMapping,
   parseUpload,
+  partyField,
   rowErrorKey,
-  tenantField,
 } from "@/features/imports/schemas/imports.schema";
 
 const store = {
@@ -84,8 +84,11 @@ describe("reading a CSV file", () => {
     expect(importRefusalKey(undefined)).toBeUndefined();
     expect(rowErrorKey("imports.row.date")).toBe("date");
     expect(rowErrorKey("portfolio.province.unsupported")).toBe("other");
-    expect(tenantField("tenant_2_email")).toEqual({ n: 2, part: "email" });
-    expect(tenantField("rent")).toBeUndefined();
+    expect(partyField("tenant_2_email")).toEqual({ role: "tenant", n: 2, part: "email" });
+    expect(partyField("landlord_12_name")).toEqual({ role: "landlord", n: 12, part: "name" });
+    expect(partyField("tenant_21_name")).toBeUndefined();
+    expect(partyField("tenant_0_name")).toBeUndefined();
+    expect(partyField("rent")).toBeUndefined();
     expect(baseField("rent")).toBe("rent");
     expect(baseField("tenant_1_name")).toBeUndefined();
   });

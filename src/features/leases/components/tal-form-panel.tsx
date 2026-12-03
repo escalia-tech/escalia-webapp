@@ -18,6 +18,7 @@ import {
   FURNITURE_KEYS,
   HEATING_SOURCES,
   type LeaseFormView,
+  OTHER_LANDLORDS,
 } from "../schemas/tal-form.schema";
 import { saveTalFormAction, type TalFormState } from "../server/tal-form.actions";
 
@@ -309,6 +310,16 @@ export function TalFormPanel({ lease, view }: { lease: Lease; view: LeaseFormVie
           <fieldset disabled={locked || pending} className="grid gap-4">
             <Landlord contact={view.form.landlord} prefix="l" title={t("landlord")} t={t} />
             <Landlord contact={view.form.coLandlord} prefix="c" title={t("coLandlord")} t={t} />
+            {[...(view.form.otherLandlords ?? []), null].slice(0, OTHER_LANDLORDS).map((other, index) => (
+              <Landlord
+                // biome-ignore lint/suspicious/noArrayIndexKey: the blocks are numbered by their place
+                key={index}
+                contact={other}
+                prefix={`o${index + 1}`}
+                title={t("otherLandlord", { n: index + 3 })}
+                t={t}
+              />
+            ))}
             <Dwelling form={view.form} t={t} />
             <Services form={view.form} t={t} />
             <Clauses form={view.form} t={t} />

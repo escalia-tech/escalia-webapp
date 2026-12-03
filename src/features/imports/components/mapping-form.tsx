@@ -7,16 +7,16 @@ import { useTranslations } from "next-intl";
 import { Callout } from "@/components/feedback/callout";
 import { Button } from "@/components/ui/button";
 
-import { baseField, type ImportJob, MAP_FIELD_PREFIX, tenantField } from "../schemas/imports.schema";
+import { baseField, type ImportJob, MAP_FIELD_PREFIX, partyField } from "../schemas/imports.schema";
 import { type ImportState, saveMappingAction } from "../server/imports.actions";
 
 type Translate = ReturnType<typeof useTranslations<"imports">>;
 
 export function fieldLabel(t: Translate, code: string): string {
-  const tenant = tenantField(code);
-  if (tenant) {
-    const part = t(`fields.parts.${tenant.part}`);
-    return t("fields.tenant", { n: tenant.n, part });
+  const party = partyField(code);
+  if (party) {
+    const part = t(`fields.parts.${party.part}`);
+    return t(`fields.${party.role}`, { n: party.n, part });
   }
   const base = baseField(code);
   return base ? t(`fields.${base}`) : code;

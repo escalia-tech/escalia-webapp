@@ -34,6 +34,10 @@ const FULL = {
   lRep: "Gestion Z",
   cName: "Co Proprio",
   cEmail: "co@example.test",
+  o1Name: "Tiers Proprio",
+  o2Email: "  ",
+  o3Name: "Eve Roy",
+  o3Phone: "514-555-0109",
   rooms: "4",
   habitationOnly: "no",
   mixedUse: "Bureau",
@@ -93,6 +97,7 @@ describe("parseTalForm", () => {
         representedBy: "Gestion Z",
       },
       coLandlord: { name: "Co Proprio", email: "co@example.test" },
+      otherLandlords: [{ name: "Tiers Proprio" }, { name: "Eve Roy", phone: "514-555-0109" }],
       dwelling: {
         rooms: 4,
         habitationOnly: false,
@@ -144,6 +149,7 @@ describe("parseTalForm", () => {
         clauseG: { formerSeniorResidence: false },
         family: {},
         extraServices: [],
+        otherLandlords: [],
       },
     });
   });

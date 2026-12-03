@@ -186,11 +186,16 @@ export function baseField(code: string): BaseField | undefined {
   return BASE_FIELDS.find((one) => one === code);
 }
 
-const TENANT_FIELD = /^tenant_(\d)_(name|email|phone|language|address)$/;
+const PARTY_FIELD = /^(tenant|landlord)_(\d{1,2})_(name|email|phone|language|address)$/;
 
-/** "tenant_2_email" is a tenant field of the second tenant; any other field has a label of its own. */
-export function tenantField(code: string): { n: number; part: TenantPart } | undefined {
-  const match = TENANT_FIELD.exec(code);
-  const part = TENANT_PARTS.find((one) => one === match?.[2]);
-  return match && part ? { n: Number(match[1]), part } : undefined;
+/**
+ * "tenant_2_email" is a field of the second tenant, "landlord_3_name" one of the third landlord: a lease names as
+ * many as it has, up to 20 of each. Any other field has a label of its own.
+ */
+export function partyField(code: string): { role: "tenant" | "landlord"; n: number; part: TenantPart } | undefined {
+  const match = PARTY_FIELD.exec(code);
+  const part = TENANT_PARTS.find((one) => one === match?.[3]);
+  const n = Number(match?.[2]);
+  if (!match || !part || n < 1 || n > 20) return undefined;
+  return { role: match[1] === "landlord" ? "landlord" : "tenant", n, part };
 }

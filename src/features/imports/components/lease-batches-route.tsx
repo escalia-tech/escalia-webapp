@@ -12,7 +12,7 @@ import {
   checkKey,
   confirmedCount,
   editable,
-  type FieldPath,
+  fieldLabel,
   type ImportFile,
   MAX_LEASE_FILES,
   nextFileToReview,
@@ -228,7 +228,7 @@ export async function LeaseFileRoute({ id }: { id: string }) {
         {file.state === "IMPORTED" && file.leaseId ? <ImportedLeaseSignatures leaseId={file.leaseId} /> : null}
         {file.checks.map((check, index) => (
           <Callout key={`${check.code}-${check.path ?? index}`} tone={check.level === "BLOCK" ? "warning" : "info"}>
-            {check.path ? <strong>{t(`fields.${check.path as FieldPath}`)} </strong> : null}
+            {check.path ? <strong>{fieldLabel(t as never, check.path)} </strong> : null}
             {t(checkKey(check), {
               tenant: check.overlap?.tenant ?? "?",
               period: check.overlap ? period(check.overlap) : "",

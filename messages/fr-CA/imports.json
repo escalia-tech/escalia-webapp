@@ -6,7 +6,7 @@
   "refused": "L'import a été refusé.",
   "upload": {
     "title": "1. Fichier",
-    "description": "Au plus 2 Mo de données transmises et 1 000 lignes. Pour un tableau CSV ou Excel, prévoyez une ligne par logement, avec son bail et jusqu’à 4 locataires.",
+    "description": "Au plus 2 Mo de données transmises et 1 000 lignes. Pour un tableau CSV ou Excel, prévoyez une ligne par logement, avec son bail et autant de locataires et de locateurs que le bail en nomme (20 au plus).",
     "label": "Fichier CSV, XLSX ou bail du TAL en PDF",
     "hint": "Les colonnes du formulaire du TAL (adresse, durée, loyer, services, pièces, animaux) sont reconnues. Ce qui manque reste à compléter sur le bail. Vous pouvez aussi déposer un bail du TAL en PDF (sections A à D lues) ; les copies numérisées sont lues par reconnaissance de texte (OCR), vérifiez ce qui a été lu.",
     "submit": "Lire le fichier",
@@ -124,6 +124,7 @@
     "opening_balance": "Solde initial",
     "opening_date": "Date du solde initial",
     "tenant": "Locataire {n} : {part}",
+    "landlord": "Locateur {n} : {part}",
     "parts": {
       "name": "nom",
       "email": "courriel",
@@ -209,6 +210,9 @@
       "city": "Municipalité",
       "postal_code": "Code postal",
       "rooms": "Nombre de pièces",
+      "party": "{role} {n} : {part}",
+      "partyRoles": { "landlord": "Locateur", "tenant": "Locataire" },
+      "partyParts": { "name": "nom", "email": "courriel", "phone": "téléphone", "address": "adresse" },
       "landlord_1_name": "Locateur 1 : nom",
       "landlord_1_email": "Locateur 1 : courriel",
       "landlord_1_phone": "Locateur 1 : téléphone",
