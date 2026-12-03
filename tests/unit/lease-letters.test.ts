@@ -137,6 +137,7 @@ describe("the letters of a lease (FR-DOC-03 BR-8)", () => {
 
 describe("the preview route of a letter", () => {
   it("hands the lease and the form to the preview", async () => {
+    env.bffBaseUrl = "http://bff.test";
     const { POST } = await import("@/app/api/bff/leases/letters/preview/route");
     vi.stubGlobal(
       "fetch",
