@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Callout } from "@/components/feedback/callout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { InfoTip } from "@/components/ui/info-tip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRouter } from "@/i18n/navigation";
 
@@ -131,6 +132,10 @@ export function LeaseReview({
           </Button>
         </div>
         {editable && !next ? <p className="text-muted-foreground text-sm">{t("reviewPane.noneLeft")}</p> : null}
+        <p className="text-muted-foreground flex items-center gap-1 text-xs">
+          {t("reviewPane.confidence")}
+          <InfoTip help="imports.confidence" term={t("reviewPane.confidence")} />
+        </p>
         {failure ? <Callout tone="danger">{t(failure)}</Callout> : null}
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="flex-wrap">
@@ -172,6 +177,10 @@ export function LeaseReview({
           ))}
           <TabsContent value="signatures" className="grid gap-2 text-sm">
             <Callout tone="info">{t("signatures.proof")}</Callout>
+            <p className="text-muted-foreground flex items-center gap-1 text-xs">
+              {t("reviewPane.verdicts")}
+              <InfoTip help="imports.signatureVerdict" term={t("reviewPane.verdicts")} />
+            </p>
             {file.signatures.length === 0 ? (
               <p className="text-muted-foreground">{t("signatures.noLinesRead")}</p>
             ) : (

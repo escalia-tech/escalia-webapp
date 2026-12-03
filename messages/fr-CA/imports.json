@@ -287,7 +287,9 @@
       "sourcePage": "Page {page} du bail",
       "sourceAlt": "Page {page} du bail importé",
       "documentTitle": "Le bail importé : {name}",
-      "openPdf": "Ouvrir le PDF dans un nouvel onglet"
+      "openPdf": "Ouvrir le PDF dans un nouvel onglet",
+      "confidence": "Confiance de lecture",
+      "verdicts": "Verdicts de signature"
     }
   }
 }
