@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { formatCalendarDate } from "@/lib/dates";
 
 import { comingPayments, type RentSchedule, type ScheduleLine } from "../schemas/schedule.schema";
+import { RentChangeForm } from "./rent-change-form";
 
 type Money = (cents: number) => string;
 
@@ -26,7 +27,7 @@ async function Computation({ line, money }: { line: ScheduleLine; money: Money }
 }
 
 /** FR-LEDG-02 section 7: the lease's "Échéancier", the coming periods with their amount and state. */
-export async function SchedulePanel({ schedule }: { schedule: RentSchedule | null }) {
+export async function SchedulePanel({ schedule, leaseId }: { schedule: RentSchedule | null; leaseId?: string }) {
   const [t, locale, format] = await Promise.all([getTranslations("leases.schedule"), getLocale(), getFormatter()]);
   const money: Money = (cents) => format.number(cents / 100, { style: "currency", currency: "CAD" });
   return (
@@ -73,6 +74,7 @@ export async function SchedulePanel({ schedule }: { schedule: RentSchedule | nul
             </table>
           </div>
         ) : null}
+        {leaseId && schedule && schedule.items.length > 0 ? <RentChangeForm leaseId={leaseId} /> : null}
       </CardContent>
     </Card>
   );

@@ -688,6 +688,38 @@
       "title": "My next payments",
       "next": "Next rent: {amount} on {date}",
       "empty": "No payment planned for now."
+    },
+    "change": {
+      "open": "Change the rent",
+      "title": "New rent",
+      "hint": "For a TAL decision or an agreement with the tenants. The new rent starts on the due date of a period; rents already on the account do not change.",
+      "effectiveFrom": "From",
+      "rent": "Monthly rent ($)",
+      "source": "Source",
+      "sources": {
+        "TAL_DECISION": "TAL decision",
+        "AGREEMENT": "Agreement with the tenants"
+      },
+      "preview": "See the effect",
+      "confirm": "Record the change",
+      "cancel": "Cancel",
+      "previewText": "{count, plural, =0 {No planned rent will go} one {# planned rent will go} other {# planned rents will go}} from {from} to {to} from {date}.",
+      "tenantsTold": "The tenants will receive: “From {date}, your rent will be {amount} a month.”",
+      "done": "New rent recorded. The tenants are notified.",
+      "invalid": {
+        "date": "Give the first day of the new rent.",
+        "amount": "Give a valid monthly rent, for example 1600.00.",
+        "source": "Choose where the change comes from.",
+        "reload": "Reload the page and try again."
+      },
+      "refused": {
+        "none": "This lease has no schedule yet: it starts when the lease is signed.",
+        "notPeriodStart": "The new rent starts on the due date of a period of the lease, between its start and its end.",
+        "exists": "A rent change from this date is already recorded.",
+        "same": "This is already the rent in force on that date.",
+        "conflict": "This change was already sent with other values. Reload the page.",
+        "other": "The change could not be recorded. Try again."
+      }
     }
   },
   "summary": "{count, plural, one {# lease} other {# leases}} · {toConfirm} to confirm",

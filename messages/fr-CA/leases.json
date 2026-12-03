@@ -688,6 +688,38 @@
       "title": "Mes prochains paiements",
       "next": "Prochain loyer : {amount} le {date}",
       "empty": "Aucun paiement prévu pour le moment."
+    },
+    "change": {
+      "open": "Changer le loyer",
+      "title": "Nouveau loyer",
+      "hint": "Pour une décision du TAL ou une entente avec les locataires. Le nouveau loyer commence le jour d'échéance d'une période ; les loyers déjà inscrits au compte ne changent pas.",
+      "effectiveFrom": "À partir du",
+      "rent": "Loyer mensuel ($)",
+      "source": "Origine",
+      "sources": {
+        "TAL_DECISION": "Décision du TAL",
+        "AGREEMENT": "Entente avec les locataires"
+      },
+      "preview": "Voir l'effet",
+      "confirm": "Enregistrer le changement",
+      "cancel": "Annuler",
+      "previewText": "{count, plural, =0 {Aucun loyer prévu ne passera} one {# loyer prévu passera} other {# loyers prévus passeront}} de {from} à {to} à partir du {date}.",
+      "tenantsTold": "Les locataires recevront : « À partir du {date}, votre loyer sera de {amount} par mois. »",
+      "done": "Nouveau loyer enregistré. Les locataires en sont avisés.",
+      "invalid": {
+        "date": "Indiquez le premier jour du nouveau loyer.",
+        "amount": "Indiquez un loyer mensuel valide, par exemple 1600,00.",
+        "source": "Choisissez l'origine du changement.",
+        "reload": "Rechargez la page et réessayez."
+      },
+      "refused": {
+        "none": "Ce bail n'a pas encore d'échéancier : il commence quand le bail est signé.",
+        "notPeriodStart": "Le nouveau loyer commence le jour d'échéance d'une période du bail, entre le début et la fin du bail.",
+        "exists": "Un changement de loyer à cette date est déjà enregistré.",
+        "same": "Ce loyer est déjà celui en vigueur à cette date.",
+        "conflict": "Ce changement a déjà été envoyé avec d'autres valeurs. Rechargez la page.",
+        "other": "Le changement n'a pas pu être enregistré. Réessayez."
+      }
     }
   },
   "summary": "{count, plural, one {# bail} other {# baux}} · {toConfirm} à confirmer",
