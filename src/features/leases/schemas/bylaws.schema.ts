@@ -15,8 +15,27 @@ export const bylawsVersionSchema = z.object({
   createdAt: z.string(),
   active: z.boolean(),
   attachedToLeases: z.boolean(),
+  templateVersion: z.string().nullish(),
 });
 export type BylawsVersion = z.infer<typeof bylawsVersionSchema>;
+
+/** The by-law template of the jurisdiction pack (`BylawsTemplate` of the core, FR-LEASE-03 BR-10). */
+export const bylawsTemplateSchema = z.object({
+  version: z.string(),
+  status: z.enum(["DRAFT", "APPROVED"]),
+  effectiveFrom: z.string(),
+  text: z.string(),
+  textEn: z.string(),
+  preliminary: z.boolean(),
+});
+export type BylawsTemplate = z.infer<typeof bylawsTemplateSchema>;
+
+const PLACEHOLDER = /\{[a-z][a-z0-9_]*\}/g;
+
+/** The placeholders in braces left in the texts, each once, in the order they first appear (BR-12). */
+export function placeholdersOf(...texts: string[]): string[] {
+  return [...new Set(texts.flatMap((text) => text.match(PLACEHOLDER) ?? []))];
+}
 
 export const bylawsListSchema = z.object({ items: z.array(bylawsVersionSchema) });
 export const bylawsSavedSchema = z.object({ version: bylawsVersionSchema, findings: z.array(findingSchema) });
@@ -83,7 +102,7 @@ export type TenantDocument = z.infer<typeof tenantDocumentSchema>;
 export const tenantAnnexesSchema = z.object({ items: z.array(tenantAnnexSchema) });
 export type TenantAnnex = z.infer<typeof tenantAnnexSchema>;
 
-export type BylawsBody = { text: string; changeNote: string; textEn?: string };
+export type BylawsBody = { text: string; changeNote: string; textEn?: string; templateVersion?: string };
 export type BylawsParse = { ok: true; body: BylawsBody } | { ok: false; reason: "text" | "textEn" | "note" };
 
 function field(form: FormData, name: string): string {
@@ -99,5 +118,14 @@ export function parseBylawsForm(form: FormData): BylawsParse {
   if (text === "" || text.length > BYLAWS_MAX) return { ok: false, reason: "text" };
   if (textEn.length > BYLAWS_MAX) return { ok: false, reason: "textEn" };
   if (changeNote.length > NOTE_MAX) return { ok: false, reason: "note" };
-  return { ok: true, body: { text, changeNote, ...(textEn === "" ? {} : { textEn }) } };
+  const templateVersion = field(form, "templateVersion").slice(0, 40);
+  return {
+    ok: true,
+    body: {
+      text,
+      changeNote,
+      ...(textEn === "" ? {} : { textEn }),
+      ...(templateVersion === "" ? {} : { templateVersion }),
+    },
+  };
 }

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BYLAWS_MAX, NOTE_MAX, parseBylawsForm } from "@/features/leases/schemas/bylaws.schema";
+import { BYLAWS_MAX, NOTE_MAX, parseBylawsForm, placeholdersOf } from "@/features/leases/schemas/bylaws.schema";
 
 const store = {
   toString: () => "ESCALIA_SESSION=abc; XSRF-TOKEN=tok",
@@ -57,6 +57,23 @@ describe("by-laws form (FR-LEASE-03)", () => {
     expect(parseBylawsForm(form({ text: "Calme" }))).toEqual({ ok: true, body: { text: "Calme", changeNote: "" } });
   });
 
+  it("carries the template version, and lists the placeholders left once each", () => {
+    expect(parseBylawsForm(form({ text: "Calme", templateVersion: " 0.1.0 " }))).toEqual({
+      ok: true,
+      body: { text: "Calme", changeNote: "", templateVersion: "0.1.0" },
+    });
+    expect(parseBylawsForm(form({ text: "Calme", templateVersion: "" }))).toEqual({
+      ok: true,
+      body: { text: "Calme", changeNote: "" },
+    });
+    expect(placeholdersOf("De {heure_debut} à {heure_fin}", "From {heure_debut}", "{x1} et {Maj} et { y }")).toEqual([
+      "{heure_debut}",
+      "{heure_fin}",
+      "{x1}",
+    ]);
+    expect(placeholdersOf("rien")).toEqual([]);
+  });
+
   it("refuses an empty or too long text, translation and note", () => {
     expect(parseBylawsForm(form({ text: "  " }))).toEqual({ ok: false, reason: "text" });
     expect(parseBylawsForm(new FormData())).toEqual({ ok: false, reason: "text" });
@@ -88,6 +105,23 @@ describe("by-laws service, actions and PDF (FR-LEASE-03)", () => {
     expect((await service.fetchLeaseAnnexes(ID, "fr-CA"))[0]?.acknowledgedBy).toEqual([ID]);
     vi.stubGlobal("fetch", answer(200, { items: ANNEXES }));
     expect((await service.fetchTenantAnnexes(ID, "fr-CA"))[0]?.canAcknowledge).toBe(true);
+  });
+
+  it("reads the template, or nothing where the core does not offer it", async () => {
+    const service = await import("@/features/leases/server/bylaws.service");
+    const template = {
+      version: "0.1.0",
+      status: "DRAFT",
+      effectiveFrom: "2026-12-03",
+      text: "# A {x}",
+      textEn: "# B {x}",
+      preliminary: true,
+    };
+    vi.stubGlobal("fetch", answer(200, template));
+    expect(await service.fetchBylawsTemplate(ID, "fr-CA")).toMatchObject({ version: "0.1.0", preliminary: true });
+    vi.stubGlobal("fetch", answer(404, { code: "lease.bylaws.template_unavailable" }));
+    expect(await service.fetchBylawsTemplate(ID, "fr-CA")).toBeUndefined();
+    expect(await service.fetchBylawsTemplate("x", "fr-CA")).toBeUndefined();
   });
 
   it("saves a version, keeps its warnings, and explains refusals", async () => {
