@@ -287,7 +287,9 @@
       "sourcePage": "Page {page} of the lease",
       "sourceAlt": "Page {page} of the imported lease",
       "documentTitle": "The imported lease: {name}",
-      "openPdf": "Open the PDF in a new tab"
+      "openPdf": "Open the PDF in a new tab",
+      "confidence": "Reading confidence",
+      "verdicts": "Signature verdicts"
     }
   }
 }

@@ -26,6 +26,10 @@
     },
     "notifications": {
       "critical": "Un avis critique ne peut pas être désactivé : il protège vos droits ou ceux de l’autre partie."
+    },
+    "imports": {
+      "confidence": "Confiance de lecture : Escalia lit chaque valeur du PDF. Une valeur lue avec peu de certitude est marquée « À vérifier » : comparez-la avec la page à droite, puis corrigez-la ou cochez « Valeur vérifiée ».",
+      "signatureVerdict": "Verdict de signature : « Signature détectée » veut dire qu’il y a de l’encre dans la case de la section H ; « Aucune signature » qu’elle est vide ; « À vérifier » que la lecture n’est pas sûre. Escalia ne vérifie pas qui a signé."
     }
   }
 }
