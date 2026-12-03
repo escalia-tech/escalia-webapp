@@ -1,0 +1,99 @@
+{
+  "tab": "Contrats récurrents",
+  "title": "Contrats récurrents",
+  "empty": "Aucun contrat récurrent pour cet immeuble. Ajoutez l'assurance, le déneigement ou l'entretien pour voir ce qu'ils coûtent par mois.",
+  "saved": "Enregistré.",
+  "refused": "Le contrat n'a pas pu être enregistré.",
+  "cost": {
+    "title": "Coût mensuel",
+    "count": "{count, plural, =0 {Aucun contrat en vigueur} one {# contrat en vigueur} other {# contrats en vigueur}}"
+  },
+  "columns": {
+    "contract": "Contrat",
+    "state": "État",
+    "term": "Période",
+    "amount": "Montant",
+    "monthly": "Par mois",
+    "actions": "Actions"
+  },
+  "category": {
+    "INSURANCE": "Assurance",
+    "SNOW_REMOVAL": "Déneigement",
+    "LAWN_LANDSCAPING": "Pelouse et aménagement",
+    "EXTERMINATION": "Extermination",
+    "ELEVATOR": "Ascenseur",
+    "FIRE_SAFETY": "Sécurité incendie",
+    "CLEANING": "Entretien ménager",
+    "WASTE": "Matières résiduelles",
+    "HVAC": "Chauffage et ventilation",
+    "OTHER": "Autre"
+  },
+  "billing": {
+    "ONCE": "une fois",
+    "MONTHLY": "par mois",
+    "QUARTERLY": "par trimestre",
+    "SEASONAL": "par saison",
+    "YEARLY": "par année"
+  },
+  "renewal": {
+    "AUTOMATIC": "Renouvellement automatique",
+    "MANUAL": "Renouvellement manuel",
+    "NONE": "Sans renouvellement"
+  },
+  "state": {
+    "UPCOMING": "À venir",
+    "ACTIVE": "En vigueur",
+    "TO_RENEW": "À renouveler",
+    "EXPIRED": "Échu",
+    "ENDED": "Terminé"
+  },
+  "fields": {
+    "category": "Catégorie",
+    "contractor": "Prestataire",
+    "noContractor": "Aucun prestataire",
+    "label": "Libellé",
+    "amount": "Montant ($)",
+    "billingPeriod": "Facturation",
+    "taxesIncluded": "Taxes incluses",
+    "startsOn": "Début",
+    "endsOn": "Fin",
+    "renewalKind": "Renouvellement",
+    "renewalMonths": "Durée de renouvellement (mois)",
+    "noticeDays": "Préavis (jours)"
+  },
+  "add": {
+    "title": "Ajouter un contrat",
+    "button": "Ajouter le contrat"
+  },
+  "end": {
+    "title": "Terminer le contrat",
+    "date": "Date de fin",
+    "note": "Note",
+    "button": "Terminer"
+  },
+  "contractor": {
+    "title": "Ajouter un prestataire",
+    "name": "Nom",
+    "phone": "Téléphone",
+    "email": "Courriel",
+    "button": "Ajouter le prestataire"
+  },
+  "invalid": {
+    "id": "Identifiant invalide.",
+    "category": "Choisissez une catégorie.",
+    "startsOn": "Indiquez la date de début.",
+    "endsOn": "La date de fin est invalide.",
+    "amount": "Indiquez un montant supérieur à zéro.",
+    "renewal": "Choisissez un renouvellement.",
+    "billing": "Choisissez une facturation.",
+    "endedOn": "Indiquez la date de fin.",
+    "name": "Indiquez le nom du prestataire (120 caractères au plus)."
+  },
+  "states": {
+    "notConnected": "Le service des contrats n'est pas connecté dans cet environnement.",
+    "unauthenticated": "Connectez-vous pour voir les contrats.",
+    "forbidden": "Vous n'avez pas le droit de voir ces contrats.",
+    "notFound": "Cet immeuble n'existe pas, ou il n'appartient pas à votre organisation.",
+    "unavailable": "Les contrats n'ont pas pu être chargés. Réessayez dans un instant."
+  }
+}

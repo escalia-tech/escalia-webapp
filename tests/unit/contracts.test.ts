@@ -1,0 +1,179 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  buildingContractsSchema,
+  parseContractForm,
+  parseContractorForm,
+  parseDollars,
+  parseEndForm,
+} from "@/features/contracts/schemas/contracts.schema";
+import {
+  addContract,
+  addContractor,
+  endContract,
+  fetchBuildingContracts,
+  fetchContractors,
+} from "@/features/contracts/server/contracts.service";
+
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ toString: () => "ESCALIA_SESSION=abc", get: () => undefined }),
+}));
+
+const ID = "0197a000-0000-7000-8000-000000000001";
+const form = (fields: Record<string, string>) => {
+  const data = new FormData();
+  for (const [name, value] of Object.entries(fields)) data.set(name, value);
+  return data;
+};
+const VALID = {
+  category: "INSURANCE",
+  startsOn: "2026-11-01",
+  amount: "1 250,5",
+  renewalKind: "AUTOMATIC",
+  billingPeriod: "YEARLY",
+  renewalMonths: "12",
+  noticeDays: "60",
+  taxesIncluded: "on",
+  label: " Police ",
+  contractorId: ID,
+  endsOn: "2027-10-31",
+};
+
+describe("dollars typed by a person", () => {
+  it("become whole cents, or nothing", () => {
+    expect(parseDollars("1 250,5")).toBe(125050);
+    expect(parseDollars("12.34")).toBe(1234);
+    expect(parseDollars("7")).toBe(700);
+    expect(parseDollars("0")).toBeUndefined();
+    expect(parseDollars("-3")).toBeUndefined();
+    expect(parseDollars("abc")).toBeUndefined();
+  });
+});
+
+describe("the new-contract form", () => {
+  it("is the body of the core, covering the whole building", () => {
+    expect(parseContractForm(form(VALID), ID)).toEqual({
+      ok: true,
+      body: {
+        category: "INSURANCE",
+        startsOn: "2026-11-01",
+        renewalKind: "AUTOMATIC",
+        amountCents: 125050,
+        billingPeriod: "YEARLY",
+        taxesIncluded: true,
+        buildings: [{ buildingId: ID, shareBp: 10000 }],
+        contractorId: ID,
+        label: "Police",
+        endsOn: "2027-10-31",
+        renewalMonths: 12,
+        noticeDays: 60,
+      },
+    });
+  });
+
+  it("leaves out what was not filled, and the renewal terms of a contract that does not renew", () => {
+    const parsed = parseContractForm(
+      form({ ...VALID, renewalKind: "NONE", label: "", contractorId: "", endsOn: "" }),
+      ID,
+    );
+    expect(parsed).toMatchObject({ ok: true });
+    if (parsed.ok) {
+      expect(Object.keys(parsed.body)).not.toEqual(
+        expect.arrayContaining(["label", "contractorId", "endsOn", "renewalMonths", "noticeDays"]),
+      );
+      expect(parsed.body.taxesIncluded).toBe(true);
+    }
+    expect(parseContractForm(form({ ...VALID, taxesIncluded: "" }), ID)).toMatchObject({
+      body: { taxesIncluded: false },
+    });
+  });
+
+  it.each([
+    ["category", { category: "X" }],
+    ["startsOn", { startsOn: "01/11/2026" }],
+    ["endsOn", { endsOn: "soon" }],
+    ["amount", { amount: "" }],
+    ["renewal", { renewalKind: "X" }],
+    ["billing", { billingPeriod: "X" }],
+  ])("refuses a bad %s", (reason, change) => {
+    expect(parseContractForm(form({ ...VALID, ...change }), ID)).toEqual({ ok: false, reason });
+  });
+
+  it("reads a missing field as empty", () => {
+    expect(parseContractForm(new FormData(), ID)).toEqual({ ok: false, reason: "category" });
+  });
+});
+
+describe("the end and contractor forms", () => {
+  it("need a date, and a name", () => {
+    expect(parseEndForm(form({ endedOn: "2026-12-31", note: " fin " }))).toEqual({
+      ok: true,
+      body: { endedOn: "2026-12-31", note: "fin" },
+    });
+    expect(parseEndForm(form({ endedOn: "2026-12-31" }))).toEqual({ ok: true, body: { endedOn: "2026-12-31" } });
+    expect(parseEndForm(form({ endedOn: "" }))).toEqual({ ok: false });
+    expect(parseContractorForm(form({ name: " Roy ", phone: "514", email: "a@b.c" }))).toEqual({
+      ok: true,
+      body: { name: "Roy", phone: "514", email: "a@b.c" },
+    });
+    expect(parseContractorForm(form({ name: "Roy" }))).toEqual({ ok: true, body: { name: "Roy" } });
+    expect(parseContractorForm(form({ name: " " }))).toEqual({ ok: false });
+    expect(parseContractorForm(form({ name: "x".repeat(121) }))).toEqual({ ok: false });
+  });
+});
+
+describe("the contracts of a building", () => {
+  const stubFetch = (status: number, body: unknown) =>
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify(body), { status })),
+    );
+  beforeEach(() => vi.stubEnv("ESCALIA_BFF_URL", "http://bff.test"));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("reads the page and the contractors, and rejects a bad id before calling", async () => {
+    const contract = {
+      id: ID,
+      category: "SNOW_REMOVAL",
+      startsOn: "2026-11-01",
+      renewalKind: "NONE",
+      amountCents: 100,
+      billingPeriod: "MONTHLY",
+      state: "ACTIVE",
+      monthlyCents: 100,
+    };
+    stubFetch(200, { items: [contract], costs: { monthlyCents: 100, contracts: 1 } });
+    expect((await fetchBuildingContracts(ID, "fr-CA")).costs.contracts).toBe(1);
+    expect(buildingContractsSchema.safeParse({ items: [], costs: { monthlyCents: 0, contracts: 0 } }).success).toBe(
+      true,
+    );
+    stubFetch(200, { items: [{ id: ID, name: "Roy" }] });
+    expect(await fetchContractors("fr-CA")).toEqual([{ id: ID, name: "Roy" }]);
+    expect(() => fetchBuildingContracts("nope", "fr-CA")).toThrow();
+  });
+
+  it("sends the actions and tells what the core answered", async () => {
+    stubFetch(201, {});
+    expect(await addContract(ID, form(VALID), "fr-CA")).toEqual({ status: "saved" });
+    expect(await endContract(ID, form({ endedOn: "2026-12-31" }), "fr-CA")).toEqual({ status: "saved" });
+    expect(await addContractor(form({ name: "Roy" }), "fr-CA")).toEqual({ status: "saved" });
+    stubFetch(422, { code: "x", message: "no" });
+    expect(await addContract(ID, form(VALID), "fr-CA")).toMatchObject({ status: "refused" });
+    expect(await endContract(ID, form({ endedOn: "2026-12-31" }), "fr-CA")).toMatchObject({ status: "refused" });
+    expect(await addContractor(form({ name: "Roy" }), "fr-CA")).toMatchObject({ status: "refused" });
+  });
+
+  it("refuses bad input without calling the BFF", async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    expect(await addContract("nope", form(VALID), "fr-CA")).toEqual({ status: "invalid", reason: "id" });
+    expect(await addContract(ID, form({}), "fr-CA")).toEqual({ status: "invalid", reason: "category" });
+    expect(await endContract("nope", form({}), "fr-CA")).toEqual({ status: "invalid", reason: "id" });
+    expect(await endContract(ID, form({}), "fr-CA")).toEqual({ status: "invalid", reason: "endedOn" });
+    expect(await addContractor(form({}), "fr-CA")).toEqual({ status: "invalid", reason: "name" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+});

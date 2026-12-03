@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { PageHeader } from "@/components/layout/page-header";
+import { ContractsSection } from "@/features/contracts/components/contracts-section";
 import { BuildingLeases, UnitLeases, UnitOccupants } from "@/features/leases/components/leases-route";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { LoyersSection } from "@/features/payments/components/loyers-section";
@@ -65,16 +66,17 @@ export async function BuildingsRoute({ rawQuery }: { rawQuery: RawQuery }) {
 
 /** One building with its units and common areas, and its rent grid on the "Loyers" tab (FR-LEDG-06). */
 export async function BuildingRoute({ id, tab }: { id: string; tab?: string | undefined }) {
-  const [t, tPayments, tOverview, tLeases, locale] = await Promise.all([
+  const [t, tPayments, tOverview, tLeases, tContracts, locale] = await Promise.all([
     getTranslations("portfolio"),
     getTranslations("payments.loyers"),
     getTranslations("payments.overview"),
     getTranslations("leases.byBuilding"),
+    getTranslations("contracts"),
     getLocale(),
   ]);
   try {
     const building = await fetchBuilding(id, locale);
-    const current = tab === "loyers" || tab === "units" || tab === "leases" ? tab : "overview";
+    const current = tab === "loyers" || tab === "units" || tab === "leases" || tab === "contracts" ? tab : "overview";
     return (
       <>
         <PageHeader title={building.displayName} breadcrumbs={await crumbs(building.displayName)} />
@@ -84,6 +86,7 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
             { key: "units", href: `/buildings/${id}?tab=units` as const, label: tPayments("units") },
             { key: "leases", href: `/buildings/${id}?tab=leases` as const, label: tLeases("tab") },
             { key: "loyers", href: `/buildings/${id}?tab=loyers` as const, label: tPayments("tab") },
+            { key: "contracts", href: `/buildings/${id}?tab=contracts` as const, label: tContracts("tab") },
           ].map((item) => (
             <Link
               key={item.key}
@@ -97,6 +100,7 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
         </nav>
         {current === "overview" ? <OverviewSection buildingId={building.id} /> : null}
         {current === "leases" ? <BuildingLeases buildingId={building.id} /> : null}
+        {current === "contracts" ? <ContractsSection buildingId={building.id} /> : null}
         {current === "loyers" ? <LoyersSection buildingId={building.id} /> : null}
         {current === "units" ? (
           <>

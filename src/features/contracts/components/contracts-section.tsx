@@ -1,0 +1,100 @@
+import { getLocale, getTranslations } from "next-intl/server";
+
+import { Callout } from "@/components/feedback/callout";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatMoney } from "@/lib/format";
+import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
+import { failureState } from "@/server/bff-pages/failure";
+
+import { fetchBuildingContracts, fetchContractors } from "../server/contracts.service";
+import { AddContractForm, AddContractorForm, EndContractForm } from "./contract-forms";
+
+/** The "Contrats récurrents" tab of a building: contracts, what they cost a month, and the forms (FR-PORT-06). */
+export async function ContractsSection({ buildingId }: { buildingId: string }) {
+  const [t, locale] = await Promise.all([getTranslations("contracts"), getLocale()]);
+  const money = (cents: number) => formatMoney(cents, locale) ?? "";
+  try {
+    const [page, contractors] = await Promise.all([
+      fetchBuildingContracts(buildingId, locale),
+      fetchContractors(locale),
+    ]);
+    return (
+      <section aria-labelledby="contracts-title" className="grid gap-4">
+        <h2 id="contracts-title" className="text-lg font-semibold">
+          {t("title")}
+        </h2>
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("cost.title")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-semibold tabular-nums">{money(page.costs.monthlyCents)}</p>
+            <p className="text-muted-foreground text-sm">{t("cost.count", { count: page.costs.contracts })}</p>
+          </CardContent>
+        </Card>
+        {page.items.length === 0 ? (
+          <Callout tone="info">{t("empty")}</Callout>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">{t("title")}</caption>
+              <thead>
+                <tr className="border-b">
+                  <th scope="col" className="py-2 pr-3">
+                    {t("columns.contract")}
+                  </th>
+                  <th scope="col" className="py-2 pr-3">
+                    {t("columns.state")}
+                  </th>
+                  <th scope="col" className="py-2 pr-3">
+                    {t("columns.term")}
+                  </th>
+                  <th scope="col" className="py-2 pr-3 text-right">
+                    {t("columns.amount")}
+                  </th>
+                  <th scope="col" className="py-2 pr-3 text-right">
+                    {t("columns.monthly")}
+                  </th>
+                  <th scope="col" className="py-2">
+                    {t("columns.actions")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {page.items.map((contract) => (
+                  <tr key={contract.id} className="border-b align-top">
+                    <td className="py-2 pr-3">
+                      <div className="font-medium">{contract.label ?? t(`category.${contract.category}`)}</div>
+                      <div className="text-muted-foreground text-xs">
+                        {[t(`category.${contract.category}`), contract.contractorName].filter(Boolean).join(" · ")}
+                      </div>
+                    </td>
+                    <td className="py-2 pr-3">{t(`state.${contract.state}`)}</td>
+                    <td className="py-2 pr-3">
+                      {contract.startsOn}
+                      {(contract.currentTermEndsOn ?? contract.endsOn)
+                        ? ` → ${contract.currentTermEndsOn ?? contract.endsOn}`
+                        : ""}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums">
+                      {money(contract.amountCents)} · {t(`billing.${contract.billingPeriod}`)}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{money(contract.monthlyCents)}</td>
+                    <td className="py-2">
+                      {contract.state === "ENDED" ? null : <EndContractForm contractId={contract.id} />}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <AddContractorForm />
+        <AddContractForm buildingId={buildingId} contractors={contractors.filter((c) => !c.archived)} />
+      </section>
+    );
+  } catch (error) {
+    redirectIfUnauthenticated(error, locale, `/buildings/${buildingId}?tab=contracts`);
+    return <Callout tone="warning">{t(`states.${failureState(error)}`)}</Callout>;
+  }
+}
