@@ -684,6 +684,7 @@
     }
   },
   "summary": "{count, plural, one {# bail} other {# baux}} · {toConfirm} à confirmer",
+  "summaryLate": "{count, plural, one {# bail} other {# baux}} · {late} en retard · {toConfirm} à confirmer",
   "filters": {
     "status": "État",
     "allStatuses": "Tous les états",

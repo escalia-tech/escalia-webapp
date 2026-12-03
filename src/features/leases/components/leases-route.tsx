@@ -9,6 +9,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
+import { parsePaymentsQuery } from "@/features/payments/schemas/payments.schema";
+import { fetchPayments } from "@/features/payments/server/payments.service";
 import { Link } from "@/i18n/navigation";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
@@ -97,6 +99,11 @@ export async function LeasesRoute({ rawQuery = {} }: { rawQuery?: Record<string,
       (sum, group) => sum + group.leases.filter((lease) => lease.status === "RECORDED").length,
       0,
     );
+    // The count of late leases is the payments page's own figure; the header goes on without it if that page fails.
+    const late = await fetchPayments(parsePaymentsQuery({}), locale).then(
+      (page) => page.totals.lateLeases,
+      () => undefined,
+    );
     return (
       <>
         {header}
@@ -104,7 +111,11 @@ export async function LeasesRoute({ rawQuery = {} }: { rawQuery?: Record<string,
           <p className="text-muted-foreground text-sm">{t("empty")}</p>
         ) : (
           <div className="grid gap-4">
-            <p className="text-muted-foreground text-sm">{t("summary", { count: total, toConfirm })}</p>
+            <p className="text-muted-foreground text-sm">
+              {late === undefined
+                ? t("summary", { count: total, toConfirm })
+                : t("summaryLate", { count: total, late, toConfirm })}
+            </p>
             <form method="get" className="flex flex-wrap items-end gap-3">
               <div className="grid gap-1 text-sm">
                 <label htmlFor="leases-status">{t("filters.status")}</label>
