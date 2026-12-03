@@ -67,19 +67,25 @@ export async function BuildingsRoute({ rawQuery }: { rawQuery: RawQuery }) {
 
 /** One building with its units and common areas, and its rent grid on the "Loyers" tab (FR-LEDG-06). */
 export async function BuildingRoute({ id, tab }: { id: string; tab?: string | undefined }) {
-  const [t, tPayments, tOverview, tLeases, tContracts, tBylaws, locale] = await Promise.all([
+  const [t, tPayments, tOverview, tLeases, tContracts, tBylaws, tDocuments, locale] = await Promise.all([
     getTranslations("portfolio"),
     getTranslations("payments.loyers"),
     getTranslations("payments.overview"),
     getTranslations("leases.byBuilding"),
     getTranslations("contracts"),
     getTranslations("leases.bylaws"),
+    getTranslations("documents"),
     getLocale(),
   ]);
   try {
     const building = await fetchBuilding(id, locale);
     const current =
-      tab === "loyers" || tab === "units" || tab === "leases" || tab === "contracts" || tab === "bylaws"
+      tab === "loyers" ||
+      tab === "units" ||
+      tab === "leases" ||
+      tab === "contracts" ||
+      tab === "bylaws" ||
+      tab === "documents"
         ? tab
         : "overview";
     return (
@@ -93,6 +99,7 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
             { key: "loyers", href: `/buildings/${id}?tab=loyers` as const, label: tPayments("tab") },
             { key: "contracts", href: `/buildings/${id}?tab=contracts` as const, label: tContracts("tab") },
             { key: "bylaws", href: `/buildings/${id}?tab=bylaws` as const, label: tBylaws("tab") },
+            { key: "documents", href: `/buildings/${id}?tab=documents` as const, label: tDocuments("title") },
           ].map((item) => (
             <Link
               key={item.key}
@@ -109,14 +116,8 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
         {current === "contracts" ? <ContractsSection buildingId={building.id} /> : null}
         {current === "bylaws" ? <BylawsPanel buildingId={building.id} /> : null}
         {current === "loyers" ? <LoyersSection buildingId={building.id} /> : null}
-        {current === "units" ? (
-          <>
-            <BuildingView building={building} />
-            <div className="mt-5">
-              <DocumentsSection subjectType="BUILDING" subjectId={building.id} />
-            </div>
-          </>
-        ) : null}
+        {current === "documents" ? <DocumentsSection subjectType="BUILDING" subjectId={building.id} /> : null}
+        {current === "units" ? <BuildingView building={building} /> : null}
       </>
     );
   } catch (error) {
