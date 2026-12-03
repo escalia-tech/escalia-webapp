@@ -191,6 +191,10 @@
       "tenant_1_email": "Locataire 1 : courriel",
       "tenant_1_phone": "Locataire 1 : téléphone",
       "tenant_1_address": "Locataire 1 : adresse",
+      "tenant_2_name": "Locataire 2 : nom",
+      "tenant_2_email": "Locataire 2 : courriel",
+      "tenant_2_phone": "Locataire 2 : téléphone",
+      "tenant_2_address": "Locataire 2 : adresse",
       "start_date": "Début du bail",
       "end_date": "Fin du bail",
       "rent": "Loyer",
@@ -237,7 +241,7 @@
       "banner": "Importé : en attente de confirmation de signature. Le loyer ne sera pas planifié avant la confirmation.",
       "noLines": "Ce bail vient d’un tableur : aucune signature n’a pu être lue.",
       "lineRoles": {
-        "LANDLORD": "Locateur",
+        "LANDLORD": "Locateur {rank}",
         "TENANT": "Locataire {rank}"
       },
       "verdicts": {
