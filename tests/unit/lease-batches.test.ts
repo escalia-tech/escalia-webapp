@@ -4,19 +4,23 @@ import {
   batchRefusalKey,
   byAddress,
   checkKey,
+  confirmationProblem,
   type ExtractedField,
   editable,
   fieldStatusKey,
   groupFields,
   type ImportFile,
   leaseExtractionSchema,
+  lineTitleKey,
   MAX_LEASE_BYTES,
+  needsReason,
   overlapHref,
   parseLeaseFile,
   period,
   REVIEW_GROUPS,
   reviewFailureKey,
   reviewRefusalKey,
+  type SignatureLine,
   stillReading,
   toComplete,
 } from "@/features/imports/schemas/lease-batches.schema";
@@ -40,7 +44,17 @@ const problem = (status: number, code: string) =>
       }),
   );
 
-const counts = { files: 1, reading: 1, needsReview: 0, ready: 0, imported: 0, failed: 0, duplicate: 0, skipped: 0 };
+const counts = {
+  files: 1,
+  toConfirm: 0,
+  reading: 1,
+  needsReview: 0,
+  ready: 0,
+  imported: 0,
+  failed: 0,
+  duplicate: 0,
+  skipped: 0,
+};
 const file = (state: string) => ({
   id: FILE,
   batchId: BATCH,
@@ -283,5 +297,116 @@ describe("the review of a file (FR-PORT-03 BR-12 to BR-15)", () => {
     expect(await actions.skipImportFileAction("nope")).toEqual({ status: "invalid" });
     expect(await actions.retryImportFileAction("nope")).toEqual({ status: "invalid" });
     expect(await actions.importReadyLeasesAction("nope")).toEqual({ status: "invalid" });
+  });
+});
+
+describe("the confirmation of an imported lease (FR-PORT-03 BR-16 to BR-20)", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubEnv("ESCALIA_BFF_URL", "http://bff.test");
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const LEASE = "0197a000-0000-7000-8000-0000000000a1";
+  const line = (label: string, verdict: SignatureLine["verdict"]): SignatureLine => ({
+    label,
+    role: label.startsWith("TENANT") ? "TENANT" : "LANDLORD",
+    rank: 1,
+    verdict,
+  });
+  const check = {
+    leaseId: LEASE,
+    fileId: FILE,
+    leaseStatus: "RECORDED",
+    lines: [line("LANDLORD_1", "MARK"), line("TENANT_1", "UNSURE")],
+    confirmable: false,
+  };
+
+  it("needs a reason unless every line is detected or verified by eye, and checks the form before sending", () => {
+    const lines = [line("LANDLORD_1", "MARK"), line("TENANT_1", "UNSURE")];
+    expect(needsReason(lines, [])).toBe(true);
+    expect(needsReason(lines, ["TENANT_1"])).toBe(false);
+    expect(needsReason([line("TENANT_1", "EMPTY")], ["TENANT_1"])).toBe(true);
+    expect(needsReason([], [])).toBe(true);
+    expect(lineTitleKey(lines[1] as SignatureLine)).toBe("lineRoles.TENANT");
+    expect(confirmationProblem({ statement: false, verifiedLines: [] })).toBe("statement");
+    expect(confirmationProblem({ statement: true, verifiedLines: [], reason: "OTHER", reasonText: " court " })).toBe(
+      "reasonText",
+    );
+    expect(confirmationProblem({ statement: true, verifiedLines: [], reason: "OTHER" })).toBe("reasonText");
+    expect(confirmationProblem({ statement: true, verifiedLines: [], reason: "PAPER_COPY_KEPT" })).toBeUndefined();
+    expect(reviewRefusalKey("imports.signatures.missing")).toBe("signaturesMissing");
+    expect(
+      leaseExtractionSchema.parse({
+        fileId: FILE,
+        batchId: BATCH,
+        fileName: "b.pdf",
+        state: "IMPORTED",
+        formRecognized: true,
+        fields: [],
+        checks: [],
+      }).signatures,
+    ).toEqual([]);
+  });
+
+  it("reads the panel, confirms one lease or the whole batch, and relays the core's refusal", async () => {
+    const service = await import("@/features/imports/server/lease-batches.service");
+    const actions = await import("@/features/imports/server/lease-batches.actions");
+    const read = answer(200, check);
+    vi.stubGlobal("fetch", read);
+    expect((await service.fetchSignatureCheck(LEASE, "fr-CA")).lines).toHaveLength(2);
+    expect(String((read.mock.calls[0] as unknown[])[0])).toContain(`/pages/imports/leases/${LEASE}/signatures`);
+
+    const confirmed = answer(200, { ...check, leaseStatus: "SIGNED", confirmedAt: "2027-07-01T10:00:00Z" });
+    vi.stubGlobal("fetch", confirmed);
+    const outcome = await actions.confirmImportedLeaseAction(LEASE, {
+      statement: true,
+      verifiedLines: ["TENANT_1"],
+      reasonText: "ignored",
+    });
+    expect(outcome.status === "done" && outcome.value.leaseStatus).toBe("SIGNED");
+    const [url, init] = confirmed.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(String(url)).toContain(`/actions/confirm-imported-lease/${LEASE}`);
+    expect(JSON.parse(String(init.body))).toEqual({
+      statement: true,
+      verifiedLines: ["TENANT_1"],
+      reason: null,
+      reasonText: null,
+    });
+
+    const anyway = answer(200, { ...check, leaseStatus: "SIGNED", reason: "OTHER", reasonText: "Signé au bureau" });
+    vi.stubGlobal("fetch", anyway);
+    await actions.confirmImportedLeaseAction(LEASE, {
+      statement: true,
+      verifiedLines: [],
+      reason: "OTHER",
+      reasonText: "  Signé au bureau ",
+    });
+    const [, sent] = anyway.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(JSON.parse(String(sent.body))).toMatchObject({ reason: "OTHER", reasonText: "Signé au bureau" });
+    await actions.confirmImportedLeaseAction(LEASE, {
+      statement: true,
+      verifiedLines: [],
+      reason: "OTHER",
+      reasonText: "   ",
+    });
+
+    vi.stubGlobal("fetch", problem(422, "imports.signatures.missing"));
+    const refused = await actions.confirmImportedLeaseAction(LEASE, { statement: true, verifiedLines: [] });
+    expect(refused.status === "refused" && refused.reason).toBe("signaturesMissing");
+    const unsent = vi.fn();
+    vi.stubGlobal("fetch", unsent);
+    const unticked = await actions.confirmImportedLeaseAction(LEASE, { statement: false, verifiedLines: [] });
+    expect(unticked.status === "refused" && unticked.reason).toBe("statement");
+    expect(await actions.confirmImportedLeaseAction("nope", { statement: true, verifiedLines: [] })).toEqual({
+      status: "invalid",
+    });
+    expect(unsent).not.toHaveBeenCalled();
+
+    const all = answer(200, { ...batch, counts: { ...counts, toConfirm: 0 } });
+    vi.stubGlobal("fetch", all);
+    expect((await actions.confirmImportedLeasesAction(BATCH)).status).toBe("done");
+    expect(String((all.mock.calls[0] as unknown[])[0])).toContain(`/actions/confirm-imported-leases/${BATCH}`);
+    expect(await actions.confirmImportedLeasesAction("nope")).toEqual({ status: "invalid" });
   });
 });

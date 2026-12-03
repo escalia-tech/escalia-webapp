@@ -1,0 +1,200 @@
+"use client";
+
+import { useState, useTransition } from "react";
+
+import { useTranslations } from "next-intl";
+
+import { Callout } from "@/components/feedback/callout";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import { useRouter } from "@/i18n/navigation";
+
+import {
+  CONFIRM_REASONS,
+  type ConfirmReason,
+  lineTitleKey,
+  needsReason,
+  reviewFailureKey,
+  type SignatureCheck,
+} from "../schemas/lease-batches.schema";
+import { confirmImportedLeaseAction, confirmImportedLeasesAction } from "../server/lease-batches.actions";
+import type { ReviewOutcome } from "../server/lease-batches.service";
+
+const VERDICT_TONE = { MARK: "secondary", EMPTY: "destructive", UNSURE: "outline" } as const;
+
+/** Runs a confirmation, then reloads the page, or shows why it did not go through. */
+function useConfirm() {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [failure, setFailure] = useState<ReturnType<typeof reviewFailureKey>>();
+  function run(action: () => Promise<ReviewOutcome<unknown>>) {
+    start(async () => {
+      let outcome: ReviewOutcome<unknown>;
+      try {
+        outcome = await action();
+      } catch {
+        outcome = { status: "refused", reason: undefined, message: undefined };
+      }
+      setFailure(outcome.status === "done" ? undefined : reviewFailureKey(outcome));
+      if (outcome.status === "done") router.refresh();
+    });
+  }
+  return { pending, failure, run };
+}
+
+/**
+ * FR-PORT-03 BR-16 to BR-18: the signature lines of section H, each with what its box holds. While the lease is
+ * RECORDED the landlord ticks the lines checked by eye, states it was signed by all parties and confirms it; a line not
+ * detected needs a reason ("Confirmer malgré tout").
+ */
+export function SignaturePanel({ check }: { check: SignatureCheck }) {
+  const t = useTranslations("imports.leases.signatures");
+  const tLeases = useTranslations("imports.leases");
+  const { pending, failure, run } = useConfirm();
+  const [verified, setVerified] = useState<string[]>([]);
+  const [statement, setStatement] = useState(false);
+  const [reason, setReason] = useState<ConfirmReason | "">("");
+  const [reasonText, setReasonText] = useState("");
+  const recorded = check.leaseStatus === "RECORDED";
+  const anyway = needsReason(check.lines, verified);
+  return (
+    <section className="grid gap-3 rounded-md border p-3 text-sm" aria-labelledby="signatures-title">
+      <h2 id="signatures-title" className="font-semibold">
+        {t("title")}
+      </h2>
+      {recorded ? <Callout tone="info">{t("banner")}</Callout> : null}
+      {check.lines.length === 0 ? <p className="text-muted-foreground">{t("noLines")}</p> : null}
+      <ul className="grid gap-2">
+        {check.lines.map((line) => (
+          <li key={line.label} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <span>
+              {t(lineTitleKey(line), { rank: line.rank })}
+              {line.name ? ` · ${line.name}` : ""}
+            </span>
+            <span className="flex items-center gap-3">
+              <Badge variant={VERDICT_TONE[line.verdict]}>{t(`verdicts.${line.verdict}`)}</Badge>
+              {recorded && line.verdict === "UNSURE" ? (
+                <span className="flex items-center gap-2">
+                  <Checkbox
+                    id={`verified-${line.label}`}
+                    checked={verified.includes(line.label)}
+                    disabled={pending}
+                    onCheckedChange={(checked) =>
+                      setVerified((all) =>
+                        checked === true ? [...all, line.label] : all.filter((label) => label !== line.label),
+                      )
+                    }
+                  />
+                  <label htmlFor={`verified-${line.label}`}>{t("checked")}</label>
+                </span>
+              ) : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {recorded ? (
+        <form
+          className="grid gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            run(() =>
+              confirmImportedLeaseAction(check.leaseId, {
+                statement,
+                verifiedLines: verified,
+                reason: anyway && reason ? reason : null,
+                reasonText: anyway && reason === "OTHER" ? reasonText : null,
+              }),
+            );
+          }}
+        >
+          {anyway ? (
+            <div className="grid gap-2">
+              <label htmlFor="confirm-reason" className="font-medium">
+                {t("reason")}
+              </label>
+              <NativeSelect
+                id="confirm-reason"
+                value={reason}
+                disabled={pending}
+                onChange={(event) => setReason(event.currentTarget.value as ConfirmReason | "")}
+              >
+                <NativeSelectOption value="">{t("chooseReason")}</NativeSelectOption>
+                {CONFIRM_REASONS.map((code) => (
+                  <NativeSelectOption key={code} value={code}>
+                    {t(`reasons.${code}`)}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              {reason === "OTHER" ? (
+                <Textarea
+                  aria-label={t("reasonText")}
+                  maxLength={500}
+                  value={reasonText}
+                  disabled={pending}
+                  onChange={(event) => setReasonText(event.currentTarget.value)}
+                />
+              ) : null}
+            </div>
+          ) : null}
+          <span className="flex items-center gap-2">
+            <Checkbox
+              id="confirm-statement"
+              checked={statement}
+              disabled={pending}
+              onCheckedChange={(checked) => setStatement(checked === true)}
+            />
+            <label htmlFor="confirm-statement">{t("statement")}</label>
+          </span>
+          <div>
+            <Button type="submit" disabled={pending || !statement || (anyway && reason === "")}>
+              {anyway ? t("confirmAnyway") : t("confirm")}
+            </Button>
+          </div>
+          {failure ? <Callout tone="danger">{tLeases(failure)}</Callout> : null}
+        </form>
+      ) : null}
+      {check.confirmedAt ? (
+        <p className="text-muted-foreground">
+          {t("confirmedAt", { at: check.confirmedAt.slice(0, 10) })}
+          {check.reason ? ` · ${t(`reasons.${check.reason}`)}` : ""}
+          {check.reasonText ? ` : ${check.reasonText}` : ""}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+/** BR-20 "Confirmer les {n} baux signés": the imported leases whose signatures were all detected. */
+export function ConfirmSignedButton({ batchId, count }: { batchId: string; count: number }) {
+  const t = useTranslations("imports.leases.signatures");
+  const tLeases = useTranslations("imports.leases");
+  const { pending, failure, run } = useConfirm();
+  const [statement, setStatement] = useState(false);
+  if (count === 0) return null;
+  return (
+    <div className="grid gap-2 text-sm">
+      <span className="flex items-center gap-2">
+        <Checkbox
+          id="confirm-all-statement"
+          checked={statement}
+          disabled={pending}
+          onCheckedChange={(checked) => setStatement(checked === true)}
+        />
+        <label htmlFor="confirm-all-statement">{t("statementAll")}</label>
+      </span>
+      <div>
+        <Button
+          type="button"
+          disabled={pending || !statement}
+          onClick={() => run(() => confirmImportedLeasesAction(batchId))}
+        >
+          {t("confirmAll", { count })}
+        </Button>
+      </div>
+      {failure ? <Callout tone="danger">{tLeases(failure)}</Callout> : null}
+    </div>
+  );
+}

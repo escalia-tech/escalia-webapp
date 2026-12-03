@@ -7,6 +7,8 @@ import { ID } from "../schemas/imports.schema";
 import {
   type BatchRefusalKey,
   batchRefusalKey,
+  type Confirmation,
+  confirmationProblem,
   FIELD_PATHS,
   type ImportFile,
   importFileSchema,
@@ -19,6 +21,8 @@ import {
   parseLeaseFile,
   type ReviewRefusalKey,
   reviewRefusalKey,
+  type SignatureCheck,
+  signatureCheckSchema,
 } from "../schemas/lease-batches.schema";
 
 export function fetchLeaseBatches(language: string) {
@@ -140,4 +144,50 @@ export function retryImportFile(fileId: string, language: string): Promise<Revie
 export function importReadyLeases(batchId: string, language: string): Promise<ReviewOutcome<LeaseBatch>> {
   if (!ID.test(batchId)) return Promise.resolve({ status: "invalid" });
   return review("imports.create-leases", `/actions/import-ready-leases/${batchId}`, {}, leaseBatchSchema, language);
+}
+
+/** BR-16: the signature panel of an imported lease. */
+export function fetchSignatureCheck(leaseId: string, language: string) {
+  return fetchBffPage(
+    "imports.signatures",
+    `/pages/imports/leases/${encodeURIComponent(leaseId)}/signatures`,
+    signatureCheckSchema,
+    { language },
+  );
+}
+
+/** BR-17, BR-18: "Confirmer le bail signé", or "Confirmer malgré tout" with a reason. */
+export function confirmImportedLease(
+  leaseId: string,
+  confirmation: Confirmation,
+  language: string,
+): Promise<ReviewOutcome<SignatureCheck>> {
+  if (!ID.test(leaseId)) return Promise.resolve({ status: "invalid" });
+  const problem = confirmationProblem(confirmation);
+  if (problem) return Promise.resolve({ status: "refused", reason: problem, message: undefined });
+  const body = {
+    statement: true,
+    verifiedLines: confirmation.verifiedLines,
+    reason: confirmation.reason ?? null,
+    reasonText: confirmation.reason ? confirmation.reasonText?.trim() || null : null,
+  };
+  return review(
+    "imports.confirm-lease",
+    `/actions/confirm-imported-lease/${leaseId}`,
+    body,
+    signatureCheckSchema,
+    language,
+  );
+}
+
+/** BR-20 "Confirmer les {n} baux signés": every imported lease of the batch whose signatures were all detected. */
+export function confirmImportedLeases(batchId: string, language: string): Promise<ReviewOutcome<LeaseBatch>> {
+  if (!ID.test(batchId)) return Promise.resolve({ status: "invalid" });
+  return review(
+    "imports.confirm-leases",
+    `/actions/confirm-imported-leases/${batchId}`,
+    {},
+    leaseBatchSchema,
+    language,
+  );
 }

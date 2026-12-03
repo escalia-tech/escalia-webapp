@@ -21,7 +21,12 @@ import {
   REVIEW_GROUPS,
   stillReading,
 } from "../schemas/lease-batches.schema";
-import { fetchLeaseBatch, fetchLeaseBatches, fetchLeaseExtraction } from "../server/lease-batches.service";
+import {
+  fetchLeaseBatch,
+  fetchLeaseBatches,
+  fetchLeaseExtraction,
+  fetchSignatureCheck,
+} from "../server/lease-batches.service";
 import {
   FieldEditor,
   FileActions,
@@ -30,6 +35,7 @@ import {
   OpenBatchButton,
   RefreshWhileReading,
 } from "./lease-batch-actions";
+import { ConfirmSignedButton, SignaturePanel } from "./signature-panel";
 
 async function crumbs(title?: string) {
   const [tNav, t] = await Promise.all([getTranslations("shell.nav.items"), getTranslations("imports")]);
@@ -99,6 +105,9 @@ async function FileLine({ file }: { file: ImportFile }) {
         {file.state === "NEEDS_REVIEW" ? (
           <span className="text-muted-foreground">{t("toComplete", { count: file.blocking })}</span>
         ) : null}
+        {file.state === "IMPORTED" && !file.confirmedAt ? (
+          <span className="text-muted-foreground">{t("toConfirm")}</span>
+        ) : null}
         <Badge variant={file.state === "FAILED" ? "destructive" : "outline"}>{t(`states.${file.state}`)}</Badge>
       </span>
     </li>
@@ -144,6 +153,10 @@ export async function LeaseBatchRoute({ id }: { id: string }) {
           </CardHeader>
           <CardContent className="grid gap-4">
             {batch.state === "OPEN" ? <ImportReadyButton batchId={batch.id} ready={counts.ready} /> : null}
+            <ConfirmSignedButton
+              batchId={batch.id}
+              count={batch.files.filter((file) => file.confirmable === true).length}
+            />
             {batch.files.length === 0 ? (
               <p className="text-muted-foreground text-sm">{t("empty")}</p>
             ) : (
@@ -201,6 +214,7 @@ export async function LeaseFileRoute({ id }: { id: string }) {
             </Link>
           </Callout>
         ) : null}
+        {file.state === "IMPORTED" && file.leaseId ? <ImportedLeaseSignatures leaseId={file.leaseId} /> : null}
         {file.checks.map((check, index) => (
           <Callout key={`${check.code}-${check.path ?? index}`} tone={check.level === "BLOCK" ? "warning" : "info"}>
             {check.path ? <strong>{t(`fields.${check.path as FieldPath}`)} </strong> : null}
@@ -243,5 +257,15 @@ export async function LeaseFileRoute({ id }: { id: string }) {
     );
   } catch (error) {
     return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
+  }
+}
+
+/** The signature panel of an imported lease, on its file and on the lease page while it is RECORDED (BR-16). */
+export async function ImportedLeaseSignatures({ leaseId }: { leaseId: string }) {
+  const [t, locale] = await Promise.all([getTranslations("imports.leases.signatures"), getLocale()]);
+  try {
+    return <SignaturePanel check={await fetchSignatureCheck(leaseId, locale)} />;
+  } catch {
+    return <Callout tone="warning">{t("unavailable")}</Callout>;
   }
 }
