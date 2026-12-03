@@ -1,0 +1,99 @@
+{
+  "tab": "Recurring contracts",
+  "title": "Recurring contracts",
+  "empty": "No recurring contract for this building yet. Add insurance, snow removal or maintenance to see what they cost a month.",
+  "saved": "Saved.",
+  "refused": "The contract could not be saved.",
+  "cost": {
+    "title": "Monthly cost",
+    "count": "{count, plural, =0 {No contract in force} one {# contract in force} other {# contracts in force}}"
+  },
+  "columns": {
+    "contract": "Contract",
+    "state": "Status",
+    "term": "Term",
+    "amount": "Amount",
+    "monthly": "Per month",
+    "actions": "Actions"
+  },
+  "category": {
+    "INSURANCE": "Insurance",
+    "SNOW_REMOVAL": "Snow removal",
+    "LAWN_LANDSCAPING": "Lawn and landscaping",
+    "EXTERMINATION": "Pest control",
+    "ELEVATOR": "Elevator",
+    "FIRE_SAFETY": "Fire safety",
+    "CLEANING": "Cleaning",
+    "WASTE": "Waste",
+    "HVAC": "Heating and ventilation",
+    "OTHER": "Other"
+  },
+  "billing": {
+    "ONCE": "once",
+    "MONTHLY": "per month",
+    "QUARTERLY": "per quarter",
+    "SEASONAL": "per season",
+    "YEARLY": "per year"
+  },
+  "renewal": {
+    "AUTOMATIC": "Automatic renewal",
+    "MANUAL": "Manual renewal",
+    "NONE": "No renewal"
+  },
+  "state": {
+    "UPCOMING": "Upcoming",
+    "ACTIVE": "In force",
+    "TO_RENEW": "To renew",
+    "EXPIRED": "Expired",
+    "ENDED": "Ended"
+  },
+  "fields": {
+    "category": "Category",
+    "contractor": "Contractor",
+    "noContractor": "No contractor",
+    "label": "Label",
+    "amount": "Amount ($)",
+    "billingPeriod": "Billing",
+    "taxesIncluded": "Taxes included",
+    "startsOn": "Start",
+    "endsOn": "End",
+    "renewalKind": "Renewal",
+    "renewalMonths": "Renewal term (months)",
+    "noticeDays": "Notice (days)"
+  },
+  "add": {
+    "title": "Add a contract",
+    "button": "Add the contract"
+  },
+  "end": {
+    "title": "End the contract",
+    "date": "End date",
+    "note": "Note",
+    "button": "End"
+  },
+  "contractor": {
+    "title": "Add a contractor",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "button": "Add the contractor"
+  },
+  "invalid": {
+    "id": "Invalid identifier.",
+    "category": "Choose a category.",
+    "startsOn": "Enter the start date.",
+    "endsOn": "The end date is invalid.",
+    "amount": "Enter an amount above zero.",
+    "renewal": "Choose a renewal.",
+    "billing": "Choose a billing period.",
+    "endedOn": "Enter the end date.",
+    "name": "Enter the contractor's name (120 characters at most)."
+  },
+  "states": {
+    "notConnected": "The contracts service is not connected in this environment.",
+    "unauthenticated": "Sign in to see the contracts.",
+    "forbidden": "You may not see these contracts.",
+    "notFound": "This building does not exist, or it is not in your organization.",
+    "unavailable": "The contracts could not be loaded. Try again in a moment."
+  }
+}
