@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { PageHeader } from "@/components/layout/page-header";
-import { BuildingLeases, UnitLeases } from "@/features/leases/components/leases-route";
+import { BuildingLeases, UnitLeases, UnitOccupants } from "@/features/leases/components/leases-route";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { LoyersSection } from "@/features/payments/components/loyers-section";
 import { OverviewSection } from "@/features/payments/components/overview-section";
@@ -145,10 +145,15 @@ export async function NewBuildingRoute() {
 }
 
 /** One unit: its attributes (FR-PORT-02), copy to other units, and history. */
-export async function UnitRoute({ id }: { id: string }) {
-  const [t, locale] = await Promise.all([getTranslations("portfolio"), getLocale()]);
+export async function UnitRoute({ id, tab }: { id: string; tab?: string | undefined }) {
+  const [t, tLeases, locale] = await Promise.all([
+    getTranslations("portfolio"),
+    getTranslations("leases"),
+    getLocale(),
+  ]);
   try {
     const unit = await fetchUnit(id, locale);
+    const current = tab === "occupants" || tab === "leases" ? tab : "technical";
     const title = t("unit.title", { label: unit.label });
     return (
       <>
@@ -161,14 +166,43 @@ export async function UnitRoute({ id }: { id: string }) {
             { label: title },
           ]}
         />
+        <nav aria-label={title} className="mb-4 flex gap-2">
+          {[
+            { key: "technical", href: `/units/${id}` as const, label: t("unit.tabTechnical") },
+            { key: "occupants", href: `/units/${id}?tab=occupants` as const, label: t("unit.tabOccupants") },
+            { key: "leases", href: `/units/${id}?tab=leases` as const, label: tLeases("byBuilding.tab") },
+          ].map((item) => (
+            <Link
+              key={item.key}
+              href={item.href}
+              aria-current={item.key === current ? "page" : undefined}
+              className={`rounded-md border px-3 py-1.5 text-sm ${item.key === current ? "bg-primary text-primary-foreground" : ""}`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
         <div className="grid gap-5">
           {unit.archived ? <Callout tone="warning">{t("unit.archived")}</Callout> : null}
-          <p className="text-muted-foreground text-sm">{t("unit.intro")}</p>
-          <UnitAttributesForm key={unit.current?.version ?? 0} unitId={unit.id} current={unit.current?.attributes} />
-          <UnitCopyForm unit={unit} />
-          <UnitLeases unitId={unit.id} />
-          <UnitHistory history={unit.history} />
-          <DocumentsSection subjectType="UNIT" subjectId={unit.id} />
+          {current === "technical" ? (
+            <>
+              <p className="text-muted-foreground text-sm">{t("unit.intro")}</p>
+              <UnitAttributesForm
+                key={unit.current?.version ?? 0}
+                unitId={unit.id}
+                current={unit.current?.attributes}
+              />
+              <UnitCopyForm unit={unit} />
+              <UnitHistory history={unit.history} />
+            </>
+          ) : null}
+          {current === "occupants" ? <UnitOccupants unitId={unit.id} /> : null}
+          {current === "leases" ? (
+            <>
+              <UnitLeases unitId={unit.id} />
+              <DocumentsSection subjectType="UNIT" subjectId={unit.id} />
+            </>
+          ) : null}
         </div>
       </>
     );
