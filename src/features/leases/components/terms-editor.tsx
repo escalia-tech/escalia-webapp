@@ -20,6 +20,14 @@ import {
 import { centsText } from "./parties-editor";
 
 const INPUT = "border-input bg-background h-9 rounded-md border px-2 text-sm";
+const TONES: Partial<Record<string, "danger" | "warning" | "info">> = { BLOCK: "danger", WARN: "warning" };
+
+/** A yes-or-no select: "" when nothing was chosen. */
+function yesNo(value: boolean | null | undefined): "" | "yes" | "no" {
+  if (value == null) return "";
+  return value ? "yes" : "no";
+}
+
 const LOCKED = ["OUT_FOR_SIGNATURE", "SIGNED", "ACTIVE", "RECORDED", "ENDED", "CANCELLED"];
 
 function Outcome({ state }: { state: LeaseFormState }) {
@@ -42,7 +50,7 @@ export function Findings({ findings }: { findings: LeaseFinding[] }) {
     <ul className="grid gap-2" aria-label={t("terms.findings")}>
       {findings.map((finding) => (
         <li key={finding.ruleKey}>
-          <Callout tone={finding.outcome === "BLOCK" ? "danger" : finding.outcome === "WARN" ? "warning" : "info"}>
+          <Callout tone={TONES[finding.outcome] ?? "info"}>
             {finding.outcome === "WARN" ? (
               <span className="mr-1 rounded-sm border px-1 text-xs font-semibold uppercase">{t("terms.toCheck")}</span>
             ) : null}
@@ -304,11 +312,7 @@ export function TermsEditor({ lease }: { lease: Lease }) {
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="grid gap-1 text-sm">
                   {t("terms.clauseF.applies")}
-                  <select
-                    name="clauseF"
-                    defaultValue={terms?.clauseF ? (terms.clauseF.applies ? "yes" : "no") : ""}
-                    className={INPUT}
-                  >
+                  <select name="clauseF" defaultValue={yesNo(terms?.clauseF?.applies)} className={INPUT}>
                     <option value="">{t("terms.choose")}</option>
                     <option value="yes">{t("terms.yes")}</option>
                     <option value="no">{t("terms.no")}</option>

@@ -49,13 +49,8 @@ export const POST = publicBffHandler(
 /** Leaves demo mode: clears the demo session and the temporary language override. */
 export const DELETE = bffHandler(
   { route: "/api/bff/demo/session", operation: "demo.session.leave", mutation: true },
-  async ({ request }) => {
+  async () => {
     const store = await cookies();
-    const current = store.get(COOKIE_NAMES.localeSession)?.value;
-    const url = new URL(request.url);
-    const requested = url.searchParams.get("locale");
-    const locale = [current, requested].find(isAppLocale) ?? defaultLocale;
-
     store.delete(COOKIE_NAMES.demoSession);
     store.delete(COOKIE_NAMES.localeSession);
 

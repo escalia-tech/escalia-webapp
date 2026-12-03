@@ -14,8 +14,8 @@ export default function AppLoading() {
         <Skeleton className="h-4 w-96 max-w-full" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }, (_, index) => (
-          <Skeleton key={index} className="h-24" />
+        {["first", "second", "third", "fourth"].map((card) => (
+          <Skeleton key={card} className="h-24" />
         ))}
       </div>
       <Skeleton className="h-72" />

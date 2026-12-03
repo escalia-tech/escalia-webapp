@@ -13,12 +13,8 @@ import { LINK_TOKEN, REQUEST_ID } from "../schemas/signing.schema";
 export async function fetchSignDocument(params: URLSearchParams, fetcher: typeof fetch = fetch): Promise<Response> {
   const requestId = params.get("requestId");
   const token = params.get("token");
-  const path =
-    requestId !== null && REQUEST_ID.test(requestId)
-      ? `/pages/sign/${requestId}/document`
-      : token !== null && LINK_TOKEN.test(token)
-        ? `/pages/sign/link/${token}/document`
-        : undefined;
+  const byLink = token !== null && LINK_TOKEN.test(token) ? `/pages/sign/link/${token}/document` : undefined;
+  const path = requestId !== null && REQUEST_ID.test(requestId) ? `/pages/sign/${requestId}/document` : byLink;
   const baseUrl = getServerEnv().bffBaseUrl;
   if (!path || !baseUrl) return new Response(null, { status: 404 });
   const upstream = await fetcher(new URL(path, baseUrl), {

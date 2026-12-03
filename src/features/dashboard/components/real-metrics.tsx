@@ -34,9 +34,7 @@ export async function RealMetrics({ real }: { real: RealFigures }) {
           label={t("occupancy.label")}
           value={
             occupancy?.ratePercent == null
-              ? occupancy
-                ? t("occupancy.none")
-                : unavailable
+              ? (occupancy && t("occupancy.none")) || unavailable
               : `${occupancy.ratePercent} %`
           }
           info={t("occupancy.info")}
