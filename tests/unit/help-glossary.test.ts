@@ -19,8 +19,8 @@ function leaves(tree: Tree, prefix = ""): Map<string, string> {
 }
 
 describe("help glossary (FR-UI-01)", () => {
-  const fr = leaves((load("fr-CA").terms as Tree) ?? {});
-  const en = leaves((load("en-CA").terms as Tree) ?? {});
+  const fr = leaves(load("fr-CA").terms as Tree);
+  const en = leaves(load("en-CA").terms as Tree);
 
   it("BR-3 / AC-4: every key exists in both languages", () => {
     expect([...fr.keys()].sort()).toEqual([...en.keys()].sort());

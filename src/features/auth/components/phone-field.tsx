@@ -29,7 +29,7 @@ export function PhoneField({ country, number, onCountryChange, onNumberChange, o
   // Country names come from the runtime's ICU data, which can differ between Node and the browser.
   // To avoid a hydration mismatch the full list is built on the client only; the server (and the
   // first client render) only contains the selected country.
-  const hydrated = useSyncExternalStore(
+  const hydrated = useSyncExternalStore<boolean>(
     () => () => undefined,
     () => true,
     () => false,

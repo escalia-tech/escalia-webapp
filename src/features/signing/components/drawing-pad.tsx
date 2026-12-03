@@ -13,8 +13,8 @@ const HEIGHT = 140;
 export function DrawingPad({ onChange }: { onChange: (dataUrl: string) => void }) {
   const t = useTranslations("signing");
   const canvas = useRef<HTMLCanvasElement>(null);
-  const drawing = useRef(false);
-  const touched = useRef(false);
+  const drawing = useRef<boolean>(false);
+  const touched = useRef<boolean>(false);
 
   useEffect(() => {
     const context = canvas.current?.getContext("2d");

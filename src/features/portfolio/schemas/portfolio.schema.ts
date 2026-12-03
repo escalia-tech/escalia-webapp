@@ -80,7 +80,8 @@ export type NewBuilding = z.infer<typeof newBuildingSchema>;
 
 /** The body of `POST /actions/create-building`. Quebec only in Phase 1; the core refuses anything else. */
 export function toCreateBuildingRequest(input: NewBuilding) {
-  const units = input.unitRange ? { range: input.unitRange } : input.unitCount ? { count: input.unitCount } : undefined;
+  const count = input.unitCount ? { count: input.unitCount } : undefined;
+  const units = input.unitRange ? { range: input.unitRange } : count;
   return {
     address: {
       civicNumber: input.civicNumber,

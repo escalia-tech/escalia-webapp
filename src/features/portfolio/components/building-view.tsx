@@ -55,7 +55,7 @@ export function BuildingView({ building }: { building: BuildingPage }) {
                 <li key={unit.id}>
                   <Link
                     href={`/units/${unit.id}` as `/${string}`}
-                    className="rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
+                    className="focus-visible:ring-ring/50 rounded-full outline-none focus-visible:ring-3"
                   >
                     <Badge variant={unit.archived ? "secondary" : "outline"}>{unit.label}</Badge>
                   </Link>

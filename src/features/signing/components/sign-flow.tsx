@@ -36,6 +36,12 @@ function documentUrl(who: Who): string {
  * asks (BR-2), then sign with a typed name and, if you like, a drawing (BR-4). Declining and preferring paper are
  * always there (BR-9).
  */
+/** The code comes first when the link needs one, then the consent, then the signature. */
+function stepOf(needsCode: boolean, consented: boolean): "code" | "consent" | "sign" {
+  if (needsCode) return "code";
+  return consented ? "sign" : "consent";
+}
+
 export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
   const t = useTranslations("signing");
   const format = useFormatter();
@@ -49,6 +55,7 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
 
   const open = view.state === "OPEN" && view.signerState === "INVITED";
   const needsCode = view.authLevel !== "SESSION" && !view.verified;
+  const step = stepOf(needsCode, view.consented);
 
   function explain(outcome: Outcome | CodeOutcome): boolean {
     if (outcome.status === "refused") {
@@ -112,7 +119,7 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
         {notice ? <Callout tone={notice.tone}>{notice.text}</Callout> : null}
       </div>
 
-      {!view.consented && !needsCode ? (
+      {step === "consent" ? (
         <Card>
           <CardHeader>
             <CardTitle>{t("consent.title")}</CardTitle>
@@ -132,7 +139,8 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
             </Button>
           </CardContent>
         </Card>
-      ) : needsCode ? (
+      ) : null}
+      {step === "code" ? (
         <Card>
           <CardHeader>
             <CardTitle>{t("code.title")}</CardTitle>
@@ -160,7 +168,8 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
             </form>
           </CardContent>
         </Card>
-      ) : (
+      ) : null}
+      {step === "sign" ? (
         <Card>
           <CardHeader>
             <CardTitle>{t("sign.title")}</CardTitle>
@@ -210,7 +219,7 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
             </form>
           </CardContent>
         </Card>
-      )}
+      ) : null}
 
       {open ? (
         <div>

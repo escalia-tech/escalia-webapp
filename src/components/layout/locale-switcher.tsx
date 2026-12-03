@@ -21,6 +21,7 @@ import { COOKIE_NAMES } from "@/lib/cookies";
 /** Writes the temporary (session) language override: no Max-Age, cleared on sign-out. */
 export function writeLocaleSessionOverride(locale: AppLocale) {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  // biome-ignore lint/suspicious/noDocumentCookie: a session cookie with no Max-Age; the Cookie Store API is not in every supported browser
   document.cookie = `${COOKIE_NAMES.localeSession}=${locale}; Path=/; SameSite=Lax${secure}`;
 }
 

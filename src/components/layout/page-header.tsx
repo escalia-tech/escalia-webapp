@@ -42,7 +42,7 @@ export function PageHeader({ title, description, breadcrumbs, actions, demoData 
             {breadcrumbs.map((entry, index) => {
               const isLast = index === breadcrumbs.length - 1;
               return (
-                <Fragment key={`${entry.label}-${index}`}>
+                <Fragment key={`${entry.label}-${entry.href ?? "current"}`}>
                   <BreadcrumbItem>
                     {isLast || !entry.href ? (
                       <BreadcrumbPage>{entry.label}</BreadcrumbPage>

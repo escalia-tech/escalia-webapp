@@ -80,12 +80,11 @@ export const demoBuildingsRepository: BuildingsRepository = {
 
     const direction = query.dir === "desc" ? -1 : 1;
     const sorted = [...filtered].sort((left, right) => {
-      const compare =
-        query.sort === "unitCount"
-          ? left.unitCount - right.unitCount
-          : query.sort === "city"
-            ? left.address.city.localeCompare(right.address.city, "fr-CA")
-            : left.name.localeCompare(right.name, "fr-CA");
+      const byText =
+        query.sort === "city"
+          ? left.address.city.localeCompare(right.address.city, "fr-CA")
+          : left.name.localeCompare(right.name, "fr-CA");
+      const compare = query.sort === "unitCount" ? left.unitCount - right.unitCount : byText;
       return (compare || left.id.localeCompare(right.id)) * direction;
     });
 
