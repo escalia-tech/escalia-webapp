@@ -212,7 +212,7 @@ export async function LeaseRoute({ id }: { id: string }) {
         <AnnexesPanel lease={lease} annexes={annexes} />
         <SigningPanel lease={lease} signing={signing} />
         <LedgerPanel leaseId={lease.id} ledger={ledger} businessDate={signing.businessDate} />
-        <SchedulePanel schedule={schedule} />
+        <SchedulePanel schedule={schedule} leaseId={lease.id} />
         <LanguagePanel leaseId={lease.id} language={language} />
       </>
     );

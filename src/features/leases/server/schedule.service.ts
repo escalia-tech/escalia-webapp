@@ -1,8 +1,15 @@
 import "server-only";
 
-import { fetchBffPage } from "@/server/bff-pages/client";
+import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
-import { type RentSchedule, rentScheduleSchema } from "../schemas/schedule.schema";
+import {
+  parseRentChange,
+  type RentChangeOutcome,
+  type RentSchedule,
+  rentChangePreviewSchema,
+  rentChangeRefusal,
+  rentScheduleSchema,
+} from "../schemas/schedule.schema";
 
 /**
  * The rent schedule is a side panel of the lease: when it cannot be read the rest of the page still shows, and the
@@ -35,4 +42,44 @@ export function fetchTenantSchedule(leaseId: string, language: string): Promise<
       { language },
     ),
   );
+}
+
+const LEASE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** Section 6: "12 loyers passeront de 1 550,00 $ à 1 600,00 $ à partir du 1er juillet 2027", before saving. */
+export async function previewRentChange(leaseId: string, form: FormData, language: string): Promise<RentChangeOutcome> {
+  if (!LEASE_ID.test(leaseId)) return { status: "invalid", reason: "id" };
+  const parsed = parseRentChange(form);
+  if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
+  const result = await postBffAction(
+    "lease.rent.preview",
+    `/actions/preview-rent-change/${leaseId}`,
+    parsed.body,
+    language,
+  );
+  if (!result.ok) return { status: "refused", reason: rentChangeRefusal(result.code), message: result.message };
+  const preview = rentChangePreviewSchema.safeParse(result.body);
+  return preview.success ? { status: "preview", preview: preview.data } : { status: "unknown" };
+}
+
+/** BR-9: records the new rent; the same key twice records it once. */
+export async function recordRentChange(
+  leaseId: string,
+  key: string,
+  form: FormData,
+  language: string,
+): Promise<RentChangeOutcome> {
+  if (!LEASE_ID.test(leaseId)) return { status: "invalid", reason: "id" };
+  if (key.length < 8 || key.length > 80) return { status: "invalid", reason: "key" };
+  const parsed = parseRentChange(form);
+  if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
+  const result = await postBffAction(
+    "lease.rent.change",
+    `/actions/record-rent-change/${leaseId}`,
+    parsed.body,
+    language,
+    key,
+  );
+  if (!result.ok) return { status: "refused", reason: rentChangeRefusal(result.code), message: result.message };
+  return { status: "done" };
 }
