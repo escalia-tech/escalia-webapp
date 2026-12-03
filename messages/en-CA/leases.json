@@ -807,5 +807,35 @@
       "id": "Reload the page and try again.",
       "refused": "The lease refused this action. Check the details."
     }
+  },
+  "letters": {
+    "title": "Letters",
+    "description": "Write a letter to the tenants or guarantors of this lease. It is kept in the lease documents and they are told about it.",
+    "unavailable": "The letters could not be loaded. The rest of the lease is up to date.",
+    "empty": "No letters sent for this lease.",
+    "write": "Write a letter",
+    "roles": {
+      "TENANT": "tenant",
+      "GUARANTOR": "guarantor"
+    },
+    "compose": {
+      "title": "New letter",
+      "recipients": "Recipients",
+      "subject": "Subject",
+      "body": "Message",
+      "notice": "A free letter does not replace an official notice: a title such as “formal notice” or “notice of…” is refused.",
+      "preview": "Preview",
+      "previewTitle": "Letter preview",
+      "send": "Send",
+      "close": "Close"
+    },
+    "problems": {
+      "subject": "Enter a subject of 120 characters or fewer.",
+      "body": "Write a message of 5,000 characters or fewer.",
+      "recipients": "Choose at least one recipient.",
+      "id": "This lease could not be found.",
+      "refused": "The letter was refused. Check the subject and the recipients.",
+      "preview": "The preview could not be generated."
+    }
   }
 }

@@ -807,5 +807,35 @@
       "id": "Rechargez la page et recommencez.",
       "refused": "Le bail a refusé cette action. Vérifiez les renseignements."
     }
+  },
+  "letters": {
+    "title": "Lettres",
+    "description": "Écrivez une lettre aux locataires ou aux cautions de ce bail. Elle est conservée dans les documents du bail et leur est signalée.",
+    "unavailable": "Les lettres n’ont pas pu être chargées. Le reste du bail est à jour.",
+    "empty": "Aucune lettre envoyée pour ce bail.",
+    "write": "Écrire une lettre",
+    "roles": {
+      "TENANT": "locataire",
+      "GUARANTOR": "caution"
+    },
+    "compose": {
+      "title": "Nouvelle lettre",
+      "recipients": "Destinataires",
+      "subject": "Objet",
+      "body": "Message",
+      "notice": "Une lettre libre ne remplace pas un avis officiel : un titre comme « mise en demeure » ou « avis de… » est refusé.",
+      "preview": "Aperçu",
+      "previewTitle": "Aperçu de la lettre",
+      "send": "Envoyer",
+      "close": "Fermer"
+    },
+    "problems": {
+      "subject": "Indiquez un objet de 120 caractères ou moins.",
+      "body": "Écrivez un message de 5 000 caractères ou moins.",
+      "recipients": "Choisissez au moins un destinataire.",
+      "id": "Ce bail est introuvable.",
+      "refused": "La lettre a été refusée. Vérifiez l’objet et les destinataires.",
+      "preview": "L’aperçu n’a pas pu être généré."
+    }
   }
 }
