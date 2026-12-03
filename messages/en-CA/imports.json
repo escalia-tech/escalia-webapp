@@ -194,7 +194,9 @@
       "start_date": "Start of the lease",
       "end_date": "End of the lease",
       "rent": "Rent",
-      "due_day": "Payment day"
+      "due_day": "Payment day",
+      "opening_balance": "Opening balance",
+      "opening_date": "Balance as of"
     },
     "noAddress": "Address not read",
     "unitLabel": "Unit {unit}",
@@ -221,8 +223,45 @@
       "done": "This batch is finished.",
       "closed": "This file can no longer be changed.",
       "notFailed": "Only an unreadable file can be read again.",
-      "unknown": "This field does not exist."
+      "unknown": "This field does not exist.",
+      "leaseNotFound": "This lease does not exist, or it does not belong to your organization.",
+      "notRecorded": "This lease is no longer waiting for confirmation.",
+      "signaturesMissing": "A signature was not detected. Tick “I checked: signed” or choose a reason.",
+      "statement": "Tick the statement to confirm.",
+      "reasonText": "Give the reason in 10 characters or more."
     },
-    "seeLease": "See this lease"
+    "seeLease": "See this lease",
+    "toConfirm": "Signatures to confirm",
+    "signatures": {
+      "title": "Signatures (section H)",
+      "banner": "Imported: waiting for signature confirmation. Rent will not be scheduled until it is confirmed.",
+      "noLines": "This lease comes from a spreadsheet: no signature could be read.",
+      "lineRoles": {
+        "LANDLORD": "Landlord",
+        "TENANT": "Tenant {rank}"
+      },
+      "verdicts": {
+        "MARK": "Signature detected",
+        "EMPTY": "No signature",
+        "UNSURE": "To check"
+      },
+      "checked": "I checked: signed",
+      "statement": "I confirm that this lease was signed by all parties.",
+      "statementAll": "I confirm that these leases were signed by all parties.",
+      "confirm": "Confirm the signed lease",
+      "confirmAnyway": "Confirm anyway",
+      "confirmAll": "{count, plural, one {Confirm the signed lease} other {Confirm the # signed leases}}",
+      "reason": "Reason",
+      "chooseReason": "Choose a reason",
+      "reasonText": "Give the reason",
+      "reasons": {
+        "SIGNATURE_OUTSIDE_BOX": "Signature outside the box",
+        "SIGNATURE_PAGE_MISSING": "Signature page missing from the PDF",
+        "PAPER_COPY_KEPT": "Signed on a paper copy I keep",
+        "OTHER": "Other"
+      },
+      "confirmedAt": "Confirmed signed on {at}",
+      "unavailable": "The signatures of this lease cannot be shown right now."
+    }
   }
 }

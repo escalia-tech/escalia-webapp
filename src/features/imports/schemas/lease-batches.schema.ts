@@ -26,6 +26,7 @@ const ACCEPTED = /\.(pdf|jpe?g|png)$/i;
 
 const countsSchema = z.object({
   files: z.number().int(),
+  toConfirm: z.number().int(),
   reading: z.number().int(),
   needsReview: z.number().int(),
   ready: z.number().int(),
@@ -50,6 +51,8 @@ export const importFileSchema = z.object({
   unit: z.string().nullish(),
   tenant: z.string().nullish(),
   leaseId: z.string().nullish(),
+  confirmable: z.boolean().nullish(),
+  confirmedAt: z.string().nullish(),
   createdAt: z.string(),
 });
 export type ImportFile = z.infer<typeof importFileSchema>;
@@ -85,6 +88,8 @@ export const FIELD_PATHS = [
   "end_date",
   "rent",
   "due_day",
+  "opening_balance",
+  "opening_date",
 ] as const;
 export type FieldPath = (typeof FIELD_PATHS)[number];
 
@@ -120,6 +125,71 @@ export const extractionCheckSchema = z.object({
 });
 export type ExtractionCheck = z.infer<typeof extractionCheckSchema>;
 
+/** BR-16: one signature line of section H and what its box holds. */
+export const signatureLineSchema = z.object({
+  label: z.string(),
+  role: z.enum(["LANDLORD", "TENANT"]),
+  rank: z.number().int(),
+  name: z.string().nullish(),
+  verdict: z.enum(["MARK", "EMPTY", "UNSURE"]),
+  box: z
+    .object({ page: z.number().int(), x: z.number(), y: z.number(), width: z.number(), height: z.number() })
+    .nullish(),
+});
+export type SignatureLine = z.infer<typeof signatureLineSchema>;
+
+/** BR-18: why a lease is confirmed although a signature was not detected. */
+export const CONFIRM_REASONS = ["SIGNATURE_OUTSIDE_BOX", "SIGNATURE_PAGE_MISSING", "PAPER_COPY_KEPT", "OTHER"] as const;
+export type ConfirmReason = (typeof CONFIRM_REASONS)[number];
+/** "Autre" needs this much text. */
+export const MIN_REASON_TEXT = 10;
+
+/** The signature panel of an imported lease (BR-16, BR-17). */
+export const signatureCheckSchema = z.object({
+  leaseId: z.string(),
+  fileId: z.string().nullish(),
+  leaseStatus: z.string(),
+  lines: z.array(signatureLineSchema),
+  confirmable: z.boolean(),
+  confirmedAt: z.string().nullish(),
+  confirmedBy: z.string().nullish(),
+  reason: z.enum(CONFIRM_REASONS).nullish(),
+  reasonText: z.string().nullish(),
+});
+export type SignatureCheck = z.infer<typeof signatureCheckSchema>;
+
+/**
+ * BR-17, BR-18: a reason is needed when a line is neither detected nor verified by eye (only an UNSURE line can be),
+ * and always for a lease without lines (a spreadsheet import).
+ */
+export function needsReason(lines: SignatureLine[], verified: readonly string[]): boolean {
+  return (
+    lines.length === 0 ||
+    lines.some((line) => line.verdict !== "MARK" && !(line.verdict === "UNSURE" && verified.includes(line.label)))
+  );
+}
+
+/** The line's title: "Locateur" or "Locataire 1", with the name read when there is one. */
+export function lineTitleKey(line: Pick<SignatureLine, "role">): "lineRoles.LANDLORD" | "lineRoles.TENANT" {
+  return `lineRoles.${line.role}`;
+}
+
+export type Confirmation = {
+  statement: boolean;
+  verifiedLines: string[];
+  reason?: ConfirmReason | null;
+  reasonText?: string | null;
+};
+
+/** What the form may send: the statement ticked, and "Autre" with at least 10 characters (BR-17, BR-18). */
+export function confirmationProblem(confirmation: Confirmation): "statement" | "reasonText" | undefined {
+  if (!confirmation.statement) return "statement";
+  if (confirmation.reason === "OTHER" && (confirmation.reasonText ?? "").trim().length < MIN_REASON_TEXT) {
+    return "reasonText";
+  }
+  return undefined;
+}
+
 export const leaseExtractionSchema = z.object({
   fileId: z.string(),
   batchId: z.string(),
@@ -130,6 +200,7 @@ export const leaseExtractionSchema = z.object({
   formRecognized: z.boolean(),
   fields: z.array(extractedFieldSchema),
   checks: z.array(extractionCheckSchema),
+  signatures: z.array(signatureLineSchema).default([]),
   leaseId: z.string().nullish(),
 });
 export type LeaseExtraction = z.infer<typeof leaseExtractionSchema>;
@@ -138,7 +209,7 @@ export type LeaseExtraction = z.infer<typeof leaseExtractionSchema>;
 export const REVIEW_GROUPS = [
   { key: "dwelling", paths: ["address", "unit", "city", "postal_code", "rooms"] },
   { key: "tenants", paths: ["tenant_1_name", "tenant_1_email", "tenant_1_phone", "tenant_1_address"] },
-  { key: "term", paths: ["start_date", "end_date", "rent", "due_day"] },
+  { key: "term", paths: ["start_date", "end_date", "rent", "due_day", "opening_balance", "opening_date"] },
 ] as const;
 
 /** The fields of one tab, in the order of the form; a path the core did not send is left out. */
@@ -233,6 +304,11 @@ const REVIEW_REFUSALS = {
   "imports.file.closed": "closed",
   "imports.file.not_failed": "notFailed",
   "imports.field.unknown": "unknown",
+  "imports.lease.not_found": "leaseNotFound",
+  "imports.lease.not_recorded": "notRecorded",
+  "imports.signatures.missing": "signaturesMissing",
+  "imports.confirm.statement": "statement",
+  "imports.confirm.reason_text": "reasonText",
 } as const;
 export type ReviewRefusalKey = (typeof REVIEW_REFUSALS)[keyof typeof REVIEW_REFUSALS];
 

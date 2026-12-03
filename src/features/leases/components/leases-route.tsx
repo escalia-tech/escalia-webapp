@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { ImportedLeaseSignatures } from "@/features/imports/components/lease-batches-route";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { parsePaymentsQuery } from "@/features/payments/schemas/payments.schema";
 import { fetchPayments } from "@/features/payments/server/payments.service";
@@ -203,6 +204,7 @@ export async function LeaseRoute({ id }: { id: string }) {
             { label: title },
           ]}
         />
+        {lease.status === "RECORDED" ? <ImportedLeaseSignatures leaseId={lease.id} /> : null}
         <PartiesEditor lease={lease} />
         <TermsEditor lease={lease} />
         <TalFormPanel lease={lease} view={talForm} />

@@ -2,9 +2,17 @@
 
 import { getLocale } from "next-intl/server";
 
-import type { ImportFile, LeaseBatch, LeaseExtraction } from "../schemas/lease-batches.schema";
+import type {
+  Confirmation,
+  ImportFile,
+  LeaseBatch,
+  LeaseExtraction,
+  SignatureCheck,
+} from "../schemas/lease-batches.schema";
 import {
   changeExtractedField,
+  confirmImportedLease,
+  confirmImportedLeases,
   type FieldChange,
   importReadyLeases,
   type OpenOutcome,
@@ -42,4 +50,15 @@ export async function retryImportFileAction(fileId: string): Promise<ReviewOutco
 
 export async function importReadyLeasesAction(batchId: string): Promise<ReviewOutcome<LeaseBatch>> {
   return importReadyLeases(batchId, await getLocale());
+}
+
+export async function confirmImportedLeaseAction(
+  leaseId: string,
+  confirmation: Confirmation,
+): Promise<ReviewOutcome<SignatureCheck>> {
+  return confirmImportedLease(leaseId, confirmation, await getLocale());
+}
+
+export async function confirmImportedLeasesAction(batchId: string): Promise<ReviewOutcome<LeaseBatch>> {
+  return confirmImportedLeases(batchId, await getLocale());
 }

@@ -194,7 +194,9 @@
       "start_date": "Début du bail",
       "end_date": "Fin du bail",
       "rent": "Loyer",
-      "due_day": "Jour du paiement"
+      "due_day": "Jour du paiement",
+      "opening_balance": "Solde d’ouverture",
+      "opening_date": "Solde au"
     },
     "noAddress": "Adresse non lue",
     "unitLabel": "Logement {unit}",
@@ -221,8 +223,45 @@
       "done": "Ce lot est terminé.",
       "closed": "Ce fichier ne peut plus être modifié.",
       "notFailed": "Seul un fichier illisible peut être relu.",
-      "unknown": "Ce champ n’existe pas."
+      "unknown": "Ce champ n’existe pas.",
+      "leaseNotFound": "Ce bail n’existe pas, ou il n’appartient pas à votre organisation.",
+      "notRecorded": "Ce bail n’attend plus de confirmation.",
+      "signaturesMissing": "Une signature n’a pas été détectée. Cochez « J’ai vérifié : signé » ou choisissez une raison.",
+      "statement": "Cochez la déclaration pour confirmer.",
+      "reasonText": "Précisez la raison en 10 caractères ou plus."
     },
-    "seeLease": "Voir ce bail"
+    "seeLease": "Voir ce bail",
+    "toConfirm": "Signatures à confirmer",
+    "signatures": {
+      "title": "Signatures (section H)",
+      "banner": "Importé : en attente de confirmation de signature. Le loyer ne sera pas planifié avant la confirmation.",
+      "noLines": "Ce bail vient d’un tableur : aucune signature n’a pu être lue.",
+      "lineRoles": {
+        "LANDLORD": "Locateur",
+        "TENANT": "Locataire {rank}"
+      },
+      "verdicts": {
+        "MARK": "Signature détectée",
+        "EMPTY": "Aucune signature",
+        "UNSURE": "À vérifier"
+      },
+      "checked": "J’ai vérifié : signé",
+      "statement": "Je confirme que ce bail a été signé par toutes les parties.",
+      "statementAll": "Je confirme que ces baux ont été signés par toutes les parties.",
+      "confirm": "Confirmer le bail signé",
+      "confirmAnyway": "Confirmer malgré tout",
+      "confirmAll": "{count, plural, one {Confirmer le bail signé} other {Confirmer les # baux signés}}",
+      "reason": "Raison",
+      "chooseReason": "Choisissez une raison",
+      "reasonText": "Précisez la raison",
+      "reasons": {
+        "SIGNATURE_OUTSIDE_BOX": "Signature hors de la case",
+        "SIGNATURE_PAGE_MISSING": "Page de signature manquante dans le PDF",
+        "PAPER_COPY_KEPT": "Signé sur une copie papier que je conserve",
+        "OTHER": "Autre"
+      },
+      "confirmedAt": "Confirmé signé le {at}",
+      "unavailable": "Les signatures de ce bail ne peuvent pas être affichées pour l’instant."
+    }
   }
 }
