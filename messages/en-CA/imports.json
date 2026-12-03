@@ -191,6 +191,10 @@
       "tenant_1_email": "Tenant 1: email",
       "tenant_1_phone": "Tenant 1: phone",
       "tenant_1_address": "Tenant 1: address",
+      "tenant_2_name": "Tenant 2: name",
+      "tenant_2_email": "Tenant 2: email",
+      "tenant_2_phone": "Tenant 2: phone",
+      "tenant_2_address": "Tenant 2: address",
       "start_date": "Start of the lease",
       "end_date": "End of the lease",
       "rent": "Rent",
@@ -237,7 +241,7 @@
       "banner": "Imported: waiting for signature confirmation. Rent will not be scheduled until it is confirmed.",
       "noLines": "This lease comes from a spreadsheet: no signature could be read.",
       "lineRoles": {
-        "LANDLORD": "Landlord",
+        "LANDLORD": "Landlord {rank}",
         "TENANT": "Tenant {rank}"
       },
       "verdicts": {

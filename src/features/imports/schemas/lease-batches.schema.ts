@@ -84,6 +84,10 @@ export const FIELD_PATHS = [
   "tenant_1_email",
   "tenant_1_phone",
   "tenant_1_address",
+  "tenant_2_name",
+  "tenant_2_email",
+  "tenant_2_phone",
+  "tenant_2_address",
   "start_date",
   "end_date",
   "rent",
@@ -208,7 +212,19 @@ export type LeaseExtraction = z.infer<typeof leaseExtractionSchema>;
 /** The review tabs of section 7, and which fields each shows (the others come with the next slices). */
 export const REVIEW_GROUPS = [
   { key: "dwelling", paths: ["address", "unit", "city", "postal_code", "rooms"] },
-  { key: "tenants", paths: ["tenant_1_name", "tenant_1_email", "tenant_1_phone", "tenant_1_address"] },
+  {
+    key: "tenants",
+    paths: [
+      "tenant_1_name",
+      "tenant_1_email",
+      "tenant_1_phone",
+      "tenant_1_address",
+      "tenant_2_name",
+      "tenant_2_email",
+      "tenant_2_phone",
+      "tenant_2_address",
+    ],
+  },
   { key: "term", paths: ["start_date", "end_date", "rent", "due_day", "opening_balance", "opening_date"] },
 ] as const;
 
