@@ -6,6 +6,7 @@ import { getServerEnv } from "@/server/config/env";
 import { ID } from "../schemas/imports.schema";
 import {
   type BatchRefusalKey,
+  batchInvitationsSchema,
   batchRefusalKey,
   type Confirmation,
   confirmationProblem,
@@ -188,6 +189,18 @@ export function confirmImportedLeases(batchId: string, language: string): Promis
     `/actions/confirm-imported-leases/${batchId}`,
     {},
     leaseBatchSchema,
+    language,
+  );
+}
+
+/** BR-22 "Inviter les locataires": the tenants of the confirmed leases of the batch; how many invitations went out. */
+export function inviteImportedTenants(batchId: string, language: string): Promise<ReviewOutcome<{ sent: number }>> {
+  if (!ID.test(batchId)) return Promise.resolve({ status: "invalid" });
+  return review(
+    "imports.invite-tenants",
+    `/actions/invite-imported-tenants/${batchId}`,
+    {},
+    batchInvitationsSchema,
     language,
   );
 }

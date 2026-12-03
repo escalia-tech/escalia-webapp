@@ -261,7 +261,29 @@
         "OTHER": "Autre"
       },
       "confirmedAt": "Confirmé signé le {at}",
-      "unavailable": "Les signatures de ce bail ne peuvent pas être affichées pour l’instant."
+      "unavailable": "Les signatures de ce bail ne peuvent pas être affichées pour l’instant.",
+      "proof": "Escalia vérifie la présence d’une signature, pas l’identité du signataire.",
+      "noLinesRead": "Aucune ligne de signature n’a été lue dans ce fichier."
+    },
+    "invite": {
+      "button": "Inviter les locataires",
+      "hint": "{count, plural, one {# bail de ce lot est confirmé signé : ses locataires peuvent être invités.} other {# baux de ce lot sont confirmés signés : leurs locataires peuvent être invités.}}",
+      "sent": "{count, plural, =0 {Aucune invitation à envoyer : les locataires ont déjà un compte ou une invitation en cours.} one {# invitation envoyée.} other {# invitations envoyées.}}"
+    },
+    "reviewPane": {
+      "nextField": "Champ suivant à compléter",
+      "saveNext": "Enregistrer et passer au suivant",
+      "noneLeft": "Aucun champ ne reste à compléter dans ce bail.",
+      "tabCount": "{title} ({count})",
+      "tabs": {
+        "signatures": "Signatures",
+        "document": "Document"
+      },
+      "sourceHint": "Placez-vous sur un champ pour voir où il a été lu dans le bail.",
+      "sourcePage": "Page {page} du bail",
+      "sourceAlt": "Page {page} du bail importé",
+      "documentTitle": "Le bail importé : {name}",
+      "openPdf": "Ouvrir le PDF dans un nouvel onglet"
     }
   }
 }

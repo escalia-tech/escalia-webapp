@@ -15,6 +15,7 @@ import {
   confirmImportedLeases,
   type FieldChange,
   importReadyLeases,
+  inviteImportedTenants,
   type OpenOutcome,
   openLeaseBatch,
   type ReviewOutcome,
@@ -61,4 +62,8 @@ export async function confirmImportedLeaseAction(
 
 export async function confirmImportedLeasesAction(batchId: string): Promise<ReviewOutcome<LeaseBatch>> {
   return confirmImportedLeases(batchId, await getLocale());
+}
+
+export async function inviteImportedTenantsAction(batchId: string): Promise<ReviewOutcome<{ sent: number }>> {
+  return inviteImportedTenants(batchId, await getLocale());
 }
