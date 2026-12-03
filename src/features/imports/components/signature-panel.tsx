@@ -66,6 +66,7 @@ export function SignaturePanel({ check }: { check: SignatureCheck }) {
         {t("title")}
       </h2>
       {recorded ? <Callout tone="info">{t("banner")}</Callout> : null}
+      <p className="text-muted-foreground text-xs">{t("proof")}</p>
       {check.lines.length === 0 ? <p className="text-muted-foreground">{t("noLines")}</p> : null}
       <ul className="grid gap-2">
         {check.lines.map((line) => (

@@ -21,6 +21,7 @@ import {
 import {
   changeExtractedFieldAction,
   importReadyLeasesAction,
+  inviteImportedTenantsAction,
   openLeaseBatchAction,
   retryImportFileAction,
   sendLeaseFileAction,
@@ -187,6 +188,8 @@ export function FieldEditor({
   status,
   page,
   editable,
+  onFocus,
+  onDraft,
 }: {
   fileId: string;
   field: ExtractedField;
@@ -194,15 +197,22 @@ export function FieldEditor({
   status: string;
   page: string;
   editable: boolean;
+  /** The field took the focus: the page beside the review frames where it was read. */
+  onFocus?: () => void;
+  /** A value typed and not saved yet (undefined once it matches the saved one), for "Enregistrer et passer au suivant". */
+  onDraft?: (value: string | undefined) => void;
 }) {
   const t = useTranslations("imports.leases");
   const { pending, failure, run } = useReview();
   const [value, setValue] = useState(field.value ?? "");
   const inputId = `field-${field.path}`;
-  const flagged = field.status === "UNCERTAIN" || (field.status === "MISSING" && field.required);
+  let border = "";
+  if (field.status === "MISSING" && field.required) border = "border-red-500";
+  else if (field.status === "UNCERTAIN" && !field.verified) border = "border-amber-500";
   return (
     <form
-      className={`grid gap-2 rounded-md border p-2 text-sm ${flagged && !field.verified ? "border-amber-500" : ""}`}
+      onFocus={onFocus}
+      className={`grid gap-2 rounded-md border p-2 text-sm ${border}`}
       onSubmit={(event) => {
         event.preventDefault();
         run(() => changeExtractedFieldAction(fileId, { path: field.path, value }));
@@ -219,7 +229,11 @@ export function FieldEditor({
           id={inputId}
           value={value}
           disabled={!editable || pending}
-          onChange={(event) => setValue(event.currentTarget.value)}
+          onChange={(event) => {
+            const typed = event.currentTarget.value;
+            setValue(typed);
+            onDraft?.(typed === (field.value ?? "") ? undefined : typed);
+          }}
         />
         {editable && value !== (field.value ?? "") ? (
           <Button type="submit" size="sm" disabled={pending}>
@@ -291,6 +305,51 @@ export function ImportReadyButton({ batchId, ready }: { batchId: string; ready: 
           {t("importReady", { count: ready })}
         </Button>
       </div>
+      {failure ? <Callout tone="danger">{t(failure)}</Callout> : null}
+    </div>
+  );
+}
+
+/**
+ * BR-22 "Inviter les locataires": once leases of the batch are confirmed SIGNED, their tenants who have not joined get
+ * an invitation. The import itself never sends one; a lease still RECORDED is left out.
+ */
+export function InviteTenantsButton({ batchId, confirmed }: { batchId: string; confirmed: number }) {
+  const t = useTranslations("imports.leases");
+  const [pending, start] = useTransition();
+  const [sent, setSent] = useState<{ count: number } | null>(null);
+  const [failure, setFailure] = useState<ReturnType<typeof reviewFailureKey>>();
+  if (confirmed === 0) return null;
+  return (
+    <div className="grid gap-2 text-sm">
+      <p className="text-muted-foreground">{t("invite.hint", { count: confirmed })}</p>
+      <div>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              let outcome: ReviewOutcome<{ sent: number }>;
+              try {
+                outcome = await inviteImportedTenantsAction(batchId);
+              } catch {
+                outcome = { status: "refused", reason: undefined, message: undefined };
+              }
+              if (outcome.status === "done") {
+                setFailure(undefined);
+                setSent({ count: outcome.value.sent });
+              } else {
+                setSent(null);
+                setFailure(reviewFailureKey(outcome));
+              }
+            })
+          }
+        >
+          {t("invite.button")}
+        </Button>
+      </div>
+      {sent ? <Callout tone="success">{t("invite.sent", { count: sent.count })}</Callout> : null}
       {failure ? <Callout tone="danger">{t(failure)}</Callout> : null}
     </div>
   );

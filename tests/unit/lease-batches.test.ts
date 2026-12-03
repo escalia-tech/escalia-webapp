@@ -2,18 +2,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   batchRefusalKey,
+  boxPercent,
   byAddress,
   checkKey,
   confirmationProblem,
+  confirmedCount,
   type ExtractedField,
   editable,
   fieldStatusKey,
+  fileContentHref,
   groupFields,
   type ImportFile,
   leaseExtractionSchema,
   lineTitleKey,
   MAX_LEASE_BYTES,
+  needsLook,
   needsReason,
+  nextFileToReview,
+  nextToComplete,
   overlapHref,
   parseLeaseFile,
   period,
@@ -408,5 +414,113 @@ describe("the confirmation of an imported lease (FR-PORT-03 BR-16 to BR-20)", ()
     expect((await actions.confirmImportedLeasesAction(BATCH)).status).toBe("done");
     expect(String((all.mock.calls[0] as unknown[])[0])).toContain(`/actions/confirm-imported-leases/${BATCH}`);
     expect(await actions.confirmImportedLeasesAction("nope")).toEqual({ status: "invalid" });
+  });
+});
+
+describe("the review beside the document (FR-PORT-03 section 7, BR-22)", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubEnv("ESCALIA_BFF_URL", "http://bff.test");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("goes from one field to complete to the next, by tab, around to the start", () => {
+    const fields = [
+      field("address", "MISSING", { required: true }),
+      field("unit", "EXTRACTED"),
+      field("tenant_1_name", "UNCERTAIN", { value: "Alex" }),
+      field("rent", "UNCERTAIN", { value: "1", verified: true }),
+      field("start_date", "MISSING"),
+    ];
+    expect(needsLook(fields[0] as ExtractedField)).toBe(true);
+    expect(needsLook(fields[3] as ExtractedField)).toBe(false);
+    expect(nextToComplete(fields)).toEqual({ group: "dwelling", path: "address" });
+    expect(nextToComplete(fields, "address")).toEqual({ group: "tenants", path: "tenant_1_name" });
+    expect(nextToComplete(fields, "tenant_1_name")).toEqual({ group: "dwelling", path: "address" });
+    expect(nextToComplete(fields, "rent")).toEqual({ group: "dwelling", path: "address" });
+    expect(nextToComplete([fields[0] as ExtractedField], "address")).toBeUndefined();
+    expect(nextToComplete([field("unit", "EXTRACTED")])).toBeUndefined();
+  });
+
+  it("opens the next file to review: one needing a look first, then a ready one, else none", () => {
+    const one = (id: string, state: string) => ({ ...file(state), id }) as ImportFile;
+    const files = [one("a", "IMPORTED"), one("b", "READY"), one("c", "NEEDS_REVIEW"), one("d", "FAILED")];
+    expect(nextFileToReview(files, "c")).toBe("d");
+    expect(nextFileToReview(files, "d")).toBe("c");
+    expect(nextFileToReview([one("a", "READY"), one("b", "IMPORTED")], "b")).toBe("a");
+    expect(nextFileToReview([one("a", "IMPORTED")], "a")).toBeUndefined();
+    expect(nextFileToReview([one("a", "READY")], "zz")).toBe("a");
+  });
+
+  it("places the source box on the page image in percent, and names the same-origin addresses", () => {
+    const box = { page: 2, x: 100, y: 200, width: 50, height: 10 };
+    expect(boxPercent(box, { width: 900, height: 1200 })).toEqual({
+      left: "16.67%",
+      top: "25.00%",
+      width: "8.33%",
+      height: "1.25%",
+    });
+    expect(boxPercent(box, { width: 0, height: 10 })).toBeUndefined();
+    expect(boxPercent(box, { width: 10, height: 0 })).toBeUndefined();
+    expect(fileContentHref(FILE)).toBe(`/api/bff/imports/file?fileId=${FILE}`);
+    expect(fileContentHref(FILE, 3)).toBe(`/api/bff/imports/file?fileId=${FILE}&page=3`);
+    expect(confirmedCount({ imported: 5, toConfirm: 2 })).toBe(3);
+    expect(confirmedCount({ imported: 1, toConfirm: 2 })).toBe(0);
+  });
+
+  it("serves the kept PDF or a page of it, never cached, to the landlord the BFF allows", async () => {
+    const { fetchImportFileContent } = await import("@/features/imports/server/lease-files");
+    const ok = vi.fn(async () => new Response("%PDF-1.4", { status: 200 }));
+    const pdf = await fetchImportFileContent(new URLSearchParams({ fileId: FILE }), ok);
+    expect(pdf.headers.get("content-type")).toBe("application/pdf");
+    expect(pdf.headers.get("cache-control")).toBe("no-store");
+    expect(await pdf.text()).toBe("%PDF-1.4");
+    expect(String((ok.mock.calls[0] as unknown[])[0])).toBe(`http://bff.test/pages/imports/files/${FILE}/document`);
+    const page = await fetchImportFileContent(new URLSearchParams({ fileId: FILE, page: "2" }), ok);
+    expect(page.headers.get("content-type")).toBe("image/png");
+    expect(String((ok.mock.calls[1] as unknown[])[0])).toBe(`http://bff.test/pages/imports/files/${FILE}/pages/2`);
+    const status = (code: number) => vi.fn(async () => new Response(null, { status: code }));
+    for (const code of [403, 404]) {
+      expect((await fetchImportFileContent(new URLSearchParams({ fileId: FILE }), status(code))).status).toBe(code);
+    }
+    expect((await fetchImportFileContent(new URLSearchParams({ fileId: FILE }), status(500))).status).toBe(502);
+    const refused: Record<string, string>[] = [
+      {},
+      { fileId: "x" },
+      { fileId: FILE, page: "0" },
+      { fileId: FILE, page: "1.5" },
+    ];
+    for (const query of refused) {
+      expect((await fetchImportFileContent(new URLSearchParams(query), ok)).status).toBe(404);
+    }
+    expect((await fetchImportFileContent(new URLSearchParams({ fileId: FILE, page: "1000" }), ok)).status).toBe(404);
+    vi.stubEnv("ESCALIA_BFF_URL", "");
+    vi.resetModules();
+    const unset = await import("@/features/imports/server/lease-files");
+    expect((await unset.fetchImportFileContent(new URLSearchParams({ fileId: FILE }), ok)).status).toBe(404);
+  });
+
+  it("has a route that hands the query on", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("%PDF", { status: 200 })),
+    );
+    const route = await import("@/app/api/bff/imports/file/route");
+    const response = await route.GET(new Request(`http://localhost/api/bff/imports/file?fileId=${FILE}`));
+    expect(response.status).toBe(200);
+  });
+
+  it("BR-22: invites the tenants of the confirmed leases and says how many invitations went out", async () => {
+    const actions = await import("@/features/imports/server/lease-batches.actions");
+    const sent = answer(200, { sent: 2 });
+    vi.stubGlobal("fetch", sent);
+    expect(await actions.inviteImportedTenantsAction(BATCH)).toEqual({ status: "done", value: { sent: 2 } });
+    expect(String((sent.mock.calls[0] as unknown[])[0])).toContain(`/actions/invite-imported-tenants/${BATCH}`);
+    vi.stubGlobal("fetch", problem(404, "imports.batch.not_found"));
+    expect((await actions.inviteImportedTenantsAction(BATCH)).status).toBe("refused");
+    expect(await actions.inviteImportedTenantsAction("nope")).toEqual({ status: "invalid" });
   });
 });
