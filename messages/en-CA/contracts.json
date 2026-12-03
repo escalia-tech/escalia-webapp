@@ -87,7 +87,8 @@
     "renewal": "Choose a renewal.",
     "billing": "Choose a billing period.",
     "endedOn": "Enter the end date.",
-    "name": "Enter the contractor's name (120 characters at most)."
+    "name": "Enter the contractor's name (120 characters at most).",
+    "shares": "The shares of the buildings must total 100 %, each at least 0.01 %."
   },
   "states": {
     "notConnected": "The contracts service is not connected in this environment.",
@@ -95,5 +96,12 @@
     "forbidden": "You may not see these contracts.",
     "notFound": "This building does not exist, or it is not in your organization.",
     "unavailable": "The contracts could not be loaded. Try again in a moment."
+  },
+  "sharedWith": "{count, plural, one {Shared with # other building} other {Shared with # other buildings}}",
+  "share": {
+    "title": "Share with other buildings",
+    "help": "Tick the buildings this contract covers. With no percentage the cost is split equally; otherwise the shares must total 100 %.",
+    "thisBuilding": "This building",
+    "percentOf": "Share of {name} (%)"
   }
 }

@@ -31,6 +31,7 @@ export const serviceContractSchema = z.object({
   currentTermEndsOn: z.string().nullish(),
   noticeDeadline: z.string().nullish(),
   monthlyCents: z.number(),
+  buildings: z.array(z.object({ buildingId: z.string(), shareBp: z.number(), monthlyCents: z.number() })),
 });
 export type ServiceContract = z.infer<typeof serviceContractSchema>;
 
@@ -60,15 +61,43 @@ export function parseDollars(raw: string): number | undefined {
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export type ContractReason = "category" | "startsOn" | "endsOn" | "amount" | "renewal" | "billing";
+export type ContractReason = "category" | "startsOn" | "endsOn" | "amount" | "renewal" | "billing" | "shares";
 export type InvalidReason = ContractReason | "id" | "endedOn" | "name";
+const FULL_SHARE_BP = 10_000;
+
+/**
+ * The buildings a contract covers and their shares (BR-11). The current building is always in; the others come from
+ * the checked boxes. With no percentage typed the shares are equal, the first building taking the remainder; with
+ * percentages typed they must be at least 0.01 % each and total exactly 100 %.
+ */
+export function parseShares(form: FormData, buildingId: string): { buildingId: string; shareBp: number }[] | undefined {
+  const ids = [buildingId, ...form.getAll("buildingId").filter((id): id is string => typeof id === "string")];
+  const unique = [...new Set(ids)];
+  const typed = unique.map((id) => text(form, `percent:${id}`));
+  if (typed.every((value) => value === "")) {
+    const each = Math.floor(FULL_SHARE_BP / unique.length);
+    return unique.map((id, index) => ({
+      buildingId: id,
+      shareBp: index === 0 ? FULL_SHARE_BP - each * (unique.length - 1) : each,
+    }));
+  }
+  const shares = unique.map((id, index) => ({ buildingId: id, shareBp: percentToBp(typed[index] ?? "") }));
+  const total = shares.reduce((sum, share) => sum + share.shareBp, 0);
+  return shares.every((share) => share.shareBp >= 1) && total === FULL_SHARE_BP ? shares : undefined;
+}
+
+function percentToBp(raw: string): number {
+  const match = /^(\d{1,3})(?:[.,](\d{1,2}))?$/.exec(raw.replace(/\s/g, ""));
+  return match ? Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0")) : 0;
+}
+
 export type ContractParse = { ok: true; body: Record<string, unknown> } | { ok: false; reason: ContractReason };
 
 function oneOf<T extends string>(values: readonly T[], raw: string): T | undefined {
   return values.find((value) => value === raw);
 }
 
-/** The new-contract form as the body of the core: the whole contract belongs to the one building (share 100 %). */
+/** The new-contract form as the body of the core, with the shares of the buildings it covers. */
 export function parseContractForm(form: FormData, buildingId: string): ContractParse {
   const category = oneOf(CATEGORIES, text(form, "category"));
   if (!category) return { ok: false, reason: "category" };
@@ -82,6 +111,8 @@ export function parseContractForm(form: FormData, buildingId: string): ContractP
   if (!renewalKind) return { ok: false, reason: "renewal" };
   const billingPeriod = oneOf(BILLINGS, text(form, "billingPeriod"));
   if (!billingPeriod) return { ok: false, reason: "billing" };
+  const buildings = parseShares(form, buildingId);
+  if (!buildings) return { ok: false, reason: "shares" };
   const contractorId = text(form, "contractorId");
   const label = text(form, "label");
   const renewalMonths = Number(text(form, "renewalMonths"));
@@ -95,7 +126,7 @@ export function parseContractForm(form: FormData, buildingId: string): ContractP
       amountCents,
       billingPeriod,
       taxesIncluded: form.get("taxesIncluded") === "on",
-      buildings: [{ buildingId, shareBp: 10000 }],
+      buildings,
       ...(contractorId === "" ? {} : { contractorId }),
       ...(label === "" ? {} : { label }),
       ...(endsOn === "" ? {} : { endsOn }),
