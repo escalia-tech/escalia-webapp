@@ -134,3 +134,18 @@ describe("the letters of a lease (FR-DOC-03 BR-8)", () => {
     expect((await previewLetter(LEASE, form(good), upstream(200))).status).toBe(404);
   });
 });
+
+describe("the preview route of a letter", () => {
+  it("hands the lease and the form to the preview", async () => {
+    const { POST } = await import("@/app/api/bff/leases/letters/preview/route");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("%PDF-1.4", { status: 200 })),
+    );
+    const request = new Request(`http://app.test/api/bff/leases/letters/preview?leaseId=${LEASE}`, {
+      method: "POST",
+      body: form(good),
+    });
+    expect((await POST(request)).status).toBe(200);
+  });
+});
