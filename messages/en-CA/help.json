@@ -26,6 +26,10 @@
     },
     "notifications": {
       "critical": "A critical notice cannot be turned off: it protects your rights or the other party's."
+    },
+    "imports": {
+      "confidence": "Reading confidence: Escalia reads each value from the PDF. A value read with little certainty is marked “To check”: compare it with the page on the right, then correct it or tick “Value checked”.",
+      "signatureVerdict": "Signature verdict: “Signature detected” means there is ink in the box of section H; “No signature” that it is empty; “To check” that the reading is not sure. Escalia does not check who signed."
     }
   }
 }
