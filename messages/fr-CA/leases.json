@@ -691,5 +691,11 @@
     "searchPlaceholder": "Numéro ou nom",
     "apply": "Appliquer",
     "none": "Aucun bail ne correspond à ces filtres."
+  },
+  "unitOccupants": {
+    "title": "Occupants du logement",
+    "description": "Les personnes inscrites aux baux en vigueur de ce logement.",
+    "none": "Aucun bail en vigueur : aucun occupant pour l'instant.",
+    "noContact": "Aucun courriel ni téléphone"
   }
 }

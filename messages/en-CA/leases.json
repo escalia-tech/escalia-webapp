@@ -691,5 +691,11 @@
     "searchPlaceholder": "Number or name",
     "apply": "Apply",
     "none": "No lease matches these filters."
+  },
+  "unitOccupants": {
+    "title": "Occupants of the unit",
+    "description": "The people named on the leases in force for this unit.",
+    "none": "No lease in force: no occupant yet.",
+    "noContact": "No email or phone"
   }
 }
