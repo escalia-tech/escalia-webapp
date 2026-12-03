@@ -272,7 +272,7 @@ describe("the review of a file (FR-PORT-03 BR-12 to BR-15)", () => {
     expect(await actions.changeExtractedFieldAction("nope", { path: "rent", value: "1" })).toEqual({
       status: "invalid",
     });
-    expect(await actions.changeExtractedFieldAction(FILE, { path: "pets", value: "1" })).toEqual({
+    expect(await actions.changeExtractedFieldAction(FILE, { path: "parking", value: "1" })).toEqual({
       status: "invalid",
     });
     vi.stubGlobal("fetch", problem(422, "imports.file.closed"));
