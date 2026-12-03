@@ -18,6 +18,7 @@ import { failureState, isMissingOrganization } from "@/server/bff-pages/failure"
 
 import { filterLeaseGroups, LEASE_STATUSES, type LeasesByBuilding, parseLeasesQuery } from "../schemas/leases.schema";
 import { fetchLeaseAnnexes } from "../server/bylaws.service";
+import { fetchLeaseEvents } from "../server/lease-events.service";
 import { fetchLease, fetchLeaseLanguage, fetchLeases, fetchLeasesByBuilding } from "../server/leases.service";
 import { fetchLeaseLedger } from "../server/ledger.service";
 import { fetchLeaseSchedule } from "../server/schedule.service";
@@ -28,6 +29,7 @@ import { CreateLeaseButton } from "./create-lease-button";
 import { InvitationsPanel } from "./invitations-panel";
 import { InviteAllTenants } from "./invite-all-tenants";
 import { LanguagePanel } from "./language-panel";
+import { LeaseEventsPanel } from "./lease-events-panel";
 import { LedgerPanel } from "./ledger-panel";
 import { PartiesEditor } from "./parties-editor";
 import { SchedulePanel } from "./schedule-panel";
@@ -183,7 +185,7 @@ export async function LeaseRoute({ id }: { id: string }) {
     getLocale(),
   ]);
   try {
-    const [lease, language, annexes, signing, ledger, talForm, schedule] = await Promise.all([
+    const [lease, language, annexes, signing, ledger, talForm, schedule, events] = await Promise.all([
       fetchLease(id, locale),
       fetchLeaseLanguage(id, locale),
       fetchLeaseAnnexes(id, locale),
@@ -191,6 +193,7 @@ export async function LeaseRoute({ id }: { id: string }) {
       fetchLeaseLedger(id, locale),
       fetchLeaseForm(id, locale),
       fetchLeaseSchedule(id, locale),
+      fetchLeaseEvents(id, locale),
     ]);
     const title = t("one.title");
     return (
@@ -213,6 +216,7 @@ export async function LeaseRoute({ id }: { id: string }) {
         <SigningPanel lease={lease} signing={signing} />
         <LedgerPanel leaseId={lease.id} ledger={ledger} businessDate={signing.businessDate} />
         <SchedulePanel schedule={schedule} leaseId={lease.id} />
+        <LeaseEventsPanel leaseId={lease.id} events={events} />
         <LanguagePanel leaseId={lease.id} language={language} />
       </>
     );
