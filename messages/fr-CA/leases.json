@@ -481,6 +481,7 @@
     "no": "Non",
     "unanswered": "Non précisé",
     "landlord": "Locateur (section A)",
+    "coLandlord": "Deuxième locateur (section A)",
     "lName": "Nom ou raison sociale",
     "lStreet": "Rue et numéro",
     "lUnit": "App.",

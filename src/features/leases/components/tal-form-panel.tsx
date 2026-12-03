@@ -66,19 +66,29 @@ function Section({ title, help, children }: { title: string; help?: HelpKey; chi
   );
 }
 
-function Landlord({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
-  const l = form.landlord;
+function Landlord({
+  contact,
+  prefix,
+  title,
+  t,
+}: {
+  contact: LeaseFormView["form"]["landlord"];
+  prefix: string;
+  title: string;
+  t: Translate;
+}) {
+  const l = contact;
   return (
-    <Section title={t("landlord")}>
-      <Text name="lName" label={t("lName")} value={l?.name} wide />
-      <Text name="lStreet" label={t("lStreet")} value={l?.address?.street} />
-      <Text name="lUnit" label={t("lUnit")} value={l?.address?.unit} />
-      <Text name="lCity" label={t("lCity")} value={l?.address?.city} />
-      <Text name="lPostal" label={t("lPostal")} value={l?.address?.postalCode} />
-      <Text name="lPhone" label={t("lPhone")} value={l?.phone} />
-      <Text name="lOtherPhone" label={t("lOtherPhone")} value={l?.otherPhone} />
-      <Text name="lEmail" label={t("lEmail")} value={l?.email} />
-      <Text name="lRep" label={t("lRep")} value={l?.representedBy} />
+    <Section title={title}>
+      <Text name={`${prefix}Name`} label={t("lName")} value={l?.name} wide />
+      <Text name={`${prefix}Street`} label={t("lStreet")} value={l?.address?.street} />
+      <Text name={`${prefix}Unit`} label={t("lUnit")} value={l?.address?.unit} />
+      <Text name={`${prefix}City`} label={t("lCity")} value={l?.address?.city} />
+      <Text name={`${prefix}Postal`} label={t("lPostal")} value={l?.address?.postalCode} />
+      <Text name={`${prefix}Phone`} label={t("lPhone")} value={l?.phone} />
+      <Text name={`${prefix}OtherPhone`} label={t("lOtherPhone")} value={l?.otherPhone} />
+      <Text name={`${prefix}Email`} label={t("lEmail")} value={l?.email} />
+      <Text name={`${prefix}Rep`} label={t("lRep")} value={l?.representedBy} />
     </Section>
   );
 }
@@ -297,7 +307,8 @@ export function TalFormPanel({ lease, view }: { lease: Lease; view: LeaseFormVie
         )}
         <form action={action} className="grid gap-4">
           <fieldset disabled={locked || pending} className="grid gap-4">
-            <Landlord form={view.form} t={t} />
+            <Landlord contact={view.form.landlord} prefix="l" title={t("landlord")} t={t} />
+            <Landlord contact={view.form.coLandlord} prefix="c" title={t("coLandlord")} t={t} />
             <Dwelling form={view.form} t={t} />
             <Services form={view.form} t={t} />
             <Clauses form={view.form} t={t} />

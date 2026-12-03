@@ -32,6 +32,8 @@ const FULL = {
   lOtherPhone: "514-555-0102",
   lEmail: "p@example.test",
   lRep: "Gestion Z",
+  cName: "Co Proprio",
+  cEmail: "co@example.test",
   rooms: "4",
   habitationOnly: "no",
   mixedUse: "Bureau",
@@ -90,6 +92,7 @@ describe("parseTalForm", () => {
         address: { street: "10 rue Main", city: "Montréal", postalCode: "H2X 1Y1", unit: "3" },
         representedBy: "Gestion Z",
       },
+      coLandlord: { name: "Co Proprio", email: "co@example.test" },
       dwelling: {
         rooms: 4,
         habitationOnly: false,

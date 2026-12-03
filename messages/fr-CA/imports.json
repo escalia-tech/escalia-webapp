@@ -178,6 +178,7 @@
     },
     "groups": {
       "dwelling": "Immeuble et logement",
+      "landlords": "Locateurs",
       "tenants": "Locataires",
       "term": "Durée et loyer"
     },
@@ -187,6 +188,14 @@
       "city": "Municipalité",
       "postal_code": "Code postal",
       "rooms": "Nombre de pièces",
+      "landlord_1_name": "Locateur 1 : nom",
+      "landlord_1_email": "Locateur 1 : courriel",
+      "landlord_1_phone": "Locateur 1 : téléphone",
+      "landlord_1_address": "Locateur 1 : adresse",
+      "landlord_2_name": "Locateur 2 : nom",
+      "landlord_2_email": "Locateur 2 : courriel",
+      "landlord_2_phone": "Locateur 2 : téléphone",
+      "landlord_2_address": "Locateur 2 : adresse",
       "tenant_1_name": "Locataire 1 : nom",
       "tenant_1_email": "Locataire 1 : courriel",
       "tenant_1_phone": "Locataire 1 : téléphone",

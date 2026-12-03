@@ -23,18 +23,20 @@ const text = z.string().nullish();
 const toggle = z.object({ enabled: z.boolean(), note: text });
 const place = z.object({ count: z.number().int(), where: text });
 
+/** A landlord block of section A (`FormContact` of the core). */
+const contactSchema = z.object({
+  name: text,
+  address: z.object({ street: z.string(), unit: text, city: z.string(), postalCode: z.string() }).nullish(),
+  phone: text,
+  otherPhone: text,
+  email: text,
+  representedBy: text,
+});
+
 /** The details the official TAL form asks beyond the terms (`LeaseForm` of the core). */
 export const leaseFormSchema = z.object({
-  landlord: z
-    .object({
-      name: text,
-      address: z.object({ street: z.string(), unit: text, city: z.string(), postalCode: z.string() }).nullish(),
-      phone: text,
-      otherPhone: text,
-      email: text,
-      representedBy: text,
-    })
-    .nullish(),
+  landlord: contactSchema.nullish(),
+  coLandlord: contactSchema.nullish(),
   dwelling: z
     .object({
       rooms: z.number().int().nullish(),
@@ -131,26 +133,27 @@ function money(form: FormData, name: string): number | undefined | null {
   return dollarsToCentsOrZero(value) ?? null;
 }
 
-function contact(form: FormData) {
-  const street = field(form, "lStreet");
+/** A landlord block of section A; its inputs start with `prefix` (`l` for the first landlord, `c` for the second). */
+function contact(form: FormData, prefix: string) {
+  const street = field(form, `${prefix}Street`);
   const address =
     street === ""
       ? {}
       : {
           address: {
             street,
-            city: field(form, "lCity"),
-            postalCode: field(form, "lPostal"),
-            ...given("unit", field(form, "lUnit")),
+            city: field(form, `${prefix}City`),
+            postalCode: field(form, `${prefix}Postal`),
+            ...given("unit", field(form, `${prefix}Unit`)),
           },
         };
   return {
-    ...given("name", field(form, "lName")),
+    ...given("name", field(form, `${prefix}Name`)),
     ...address,
-    ...given("phone", field(form, "lPhone")),
-    ...given("otherPhone", field(form, "lOtherPhone")),
-    ...given("email", field(form, "lEmail")),
-    ...given("representedBy", field(form, "lRep")),
+    ...given("phone", field(form, `${prefix}Phone`)),
+    ...given("otherPhone", field(form, `${prefix}OtherPhone`)),
+    ...given("email", field(form, `${prefix}Email`)),
+    ...given("representedBy", field(form, `${prefix}Rep`)),
   };
 }
 
@@ -266,7 +269,7 @@ export function parseTalForm(form: FormData): ParsedTalForm {
   const kind = field(form, "fKind");
   const spouse = field(form, "spouse");
   const body: Record<string, unknown> = {
-    landlord: contact(form),
+    landlord: contact(form, "l"),
     dwelling: home.body,
     rent: {
       period,
@@ -280,6 +283,8 @@ export function parseTalForm(form: FormData): ParsedTalForm {
     family: given("spouseName", spouse),
     extraServices: more.rows,
   };
+  const second = contact(form, "c");
+  if (Object.keys(second).length > 0) body.coLandlord = second;
   if (kind === "NEW_BUILDING" || kind === "CHANGE_OF_USE") {
     body.clauseF = { kind, ...given("readyOn", readyOn) };
   }
