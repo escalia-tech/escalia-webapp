@@ -684,6 +684,7 @@
     }
   },
   "summary": "{count, plural, one {# lease} other {# leases}} · {toConfirm} to confirm",
+  "summaryLate": "{count, plural, one {# lease} other {# leases}} · {late} late · {toConfirm} to confirm",
   "filters": {
     "status": "Status",
     "allStatuses": "All statuses",
