@@ -740,5 +740,72 @@
     "description": "Les personnes inscrites aux baux en vigueur de ce logement.",
     "none": "Aucun bail en vigueur : aucun occupant pour l'instant.",
     "noContact": "Aucun courriel ni téléphone"
+  },
+  "events": {
+    "title": "Événements du bail",
+    "description": "Cession, sous-location, avis de non-renouvellement, fin du bail : chaque événement a sa date, son délai légal et son effet sur le bail.",
+    "unavailable": "Les événements du bail n'ont pas pu être chargés. Le reste du bail est à jour.",
+    "empty": "Aucun événement pour ce bail.",
+    "receivedOn": "Reçu le {date}",
+    "effectiveOn": "en vigueur le {date}",
+    "deadline": "Réponse avant le {date} ({days, plural, =0 {dernier jour} one {# jour restant} other {# jours restants}}). Sans réponse, la demande est réputée acceptée (C.c.Q., art. 1871).",
+    "deemed": "Délai expiré : la demande est réputée acceptée.",
+    "types": {
+      "ASSIGNMENT_REQUEST": "Demande de cession",
+      "SUBLET_REQUEST": "Demande de sous-location",
+      "NON_RENEWAL_BY_TENANT": "Avis de non-renouvellement du locataire",
+      "NON_RENEWAL_BY_LANDLORD": "Non-renouvellement par le locateur",
+      "CO_TENANT_DEPARTURE": "Départ d'un colocataire",
+      "MUTUAL_TERMINATION": "Fin du bail d'un commun accord",
+      "STATUTORY_RESILIATION": "Résiliation prévue par la loi",
+      "DEATH_OF_TENANT": "Décès du locataire",
+      "TAL_DECISION": "Décision du Tribunal administratif du logement",
+      "RENEWAL": "Renouvellement",
+      "END_OF_LEASE": "Fin du bail"
+    },
+    "states": {
+      "OPEN": "Ouvert",
+      "ACCEPTED": "Accepté",
+      "REFUSED": "Refusé",
+      "DEEMED_ACCEPTED": "Réputé accepté",
+      "DONE": "Terminé",
+      "CANCELLED": "Annulé"
+    },
+    "answer": {
+      "rule": "Vous avez 15 jours pour répondre. Un refus doit donner un motif sérieux; seules les dépenses raisonnables liées à la cession peuvent être demandées (art. 1872).",
+      "label": "Réponse",
+      "consent": "Consentir",
+      "refuse": "Refuser avec un motif sérieux",
+      "expenses": "Dépenses raisonnables ($)",
+      "reason": "Motif",
+      "submit": "Répondre"
+    },
+    "cancel": {
+      "reason": "Raison de l'annulation",
+      "submit": "Annuler l'événement"
+    },
+    "record": {
+      "open": "Enregistrer un événement",
+      "title": "Enregistrer un événement",
+      "type": "Type",
+      "receivedOn": "Reçu le",
+      "effectiveOn": "En vigueur le (facultatif)",
+      "endsOn": "Fin du bail le",
+      "person": "Personne proposée et ses coordonnées",
+      "notes": "Notes (facultatif)",
+      "counsel": "Ces situations demandent un avis juridique : Escalia garde la trace, mais ne décide de rien. Consultez un avocat.",
+      "submit": "Enregistrer",
+      "close": "Fermer"
+    },
+    "problems": {
+      "type": "Choisissez un type d'événement.",
+      "received": "Indiquez la date de réception.",
+      "effective": "Indiquez une date valide.",
+      "person": "Indiquez la personne proposée et ses coordonnées.",
+      "reason": "Indiquez un motif.",
+      "expenses": "Les dépenses doivent être un montant valide.",
+      "id": "Rechargez la page et recommencez.",
+      "refused": "Le bail a refusé cette action. Vérifiez les renseignements."
+    }
   }
 }
