@@ -129,6 +129,40 @@ export const FIELD_PATHS = [
 ] as const;
 export type FieldPath = (typeof FIELD_PATHS)[number];
 
+const EXTRA_PARTY = /^(landlord|tenant)_(\d{1,2})_(name|email|phone|address)$/;
+
+/**
+ * A field of a landlord or tenant beyond the second: the lease names as many as it has, read from an annex or from
+ * section H (up to 20 of each).
+ */
+export function extraParty(
+  path: string,
+): { role: "landlord" | "tenant"; n: number; part: "name" | "email" | "phone" | "address" } | undefined {
+  const match = EXTRA_PARTY.exec(path);
+  const n = Number(match?.[2]);
+  if (!match || n < 3 || n > 20) return undefined;
+  const part = match[3] === "name" || match[3] === "email" || match[3] === "phone" ? match[3] : "address";
+  return { role: match[1] === "landlord" ? "landlord" : "tenant", n, part };
+}
+
+/** A path the landlord can change: a field of the form, or one of a further landlord or tenant. */
+export function isFieldPath(path: string): boolean {
+  return (FIELD_PATHS as readonly string[]).includes(path) || extraParty(path) !== undefined;
+}
+
+type FieldTranslate = (key: string, values?: Record<string, string | number>) => string;
+
+/** The label of a field of the review (namespace imports.leases): its own, or "Locataire 3 : courriel". */
+export function fieldLabel(t: FieldTranslate, path: string): string {
+  const party = extraParty(path);
+  if (party) {
+    const role = t(`fields.partyRoles.${party.role}`);
+    return t("fields.party", { role, n: party.n, part: t(`fields.partyParts.${party.part}`) });
+  }
+  const known = FIELD_PATHS.find((one) => one === path);
+  return known ? t(`fields.${known}`) : path;
+}
+
 export const extractedFieldSchema = z.object({
   path: z.string(),
   value: z.string().nullish(),
@@ -307,6 +341,17 @@ export const REVIEW_GROUPS = [
   },
 ] as const;
 
+/**
+ * The paths of one tab: its own, then, on the landlords and tenants tabs, those of every further landlord or tenant
+ * the core sent, in its order.
+ */
+export function reviewPaths(group: (typeof REVIEW_GROUPS)[number], fields: ExtractedField[]): string[] {
+  const roles: Record<string, string> = { landlords: "landlord", tenants: "tenant" };
+  const role = roles[group.key];
+  const more = fields.map((field) => field.path).filter((path) => role && extraParty(path)?.role === role);
+  return [...group.paths, ...more];
+}
+
 /** The fields of one tab, in the order of the form; a path the core did not send is left out. */
 export function groupFields<P extends string>(
   fields: ExtractedField[],
@@ -451,7 +496,7 @@ export function nextToComplete(
   after?: string,
 ): { group: (typeof REVIEW_GROUPS)[number]["key"]; path: string } | undefined {
   const ordered = REVIEW_GROUPS.flatMap((group) =>
-    groupFields(fields, group.paths).map((field) => ({ group: group.key, field })),
+    groupFields(fields, reviewPaths(group, fields)).map((field) => ({ group: group.key, field })),
   );
   const start = after === undefined ? 0 : ordered.findIndex((one) => one.field.path === after) + 1;
   const rotated = [...ordered.slice(start), ...ordered.slice(0, start)];

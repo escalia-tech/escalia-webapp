@@ -483,6 +483,7 @@
     "unanswered": "Non précisé",
     "landlord": "Locateur (section A)",
     "coLandlord": "Deuxième locateur (section A)",
+    "otherLandlord": "Locateur {n} (annexe ou section H)",
     "lName": "Nom ou raison sociale",
     "lStreet": "Rue et numéro",
     "lUnit": "App.",

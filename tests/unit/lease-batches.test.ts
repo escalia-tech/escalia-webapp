@@ -9,10 +9,13 @@ import {
   confirmedCount,
   type ExtractedField,
   editable,
+  extraParty,
+  fieldLabel,
   fieldStatusKey,
   fileContentHref,
   groupFields,
   type ImportFile,
+  isFieldPath,
   leaseExtractionSchema,
   lineTitleKey,
   MAX_LEASE_BYTES,
@@ -25,6 +28,7 @@ import {
   period,
   REVIEW_GROUPS,
   reviewFailureKey,
+  reviewPaths,
   reviewRefusalKey,
   type SignatureLine,
   stillReading,
@@ -118,6 +122,21 @@ describe("a batch of signed leases (FR-PORT-03 BR-1, BR-3, BR-7, BR-14)", () => 
       "field.uncertain",
     ]);
     expect(groupFields(fields, REVIEW_GROUPS[0].paths).map((one) => one.path)).toEqual(["address", "unit", "city"]);
+    const parties = [
+      field("tenant_1_name", "EXTRACTED"),
+      field("landlord_3_name", "EXTRACTED"),
+      field("tenant_3_name", "UNCERTAIN"),
+      field("tenant_3_email", "MISSING"),
+    ];
+    const [, landlords, tenants, term] = REVIEW_GROUPS;
+    expect(groupFields(parties, reviewPaths(tenants, parties)).map((one) => one.path)).toEqual([
+      "tenant_1_name",
+      "tenant_3_name",
+      "tenant_3_email",
+    ]);
+    expect(groupFields(parties, reviewPaths(landlords, parties)).map((one) => one.path)).toEqual(["landlord_3_name"]);
+    expect(reviewPaths(term, parties)).toEqual(term.paths);
+    expect(nextToComplete(parties)).toEqual({ group: "tenants", path: "tenant_3_name" });
     expect(
       leaseExtractionSchema.parse({
         fileId: FILE,
@@ -274,6 +293,13 @@ describe("the review of a file (FR-PORT-03 BR-12 to BR-15)", () => {
     });
     expect(await actions.changeExtractedFieldAction(FILE, { path: "parking", value: "1" })).toEqual({
       status: "invalid",
+    });
+    const third = answer(200, extraction);
+    vi.stubGlobal("fetch", third);
+    await actions.changeExtractedFieldAction(FILE, { path: "tenant_3_email", value: "max@example.test" });
+    expect(JSON.parse(String((third.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({
+      path: "tenant_3_email",
+      value: "max@example.test",
     });
     vi.stubGlobal("fetch", problem(422, "imports.file.closed"));
     const closed = await actions.changeExtractedFieldAction(FILE, { path: "rent", value: "1" });
@@ -524,5 +550,27 @@ describe("the review beside the document (FR-PORT-03 section 7, BR-22)", () => {
     vi.stubGlobal("fetch", problem(404, "imports.batch.not_found"));
     expect((await actions.inviteImportedTenantsAction(BATCH)).status).toBe("refused");
     expect(await actions.inviteImportedTenantsAction("nope")).toEqual({ status: "invalid" });
+  });
+});
+
+describe("further landlords and tenants", () => {
+  it("names the fields of a party beyond the second, up to 20, and lets the landlord change them", () => {
+    expect(extraParty("tenant_3_email")).toEqual({ role: "tenant", n: 3, part: "email" });
+    expect(extraParty("landlord_20_address")).toEqual({ role: "landlord", n: 20, part: "address" });
+    expect(extraParty("landlord_7_phone")?.part).toBe("phone");
+    expect(extraParty("landlord_7_name")?.part).toBe("name");
+    expect(extraParty("tenant_2_email")).toBeUndefined();
+    expect(extraParty("tenant_21_email")).toBeUndefined();
+    expect(extraParty("rent")).toBeUndefined();
+    expect(isFieldPath("tenant_4_phone")).toBe(true);
+    expect(isFieldPath("rent")).toBe(true);
+    expect(isFieldPath("tenant_4_language")).toBe(false);
+    const t = (key: string, values?: Record<string, string | number>) =>
+      values ? `${key}:${JSON.stringify(values)}` : key;
+    expect(fieldLabel(t, "tenant_3_email")).toBe(
+      'fields.party:{"role":"fields.partyRoles.tenant","n":3,"part":"fields.partyParts.email"}',
+    );
+    expect(fieldLabel(t, "rent")).toBe("fields.rent");
+    expect(fieldLabel(t, "parking")).toBe("parking");
   });
 });
