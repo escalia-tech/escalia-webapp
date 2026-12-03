@@ -6,6 +6,7 @@ import {
   parseContractorForm,
   parseDollars,
   parseEndForm,
+  parseShares,
 } from "@/features/contracts/schemas/contracts.schema";
 import {
   addContract,
@@ -104,6 +105,94 @@ describe("the new-contract form", () => {
   });
 });
 
+describe("the shares of a shared contract", () => {
+  const OTHER = "0197a000-0000-7000-8000-000000000002";
+  const THIRD = "0197a000-0000-7000-8000-000000000003";
+  const shares = (fields: [string, string][]) => {
+    const data = new FormData();
+    for (const [name, value] of fields) data.append(name, value);
+    return data;
+  };
+
+  it("are the whole contract for the one building, or equal with the remainder on this building", () => {
+    expect(parseShares(new FormData(), ID)).toEqual([{ buildingId: ID, shareBp: 10000 }]);
+    expect(
+      parseShares(
+        shares([
+          ["buildingId", OTHER],
+          ["buildingId", THIRD],
+        ]),
+        ID,
+      ),
+    ).toEqual([
+      { buildingId: ID, shareBp: 3334 },
+      { buildingId: OTHER, shareBp: 3333 },
+      { buildingId: THIRD, shareBp: 3333 },
+    ]);
+    expect(
+      parseShares(
+        shares([
+          ["buildingId", OTHER],
+          ["buildingId", OTHER],
+        ]),
+        ID,
+      ),
+    ).toHaveLength(2);
+  });
+
+  it("follow the percentages typed, which must total 100 %", () => {
+    expect(
+      parseShares(
+        shares([
+          ["buildingId", OTHER],
+          [`percent:${ID}`, "60,5"],
+          [`percent:${OTHER}`, "39.5"],
+        ]),
+        ID,
+      ),
+    ).toEqual([
+      { buildingId: ID, shareBp: 6050 },
+      { buildingId: OTHER, shareBp: 3950 },
+    ]);
+    expect(
+      parseShares(
+        shares([
+          ["buildingId", OTHER],
+          [`percent:${ID}`, "60"],
+          [`percent:${OTHER}`, "30"],
+        ]),
+        ID,
+      ),
+    ).toBeUndefined();
+    expect(
+      parseShares(
+        shares([
+          ["buildingId", OTHER],
+          [`percent:${ID}`, "100"],
+        ]),
+        ID,
+      ),
+    ).toBeUndefined();
+    expect(
+      parseShares(
+        shares([
+          ["buildingId", OTHER],
+          [`percent:${ID}`, "x"],
+          [`percent:${OTHER}`, "100"],
+        ]),
+        ID,
+      ),
+    ).toBeUndefined();
+  });
+
+  it("refuse a contract whose shares do not add up", () => {
+    const bad = form({ ...VALID, [`percent:${ID}`]: "50" });
+    bad.append("buildingId", OTHER);
+    bad.set(`percent:${OTHER}`, "10");
+    expect(parseContractForm(bad, ID)).toEqual({ ok: false, reason: "shares" });
+  });
+});
+
 describe("the end and contractor forms", () => {
   it("need a date, and a name", () => {
     expect(parseEndForm(form({ endedOn: "2026-12-31", note: " fin " }))).toEqual({
@@ -144,6 +233,7 @@ describe("the contracts of a building", () => {
       billingPeriod: "MONTHLY",
       state: "ACTIVE",
       monthlyCents: 100,
+      buildings: [{ buildingId: ID, shareBp: 10000, monthlyCents: 100 }],
     };
     stubFetch(200, { items: [contract], costs: { monthlyCents: 100, contracts: 1 } });
     expect((await fetchBuildingContracts(ID, "fr-CA")).costs.contracts).toBe(1);
