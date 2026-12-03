@@ -443,6 +443,8 @@ describe("the review beside the document (FR-PORT-03 section 7, BR-22)", () => {
     expect(nextToComplete(fields, "rent")).toEqual({ group: "dwelling", path: "address" });
     expect(nextToComplete([fields[0] as ExtractedField], "address")).toBeUndefined();
     expect(nextToComplete([field("unit", "EXTRACTED")])).toBeUndefined();
+    const second = [field("tenant_2_name", "UNCERTAIN", { value: "Sam" })];
+    expect(nextToComplete(second)).toEqual({ group: "tenants", path: "tenant_2_name" });
   });
 
   it("opens the next file to review: one needing a look first, then a ready one, else none", () => {
