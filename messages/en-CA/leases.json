@@ -882,5 +882,14 @@
       "id": "This lease could not be found.",
       "refused": "The split was refused. Check that the total is right and that the day is after today."
     }
+  },
+  "anonymized": {
+    "title": "Anonymized leases",
+    "description": "Anonymized data: leases that ended more than 7 years ago are shown as totals.",
+    "year": "Year",
+    "leases": "Leases",
+    "rentDue": "Rent due",
+    "rentReceived": "Rent received",
+    "unavailable": "Not available"
   }
 }
