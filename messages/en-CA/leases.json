@@ -921,5 +921,28 @@
     "rentDue": "Rent due",
     "rentReceived": "Rent received",
     "unavailable": "Not available"
+  },
+  "messages": {
+    "title": "Messages",
+    "description": "Write to the tenants of this lease. They are notified and can answer you here.",
+    "tenantDescription": "Write to your landlord. You are notified when they answer.",
+    "unavailable": "The messages could not be loaded. The rest of the lease is up to date.",
+    "empty": "No messages yet.",
+    "you": "You",
+    "withdrawn": "Message withdrawn",
+    "edited": "Edited",
+    "readBy": "Read by {names}",
+    "edit": "Edit",
+    "withdraw": "Withdraw",
+    "save": "Save",
+    "cancel": "Cancel",
+    "write": "Your message",
+    "send": "Send",
+    "readOnly": "The lease has ended: you can read the messages but no longer write.",
+    "problems": {
+      "body": "Write a message of 1 to 5,000 characters.",
+      "id": "This lease could not be found.",
+      "refused": "The message was refused. A message can be edited or withdrawn only by its author, within 5 minutes and while no one has read it."
+    }
   }
 }

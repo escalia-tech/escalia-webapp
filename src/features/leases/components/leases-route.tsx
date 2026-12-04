@@ -23,6 +23,7 @@ import { fetchLeaseEvents } from "../server/lease-events.service";
 import { fetchLeaseLetters } from "../server/lease-letters.service";
 import { fetchLease, fetchLeaseLanguage, fetchLeases, fetchLeasesByBuilding } from "../server/leases.service";
 import { fetchLeaseLedger } from "../server/ledger.service";
+import { fetchMessageThread } from "../server/messages.service";
 import { fetchLeaseReceipts, fetchLeaseStatements } from "../server/receipts.service";
 import { fetchRentSplit } from "../server/rent-split.service";
 import { fetchLeaseSchedule } from "../server/schedule.service";
@@ -37,6 +38,7 @@ import { LanguagePanel } from "./language-panel";
 import { LeaseEventsPanel } from "./lease-events-panel";
 import { LeaseLettersPanel } from "./lease-letters-panel";
 import { LedgerPanel } from "./ledger-panel";
+import { MessagesPanel } from "./messages-panel";
 import { PartiesEditor } from "./parties-editor";
 import { ReceiptsPanel } from "./receipts-panel";
 import { RentSplitPanel } from "./rent-split-panel";
@@ -204,21 +206,35 @@ export async function LeaseRoute({ id }: { id: string }) {
     getLocale(),
   ]);
   try {
-    const [lease, language, annexes, signing, ledger, talForm, schedule, events, letters, split, receipts, statements] =
-      await Promise.all([
-        fetchLease(id, locale),
-        fetchLeaseLanguage(id, locale),
-        fetchLeaseAnnexes(id, locale),
-        fetchLeaseSigning(id, locale),
-        fetchLeaseLedger(id, locale),
-        fetchLeaseForm(id, locale),
-        fetchLeaseSchedule(id, locale),
-        fetchLeaseEvents(id, locale),
-        fetchLeaseLetters(id, locale),
-        fetchRentSplit(id, locale),
-        fetchLeaseReceipts(id, locale),
-        fetchLeaseStatements(id, locale),
-      ]);
+    const [
+      lease,
+      language,
+      annexes,
+      signing,
+      ledger,
+      talForm,
+      schedule,
+      events,
+      letters,
+      split,
+      receipts,
+      statements,
+      thread,
+    ] = await Promise.all([
+      fetchLease(id, locale),
+      fetchLeaseLanguage(id, locale),
+      fetchLeaseAnnexes(id, locale),
+      fetchLeaseSigning(id, locale),
+      fetchLeaseLedger(id, locale),
+      fetchLeaseForm(id, locale),
+      fetchLeaseSchedule(id, locale),
+      fetchLeaseEvents(id, locale),
+      fetchLeaseLetters(id, locale),
+      fetchRentSplit(id, locale),
+      fetchLeaseReceipts(id, locale),
+      fetchLeaseStatements(id, locale),
+      fetchMessageThread(id, locale),
+    ]);
     const title = t("one.title");
     return (
       <>
@@ -248,6 +264,7 @@ export async function LeaseRoute({ id }: { id: string }) {
         <SchedulePanel schedule={schedule} leaseId={lease.id} />
         <LeaseEventsPanel leaseId={lease.id} events={events} />
         <RentSplitPanel leaseId={lease.id} split={split} />
+        <MessagesPanel leaseId={lease.id} thread={thread} />
         <LeaseLettersPanel lease={lease} letters={letters} />
         <LanguagePanel leaseId={lease.id} language={language} />
       </>

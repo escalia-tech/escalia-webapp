@@ -921,5 +921,28 @@
     "rentDue": "Loyers dus",
     "rentReceived": "Loyers perçus",
     "unavailable": "Non disponible"
+  },
+  "messages": {
+    "title": "Messages",
+    "description": "Écrivez aux locataires de ce bail. Ils reçoivent un avis et peuvent vous répondre ici.",
+    "tenantDescription": "Écrivez à votre propriétaire. Vous recevez un avis quand il répond.",
+    "unavailable": "Les messages n’ont pas pu être chargés. Le reste du bail est à jour.",
+    "empty": "Aucun message pour l’instant.",
+    "you": "Vous",
+    "withdrawn": "Message retiré",
+    "edited": "Modifié",
+    "readBy": "Lu par {names}",
+    "edit": "Modifier",
+    "withdraw": "Retirer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "write": "Votre message",
+    "send": "Envoyer",
+    "readOnly": "Le bail est terminé : vous pouvez relire les messages, mais plus en écrire.",
+    "problems": {
+      "body": "Écrivez un message de 1 à 5 000 caractères.",
+      "id": "Ce bail est introuvable.",
+      "refused": "Le message a été refusé. Un message ne peut être modifié ou retiré que par son auteur, dans les 5 minutes et tant que personne ne l’a lu."
+    }
   }
 }

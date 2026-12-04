@@ -1,0 +1,89 @@
+import "server-only";
+
+import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
+
+import {
+  isId,
+  type MessageOutcome,
+  type MessageThread,
+  messageThreadSchema,
+  parseDraft,
+} from "../schemas/messages.schema";
+
+/** The messages are a card of the lease: when they cannot be read the rest of the page still shows (null). */
+export async function fetchMessageThread(
+  leaseId: string,
+  language: string,
+  tenant = false,
+): Promise<MessageThread | null> {
+  const path = `/pages/${tenant ? "tenant/" : ""}leases/${encodeURIComponent(leaseId)}/messages`;
+  try {
+    return await fetchBffPage(
+      tenant ? "tenant.messages" : "lease.messages",
+      path as `/pages/${string}`,
+      messageThreadSchema,
+      { language },
+    );
+  } catch {
+    return null;
+  }
+}
+
+function outcomeOf(result: Awaited<ReturnType<typeof postBffAction>>): MessageOutcome {
+  return result.ok ? { status: "done" } : { status: "refused", message: result.message };
+}
+
+function route(verb: string, tenant: boolean, leaseId: string, messageId?: string): `/actions/${string}` {
+  const name = tenant ? verb.replace("-", "-tenant-") : verb;
+  return `/actions/${name}/${leaseId}${messageId ? `/${messageId}` : ""}` as `/actions/${string}`;
+}
+
+/** "Envoyer": a message in the thread of the lease. */
+export async function sendMessage(
+  leaseId: string,
+  form: FormData,
+  language: string,
+  tenant: boolean,
+): Promise<MessageOutcome> {
+  if (!isId(leaseId)) return { status: "invalid", reason: "id" };
+  const draft = parseDraft(form);
+  if (!draft.ok) return { status: "invalid", reason: draft.reason };
+  return outcomeOf(
+    await postBffAction("lease.messages.send", route("send-message", tenant, leaseId), draft.body, language),
+  );
+}
+
+/** The caller has read the thread. */
+export async function markMessagesRead(leaseId: string, language: string, tenant: boolean): Promise<MessageOutcome> {
+  if (!isId(leaseId)) return { status: "invalid", reason: "id" };
+  return outcomeOf(await postBffAction("lease.messages.read", route("read-messages", tenant, leaseId), {}, language));
+}
+
+/** "Modifier": the author fixes a message within 5 minutes while no one has read it. */
+export async function editMessage(
+  leaseId: string,
+  messageId: string,
+  form: FormData,
+  language: string,
+  tenant: boolean,
+): Promise<MessageOutcome> {
+  if (!isId(leaseId) || !isId(messageId)) return { status: "invalid", reason: "id" };
+  const draft = parseDraft(form);
+  if (!draft.ok) return { status: "invalid", reason: draft.reason };
+  return outcomeOf(
+    await postBffAction("lease.messages.edit", route("edit-message", tenant, leaseId, messageId), draft.body, language),
+  );
+}
+
+/** "Retirer": the author withdraws a message under the same conditions. */
+export async function withdrawMessage(
+  leaseId: string,
+  messageId: string,
+  language: string,
+  tenant: boolean,
+): Promise<MessageOutcome> {
+  if (!isId(leaseId) || !isId(messageId)) return { status: "invalid", reason: "id" };
+  return outcomeOf(
+    await postBffAction("lease.messages.withdraw", route("withdraw-message", tenant, leaseId, messageId), {}, language),
+  );
+}
