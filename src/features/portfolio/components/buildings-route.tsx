@@ -10,6 +10,7 @@ import { NoticesSection } from "@/features/notices/components/notices-section";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { LoyersSection } from "@/features/payments/components/loyers-section";
 import { OverviewSection } from "@/features/payments/components/overview-section";
+import { UnitEntries } from "@/features/showings/components/unit-entries";
 import { Link } from "@/i18n/navigation";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
@@ -220,7 +221,12 @@ export async function UnitRoute({ id, tab }: { id: string; tab?: string | undefi
               <UnitHistory history={unit.history} />
             </>
           ) : null}
-          {current === "occupants" ? <UnitOccupants unitId={unit.id} /> : null}
+          {current === "occupants" ? (
+            <>
+              <UnitOccupants unitId={unit.id} />
+              <UnitEntries unitId={unit.id} />
+            </>
+          ) : null}
           {current === "leases" ? (
             <>
               <UnitListing unitId={unit.id} />
