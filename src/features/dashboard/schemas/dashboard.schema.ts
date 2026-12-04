@@ -1,6 +1,10 @@
 import { z } from "zod";
 
 /** The dashboard page of escalia-bff (`DashboardPage` in `pages.yaml`). The BFF owns this shape. */
+/** The steps of the "Configurer Escalia" checklist, in order (FR-PORT-05 BR-1). */
+export const SETUP_STEPS = ["PROFILE", "BUILDING", "DEPOSIT_EMAIL", "LEASE", "INVITATION", "FIRST_PAYMENT"] as const;
+export type SetupStepCode = (typeof SETUP_STEPS)[number];
+
 export const dashboardPageSchema = z.object({
   buildingCount: z.number().int().nullish(),
   unitCount: z.number().int().nullish(),
@@ -45,6 +49,15 @@ export const dashboardPageSchema = z.object({
   ),
   rent: z
     .object({ actualCents: z.number().int(), vacancyCents: z.number().int(), unitsWithoutKnownRent: z.number().int() })
+    .nullish(),
+  setup: z
+    .object({
+      steps: z.array(z.object({ code: z.enum(SETUP_STEPS), state: z.enum(["DONE", "SKIPPED", "TODO"]) })),
+      done: z.number().int(),
+      next: z.string().nullish(),
+      dismissed: z.boolean(),
+      allDone: z.boolean(),
+    })
     .nullish(),
   unavailable: z.array(z.enum(["buildings", "leases", "ledgers"])),
 });
