@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { formatPropertyInstant } from "@/lib/dates";
 
 import {
+  ADDRESS_MAX,
   BODY_MAX,
   type LetterList,
   type LetterOutcome,
@@ -27,10 +28,12 @@ function recipientsOf(lease: Lease) {
 
 function Composer({
   lease,
+  defaultAddress,
   onOutcome,
   onClose,
 }: {
   lease: Lease;
+  defaultAddress: string;
   onOutcome: (outcome: LetterOutcome) => void;
   onClose: () => void;
 }) {
@@ -79,6 +82,18 @@ function Composer({
           </label>
         ))}
       </fieldset>
+      <label htmlFor={`${id}-address`} className="grid gap-1 text-sm">
+        {t("compose.address")}
+        <textarea
+          id={`${id}-address`}
+          name="mailingAddress"
+          rows={3}
+          maxLength={ADDRESS_MAX}
+          defaultValue={defaultAddress}
+          className="border-input bg-background rounded-md border p-2 text-sm"
+        />
+        <span className="text-muted-foreground text-xs">{t("compose.addressHint")}</span>
+      </label>
       <label htmlFor={`${id}-subject`} className="grid gap-1 text-sm">
         {t("compose.subject")}
         <Input id={`${id}-subject`} name="subject" maxLength={SUBJECT_MAX} required />
@@ -145,6 +160,7 @@ export function LeaseLettersPanel({ lease, letters }: { lease: Lease; letters: L
         {open ? (
           <Composer
             lease={lease}
+            defaultAddress={letters?.defaultMailingAddress ?? ""}
             onOutcome={(next) => setProblem(letterProblem(next))}
             onClose={() => setOpen(false)}
           />

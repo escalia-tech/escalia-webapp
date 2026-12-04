@@ -827,7 +827,9 @@
       "preview": "Aperçu",
       "previewTitle": "Aperçu de la lettre",
       "send": "Envoyer",
-      "close": "Fermer"
+      "close": "Fermer",
+      "address": "Votre adresse postale",
+      "addressHint": "Proposée à partir de l'adresse de l'immeuble. Modifiez-la au besoin : elle apparaît sur la lettre."
     },
     "problems": {
       "subject": "Indiquez un objet de 120 caractères ou moins.",
@@ -835,7 +837,8 @@
       "recipients": "Choisissez au moins un destinataire.",
       "id": "Ce bail est introuvable.",
       "refused": "La lettre a été refusée. Vérifiez l’objet et les destinataires.",
-      "preview": "L’aperçu n’a pas pu être généré."
+      "preview": "L’aperçu n’a pas pu être généré.",
+      "address": "Votre adresse postale tient sur 300 caractères ou moins."
     }
   }
 }

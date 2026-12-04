@@ -827,7 +827,9 @@
       "preview": "Preview",
       "previewTitle": "Letter preview",
       "send": "Send",
-      "close": "Close"
+      "close": "Close",
+      "address": "Your mailing address",
+      "addressHint": "Suggested from the building's address. Edit it if needed: it is printed on the letter."
     },
     "problems": {
       "subject": "Enter a subject of 120 characters or fewer.",
@@ -835,7 +837,8 @@
       "recipients": "Choose at least one recipient.",
       "id": "This lease could not be found.",
       "refused": "The letter was refused. Check the subject and the recipients.",
-      "preview": "The preview could not be generated."
+      "preview": "The preview could not be generated.",
+      "address": "Your mailing address must be 300 characters or fewer."
     }
   }
 }
