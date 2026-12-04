@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { TenantNotices } from "@/features/notices/components/tenant-notices";
 import { fetchTenantNotices } from "@/features/notices/server/notices.service";
+import { TenantRentCard } from "@/features/rent-payments/components/tenant-rent-card";
+import { fetchTenantRent } from "@/features/rent-payments/server/rent-payments.service";
 import { TenantEntryNotices } from "@/features/showings/components/tenant-entry-notices";
 import { fetchEntryNotices } from "@/features/showings/server/showings.service";
 import { Link } from "@/i18n/navigation";
@@ -108,6 +110,7 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
       statements,
       thread,
       notices,
+      rent,
       entryNotices,
     ] = await Promise.all([
       fetchTenantHome(id, locale),
@@ -122,6 +125,7 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
       lease.role === "TENANT" ? fetchTenantStatements(id, locale) : null,
       lease.role === "TENANT" ? fetchMessageThread(id, locale, true) : undefined,
       fetchTenantNotices(locale),
+      lease.role === "TENANT" ? fetchTenantRent(id, locale) : null,
       fetchEntryNotices(locale),
     ]);
     return (
@@ -135,6 +139,7 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
             { label: t("one.title") },
           ]}
         />
+        {rent ? <TenantRentCard rent={rent} /> : null}
         <TenantHome home={home} />
         <TenantLeaseCard lease={lease} />
         {entryNotices ? <TenantEntryNotices notices={entryNotices} /> : null}

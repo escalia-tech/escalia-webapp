@@ -11,6 +11,8 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { homePath, navAudience } from "@/config/navigation";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
+import { PaymentsToConfirm } from "@/features/rent-payments/components/payments-to-confirm";
+import { fetchDepositEmail, fetchPaymentsToConfirm } from "@/features/rent-payments/server/rent-payments.service";
 import { Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { formatMoney } from "@/lib/format";
@@ -55,8 +57,14 @@ export async function PaymentsRoute({ rawQuery }: { rawQuery: RawQuery }) {
     />
   );
   let data: PaymentsPage;
+  let toConfirm: Awaited<ReturnType<typeof fetchPaymentsToConfirm>>;
+  let deposit: Awaited<ReturnType<typeof fetchDepositEmail>>;
   try {
-    data = await fetchPayments(query, locale);
+    [data, toConfirm, deposit] = await Promise.all([
+      fetchPayments(query, locale),
+      fetchPaymentsToConfirm(locale),
+      fetchDepositEmail(locale),
+    ]);
   } catch (error) {
     redirectIfUnauthenticated(error, locale, "/payments");
     return (
@@ -73,7 +81,10 @@ export async function PaymentsRoute({ rawQuery }: { rawQuery: RawQuery }) {
   return (
     <>
       {header}
-      <Overview data={data} query={query} locale={locale} />
+      <div className="grid gap-5">
+        {toConfirm ? <PaymentsToConfirm signals={toConfirm} depositEmailSet={Boolean(deposit?.email)} /> : null}
+        <Overview data={data} query={query} locale={locale} />
+      </div>
     </>
   );
 }
