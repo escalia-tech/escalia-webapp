@@ -41,6 +41,8 @@ export const paymentSignalSchema = z.object({
   createdAt: z.string(),
   decidedAt: z.string().nullish(),
   ageDays: z.number(),
+  /** BR-10: a payment already recorded on the lease that looks like this one, to link instead of posting again. */
+  matchingPayment: z.object({ entryId: z.string(), amount: moneySchema, effectiveOn: z.string() }).nullish(),
 });
 export type PaymentSignal = z.infer<typeof paymentSignalSchema>;
 
@@ -72,8 +74,10 @@ export const tenantRentSchema = z.object({
 });
 export type TenantRent = z.infer<typeof tenantRentSchema>;
 
-/** `DepositEmail` of the core (FR-TEN-02 BR-2). */
+/** `DepositEmail` of the core (FR-TEN-02 BR-2): the organization's, or a building's own when `buildingId` is set. */
 export const depositEmailSchema = z.object({
+  buildingId: z.string().nullish(),
+  buildingName: z.string().nullish(),
   email: z.string().nullish(),
   verifiedAt: z.string().nullish(),
   autodepositDeclared: z.boolean(),
@@ -83,6 +87,13 @@ export const depositEmailSchema = z.object({
   previousUntil: z.string().nullish(),
 });
 export type DepositEmail = z.infer<typeof depositEmailSchema>;
+
+/** The organization's deposit email and the buildings that have their own. */
+export const depositEmailListSchema = z.object({
+  organization: depositEmailSchema,
+  buildings: z.array(depositEmailSchema),
+});
+export type DepositEmailList = z.infer<typeof depositEmailListSchema>;
 
 export type Problem =
   | "id"
@@ -206,7 +217,11 @@ export type Outcome =
   | { status: "done" }
   | { status: "invalid"; reason: Problem }
   | { status: "warning"; warning: Warning; message: string | undefined }
-  | { status: "refused"; message: string | undefined };
+  | { status: "refused"; message: string | undefined }
+  /** The core wants a recent sign-in before this action (a deposit email change). */
+  | { status: "reauthenticate" };
+
+export const REAUTHENTICATE = "auth.reauthentication_required";
 
 const WARNINGS: Record<string, Warning> = {
   "ledger.signal.duplicate": "duplicate",
@@ -218,6 +233,7 @@ export function outcomeOf(
   result: { ok: true } | { ok: false; code: string | undefined; message: string | undefined },
 ): Outcome {
   if (result.ok) return { status: "done" };
+  if (result.code === REAUTHENTICATE) return { status: "reauthenticate" };
   const warning = result.code ? WARNINGS[result.code] : undefined;
   return warning
     ? { status: "warning", warning, message: result.message }
