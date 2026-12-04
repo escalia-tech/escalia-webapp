@@ -912,5 +912,14 @@
       "description": "Your payment receipts and your yearly statements of rent paid.",
       "statement": "{year} rent statement"
     }
+  },
+  "anonymized": {
+    "title": "Anonymized leases",
+    "description": "Anonymized data: leases that ended more than 7 years ago are shown as totals.",
+    "year": "Year",
+    "leases": "Leases",
+    "rentDue": "Rent due",
+    "rentReceived": "Rent received",
+    "unavailable": "Not available"
   }
 }

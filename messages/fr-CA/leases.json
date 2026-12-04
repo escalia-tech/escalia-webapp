@@ -912,5 +912,14 @@
       "description": "Vos reçus de paiement et vos relevés annuels des loyers payés.",
       "statement": "Relevé des loyers {year}"
     }
+  },
+  "anonymized": {
+    "title": "Baux anonymisés",
+    "description": "Données anonymisées : les baux terminés depuis plus de 7 ans sont présentés sous forme de totaux.",
+    "year": "Année",
+    "leases": "Baux",
+    "rentDue": "Loyers dus",
+    "rentReceived": "Loyers perçus",
+    "unavailable": "Non disponible"
   }
 }

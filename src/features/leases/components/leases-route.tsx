@@ -17,6 +17,7 @@ import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
 
 import { filterLeaseGroups, LEASE_STATUSES, type LeasesByBuilding, parseLeasesQuery } from "../schemas/leases.schema";
+import { fetchAnonymizedTotals } from "../server/anonymized-totals.service";
 import { fetchLeaseAnnexes } from "../server/bylaws.service";
 import { fetchLeaseEvents } from "../server/lease-events.service";
 import { fetchLeaseLetters } from "../server/lease-letters.service";
@@ -28,6 +29,7 @@ import { fetchLeaseSchedule } from "../server/schedule.service";
 import { fetchLeaseSigning } from "../server/signing.service";
 import { fetchLeaseForm } from "../server/tal-form.service";
 import { AnnexesPanel } from "./annexes-panel";
+import { AnonymizedTotalsCard } from "./anonymized-totals-card";
 import { CreateLeaseButton } from "./create-lease-button";
 import { InvitationsPanel } from "./invitations-panel";
 import { InviteAllTenants } from "./invite-all-tenants";
@@ -79,10 +81,21 @@ export async function BuildingLeases({ buildingId }: { buildingId: string }) {
     getLocale(),
   ]);
   try {
-    const group = (await fetchLeasesByBuilding(locale)).find((candidate) => candidate.buildingId === buildingId);
-    if (!group || group.leases.length === 0)
-      return <p className="text-muted-foreground text-sm">{t("byBuilding.none")}</p>;
-    return <LeaseRows leases={group.leases} />;
+    const [groups, anonymized] = await Promise.all([
+      fetchLeasesByBuilding(locale),
+      fetchAnonymizedTotals(buildingId, locale),
+    ]);
+    const group = groups.find((candidate) => candidate.buildingId === buildingId);
+    return (
+      <>
+        {!group || group.leases.length === 0 ? (
+          <p className="text-muted-foreground text-sm">{t("byBuilding.none")}</p>
+        ) : (
+          <LeaseRows leases={group.leases} />
+        )}
+        <AnonymizedTotalsCard totals={anonymized} />
+      </>
+    );
   } catch (error) {
     redirectIfUnauthenticated(error, locale, `/buildings/${buildingId}?tab=leases`);
     return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
