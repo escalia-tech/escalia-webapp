@@ -168,7 +168,8 @@ describe("building notices (FR-COM-03)", () => {
       `/actions/cancel-building-notice/${NOTICE}`,
       `/actions/pin-building-notice/${NOTICE}`,
     ]);
-    expect(JSON.parse(String((fetcher.mock.calls[0]?.[1] as RequestInit).body)).unitIds).toEqual([UNIT]);
+    const init = fetcher.mock.calls[0]?.[1] as RequestInit | undefined;
+    expect(JSON.parse(String(init?.body)).unitIds).toEqual([UNIT]);
   });
 
   it("refuses what is invalid before calling the core, and passes the core's refusal on", async () => {
