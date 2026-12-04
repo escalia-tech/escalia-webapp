@@ -882,5 +882,35 @@
       "id": "This lease could not be found.",
       "refused": "The split was refused. Check that the total is right and that the day is after today."
     }
+  },
+  "receipts": {
+    "title": "Receipts and statements",
+    "description": "A receipt is made for each payment recorded in the ledger and sent to the tenants, free of charge. If the payment is corrected, the receipt is voided, never erased.",
+    "unavailable": "The receipts cannot be read right now.",
+    "empty": "No receipts yet: one will be made at the next payment recorded.",
+    "open": "Open",
+    "resend": "Send again",
+    "resent": "The receipt was sent to the tenants again.",
+    "openFailed": "The document cannot be opened right now.",
+    "voided": "void: {reason}",
+    "voidedShort": "void",
+    "statements": {
+      "title": "Yearly statements of rent paid",
+      "description": "One statement per tenant for a year that has ended. They are made on January 15 for the year before; you can also prepare them here. This statement does not replace the RL-31 slip when one is required.",
+      "empty": "No statements yet.",
+      "year": "Year",
+      "generate": "Prepare the statements",
+      "generated": "The statements were prepared and the tenants told."
+    },
+    "problems": {
+      "id": "This lease or receipt cannot be found.",
+      "year": "Choose a year that has ended.",
+      "refused": "The request was refused."
+    },
+    "tenant": {
+      "title": "My receipts",
+      "description": "Your payment receipts and your yearly statements of rent paid.",
+      "statement": "{year} rent statement"
+    }
   }
 }
