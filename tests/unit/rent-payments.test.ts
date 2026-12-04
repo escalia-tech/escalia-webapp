@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  depositEmailListSchema,
   depositEmailSchema,
   outcomeOf,
   parseCode,
@@ -9,6 +10,7 @@ import {
   parseDifferent,
   parseReject,
   parseSignal,
+  paymentSignalSchema,
   tenantRentSchema,
   toCents,
 } from "@/features/rent-payments/schemas/rent-payments.schema";
@@ -201,9 +203,25 @@ describe("what a person types about a rent payment (FR-TEN-02)", () => {
     });
   });
 
+  it("asks to sign in again when the core wants a recent sign-in", () => {
+    expect(outcomeOf({ ok: false, code: "auth.reauthentication_required", message: "Reconnectez-vous" })).toEqual({
+      status: "reauthenticate",
+    });
+  });
+
   it("reads what the core sends", () => {
     expect(tenantRentSchema.parse(rent).signals[0]?.tenantName).toBe("Alex Roy");
     expect(depositEmailSchema.parse({ autodepositDeclared: false }).email).toBeUndefined();
+    const matched = { ...signal, matchingPayment: { entryId: OTHER, amount: CAD(155000), effectiveOn: "2027-01-05" } };
+    expect(paymentSignalSchema.parse(matched).matchingPayment?.entryId).toBe(OTHER);
+    expect(
+      depositEmailListSchema.parse({
+        organization: { autodepositDeclared: false },
+        buildings: [
+          { buildingId: LEASE, buildingName: "Les Érables", email: "b@example.test", autodepositDeclared: true },
+        ],
+      }).buildings[0]?.buildingName,
+    ).toBe("Les Érables");
   });
 });
 
@@ -330,10 +348,72 @@ describe("the rent payment calls to the BFF (FR-TEN-02)", () => {
     await actions.setDepositEmailAction(form({ email: "loyer@example.test" }));
     await actions.verifyDepositEmailAction(form({ code: "123456" }));
     expect(revalidatePath).toHaveBeenLastCalledWith("/settings/organization", undefined);
-    expect(revalidatePath).toHaveBeenCalledTimes(7);
+    expect(revalidatePath).toHaveBeenCalledWith("/buildings/[id]", "page");
+    expect(revalidatePath).toHaveBeenCalledTimes(9);
     revalidatePath.mockClear();
     await actions.signalPaymentAction("nope", KEY, form(goodSignal));
     await actions.verifyDepositEmailAction(form({}));
     expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("reads the history and links a signal to a payment already recorded (BR-10)", async () => {
+    const { fetchDecidedSignals, linkSignal } = await import("@/features/rent-payments/server/rent-payments.service");
+    const history = answer(200, { items: [{ ...signal, state: "CONFIRMED", decidedAt: "2027-01-06T15:00:00Z" }] });
+    vi.stubGlobal("fetch", history);
+    expect(await fetchDecidedSignals("fr-CA")).toHaveLength(1);
+    expect((history.mock.calls[0] as unknown as [URL])[0].search).toBe("?status=DECIDED");
+    const fetcher = answer(200, { items: [] });
+    vi.stubGlobal("fetch", fetcher);
+    expect(await linkSignal(SIGNAL, OTHER, "fr-CA")).toEqual({ status: "done" });
+    expect(pathOf(fetcher)).toBe(`/actions/link-payment-signal/${SIGNAL}`);
+    expect(bodyOf(fetcher)).toEqual({ entryId: OTHER });
+    expect(await linkSignal("nope", OTHER, "fr-CA")).toEqual({ status: "invalid", reason: "id" });
+    expect(await linkSignal(SIGNAL, "nope", "fr-CA")).toEqual({ status: "invalid", reason: "id" });
+    vi.stubGlobal("fetch", answer(500, {}));
+    expect(await fetchDecidedSignals("fr-CA")).toBeNull();
+  });
+
+  it("gives a building its own deposit email, and takes it back", async () => {
+    const { fetchDepositEmails, removeBuildingDepositEmail, setDepositEmail, verifyDepositEmail } = await import(
+      "@/features/rent-payments/server/rent-payments.service"
+    );
+    const list = { organization: { email: "org@example.test", autodepositDeclared: true }, buildings: [] };
+    vi.stubGlobal("fetch", answer(200, list));
+    expect((await fetchDepositEmails("fr-CA"))?.organization.email).toBe("org@example.test");
+    const fetcher = answer(200, { autodepositDeclared: false });
+    vi.stubGlobal("fetch", fetcher);
+    expect(await setDepositEmail(form({ email: "b@example.test" }), "fr-CA", LEASE)).toEqual({ status: "done" });
+    expect((fetcher.mock.calls[0] as unknown as [URL])[0].search).toBe(`?buildingId=${LEASE}`);
+    expect(await verifyDepositEmail(form({ code: "123456" }), "fr-CA", LEASE)).toEqual({ status: "done" });
+    expect((fetcher.mock.calls[1] as unknown as [URL])[0].search).toBe(`?buildingId=${LEASE}`);
+    expect(await removeBuildingDepositEmail(LEASE, "fr-CA")).toEqual({ status: "done" });
+    expect(pathOf(fetcher, 2)).toBe(`/actions/remove-building-deposit-email/${LEASE}`);
+    expect(await setDepositEmail(form({ email: "b@example.test" }), "fr-CA", "nope")).toEqual({
+      status: "invalid",
+      reason: "id",
+    });
+    expect(await verifyDepositEmail(form({ code: "123456" }), "fr-CA", "nope")).toEqual({
+      status: "invalid",
+      reason: "id",
+    });
+    expect(await removeBuildingDepositEmail("nope", "fr-CA")).toEqual({ status: "invalid", reason: "id" });
+    vi.stubGlobal("fetch", answer(403, { code: "auth.reauthentication_required", detail: "Reconnectez-vous" }));
+    expect(await setDepositEmail(form({ email: "b@example.test" }), "fr-CA", LEASE)).toEqual({
+      status: "reauthenticate",
+    });
+    vi.stubGlobal("fetch", answer(500, {}));
+    expect(await fetchDepositEmails("fr-CA")).toBeNull();
+  });
+
+  it("links, reads the history and removes a building's address through the actions", async () => {
+    const actions = await import("@/features/rent-payments/server/rent-payments.actions");
+    vi.stubGlobal("fetch", answer(200, { items: [] }));
+    expect(await actions.decidedSignalsAction()).toEqual([]);
+    await actions.linkSignalAction(SIGNAL, OTHER);
+    expect(revalidatePath).toHaveBeenLastCalledWith("/payments", undefined);
+    vi.stubGlobal("fetch", answer(200, { organization: { autodepositDeclared: false }, buildings: [] }));
+    await actions.removeBuildingDepositEmailAction(LEASE);
+    expect(revalidatePath).toHaveBeenCalledWith("/buildings/[id]", "page");
+    expect(revalidatePath).toHaveBeenLastCalledWith("/settings/organization", undefined);
   });
 });

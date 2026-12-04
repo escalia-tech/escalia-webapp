@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { Callout } from "@/components/feedback/callout";
 import { ClearOfflineCache } from "@/components/pwa/offline-support";
 import { AuthHeading } from "@/features/auth/components/auth-heading";
 import { DemoEntry } from "@/features/auth/components/demo-entry";
@@ -23,13 +24,15 @@ export default async function LoginPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ returnTo?: string | string[] }>;
+  searchParams: Promise<{ returnTo?: string | string[]; reauthenticate?: string | string[] }>;
 }) {
   const [{ locale }, query] = await Promise.all([params, searchParams]);
   // User-controlled: only an in-app path is accepted.
   const returnTo = safeReturnTo(query.returnTo, "/dashboard");
+  // The core asked for a recent sign-in (FR-TEN-02): the form shows even to someone signed in.
+  const reauthenticate = query.reauthenticate === "1";
   // Already signed in, here and at the BFF: skip the form. A webapp session whose BFF session is gone shows the form.
-  if ((await getSession()) && (await hasBffSession(locale))) {
+  if (!reauthenticate && (await getSession()) && (await hasBffSession(locale))) {
     redirect({ href: returnTo, locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale });
   }
   const t = await getTranslations("auth.login");
@@ -39,6 +42,7 @@ export default async function LoginPage({
     <>
       <ClearOfflineCache />
       <AuthHeading title={t("title")} subtitle={t("subtitle")} />
+      {reauthenticate ? <Callout tone="info">{t("reauthenticate")}</Callout> : null}
       {devSignInAvailable ? <DevSignIn returnTo={returnTo} /> : null}
       <LoginForm />
       {demoAvailable && !devSignInAvailable ? <DemoEntry returnTo={returnTo} /> : null}
