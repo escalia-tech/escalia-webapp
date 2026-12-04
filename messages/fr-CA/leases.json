@@ -882,5 +882,14 @@
       "id": "Ce bail est introuvable.",
       "refused": "Le partage a été refusé. Vérifiez que le total est exact et que la date est après aujourd’hui."
     }
+  },
+  "anonymized": {
+    "title": "Baux anonymisés",
+    "description": "Données anonymisées : les baux terminés depuis plus de 7 ans sont présentés sous forme de totaux.",
+    "year": "Année",
+    "leases": "Baux",
+    "rentDue": "Loyers dus",
+    "rentReceived": "Loyers perçus",
+    "unavailable": "Non disponible"
   }
 }
