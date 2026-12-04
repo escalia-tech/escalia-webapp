@@ -22,6 +22,7 @@ import { fetchLeaseEvents } from "../server/lease-events.service";
 import { fetchLeaseLetters } from "../server/lease-letters.service";
 import { fetchLease, fetchLeaseLanguage, fetchLeases, fetchLeasesByBuilding } from "../server/leases.service";
 import { fetchLeaseLedger } from "../server/ledger.service";
+import { fetchRentSplit } from "../server/rent-split.service";
 import { fetchLeaseSchedule } from "../server/schedule.service";
 import { fetchLeaseSigning } from "../server/signing.service";
 import { fetchLeaseForm } from "../server/tal-form.service";
@@ -34,6 +35,7 @@ import { LeaseEventsPanel } from "./lease-events-panel";
 import { LeaseLettersPanel } from "./lease-letters-panel";
 import { LedgerPanel } from "./ledger-panel";
 import { PartiesEditor } from "./parties-editor";
+import { RentSplitPanel } from "./rent-split-panel";
 import { SchedulePanel } from "./schedule-panel";
 import { SigningPanel } from "./signing-panel";
 import { TalFormPanel } from "./tal-form-panel";
@@ -187,7 +189,7 @@ export async function LeaseRoute({ id }: { id: string }) {
     getLocale(),
   ]);
   try {
-    const [lease, language, annexes, signing, ledger, talForm, schedule, events, letters] = await Promise.all([
+    const [lease, language, annexes, signing, ledger, talForm, schedule, events, letters, split] = await Promise.all([
       fetchLease(id, locale),
       fetchLeaseLanguage(id, locale),
       fetchLeaseAnnexes(id, locale),
@@ -197,6 +199,7 @@ export async function LeaseRoute({ id }: { id: string }) {
       fetchLeaseSchedule(id, locale),
       fetchLeaseEvents(id, locale),
       fetchLeaseLetters(id, locale),
+      fetchRentSplit(id, locale),
     ]);
     const title = t("one.title");
     return (
@@ -220,6 +223,7 @@ export async function LeaseRoute({ id }: { id: string }) {
         <LedgerPanel leaseId={lease.id} ledger={ledger} businessDate={signing.businessDate} />
         <SchedulePanel schedule={schedule} leaseId={lease.id} />
         <LeaseEventsPanel leaseId={lease.id} events={events} />
+        <RentSplitPanel leaseId={lease.id} split={split} />
         <LeaseLettersPanel lease={lease} letters={letters} />
         <LanguagePanel leaseId={lease.id} language={language} />
       </>
