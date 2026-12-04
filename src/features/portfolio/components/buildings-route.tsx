@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ContractsSection } from "@/features/contracts/components/contracts-section";
 import { BylawsPanel } from "@/features/leases/components/bylaws-route";
 import { BuildingLeases, UnitLeases, UnitOccupants } from "@/features/leases/components/leases-route";
+import { NoticesSection } from "@/features/notices/components/notices-section";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { LoyersSection } from "@/features/payments/components/loyers-section";
 import { OverviewSection } from "@/features/payments/components/overview-section";
@@ -111,7 +112,17 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
             </Link>
           ))}
         </nav>
-        {current === "overview" ? <OverviewSection buildingId={building.id} /> : null}
+        {current === "overview" ? (
+          <div className="grid gap-6">
+            <OverviewSection buildingId={building.id} />
+            <NoticesSection
+              buildingId={building.id}
+              units={building.units
+                .filter((unit) => !unit.archived)
+                .map(({ id: unitId, label }) => ({ id: unitId, label }))}
+            />
+          </div>
+        ) : null}
         {current === "leases" ? <BuildingLeases buildingId={building.id} /> : null}
         {current === "contracts" ? <ContractsSection buildingId={building.id} /> : null}
         {current === "bylaws" ? <BylawsPanel buildingId={building.id} /> : null}

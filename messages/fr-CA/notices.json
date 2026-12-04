@@ -1,0 +1,56 @@
+{
+  "title": "Avis de l'immeuble",
+  "description": "Informez les locataires de tout l'immeuble ou de certains logements, et voyez qui a ouvert l'avis.",
+  "tenantDescription": "Ce que le propriétaire a communiqué à votre immeuble.",
+  "empty": "Aucun avis pour cet immeuble.",
+  "unavailable": "Les avis sont momentanément indisponibles.",
+  "publish": "Publier un avis",
+  "send": "Publier",
+  "close": "Fermer",
+  "correct": "Corriger",
+  "saveCorrection": "Enregistrer la correction",
+  "correction": "Correction :",
+  "pin": "Épingler",
+  "unpin": "Désépingler",
+  "cancel": "Annuler l'avis",
+  "urgent": "Urgent",
+  "pinned": "Épinglé",
+  "readCount": "Ouvert par {read} sur {total}",
+  "types": {
+    "SERVICE_INTERRUPTION": "Interruption de service",
+    "WORKS": "Travaux",
+    "COMMON_AREA": "Aire commune",
+    "PEST_TREATMENT": "Traitement antiparasitaire",
+    "SAFETY": "Sécurité",
+    "GENERAL": "Général"
+  },
+  "status": {
+    "SCHEDULED": "Planifié",
+    "PUBLISHED": "Publié",
+    "CANCELLED": "Annulé"
+  },
+  "form": {
+    "type": "Type d'avis",
+    "title": "Titre",
+    "body": "Message",
+    "instructions": "Consignes pour les locataires (facultatif)",
+    "english": "Version anglaise (facultatif)",
+    "titleEn": "Titre en anglais",
+    "bodyEn": "Message en anglais",
+    "instructionsEn": "Consignes en anglais",
+    "periodStart": "Début (facultatif)",
+    "periodEnd": "Fin (facultatif)",
+    "publishAt": "Publier plus tard (facultatif)",
+    "publishAtHint": "Laissez vide pour publier tout de suite; au plus 60 jours à l'avance.",
+    "units": "Logements visés",
+    "unitsHint": "Aucun logement coché : tout l'immeuble est avisé."
+  },
+  "problems": {
+    "title": "Le titre doit compter de 1 à 100 caractères.",
+    "body": "Le message doit compter de 1 à 3 000 caractères, et les consignes au plus 500.",
+    "type": "Choisissez un type d'avis.",
+    "period": "Une des dates n'est pas valide.",
+    "id": "Immeuble ou avis introuvable.",
+    "refused": "Le serveur a refusé cette opération."
+  }
+}

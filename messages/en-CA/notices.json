@@ -1,0 +1,56 @@
+{
+  "title": "Building notices",
+  "description": "Tell the tenants of the whole building or of some units, and see who opened the notice.",
+  "tenantDescription": "What the landlord told your building.",
+  "empty": "No notices for this building.",
+  "unavailable": "Notices are temporarily unavailable.",
+  "publish": "Publish a notice",
+  "send": "Publish",
+  "close": "Close",
+  "correct": "Correct",
+  "saveCorrection": "Save the correction",
+  "correction": "Correction:",
+  "pin": "Pin",
+  "unpin": "Unpin",
+  "cancel": "Cancel the notice",
+  "urgent": "Urgent",
+  "pinned": "Pinned",
+  "readCount": "Opened by {read} of {total}",
+  "types": {
+    "SERVICE_INTERRUPTION": "Service interruption",
+    "WORKS": "Works",
+    "COMMON_AREA": "Common area",
+    "PEST_TREATMENT": "Pest treatment",
+    "SAFETY": "Safety",
+    "GENERAL": "General"
+  },
+  "status": {
+    "SCHEDULED": "Scheduled",
+    "PUBLISHED": "Published",
+    "CANCELLED": "Cancelled"
+  },
+  "form": {
+    "type": "Notice type",
+    "title": "Title",
+    "body": "Message",
+    "instructions": "Instructions for tenants (optional)",
+    "english": "English version (optional)",
+    "titleEn": "Title in English",
+    "bodyEn": "Message in English",
+    "instructionsEn": "Instructions in English",
+    "periodStart": "Starts (optional)",
+    "periodEnd": "Ends (optional)",
+    "publishAt": "Publish later (optional)",
+    "publishAtHint": "Leave empty to publish now; up to 60 days ahead.",
+    "units": "Units concerned",
+    "unitsHint": "No unit ticked: the whole building is notified."
+  },
+  "problems": {
+    "title": "The title must be 1 to 100 characters.",
+    "body": "The message must be 1 to 3,000 characters, and the instructions at most 500.",
+    "type": "Choose a notice type.",
+    "period": "One of the dates is not valid.",
+    "id": "Building or notice not found.",
+    "refused": "The server refused this operation."
+  }
+}
