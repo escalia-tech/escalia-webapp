@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isSelfHelpBlocked } from "@/lib/self-help";
+
 export const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const INTERAC = /^[A-Za-z0-9]{8,12}$/;
@@ -217,7 +219,8 @@ export type Outcome =
   | { status: "done" }
   | { status: "invalid"; reason: Problem }
   | { status: "warning"; warning: Warning; message: string | undefined }
-  | { status: "refused"; message: string | undefined }
+  /** `selfHelp`: the text mentions a forbidden action (FR-ARR-06); the form explains and offers what to do instead. */
+  | { status: "refused"; message: string | undefined; selfHelp?: true }
   /** The core wants a recent sign-in before this action (a deposit email change). */
   | { status: "reauthenticate" };
 
@@ -234,6 +237,7 @@ export function outcomeOf(
 ): Outcome {
   if (result.ok) return { status: "done" };
   if (result.code === REAUTHENTICATE) return { status: "reauthenticate" };
+  if (isSelfHelpBlocked(result.code)) return { status: "refused", message: result.message, selfHelp: true };
   const warning = result.code ? WARNINGS[result.code] : undefined;
   return warning
     ? { status: "warning", warning, message: result.message }

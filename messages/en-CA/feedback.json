@@ -64,5 +64,17 @@
     "description": "You have unsaved changes. They will be lost if you leave this page.",
     "stay": "Stay on page",
     "leave": "Leave without saving"
+  },
+  "selfHelp": {
+    "title": "This text was not sent",
+    "why": "It mentions a forbidden action (for example changing the lock, cutting a service, seizing belongings or entering without notice). In Quebec, a landlord may not apply pressure this way: only the Tribunal administratif du logement (TAL) can order the repossession of the dwelling or the termination of the lease.",
+    "instead": "What you can do:",
+    "alternatives": {
+      "facts": "Rephrase it with the facts only: the amount due, the date and how to pay.",
+      "talk": "Offer to talk or to agree on a delay with the tenant.",
+      "tal": "If the delay goes on, apply to the TAL, which alone can order payment or termination."
+    },
+    "talLink": "The TAL website",
+    "talUrl": "https://www.tal.gouv.qc.ca/en"
   }
 }

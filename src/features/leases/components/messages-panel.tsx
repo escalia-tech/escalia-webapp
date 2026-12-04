@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useId, useState, useTransition } from "react
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SelfHelpBlocked } from "@/components/feedback/self-help-blocked";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -135,7 +136,10 @@ export function MessagesPanel({
       </CardHeader>
       <CardContent className="grid gap-4">
         {thread === null ? <Callout tone="warning">{t("unavailable")}</Callout> : null}
-        {problem ? <Callout tone="danger">{t(`problems.${problem}` as never)}</Callout> : null}
+        {problem === "selfHelp" ? <SelfHelpBlocked /> : null}
+        {problem && problem !== "selfHelp" ? (
+          <Callout tone="danger">{t(`problems.${problem}` as never)}</Callout>
+        ) : null}
         {thread ? (
           <>
             {thread.messages.length === 0 ? (

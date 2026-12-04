@@ -417,3 +417,13 @@ describe("the rent payment calls to the BFF (FR-TEN-02)", () => {
     expect(revalidatePath).toHaveBeenLastCalledWith("/settings/organization", undefined);
   });
 });
+
+describe("a rejection text that mentions a forbidden action (FR-ARR-06)", () => {
+  it("is marked so the dialog explains and offers what to do instead", () => {
+    expect(outcomeOf({ ok: false, code: "text.self_help_blocked", message: "Action interdite" })).toEqual({
+      status: "refused",
+      message: "Action interdite",
+      selfHelp: true,
+    });
+  });
+});
