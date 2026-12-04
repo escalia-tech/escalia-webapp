@@ -4,6 +4,8 @@ import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import {
   type DepositEmail,
+  type DepositEmailList,
+  depositEmailListSchema,
   depositEmailSchema,
   ID,
   type Outcome,
@@ -43,6 +45,19 @@ export async function fetchPaymentsToConfirm(language: string): Promise<PaymentS
   }
 }
 
+/** The signals already decided, newest first (the core keeps the last 100); null when the core cannot answer. */
+export async function fetchDecidedSignals(language: string): Promise<PaymentSignal[] | null> {
+  try {
+    return (
+      await fetchBffPage("payments.decided", "/pages/payments/to-confirm?status=DECIDED", paymentSignalListSchema, {
+        language,
+      })
+    ).items;
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchDepositEmail(language: string): Promise<DepositEmail | null> {
   try {
     return await fetchBffPage("settings.depositEmail", "/pages/settings/deposit-email", depositEmailSchema, {
@@ -51,6 +66,42 @@ export async function fetchDepositEmail(language: string): Promise<DepositEmail 
   } catch {
     return null;
   }
+}
+
+/** The organization's deposit email and the buildings that have their own; null when the core cannot answer. */
+export async function fetchDepositEmails(language: string): Promise<DepositEmailList | null> {
+  try {
+    return await fetchBffPage("settings.depositEmails", "/pages/settings/deposit-emails", depositEmailListSchema, {
+      language,
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** BR-10: closes a signal with the payment the landlord already recorded, without posting it again. */
+export async function linkSignal(signalId: string, entryId: string, language: string): Promise<Outcome> {
+  if (!ID.test(signalId) || !ID.test(entryId)) return { status: "invalid", reason: "id" };
+  return outcomeOf(
+    await postBffAction("payments.link", `/actions/link-payment-signal/${signalId}`, { entryId }, language),
+  );
+}
+
+/** The building goes back to the organization's address; its tenants are told when that changes where they pay. */
+export async function removeBuildingDepositEmail(buildingId: string, language: string): Promise<Outcome> {
+  if (!ID.test(buildingId)) return { status: "invalid", reason: "id" };
+  return outcomeOf(
+    await postBffAction(
+      "settings.depositEmail.remove",
+      `/actions/remove-building-deposit-email/${buildingId}`,
+      {},
+      language,
+    ),
+  );
+}
+
+function scoped(path: `/actions/${string}`, buildingId: string | undefined): `/actions/${string}` {
+  return buildingId ? `${path}?buildingId=${buildingId}` : path;
 }
 
 /** "J'ai payé" (BR-4): the same key on a retry signals once. */
@@ -124,19 +175,31 @@ export async function rejectSignal(signalId: string, form: FormData, language: s
   );
 }
 
-/** BR-2: the address gets a code; it counts once the code is entered. */
-export async function setDepositEmail(form: FormData, language: string): Promise<Outcome> {
+/** BR-2: the address gets a code; it counts once the code is entered. A building may have its own. */
+export async function setDepositEmail(form: FormData, language: string, buildingId?: string): Promise<Outcome> {
+  if (buildingId !== undefined && !ID.test(buildingId)) return { status: "invalid", reason: "id" };
   const parsed = parseDepositEmail(form);
   if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
   return outcomeOf(
-    await postBffAction("settings.depositEmail.set", "/actions/set-deposit-email", parsed.body, language),
+    await postBffAction(
+      "settings.depositEmail.set",
+      scoped("/actions/set-deposit-email", buildingId),
+      parsed.body,
+      language,
+    ),
   );
 }
 
-export async function verifyDepositEmail(form: FormData, language: string): Promise<Outcome> {
+export async function verifyDepositEmail(form: FormData, language: string, buildingId?: string): Promise<Outcome> {
+  if (buildingId !== undefined && !ID.test(buildingId)) return { status: "invalid", reason: "id" };
   const parsed = parseCode(form);
   if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
   return outcomeOf(
-    await postBffAction("settings.depositEmail.verify", "/actions/verify-deposit-email", parsed.body, language),
+    await postBffAction(
+      "settings.depositEmail.verify",
+      scoped("/actions/verify-deposit-email", buildingId),
+      parsed.body,
+      language,
+    ),
   );
 }

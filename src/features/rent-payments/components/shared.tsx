@@ -87,6 +87,7 @@ export function useProblem() {
   return (outcome: Outcome): string | undefined => {
     if (outcome.status === "done") return undefined;
     if (outcome.status === "invalid") return t(`problems.${outcome.reason}`);
+    if (outcome.status === "reauthenticate") return t("problems.reauthenticate");
     return outcome.message ?? t("problems.refused");
   };
 }

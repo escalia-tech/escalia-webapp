@@ -150,7 +150,8 @@
       "email": "Entrez une adresse courriel valide.",
       "code": "Le code compte 6 chiffres.",
       "selection": "Sélectionnez au moins un paiement (50 au plus).",
-      "refused": "L'action n'a pas pu être faite. Réessayez."
+      "refused": "L'action n'a pas pu être faite. Réessayez.",
+      "reauthenticate": "Reconnectez-vous pour faire ce changement."
     }
   },
   "rent": {
@@ -235,7 +236,8 @@
       "sent": "Envoyé le",
       "details": "Détails",
       "waiting": "Attente",
-      "actions": "Actions"
+      "actions": "Actions",
+      "decision": "Décision"
     },
     "select": "Sélectionner le paiement de {tenant}",
     "for": "Pour : {charge}",
@@ -266,7 +268,25 @@
       "textRequired": "Précisez la raison",
       "text": "Précision (facultatif)",
       "rejectSubmit": "Rejeter le paiement"
-    }
+    },
+    "views": {
+      "pending": "À confirmer",
+      "decided": "Historique"
+    },
+    "viewsLabel": "Afficher",
+    "historyLoading": "Chargement de l'historique…",
+    "historyUnavailable": "L'historique n'a pas pu être chargé. Réessayez.",
+    "historyEmpty": "Aucun paiement décidé pour l'instant.",
+    "historyCaption": "Paiements signalés déjà confirmés, rejetés ou annulés, du plus récent au plus ancien",
+    "historyHelp": "Les 100 dernières décisions.",
+    "decision": "Décision",
+    "decidedOn": "Décidé le",
+    "receivedAmount": "Reçu : <amount></amount>",
+    "matching": "Déjà enregistré : <amount></amount> le <day></day>",
+    "link": "Lier",
+    "linkOne": "Lier le paiement de {tenant} au paiement déjà enregistré",
+    "linkHelp": "Ferme le signalement sans ajouter le paiement une deuxième fois.",
+    "linked": "Signalement lié au paiement déjà enregistré. Rien n'a été ajouté en double."
   },
   "depositEmail": {
     "title": "Virements Interac",
@@ -288,6 +308,25 @@
     "autodepositHelp": "Recommandé : les virements arrivent sans question de sécurité.",
     "changeWarning": "Tous vos locataires seront avisés de la nouvelle adresse dès qu'elle sera vérifiée.",
     "send": "Envoyer le code",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "reauthenticate": "Pour protéger l'adresse où vous recevez les loyers, confirmez qu'il s'agit bien de vous : reconnectez-vous, puis refaites le changement.",
+    "reauthenticateAction": "Se reconnecter",
+    "buildingTitle": "Virements Interac de cet immeuble",
+    "buildingDescription": "Par défaut, les locataires de l'immeuble paient à l'adresse de l'organisation. Indiquez-en une autre si les loyers de cet immeuble arrivent dans un autre compte.",
+    "usesOrganization": "Les locataires paient à l'adresse de l'organisation : {email}.",
+    "noOrganization": "Aucune adresse n'est encore indiquée pour l'organisation.",
+    "organizationLink": "Gérer l'adresse de l'organisation",
+    "useOwn": "Utiliser une autre adresse pour cet immeuble",
+    "ownAddress": "Adresse propre à cet immeuble",
+    "removeOwn": "Revenir à l'adresse de l'organisation",
+    "removeConfirmTitle": "Revenir à l'adresse de l'organisation ?",
+    "removeConfirmDescription": "Les locataires de l'immeuble paieront à {email}. Ils en seront avisés, et l'ancienne adresse restera affichée comme remplacée pendant 30 jours.",
+    "removeConfirm": "Revenir à l'adresse de l'organisation",
+    "removed": "L'immeuble utilise de nouveau l'adresse de l'organisation.",
+    "changeWarningBuilding": "Les locataires de cet immeuble seront avisés de la nouvelle adresse dès qu'elle sera vérifiée.",
+    "buildingsTitle": "Immeubles avec leur propre adresse",
+    "buildingsHelp": "Ces immeubles n'utilisent pas l'adresse ci-dessus. Pour en ajouter un, ouvrez l'immeuble.",
+    "waitingCode": "Code envoyé à {email}",
+    "manage": "Gérer"
   }
 }

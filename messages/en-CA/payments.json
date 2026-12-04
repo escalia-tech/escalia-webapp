@@ -150,7 +150,8 @@
       "email": "Enter a valid email address.",
       "code": "The code has 6 digits.",
       "selection": "Select at least one payment (50 at most).",
-      "refused": "This could not be done. Try again."
+      "refused": "This could not be done. Try again.",
+      "reauthenticate": "Sign in again to make this change."
     }
   },
   "rent": {
@@ -235,7 +236,8 @@
       "sent": "Sent on",
       "details": "Details",
       "waiting": "Waiting",
-      "actions": "Actions"
+      "actions": "Actions",
+      "decision": "Decision"
     },
     "select": "Select the payment of {tenant}",
     "for": "For: {charge}",
@@ -266,7 +268,25 @@
       "textRequired": "Say why",
       "text": "Details (optional)",
       "rejectSubmit": "Reject the payment"
-    }
+    },
+    "views": {
+      "pending": "To confirm",
+      "decided": "History"
+    },
+    "viewsLabel": "Show",
+    "historyLoading": "Loading the history…",
+    "historyUnavailable": "The history could not be loaded. Try again.",
+    "historyEmpty": "No decided payments yet.",
+    "historyCaption": "Reported payments already confirmed, rejected or cancelled, newest first",
+    "historyHelp": "The last 100 decisions.",
+    "decision": "Decision",
+    "decidedOn": "Decided on",
+    "receivedAmount": "Received: <amount></amount>",
+    "matching": "Already recorded: <amount></amount> on <day></day>",
+    "link": "Link",
+    "linkOne": "Link {tenant}'s payment to the payment already recorded",
+    "linkHelp": "Closes the report without adding the payment a second time.",
+    "linked": "Report linked to the payment already recorded. Nothing was added twice."
   },
   "depositEmail": {
     "title": "Interac e-Transfers",
@@ -288,6 +308,25 @@
     "autodepositHelp": "Recommended: transfers arrive with no security question.",
     "changeWarning": "All your tenants will be told of the new address as soon as it is verified.",
     "send": "Send the code",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "reauthenticate": "To protect the address where you receive rent, confirm it's you: sign in again, then make the change again.",
+    "reauthenticateAction": "Sign in again",
+    "buildingTitle": "Interac transfers for this building",
+    "buildingDescription": "By default, tenants of this building pay to the organization's address. Enter another one if this building's rent goes to a different account.",
+    "usesOrganization": "Tenants pay to the organization's address: {email}.",
+    "noOrganization": "No address has been set for the organization yet.",
+    "organizationLink": "Manage the organization's address",
+    "useOwn": "Use another address for this building",
+    "ownAddress": "This building's own address",
+    "removeOwn": "Go back to the organization's address",
+    "removeConfirmTitle": "Go back to the organization's address?",
+    "removeConfirmDescription": "Tenants of this building will pay to {email}. They will be told, and the old address will stay shown as replaced for 30 days.",
+    "removeConfirm": "Go back to the organization's address",
+    "removed": "The building uses the organization's address again.",
+    "changeWarningBuilding": "Tenants of this building will be told about the new address once it is verified.",
+    "buildingsTitle": "Buildings with their own address",
+    "buildingsHelp": "These buildings don't use the address above. To add one, open the building.",
+    "waitingCode": "Code sent to {email}",
+    "manage": "Manage"
   }
 }
