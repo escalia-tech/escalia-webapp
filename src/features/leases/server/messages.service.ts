@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isSelfHelpBlocked } from "@/lib/self-help";
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import {
@@ -30,7 +31,10 @@ export async function fetchMessageThread(
 }
 
 function outcomeOf(result: Awaited<ReturnType<typeof postBffAction>>): MessageOutcome {
-  return result.ok ? { status: "done" } : { status: "refused", message: result.message };
+  if (result.ok) return { status: "done" };
+  return isSelfHelpBlocked(result.code)
+    ? { status: "refused", message: result.message, selfHelp: true }
+    : { status: "refused", message: result.message };
 }
 
 function route(verb: string, tenant: boolean, leaseId: string, messageId?: string): `/actions/${string}` {

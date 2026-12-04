@@ -64,5 +64,17 @@
     "description": "Vous avez des modifications non enregistrées. Elles seront perdues si vous quittez cette page.",
     "stay": "Rester sur la page",
     "leave": "Quitter sans enregistrer"
+  },
+  "selfHelp": {
+    "title": "Ce texte n’a pas été envoyé",
+    "why": "Il mentionne une action interdite (par exemple changer la serrure, couper un service, saisir des biens ou entrer sans avis). Au Québec, un locateur ne peut pas faire pression de cette façon : seul le Tribunal administratif du logement (TAL) peut ordonner la reprise du logement ou la résiliation du bail.",
+    "instead": "Ce que vous pouvez faire :",
+    "alternatives": {
+      "facts": "Reformuler en vous en tenant aux faits : le montant dû, la date et la façon de payer.",
+      "talk": "Proposer d’en parler ou de convenir d’un délai avec le locataire.",
+      "tal": "Si le retard dure, vous adresser au TAL, qui seul peut ordonner le paiement ou la résiliation."
+    },
+    "talLink": "Le site du TAL",
+    "talUrl": "https://www.tal.gouv.qc.ca/"
   }
 }

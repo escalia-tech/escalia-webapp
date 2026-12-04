@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isSelfHelpBlocked } from "@/lib/self-help";
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import {
@@ -55,7 +56,10 @@ async function markOpened(noticeId: string, language: string): Promise<void> {
 }
 
 function outcomeOf(result: Awaited<ReturnType<typeof postBffAction>>): NoticeOutcome {
-  return result.ok ? { status: "done" } : { status: "refused", message: result.message };
+  if (result.ok) return { status: "done" };
+  return isSelfHelpBlocked(result.code)
+    ? { status: "refused", message: result.message, selfHelp: true }
+    : { status: "refused", message: result.message };
 }
 
 /** "Publier": a notice to the tenants of a building, to every unit or to those chosen. */

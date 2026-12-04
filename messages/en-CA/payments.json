@@ -328,5 +328,66 @@
     "buildingsHelp": "These buildings don't use the address above. To add one, open the building.",
     "waitingCode": "Code sent to {email}",
     "manage": "Manage"
+  },
+  "arrears": {
+    "title": "Late rent",
+    "description": "Every morning, Escalia opens a case for each lease whose rent is unpaid past its due date, above the threshold. The case follows the payments and closes when the amount due falls under the threshold.",
+    "caption": "Open arrears cases, the oldest delay first",
+    "empty": "No late rent at the moment.",
+    "columns": {
+      "unit": "Unit",
+      "due": "Amount due",
+      "late": "Late",
+      "state": "Status",
+      "actions": "Actions"
+    },
+    "atOpen": "{amount} when opened",
+    "daysLate": "{days, plural, one {# day} other {# days}}",
+    "since": "since <day></day>",
+    "threeWeeks": "More than 3 weeks late",
+    "threeWeeksHelp": "When rent is more than three weeks late, the landlord may ask the Tribunal administratif du logement (TAL) to terminate the lease (art. 1971 C.C.Q.). Only the TAL can order it.",
+    "states": {
+      "OPEN": "Open",
+      "PAUSED": "Paused",
+      "PAYMENT_SIGNALLED": "Payment reported",
+      "PLAN": "Payment plan",
+      "ESCALATED": "Formal demand",
+      "RESOLVED": "Settled",
+      "pausedUntil": "until <day></day> included",
+      "pausedOpenEnded": "until resumed",
+      "signalledAction": "See the payment to confirm"
+    },
+    "more": "More actions for {unit}",
+    "openLease": "Open the lease",
+    "pause": "Pause",
+    "resume": "Resume",
+    "resumeOne": "Resume the case of {unit}",
+    "resumed": "The case of {unit} is resumed.",
+    "pauseDialog": {
+      "title": "Pause the case of {unit}",
+      "description": "The case stays open and keeps following payments, but no longer waits for you. Useful when you agreed on a delay with the tenant.",
+      "until": "Until (optional)",
+      "untilHelp": "At most 60 days. The case opens again the next day. Without a date, it stays paused until you resume it.",
+      "cancel": "Cancel",
+      "submit": "Pause",
+      "done": "The case of {unit} is paused."
+    },
+    "threshold": {
+      "button": "Threshold",
+      "current": "Threshold: <amount></amount>",
+      "title": "Late rent threshold",
+      "description": "No case opens when the amount due is under this threshold, so a few cents are not followed.",
+      "label": "Threshold in dollars",
+      "help": "Between $0 and $100. Default: $10. Only the owner can change it.",
+      "cancel": "Cancel",
+      "submit": "Save",
+      "done": "The threshold is saved. It applies from tomorrow morning's check."
+    },
+    "problems": {
+      "id": "This case no longer exists. Reload the page.",
+      "until": "Choose a valid date, or leave it empty.",
+      "threshold": "Enter an amount between $0 and $100.",
+      "refused": "The action was refused. Try again."
+    }
   }
 }

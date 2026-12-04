@@ -35,7 +35,7 @@ export type MessageProblem = "body" | "id";
 export type MessageOutcome =
   | { status: "done" }
   | { status: "invalid"; reason: MessageProblem }
-  | { status: "refused"; message: string | undefined };
+  | { status: "refused"; message: string | undefined; selfHelp?: true };
 
 export type DraftParse = { ok: true; body: { body: string } } | { ok: false; reason: MessageProblem };
 
@@ -55,5 +55,6 @@ export function isId(value: string): boolean {
 /** The translation key (under `leases.messages.problems`) of what went wrong, or undefined when nothing did. */
 export function messageProblem(outcome: MessageOutcome): string | undefined {
   if (outcome.status === "done") return undefined;
-  return outcome.status === "invalid" ? outcome.reason : "refused";
+  if (outcome.status === "invalid") return outcome.reason;
+  return outcome.selfHelp ? "selfHelp" : "refused";
 }

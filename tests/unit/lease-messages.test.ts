@@ -149,3 +149,14 @@ describe("the messages of a lease (FR-COM-01)", () => {
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 });
+
+describe("a landlord message that mentions a forbidden action (FR-ARR-06)", () => {
+  it("is refused with the explanation instead of the generic words", async () => {
+    vi.unstubAllGlobals();
+    const service = await import("@/features/leases/server/messages.service");
+    vi.stubGlobal("fetch", answer(422, { code: "text.self_help_blocked", detail: "Action interdite" }));
+    const outcome = await service.sendMessage(LEASE, form("On va changer la serrure"), "fr-CA", false);
+    expect(outcome).toEqual({ status: "refused", message: "Action interdite", selfHelp: true });
+    expect(messageProblem(outcome)).toBe("selfHelp");
+  });
+});

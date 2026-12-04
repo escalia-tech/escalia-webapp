@@ -210,3 +210,14 @@ describe("building notices (FR-COM-03)", () => {
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 });
+
+describe("a building notice that mentions a forbidden action (FR-ARR-06)", () => {
+  it("is refused with the explanation instead of the generic words", async () => {
+    vi.unstubAllGlobals();
+    const service = await import("@/features/notices/server/notices.service");
+    vi.stubGlobal("fetch", answer(422, { code: "text.self_help_blocked", detail: "Action interdite" }));
+    const outcome = await service.publishNotice(BUILDING, form(valid), "fr-CA", [UNIT]);
+    expect(outcome).toEqual({ status: "refused", message: "Action interdite", selfHelp: true });
+    expect(noticeProblem(outcome)).toBe("selfHelp");
+  });
+});
