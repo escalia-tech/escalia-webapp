@@ -3,6 +3,7 @@ import { z } from "zod";
 /** Limits of the core (`LetterDraft`): the core checks them again, this only spares a round trip. */
 export const SUBJECT_MAX = 120;
 export const BODY_MAX = 5000;
+export const ADDRESS_MAX = 300;
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -18,15 +19,19 @@ export const letterSchema = z.object({
 });
 export type Letter = z.infer<typeof letterSchema>;
 
-export const letterListSchema = z.object({ letters: z.array(letterSchema) });
+export const letterListSchema = z.object({
+  letters: z.array(letterSchema),
+  defaultMailingAddress: z.string().nullish(),
+});
 export type LetterList = z.infer<typeof letterListSchema>;
 
-export type LetterProblem = "subject" | "body" | "recipients" | "id";
+export type LetterProblem = "subject" | "body" | "recipients" | "address" | "id";
 
 export interface LetterDraft {
   subject: string;
   body: string;
   recipientIds: string[];
+  mailingAddress?: string;
 }
 
 export type DraftParse = { ok: true; body: LetterDraft } | { ok: false; reason: LetterProblem };
@@ -46,7 +51,9 @@ export function parseDraft(form: FormData): DraftParse {
   if (recipientIds.length === 0 || !recipientIds.every((one) => ID.test(one))) {
     return { ok: false, reason: "recipients" };
   }
-  return { ok: true, body: { subject, body, recipientIds } };
+  const mailingAddress = text(form, "mailingAddress");
+  if (mailingAddress.length > ADDRESS_MAX) return { ok: false, reason: "address" };
+  return { ok: true, body: { subject, body, recipientIds, ...(mailingAddress ? { mailingAddress } : {}) } };
 }
 
 export type LetterOutcome =
