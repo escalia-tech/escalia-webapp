@@ -25,6 +25,32 @@ const page = dashboardPageSchema.parse({
   unavailable: [],
 });
 
+describe("the setup checklist (FR-PORT-05)", () => {
+  const setup = {
+    steps: [
+      { code: "PROFILE", state: "DONE" },
+      { code: "BUILDING", state: "TODO" },
+    ],
+    done: 1,
+    next: "BUILDING",
+    dismissed: false,
+    allDone: false,
+  };
+
+  it("is carried to the view when the BFF gives it, and absent otherwise", () => {
+    const withSetup = dashboardPageSchema.parse({ ...page, setup });
+    expect(fromBff(withSetup, "2026-11").setup?.next).toBe("BUILDING");
+    expect(fromBff(page, "2026-11").setup).toBeNull();
+    expect(fromBff({ ...page, setup: null }, "2026-11").setup).toBeNull();
+  });
+
+  it("refuses a step it does not know", () => {
+    expect(
+      dashboardPageSchema.safeParse({ ...page, setup: { ...setup, steps: [{ code: "X", state: "DONE" }] } }).success,
+    ).toBe(false);
+  });
+});
+
 describe("fromBff", () => {
   it("shows the latest month as the rent due and received, and has no building types", () => {
     const view = fromBff(page, "2026-11");
@@ -106,6 +132,12 @@ describe("fromDemo", () => {
       buildingsByType: [],
     };
 
-    expect(fromDemo(summary)).toMatchObject({ demo: true, period: "2026-10", buildingsByType: [], real: null });
+    expect(fromDemo(summary)).toMatchObject({
+      demo: true,
+      period: "2026-10",
+      buildingsByType: [],
+      real: null,
+      setup: null,
+    });
   });
 });

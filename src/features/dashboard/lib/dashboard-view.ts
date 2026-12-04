@@ -23,6 +23,8 @@ export interface DashboardView {
   buildingsByType: { buildingType: BuildingType; count: number }[] | null;
   /** The figures below exist only for the real organization (FR-DASH-01); the demo has none of them. */
   real: RealFigures | null;
+  /** The setup checklist of a new landlord (FR-PORT-05); the demo has none. */
+  setup: DashboardPage["setup"] | null;
 }
 
 export interface RealFigures {
@@ -45,6 +47,7 @@ export function fromDemo(summary: DashboardSummary): DashboardView {
     unitsByBuilding: summary.unitsByBuilding,
     buildingsByType: summary.buildingsByType,
     real: null,
+    setup: null,
   };
 }
 
@@ -79,6 +82,7 @@ export function fromBff(page: DashboardPage, currentMonth: string): DashboardVie
       vacantUnits: page.vacantUnits,
       rent: page.rent ?? null,
     },
+    setup: page.setup ?? null,
   };
 }
 

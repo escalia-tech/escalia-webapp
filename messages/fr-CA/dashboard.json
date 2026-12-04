@@ -112,5 +112,51 @@
       "lastRent": "Dernier loyer"
     }
   },
-  "descriptionReal": "Vue d'ensemble de votre portefeuille d'immeubles."
+  "descriptionReal": "Vue d'ensemble de votre portefeuille d'immeubles.",
+  "setup": {
+    "title": "Configurer Escalia",
+    "progress": "{done} sur {total}",
+    "later": "Plus tard",
+    "skipped": "Ignorée",
+    "dismiss": "Masquer la liste",
+    "reopen": "Afficher la liste de configuration",
+    "failed": "Le changement n’a pas pu être enregistré. Réessayez.",
+    "steps": {
+      "PROFILE": {
+        "title": "Votre profil",
+        "help": "Votre nom et votre langue sont enregistrés à la connexion.",
+        "action": "Voir"
+      },
+      "BUILDING": {
+        "title": "Votre premier immeuble",
+        "help": "Ajoutez un immeuble et ses logements, ou importez un fichier.",
+        "action": "Ajouter un immeuble"
+      },
+      "DEPOSIT_EMAIL": {
+        "title": "Votre courriel de dépôt Interac",
+        "help": "C’est l’adresse où vos locataires envoient leurs virements Interac. Elle s’affichera sur leur page de paiement.",
+        "action": "La définir"
+      },
+      "LEASE": {
+        "title": "Un bail en cours",
+        "help": "Créez un bail, ou enregistrez un bail déjà signé.",
+        "action": "Ouvrir les baux"
+      },
+      "INVITATION": {
+        "title": "Inviter votre locataire",
+        "help": "Il accède à son bail et à ses paiements.",
+        "action": "Inviter"
+      },
+      "FIRST_PAYMENT": {
+        "title": "Premier loyer confirmé",
+        "help": "Enregistrez le premier loyer, ou confirmez le signal de votre locataire.",
+        "action": "Ouvrir les paiements"
+      }
+    },
+    "complete": {
+      "title": "Votre premier loyer est confirmé.",
+      "description": "La configuration est terminée. La liste est fermée à partir de maintenant.",
+      "close": "Fermer"
+    }
+  }
 }
