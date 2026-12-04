@@ -840,5 +840,47 @@
       "preview": "L’aperçu n’a pas pu être généré.",
       "address": "Votre adresse postale tient sur 300 caractères ou moins."
     }
+  },
+  "split": {
+    "title": "Partage du loyer",
+    "description": "La façon dont le loyer est partagé entre les locataires. Un nouveau partage commence à une date ultérieure, une fois accepté par chaque locataire, à moins que vous indiquiez qu’ils sont d’accord.",
+    "tenantDescription": "La façon dont le loyer est partagé entre les locataires de ce bail. Un nouveau partage commence à une date ultérieure, une fois accepté par chaque locataire.",
+    "unavailable": "Le partage du loyer n’a pas pu être chargé. Le reste du bail est à jour.",
+    "solidary": "Le bail est solidaire : chaque locataire répond de la totalité du loyer, peu importe le partage.",
+    "period": "Charges d’une période : {amount}",
+    "modes": {
+      "PERCENT": "Pourcentages",
+      "AMOUNT": "Montants"
+    },
+    "columns": {
+      "tenant": "Locataire",
+      "percent": "Part",
+      "amount": "Montant",
+      "perPeriod": "Par période"
+    },
+    "pending": {
+      "title": "Proposé à partir du {day}",
+      "accepted": "{count} locataire(s) sur {total} ont accepté.",
+      "accept": "Accepter ce partage"
+    },
+    "propose": {
+      "open": "Proposer un autre partage",
+      "title": "Nouveau partage",
+      "mode": "Partagé en",
+      "day": "À partir du",
+      "dayHint": "Un jour après aujourd’hui.",
+      "percents": "Pourcentage de chaque locataire (le total est 100 %)",
+      "amounts": "Montant de chaque locataire par période (le total est celui des charges d’une période)",
+      "agreed": "Les locataires sont déjà d’accord : appliquer tout de suite",
+      "send": "Proposer",
+      "close": "Fermer"
+    },
+    "problems": {
+      "mode": "Choisissez comment le loyer est partagé.",
+      "day": "Choisissez une date de début.",
+      "shares": "Entrez une valeur avec deux décimales au plus pour chaque locataire.",
+      "id": "Ce bail est introuvable.",
+      "refused": "Le partage a été refusé. Vérifiez que le total est exact et que la date est après aujourd’hui."
+    }
   }
 }

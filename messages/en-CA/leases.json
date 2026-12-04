@@ -840,5 +840,47 @@
       "preview": "The preview could not be generated.",
       "address": "Your mailing address must be 300 characters or fewer."
     }
+  },
+  "split": {
+    "title": "Rent split",
+    "description": "How the rent is shared between the tenants. A new split starts on a later day once every tenant accepted it, unless you record that they agreed.",
+    "tenantDescription": "How the rent is shared between the tenants of this lease. A new split starts on a later day once every tenant accepted it.",
+    "unavailable": "The rent split could not be loaded. The rest of the lease is up to date.",
+    "solidary": "The lease is solidary: each tenant answers for the whole rent, whatever the split.",
+    "period": "Charges of a period: {amount}",
+    "modes": {
+      "PERCENT": "Percentages",
+      "AMOUNT": "Amounts"
+    },
+    "columns": {
+      "tenant": "Tenant",
+      "percent": "Share",
+      "amount": "Amount",
+      "perPeriod": "Per period"
+    },
+    "pending": {
+      "title": "Proposed from {day}",
+      "accepted": "{count} of {total} tenants accepted.",
+      "accept": "Accept this split"
+    },
+    "propose": {
+      "open": "Propose another split",
+      "title": "New split",
+      "mode": "Shared by",
+      "day": "Starting on",
+      "dayHint": "A day after today.",
+      "percents": "Percentage of each tenant (the total is 100 %)",
+      "amounts": "Amount of each tenant per period (the total is the charges of a period)",
+      "agreed": "The tenants already agreed: apply it at once",
+      "send": "Propose",
+      "close": "Close"
+    },
+    "problems": {
+      "mode": "Choose how the rent is shared.",
+      "day": "Choose a starting day.",
+      "shares": "Enter a value with two decimals at most for every tenant.",
+      "id": "This lease could not be found.",
+      "refused": "The split was refused. Check that the total is right and that the day is after today."
+    }
   }
 }
