@@ -837,5 +837,14 @@
       "refused": "La lettre a été refusée. Vérifiez l’objet et les destinataires.",
       "preview": "L’aperçu n’a pas pu être généré."
     }
+  },
+  "anonymized": {
+    "title": "Baux anonymisés",
+    "description": "Données anonymisées : les baux terminés depuis plus de 7 ans sont présentés sous forme de totaux.",
+    "year": "Année",
+    "leases": "Baux",
+    "rentDue": "Loyers dus",
+    "rentReceived": "Loyers perçus",
+    "unavailable": "Non disponible"
   }
 }

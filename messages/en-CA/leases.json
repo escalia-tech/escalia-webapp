@@ -837,5 +837,14 @@
       "refused": "The letter was refused. Check the subject and the recipients.",
       "preview": "The preview could not be generated."
     }
+  },
+  "anonymized": {
+    "title": "Anonymized leases",
+    "description": "Anonymized data: leases that ended more than 7 years ago are shown as totals.",
+    "year": "Year",
+    "leases": "Leases",
+    "rentDue": "Rent due",
+    "rentReceived": "Rent received",
+    "unavailable": "Not available"
   }
 }
