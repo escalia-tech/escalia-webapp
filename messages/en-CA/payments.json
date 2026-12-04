@@ -117,5 +117,177 @@
       "open": "Open the lease of unit {unit}",
       "line": "Unit {unit}: {amount}, {days, plural, one {# day} other {# days}} late"
     }
+  },
+  "signal": {
+    "states": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "CONFIRMED_DIFFERENT": "Confirmed (other amount)",
+      "REJECTED": "Not confirmed",
+      "CANCELLED": "Cancelled"
+    },
+    "methods": {
+      "INTERAC": "Interac e-Transfer",
+      "CHEQUE": "Cheque",
+      "CASH": "Cash",
+      "BANK_TRANSFER": "Bank transfer",
+      "OTHER": "Other"
+    },
+    "reasons": {
+      "NOT_RECEIVED": "I did not receive this transfer",
+      "AMOUNT_MISMATCH": "The amount does not match",
+      "TRANSFER_DECLINED": "Transfer declined or cancelled",
+      "OTHER": "Another reason"
+    },
+    "problems": {
+      "id": "This page is out of date. Refresh it.",
+      "amount": "Enter a valid amount, for example 1550.00.",
+      "day": "Choose a valid date.",
+      "method": "Choose how you paid.",
+      "interac": "The confirmation number has 8 to 12 letters or digits.",
+      "note": "Add a few words (300 characters at most).",
+      "reason": "Choose a reason.",
+      "email": "Enter a valid email address.",
+      "code": "The code has 6 digits.",
+      "selection": "Select at least one payment (50 at most).",
+      "refused": "This could not be done. Try again."
+    }
+  },
+  "rent": {
+    "title": "Rent",
+    "description": "Your balance and the payments you signalled.",
+    "next": "Next rent: <amount></amount> on <date></date>",
+    "balance": "Balance due",
+    "share": "Your share per period",
+    "pending": "Waiting for confirmation",
+    "after": "Balance after confirmation: <amount></amount>",
+    "signals": "Payments you signalled",
+    "receivedDifferent": "Your landlord received <amount></amount>.",
+    "waiting": "Your landlord has to confirm they received it.",
+    "howToPay": {
+      "open": "How to pay",
+      "copied": "Copied",
+      "titleInterac": "Pay by Interac e-Transfer",
+      "title": "How to pay",
+      "description": "Pay from your bank, then come back and tell us \"I paid\".",
+      "steps": {
+        "open": "Open your bank's app and choose \"Interac e-Transfer\".",
+        "send": "Send the amount to the address below.",
+        "message": "In the message, write the payment code."
+      },
+      "address": "Transfer address",
+      "copyAddress": "Copy the address",
+      "code": "Payment code (write it in the message)",
+      "copyCode": "Copy the code",
+      "amount": "Amount",
+      "copyAmount": "Copy the amount",
+      "previous": "Your landlord changed address. Do not use <email></email> any more (shown until <date></date>).",
+      "question": "If your bank asks for a security question, agree on it with your landlord by message in Escalia, not by email.",
+      "noAddress": "Your landlord has not given an address for Interac transfers yet. Ask them by message.",
+      "others": "Your lease also accepts: {methods}.",
+      "safety": "Escalia will never ask for your banking credentials.",
+      "paid": "I paid"
+    },
+    "signal": {
+      "open": "I paid",
+      "sent": "Your landlord was told. The payment will be added to your file once they confirm it.",
+      "title": "I paid",
+      "description": "Tell your landlord what you sent. Your balance changes once they confirm they received it.",
+      "amount": "Amount sent ($)",
+      "sentOn": "Date sent",
+      "method": "How",
+      "interac": "Interac confirmation number (optional)",
+      "interacHelp": "It is in your bank's email. It helps your landlord find the transfer.",
+      "more": "Add details (optional)",
+      "designated": "This payment is for…",
+      "anyCharge": "The oldest amount due",
+      "note": "Note for your landlord",
+      "warnings": {
+        "duplicate": "Already signalled?",
+        "large": "Large amount"
+      },
+      "cancel": "Cancel",
+      "continue": "Yes, send anyway",
+      "submit": "Send"
+    },
+    "cancel": {
+      "open": "Cancel",
+      "title": "Cancel this signal?",
+      "description": "Your landlord will no longer see it in their payments to confirm. You can signal another one.",
+      "reason": "Why (optional)",
+      "keep": "Keep it",
+      "confirm": "Cancel the signal"
+    }
+  },
+  "toConfirm": {
+    "title": "Payments to confirm",
+    "description": "Tenants say they paid. Check your account, then confirm: the payment is added to the file and the receipt is sent.",
+    "noDepositEmail": "Give the address where you receive Interac transfers so your tenants know where to pay.",
+    "setDepositEmail": "Set the address",
+    "empty": "No payments to confirm.",
+    "selected": "{count, plural, one {# payment selected} other {# payments selected}}",
+    "confirmSelection": "Confirm selected",
+    "caption": "Payments signalled by tenants and waiting for confirmation",
+    "selectAll": "Select all",
+    "columns": {
+      "tenant": "Tenant",
+      "amount": "Amount",
+      "sent": "Sent on",
+      "details": "Details",
+      "waiting": "Waiting",
+      "actions": "Actions"
+    },
+    "select": "Select the payment of {tenant}",
+    "for": "For: {charge}",
+    "waitingFor": "Waiting for {days} days",
+    "age": "{days, plural, =0 {Sent today} one {# day} other {# days}}",
+    "confirmOne": "Confirm the payment of {tenant}",
+    "confirm": "Confirm",
+    "more": "More actions for {tenant}",
+    "different": "Confirm another amount",
+    "reject": "Reject",
+    "dialog": {
+      "confirmed": "{count, plural, one {Payment confirmed. The receipt is sent to the tenant.} other {# payments confirmed. The receipts are sent.}}",
+      "confirmTitle": "{count, plural, one {Confirm this payment} other {Confirm # payments}}",
+      "confirmDescription": "{count, plural, one {<total></total> will be added to the lease's file.} other {A total of <total></total> will be added to the files.}}",
+      "receivedOn": "Received on",
+      "cancel": "Cancel",
+      "confirmSubmit": "Confirm receipt",
+      "differentTitle": "Confirm another amount",
+      "differentDescription": "{tenant} signalled <amount></amount>. Enter what you received; the tenant will see both amounts.",
+      "amountReceived": "Amount received ($)",
+      "differentNote": "Why the amount differs",
+      "differentHelp": "The tenant reads this note.",
+      "differentSubmit": "Confirm this amount",
+      "rejected": "Payment rejected. The tenant was told why.",
+      "rejectTitle": "Reject this payment",
+      "rejectDescription": "{tenant} will be told why and can signal again.",
+      "reason": "Reason",
+      "textRequired": "Say why",
+      "text": "Details (optional)",
+      "rejectSubmit": "Reject the payment"
+    }
+  },
+  "depositEmail": {
+    "title": "Interac e-Transfers",
+    "description": "The address where you receive rent transfers. Your tenants see it in \"How to pay\".",
+    "verified": "Verified address",
+    "autodepositOn": "Autodeposit is on",
+    "autodepositOff": "Autodeposit is off: tenants will answer a security question",
+    "change": "Change address",
+    "previous": "The old address {email} is still shown to tenants, marked as replaced, until <date></date>.",
+    "verifiedDone": "Address verified. Your tenants now see it.",
+    "codeLabel": "Enter the code sent to {email}",
+    "verify": "Verify",
+    "otherAddress": "Use another address",
+    "codeHelp": "The code is valid for 30 minutes. Can't find it? Check your spam folder or enter the address again.",
+    "codeSent": "Saved. If the address is new, a code was just sent to it.",
+    "emailLabel": "Email address where you receive Interac transfers",
+    "emailHelp": "We will send a code to this address to verify it.",
+    "autodeposit": "Autodeposit is on at my bank",
+    "autodepositHelp": "Recommended: transfers arrive with no security question.",
+    "changeWarning": "All your tenants will be told of the new address as soon as it is verified.",
+    "send": "Send the code",
+    "cancel": "Cancel"
   }
 }
