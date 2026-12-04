@@ -42,6 +42,9 @@ describe("the letters of a lease (FR-DOC-03 BR-8)", () => {
       sentAt: "2027-03-03T12:00:00Z",
     };
     expect(letterListSchema.parse({ letters: [letter] }).letters[0]?.subject).toBe("Travaux");
+    expect(
+      letterListSchema.parse({ letters: [], defaultMailingAddress: "1 rue A\nMontréal H2X 1A1" }).defaultMailingAddress,
+    ).toContain("rue A");
     expect(letterListSchema.safeParse({ letters: [{ subject: "x" }] }).success).toBe(false);
   });
 
@@ -54,6 +57,11 @@ describe("the letters of a lease (FR-DOC-03 BR-8)", () => {
     expect(parseDraft(form({ ...good, subject: "x".repeat(121) }))).toEqual({ ok: false, reason: "subject" });
     expect(parseDraft(form({ ...good, body: "" }))).toEqual({ ok: false, reason: "body" });
     expect(parseDraft(form({ ...good, body: "x".repeat(5001) }))).toEqual({ ok: false, reason: "body" });
+    expect(parseDraft(form({ ...good, mailingAddress: " 12 rue des Lilas\nLaval " }))).toEqual({
+      ok: true,
+      body: { subject: "Travaux", body: "Bonjour", recipientIds: [TENANT], mailingAddress: "12 rue des Lilas\nLaval" },
+    });
+    expect(parseDraft(form({ ...good, mailingAddress: "x".repeat(301) }))).toEqual({ ok: false, reason: "address" });
     expect(parseDraft(form(good, []))).toEqual({ ok: false, reason: "recipients" });
     expect(parseDraft(form(good, ["pas-un-id"]))).toEqual({ ok: false, reason: "recipients" });
     const file = form(good, []);
