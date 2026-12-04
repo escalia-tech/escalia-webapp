@@ -22,6 +22,7 @@ import type portfolio from "../../messages/fr-CA/portfolio.json";
 import type rules from "../../messages/fr-CA/rules.json";
 import type settings from "../../messages/fr-CA/settings.json";
 import type shell from "../../messages/fr-CA/shell.json";
+import type showings from "../../messages/fr-CA/showings.json";
 import type signing from "../../messages/fr-CA/signing.json";
 
 /** fr-CA is the reference catalogue: its JSON files define the typed message keys (en-CA must match). */
@@ -44,6 +45,7 @@ declare module "next-intl" {
       documents: typeof documents;
       leases: typeof leases;
       listings: typeof listings;
+      showings: typeof showings;
       notices: typeof notices;
       imports: typeof imports;
       signing: typeof signing;

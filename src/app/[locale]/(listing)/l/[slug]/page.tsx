@@ -5,6 +5,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { PublicListingView } from "@/features/listings/components/public-listing";
 import { fetchPublicListing } from "@/features/listings/server/listings.service";
+import { PublicShowings } from "@/features/showings/components/public-showings";
+import { fetchPublicSlots } from "@/features/showings/server/showings.service";
 import { Link } from "@/i18n/navigation";
 import { isApplicationError } from "@/lib/observability/errors/application-error";
 
@@ -28,6 +30,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   const [{ slug }, query, t] = await Promise.all([params, searchParams, getTranslations("listings.public")]);
   const english = (Array.isArray(query.lang) ? query.lang[0] : query.lang) === "en";
   const listing = await load(slug, english);
+  const slots = listing.available ? await fetchPublicSlots(slug, await getLocale()) : [];
   return (
     <>
       {listing.hasEnglish ? (
@@ -41,6 +44,7 @@ export default async function Page({ params, searchParams }: PageProps) {
         </p>
       ) : null}
       <PublicListingView listing={listing} slug={slug} />
+      <PublicShowings slug={slug} slots={slots} />
     </>
   );
 }

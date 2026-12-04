@@ -1,0 +1,152 @@
+{
+  "title": "Visites",
+  "description": "Ouvrez des plages : les visiteurs réservent eux-mêmes une visite de 15 à 30 minutes, sans compte.",
+  "unavailable": "Les visites sont momentanément indisponibles.",
+  "occupied": "Le logement est occupé. À la publication, les locataires reçoivent un avis d'accès : au moins 24 heures à l'avance, entre 9 h et 21 h.",
+  "noticeSent": "Avis envoyé aux locataires le {date}.",
+  "empty": "Aucune plage pour le moment. Ajoutez une plage pour permettre aux visiteurs de réserver.",
+  "noBookings": "Personne n'a réservé pour l'instant.",
+  "cancel": "Annuler",
+  "minutes": "{count, plural, one {# minute} other {# minutes}}",
+  "perSlot": "{count, plural, one {# personne par visite} other {# personnes par visite}}",
+  "visitors": "{count, plural, one {# visiteur} other {# visiteurs}}",
+  "window": {
+    "DRAFT": "Brouillon",
+    "PUBLISHED": "Publiée",
+    "CANCELLED": "Annulée"
+  },
+  "booking": {
+    "PENDING": "En attente du code",
+    "BOOKED": "Réservée",
+    "CANCELLED": "Annulée",
+    "ATTENDED": "Est venu",
+    "NO_SHOW": "Absent"
+  },
+  "attendance": {
+    "came": "Est venu",
+    "absent": "Absent"
+  },
+  "add": {
+    "action": "Ajouter une plage",
+    "title": "Ajouter une plage de visites",
+    "description": "Les visites se suivent dans la plage, une toutes les 15, 20 ou 30 minutes.",
+    "date": "Jour",
+    "start": "De",
+    "end": "À",
+    "slot": "Durée d'une visite",
+    "capacity": "Personnes par visite",
+    "capacityHint": "Plusieurs personnes peuvent se partager une même visite jusqu'à cette limite.",
+    "instructions": "Consignes d'arrivée (facultatif)",
+    "instructionsExample": "Ex. : Sonnez au 5",
+    "instructionsHint": "Envoyées avec la confirmation, jamais affichées sur la page publique.",
+    "submit": "Ajouter"
+  },
+  "publish": {
+    "action": "{count, plural, one {Publier la plage} other {Publier les # plages}}",
+    "title": "{count, plural, one {Publier cette plage ?} other {Publier ces # plages ?}}",
+    "occupied": "Les locataires et occupants du logement recevront maintenant un avis d'accès avec ces plages. Une fois l'avis envoyé, vous ne pouvez plus raccourcir le délai de 24 heures.",
+    "vacant": "Le logement est libre : aucun avis n'est envoyé. Les visiteurs pourront réserver tout de suite.",
+    "confirm": "Publier",
+    "confirmOccupied": "Publier et aviser les locataires"
+  },
+  "cancelWindow": {
+    "action": "Annuler la plage",
+    "title": "Annuler cette plage ?",
+    "draft": "La plage n'a pas encore été publiée : personne n'en est informé.",
+    "published": "Les visiteurs qui ont réservé sont avertis par courriel.",
+    "publishedOccupied": "Les visiteurs qui ont réservé et les locataires sont avertis par courriel.",
+    "keep": "Garder la plage",
+    "confirm": "Annuler la plage"
+  },
+  "problems": {
+    "date": "Choisissez un jour.",
+    "time": "L'heure de fin doit suivre l'heure de début.",
+    "slot": "Choisissez une durée de 15, 20 ou 30 minutes.",
+    "capacity": "Choisissez de 1 à 5 personnes par visite.",
+    "instructions": "Les consignes ont au plus 300 caractères.",
+    "id": "Cette action n'est pas valide.",
+    "refused": "L'action a été refusée.",
+    "name": "Indiquez un nom.",
+    "email": "Indiquez un courriel valide.",
+    "phone": "Le numéro est trop long.",
+    "visitors": "Choisissez de 1 à 4 visiteurs.",
+    "code": "Le code a 6 chiffres.",
+    "language": "Langue non prise en charge."
+  },
+  "public": {
+    "title": "Réserver une visite",
+    "description": "Choisissez une heure. Vous recevrez un code par courriel, puis l'adresse et les consignes une fois la visite confirmée.",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "step": {
+      "details": {
+        "title": "Vos coordonnées"
+      },
+      "code": {
+        "title": "Entrez le code reçu",
+        "description": "Nous avons envoyé un code à 6 chiffres à {email}. Il garde votre place 30 minutes."
+      },
+      "done": {
+        "title": "Visite confirmée",
+        "description": "Un courriel de confirmation avec l'adresse, les consignes et un lien pour annuler ou ajouter la visite à votre calendrier a été envoyé à {email}."
+      }
+    },
+    "form": {
+      "name": "Nom",
+      "email": "Courriel",
+      "phone": "Téléphone (facultatif)",
+      "visitors": "Visiteurs",
+      "privacy": "Vos renseignements servent uniquement à organiser cette visite.",
+      "submit": "Recevoir le code"
+    },
+    "code": {
+      "label": "Code à 6 chiffres",
+      "hint": "Vérifiez vos pourriels si vous ne le voyez pas. Après 5 essais, la place est libérée.",
+      "submit": "Confirmer la visite"
+    },
+    "problems": {
+      "slot": "Cette heure n'est plus offerte. Choisissez-en une autre.",
+      "name": "Indiquez votre nom.",
+      "email": "Indiquez un courriel valide.",
+      "phone": "Le numéro est trop long.",
+      "visitors": "Choisissez de 1 à 4 visiteurs.",
+      "code": "Le code a 6 chiffres.",
+      "id": "Cette réservation n'est pas valide.",
+      "language": "Langue non prise en charge.",
+      "refused": "La demande a été refusée. Réessayez.",
+      "date": "Date invalide.",
+      "time": "Heure invalide.",
+      "capacity": "Capacité invalide.",
+      "instructions": "Consignes invalides."
+    }
+  },
+  "visit": {
+    "title": "Votre visite",
+    "description": "Ajoutez la visite à votre calendrier ou annulez-la si vous ne pouvez plus venir.",
+    "calendar": "Ajouter au calendrier",
+    "cancel": "Annuler la visite",
+    "cancelled": "Votre visite est annulée. La place est de nouveau offerte.",
+    "confirm": {
+      "title": "Annuler votre visite ?",
+      "description": "La place sera offerte à d'autres personnes. Vous pourrez en réserver une autre plus tard.",
+      "keep": "Garder la visite",
+      "action": "Annuler la visite"
+    },
+    "problems": {
+      "id": "Ce lien n'est plus valide.",
+      "refused": "L'annulation a été refusée. Réessayez."
+    }
+  },
+  "tenant": {
+    "title": "Visites prévues",
+    "description": "Le propriétaire vous avise des visites de votre logement. Vous n'avez rien à faire, sauf confirmer que vous avez reçu l'avis.",
+    "type": {
+      "SHOWING_PROSPECTIVE_TENANT": "Visite par des locataires éventuels",
+      "SHOWING_BUYER": "Visite par des acheteurs"
+    },
+    "who": "{present, select, yes {{who} sera présent·e.} other {{who} fera entrer les visiteurs.}}",
+    "cancelled": "Annulé",
+    "acknowledge": "Bien reçu",
+    "acknowledged": "Vous avez confirmé la réception."
+  }
+}
