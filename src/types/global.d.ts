@@ -13,6 +13,7 @@ import type help from "../../messages/fr-CA/help.json";
 import type imports from "../../messages/fr-CA/imports.json";
 import type leases from "../../messages/fr-CA/leases.json";
 import type legal from "../../messages/fr-CA/legal.json";
+import type listings from "../../messages/fr-CA/listings.json";
 import type modules from "../../messages/fr-CA/modules.json";
 import type notices from "../../messages/fr-CA/notices.json";
 import type organization from "../../messages/fr-CA/organization.json";
@@ -42,6 +43,7 @@ declare module "next-intl" {
       portfolio: typeof portfolio;
       documents: typeof documents;
       leases: typeof leases;
+      listings: typeof listings;
       notices: typeof notices;
       imports: typeof imports;
       signing: typeof signing;

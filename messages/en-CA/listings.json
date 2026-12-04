@@ -1,0 +1,92 @@
+{
+  "title": "Listing",
+  "description": "List this unit when it becomes vacant: a public link to share on Marketplace, Kijiji or by text.",
+  "unavailable": "The listing is temporarily unavailable.",
+  "empty": "This unit has no listing.",
+  "create": "Create a listing",
+  "save": "Save",
+  "publish": "Publish",
+  "resume": "Publish again",
+  "pause": "Pause",
+  "closeRented": "Close: unit rented",
+  "closeWithdrawn": "Close: listing withdrawn",
+  "closed": "This listing is closed.",
+  "link": "Public link:",
+  "views": "{count, plural, one {# view} other {# views}}",
+  "warning": "A listing cannot exclude people for a protected ground (age, civil status, social condition...). These words might:",
+  "acknowledge": "I read this warning and want to publish anyway.",
+  "warningField": {
+    "TITLE": "Title",
+    "DESCRIPTION": "Description"
+  },
+  "state": {
+    "DRAFT": "Draft",
+    "PUBLISHED": "Published",
+    "PAUSED": "Paused",
+    "CLOSED": "Closed"
+  },
+  "criteria": {
+    "RENT_ON_TIME_12_MONTHS": "Rent paid on time for 12 months",
+    "FORMER_LANDLORD_REFERENCE": "Reference from a former landlord",
+    "SUFFICIENT_INCOME": "Sufficient income (applicant's choice of proof)"
+  },
+  "form": {
+    "titleFr": "Title (80 characters)",
+    "descriptionFr": "Description (50 to 3,000 characters)",
+    "english": "English version (optional)",
+    "titleEn": "Title in English",
+    "descriptionEn": "Description in English",
+    "rent": "Rent per month ($)",
+    "availableOn": "Available on",
+    "criteria": "What the landlord checks",
+    "criteriaHint": "The criteria can no longer be changed once applications are received.",
+    "showExactAddress": "Show the exact address (by default only the street is shown)"
+  },
+  "photos": {
+    "title": "{count, plural, =0 {No photo} one {# photo} other {# photos}} (1 to 20)",
+    "remove": "Remove",
+    "file": "Photo (JPEG or PNG, 10 MB at most)",
+    "alt": "Describe the photo (for example a kitchen with a wooden counter)",
+    "altEn": "Description in English (optional)",
+    "add": "Add the photo"
+  },
+  "problems": {
+    "title": "The title must be 1 to 80 characters.",
+    "description": "The description must be at most 3,000 characters.",
+    "rent": "Enter a valid monthly rent.",
+    "date": "Enter the availability date.",
+    "photo": "Choose a photo of 10 MB or less.",
+    "alt": "Describe the photo in 200 characters or less.",
+    "id": "Listing or unit not found.",
+    "refused": "The server refused this operation."
+  },
+  "public": {
+    "unavailable": "This unit is no longer available.",
+    "photos": "Photos of the unit",
+    "rent": "{amount} / month",
+    "availableOn": "Available on {date}",
+    "included": "Included",
+    "criteria": "What the landlord checks",
+    "noFee": "No application fee. No deposit. (C.c.Q., art. 1904)",
+    "toFrench": "Français",
+    "toEnglish": "English",
+    "facts": {
+      "HEATING": "Heating",
+      "HOT_WATER": "Hot water",
+      "ELECTRICITY": "Electricity",
+      "FURNISHED": "Furnished",
+      "SNOW_REMOVAL": "Snow removal",
+      "LAWN": "Lawn care",
+      "STOVE": "Stove",
+      "REFRIGERATOR": "Refrigerator",
+      "DISHWASHER": "Dishwasher",
+      "WASHER": "Washer",
+      "DRYER": "Dryer"
+    },
+    "criteriaList": {
+      "RENT_ON_TIME_12_MONTHS": "Rent paid on time for 12 months",
+      "FORMER_LANDLORD_REFERENCE": "Reference from a former landlord",
+      "SUFFICIENT_INCOME": "Sufficient income (applicant's choice of proof)"
+    }
+  }
+}
