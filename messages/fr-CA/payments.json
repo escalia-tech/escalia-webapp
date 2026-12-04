@@ -117,5 +117,177 @@
       "open": "Ouvrir le bail du logement {unit}",
       "line": "Logement {unit} : {amount}, {days, plural, one {# jour} other {# jours}} de retard"
     }
+  },
+  "signal": {
+    "states": {
+      "PENDING": "En attente",
+      "CONFIRMED": "Confirmé",
+      "CONFIRMED_DIFFERENT": "Confirmé (autre montant)",
+      "REJECTED": "Non confirmé",
+      "CANCELLED": "Annulé"
+    },
+    "methods": {
+      "INTERAC": "Virement Interac",
+      "CHEQUE": "Chèque",
+      "CASH": "Comptant",
+      "BANK_TRANSFER": "Virement bancaire",
+      "OTHER": "Autre"
+    },
+    "reasons": {
+      "NOT_RECEIVED": "Je n'ai pas reçu ce virement",
+      "AMOUNT_MISMATCH": "Le montant ne correspond pas",
+      "TRANSFER_DECLINED": "Virement refusé ou annulé",
+      "OTHER": "Autre raison"
+    },
+    "problems": {
+      "id": "Cette page n'est plus à jour. Actualisez-la.",
+      "amount": "Entrez un montant valide, par exemple 1 550,00.",
+      "day": "Choisissez une date valide.",
+      "method": "Choisissez comment vous avez payé.",
+      "interac": "Le numéro de confirmation compte de 8 à 12 lettres ou chiffres.",
+      "note": "Ajoutez quelques mots (300 caractères au plus).",
+      "reason": "Choisissez une raison.",
+      "email": "Entrez une adresse courriel valide.",
+      "code": "Le code compte 6 chiffres.",
+      "selection": "Sélectionnez au moins un paiement (50 au plus).",
+      "refused": "L'action n'a pas pu être faite. Réessayez."
+    }
+  },
+  "rent": {
+    "title": "Loyer",
+    "description": "Votre solde et vos paiements signalés.",
+    "next": "Prochain loyer : <amount></amount> le <date></date>",
+    "balance": "Solde dû",
+    "share": "Votre part par période",
+    "pending": "En attente de confirmation",
+    "after": "Solde après confirmation : <amount></amount>",
+    "signals": "Vos paiements signalés",
+    "receivedDifferent": "Votre locateur a reçu <amount></amount>.",
+    "waiting": "Votre locateur doit confirmer la réception.",
+    "howToPay": {
+      "open": "Comment payer",
+      "copied": "Copié",
+      "titleInterac": "Payer par virement Interac",
+      "title": "Comment payer",
+      "description": "Payez depuis votre banque, puis revenez dire « J'ai payé ».",
+      "steps": {
+        "open": "Ouvrez l'application de votre banque et choisissez « Virement Interac ».",
+        "send": "Envoyez le montant à l'adresse ci-dessous.",
+        "message": "Dans le message, écrivez le code de paiement."
+      },
+      "address": "Adresse du virement",
+      "copyAddress": "Copier l'adresse",
+      "code": "Code de paiement (à écrire dans le message)",
+      "copyCode": "Copier le code",
+      "amount": "Montant",
+      "copyAmount": "Copier le montant",
+      "previous": "Votre locateur a changé d'adresse. N'utilisez plus <email></email> (affichée jusqu'au <date></date>).",
+      "question": "Si votre banque demande une question de sécurité, convenez-en avec votre locateur par message dans Escalia, pas par courriel.",
+      "noAddress": "Votre locateur n'a pas encore indiqué d'adresse pour les virements Interac. Demandez-la-lui par message.",
+      "others": "Votre bail accepte aussi : {methods}.",
+      "safety": "Escalia ne vous demandera jamais vos identifiants bancaires.",
+      "paid": "J'ai payé"
+    },
+    "signal": {
+      "open": "J'ai payé",
+      "sent": "Votre locateur a été avisé. Le paiement sera ajouté à votre dossier quand il l'aura confirmé.",
+      "title": "J'ai payé",
+      "description": "Dites à votre locateur ce que vous avez envoyé. Votre solde change quand il confirme la réception.",
+      "amount": "Montant envoyé ($)",
+      "sentOn": "Date d'envoi",
+      "method": "Comment",
+      "interac": "Numéro de confirmation Interac (facultatif)",
+      "interacHelp": "Il figure dans le courriel de votre banque. Il aide votre locateur à retrouver le virement.",
+      "more": "Ajouter des détails (facultatif)",
+      "designated": "Ce paiement est pour…",
+      "anyCharge": "Le plus ancien montant dû",
+      "note": "Note pour votre locateur",
+      "warnings": {
+        "duplicate": "Paiement déjà signalé ?",
+        "large": "Montant élevé"
+      },
+      "cancel": "Annuler",
+      "continue": "Oui, envoyer quand même",
+      "submit": "Envoyer"
+    },
+    "cancel": {
+      "open": "Annuler",
+      "title": "Annuler ce signalement ?",
+      "description": "Votre locateur ne le verra plus dans ses paiements à confirmer. Vous pourrez en signaler un autre.",
+      "reason": "Pourquoi (facultatif)",
+      "keep": "Garder",
+      "confirm": "Annuler le signalement"
+    }
+  },
+  "toConfirm": {
+    "title": "Paiements à confirmer",
+    "description": "Les locataires disent avoir payé. Vérifiez votre compte, puis confirmez : le paiement s'ajoute au dossier et le reçu part.",
+    "noDepositEmail": "Indiquez l'adresse où vous recevez les virements Interac pour que vos locataires sachent où payer.",
+    "setDepositEmail": "Indiquer l'adresse",
+    "empty": "Aucun paiement à confirmer.",
+    "selected": "{count, plural, one {# paiement sélectionné} other {# paiements sélectionnés}}",
+    "confirmSelection": "Confirmer la sélection",
+    "caption": "Paiements signalés par les locataires et en attente de confirmation",
+    "selectAll": "Tout sélectionner",
+    "columns": {
+      "tenant": "Locataire",
+      "amount": "Montant",
+      "sent": "Envoyé le",
+      "details": "Détails",
+      "waiting": "Attente",
+      "actions": "Actions"
+    },
+    "select": "Sélectionner le paiement de {tenant}",
+    "for": "Pour : {charge}",
+    "waitingFor": "En attente depuis {days} jours",
+    "age": "{days, plural, =0 {Envoyé aujourd'hui} one {# jour} other {# jours}}",
+    "confirmOne": "Confirmer le paiement de {tenant}",
+    "confirm": "Confirmer",
+    "more": "Autres actions pour {tenant}",
+    "different": "Confirmer un autre montant",
+    "reject": "Rejeter",
+    "dialog": {
+      "confirmed": "{count, plural, one {Paiement confirmé. Le reçu est envoyé au locataire.} other {# paiements confirmés. Les reçus sont envoyés.}}",
+      "confirmTitle": "{count, plural, one {Confirmer ce paiement} other {Confirmer # paiements}}",
+      "confirmDescription": "{count, plural, one {Le montant de <total></total> sera ajouté au dossier du bail.} other {Un total de <total></total> sera ajouté aux dossiers.}}",
+      "receivedOn": "Reçu le",
+      "cancel": "Annuler",
+      "confirmSubmit": "Confirmer la réception",
+      "differentTitle": "Confirmer un autre montant",
+      "differentDescription": "{tenant} a signalé <amount></amount>. Indiquez ce que vous avez reçu ; le locataire verra les deux montants.",
+      "amountReceived": "Montant reçu ($)",
+      "differentNote": "Pourquoi le montant diffère",
+      "differentHelp": "Le locataire lit cette note.",
+      "differentSubmit": "Confirmer ce montant",
+      "rejected": "Paiement rejeté. Le locataire a été avisé de la raison.",
+      "rejectTitle": "Rejeter ce paiement",
+      "rejectDescription": "{tenant} sera avisé de la raison et pourra signaler à nouveau.",
+      "reason": "Raison",
+      "textRequired": "Précisez la raison",
+      "text": "Précision (facultatif)",
+      "rejectSubmit": "Rejeter le paiement"
+    }
+  },
+  "depositEmail": {
+    "title": "Virements Interac",
+    "description": "L'adresse où vous recevez les virements de loyer. Vos locataires la voient dans « Comment payer ».",
+    "verified": "Adresse vérifiée",
+    "autodepositOn": "Dépôt automatique activé",
+    "autodepositOff": "Dépôt automatique non activé : les locataires répondront à une question de sécurité",
+    "change": "Changer d'adresse",
+    "previous": "L'ancienne adresse {email} reste affichée aux locataires, marquée comme remplacée, jusqu'au <date></date>.",
+    "verifiedDone": "Adresse vérifiée. Vos locataires la voient maintenant.",
+    "codeLabel": "Entrez le code envoyé à {email}",
+    "verify": "Vérifier",
+    "otherAddress": "Utiliser une autre adresse",
+    "codeHelp": "Le code est valable 30 minutes. Vous ne le trouvez pas ? Regardez dans les indésirables ou entrez l'adresse à nouveau.",
+    "codeSent": "C'est noté. Si l'adresse est nouvelle, un code vient d'y être envoyé.",
+    "emailLabel": "Adresse courriel où vous recevez les virements Interac",
+    "emailHelp": "Nous enverrons un code à cette adresse pour la vérifier.",
+    "autodeposit": "Le dépôt automatique est activé à ma banque",
+    "autodepositHelp": "Recommandé : les virements arrivent sans question de sécurité.",
+    "changeWarning": "Tous vos locataires seront avisés de la nouvelle adresse dès qu'elle sera vérifiée.",
+    "send": "Envoyer le code",
+    "cancel": "Annuler"
   }
 }
