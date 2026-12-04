@@ -11,6 +11,8 @@ import { Input } from "@/components/ui/input";
 import { formatPropertyInstant } from "@/lib/dates";
 
 import {
+  ADDRESS_LINE_MAX,
+  ADDRESS_LINES,
   BODY_MAX,
   type LetterList,
   type LetterOutcome,
@@ -27,10 +29,12 @@ function recipientsOf(lease: Lease) {
 
 function Composer({
   lease,
+  senderAddress,
   onOutcome,
   onClose,
 }: {
   lease: Lease;
+  senderAddress: string[];
   onOutcome: (outcome: LetterOutcome) => void;
   onClose: () => void;
 }) {
@@ -94,6 +98,21 @@ function Composer({
           className="border-input bg-background rounded-md border p-2 text-sm"
         />
       </label>
+      <label htmlFor={`${id}-sender`} className="grid gap-1 text-sm">
+        {t("compose.senderAddress")}
+        <textarea
+          id={`${id}-sender`}
+          name="senderAddress"
+          rows={ADDRESS_LINES - 1}
+          maxLength={ADDRESS_LINES * (ADDRESS_LINE_MAX + 1)}
+          defaultValue={senderAddress.join("\n")}
+          aria-describedby={`${id}-sender-hint`}
+          className="border-input bg-background rounded-md border p-2 text-sm"
+        />
+        <span id={`${id}-sender-hint`} className="text-muted-foreground text-xs">
+          {t("compose.senderAddressHint")}
+        </span>
+      </label>
       <Callout tone="info">{t("compose.notice")}</Callout>
       {previewFailed ? <Callout tone="danger">{t("problems.preview")}</Callout> : null}
       {preview ? (
@@ -145,6 +164,7 @@ export function LeaseLettersPanel({ lease, letters }: { lease: Lease; letters: L
         {open ? (
           <Composer
             lease={lease}
+            senderAddress={letters?.defaultSenderAddress ?? []}
             onOutcome={(next) => setProblem(letterProblem(next))}
             onClose={() => setOpen(false)}
           />

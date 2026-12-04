@@ -63,6 +63,27 @@ describe("the letters of a lease (FR-DOC-03 BR-8)", () => {
     expect(parseDraft(missing)).toEqual({ ok: false, reason: "subject" });
   });
 
+  it("reads the sender's address the landlord kept or changed, and the one proposed (FR-DOC-03)", () => {
+    expect(
+      letterListSchema.parse({ letters: [], defaultSenderAddress: ["1234A rue de Villeray"] }).defaultSenderAddress,
+    ).toEqual(["1234A rue de Villeray"]);
+    expect(parseDraft(form({ ...good, senderAddress: " 99 rue Fictive \r\n\n Laval QC H7N 1A1 " }))).toEqual({
+      ok: true,
+      body: {
+        subject: "Travaux",
+        body: "Bonjour",
+        recipientIds: [TENANT],
+        senderAddress: ["99 rue Fictive", "Laval QC H7N 1A1"],
+      },
+    });
+    expect(parseDraft(form({ ...good, senderAddress: "  \n " }))).toEqual({
+      ok: true,
+      body: { subject: "Travaux", body: "Bonjour", recipientIds: [TENANT] },
+    });
+    expect(parseDraft(form({ ...good, senderAddress: "a\nb\nc\nd\ne" }))).toEqual({ ok: false, reason: "address" });
+    expect(parseDraft(form({ ...good, senderAddress: "x".repeat(121) }))).toEqual({ ok: false, reason: "address" });
+  });
+
   it("tells the problem of an outcome", () => {
     expect(letterProblem({ status: "done" })).toBeUndefined();
     expect(letterProblem({ status: "invalid", reason: "body" })).toBe("body");

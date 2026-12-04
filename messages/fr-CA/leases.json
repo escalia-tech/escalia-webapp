@@ -823,6 +823,8 @@
       "recipients": "Destinataires",
       "subject": "Objet",
       "body": "Message",
+      "senderAddress": "Adresse de l’expéditeur",
+      "senderAddressHint": "Proposée : l’adresse de l’immeuble. Modifiez-la au besoin, 4 lignes au plus.",
       "notice": "Une lettre libre ne remplace pas un avis officiel : un titre comme « mise en demeure » ou « avis de… » est refusé.",
       "preview": "Aperçu",
       "previewTitle": "Aperçu de la lettre",
@@ -833,6 +835,7 @@
       "subject": "Indiquez un objet de 120 caractères ou moins.",
       "body": "Écrivez un message de 5 000 caractères ou moins.",
       "recipients": "Choisissez au moins un destinataire.",
+      "address": "Indiquez une adresse de 4 lignes au plus, de 120 caractères chacune.",
       "id": "Ce bail est introuvable.",
       "refused": "La lettre a été refusée. Vérifiez l’objet et les destinataires.",
       "preview": "L’aperçu n’a pas pu être généré."

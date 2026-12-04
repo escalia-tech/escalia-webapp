@@ -3,6 +3,8 @@ import { z } from "zod";
 /** Limits of the core (`LetterDraft`): the core checks them again, this only spares a round trip. */
 export const SUBJECT_MAX = 120;
 export const BODY_MAX = 5000;
+export const ADDRESS_LINES = 4;
+export const ADDRESS_LINE_MAX = 120;
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -18,15 +20,21 @@ export const letterSchema = z.object({
 });
 export type Letter = z.infer<typeof letterSchema>;
 
-export const letterListSchema = z.object({ letters: z.array(letterSchema) });
+/** `defaultSenderAddress`: the address proposed for a new letter (the building's for now), one line each. */
+export const letterListSchema = z.object({
+  letters: z.array(letterSchema),
+  defaultSenderAddress: z.array(z.string()).optional(),
+});
 export type LetterList = z.infer<typeof letterListSchema>;
 
-export type LetterProblem = "subject" | "body" | "recipients" | "id";
+export type LetterProblem = "subject" | "body" | "recipients" | "address" | "id";
 
 export interface LetterDraft {
   subject: string;
   body: string;
   recipientIds: string[];
+  /** The landlord's mailing address on the letter; absent, the core prints the default it proposed. */
+  senderAddress?: string[];
 }
 
 export type DraftParse = { ok: true; body: LetterDraft } | { ok: false; reason: LetterProblem };
@@ -36,7 +44,7 @@ function text(form: FormData, name: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-/** Reads the letter form: a subject, a body and at least one recipient (FR-DOC-03 BR-8). */
+/** Reads the letter form: a subject, a body, at least one recipient and the sender's address (FR-DOC-03 BR-8). */
 export function parseDraft(form: FormData): DraftParse {
   const subject = text(form, "subject");
   if (!subject || subject.length > SUBJECT_MAX) return { ok: false, reason: "subject" };
@@ -46,7 +54,17 @@ export function parseDraft(form: FormData): DraftParse {
   if (recipientIds.length === 0 || !recipientIds.every((one) => ID.test(one))) {
     return { ok: false, reason: "recipients" };
   }
-  return { ok: true, body: { subject, body, recipientIds } };
+  const senderAddress = text(form, "senderAddress")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+  if (senderAddress.length > ADDRESS_LINES || senderAddress.some((line) => line.length > ADDRESS_LINE_MAX)) {
+    return { ok: false, reason: "address" };
+  }
+  return {
+    ok: true,
+    body: senderAddress.length > 0 ? { subject, body, recipientIds, senderAddress } : { subject, body, recipientIds },
+  };
 }
 
 export type LetterOutcome =

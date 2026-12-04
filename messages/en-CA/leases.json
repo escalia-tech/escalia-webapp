@@ -823,6 +823,8 @@
       "recipients": "Recipients",
       "subject": "Subject",
       "body": "Message",
+      "senderAddress": "Sender’s address",
+      "senderAddressHint": "Proposed: the building’s address. Change it if needed, 4 lines at most.",
       "notice": "A free letter does not replace an official notice: a title such as “formal notice” or “notice of…” is refused.",
       "preview": "Preview",
       "previewTitle": "Letter preview",
@@ -833,6 +835,7 @@
       "subject": "Enter a subject of 120 characters or fewer.",
       "body": "Write a message of 5,000 characters or fewer.",
       "recipients": "Choose at least one recipient.",
+      "address": "Enter an address of at most 4 lines of 120 characters each.",
       "id": "This lease could not be found.",
       "refused": "The letter was refused. Check the subject and the recipients.",
       "preview": "The preview could not be generated."
