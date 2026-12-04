@@ -1,0 +1,140 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  arrearsCaseListSchema,
+  outcomeOf,
+  parsePause,
+  parseThreshold,
+} from "@/features/arrears/schemas/arrears.schema";
+import { isSelfHelpBlocked } from "@/lib/self-help";
+
+const store = {
+  toString: () => "ESCALIA_SESSION=abc; XSRF-TOKEN=tok",
+  get: (name: string) => (name === "XSRF-TOKEN" ? { value: "tok" } : undefined),
+};
+vi.mock("next/headers", () => ({ cookies: async () => store }));
+const revalidatePath = vi.fn();
+vi.mock("next/cache", () => ({ revalidatePath: (...args: unknown[]) => revalidatePath(...args) }));
+vi.mock("next-intl/server", () => ({ getLocale: async () => "fr-CA" }));
+vi.mock("@/server/config/env", () => ({ getServerEnv: () => ({ bffBaseUrl: "http://bff.test" }) }));
+
+const CASE = "0197a000-0000-7000-8000-000000000001";
+const LEASE = "0197a000-0000-7000-8000-000000000002";
+const CAD = (amountCents: number) => ({ amountCents, currency: "CAD" });
+const answer = (status: number, body: unknown) => vi.fn(async () => new Response(JSON.stringify(body), { status }));
+const urlOf = (fetcher: ReturnType<typeof answer>, call = 0) => (fetcher.mock.calls[call] as unknown as [URL])[0];
+const bodyOf = (fetcher: ReturnType<typeof answer>, call = 0) =>
+  JSON.parse(String((fetcher.mock.calls[call] as unknown as [URL, RequestInit])[1].body));
+
+function form(values: Record<string, string>) {
+  const data = new FormData();
+  for (const [name, value] of Object.entries(values)) data.set(name, value);
+  return data;
+}
+
+const arrears = {
+  id: CASE,
+  leaseId: LEASE,
+  unitLabel: "101",
+  tenantNames: ["Alex Roy"],
+  state: "OPEN",
+  openedOn: "2027-01-12",
+  oldestDueOn: "2027-01-05",
+  daysLate: 7,
+  amountAtOpen: CAD(150000),
+  amountDue: CAD(150000),
+  overThreeWeeks: false,
+};
+
+describe("what a landlord types about an arrears case (FR-ARR-01)", () => {
+  it("reads a pause until a day, or until resumed", () => {
+    expect(parsePause(form({}))).toEqual({ ok: true, body: {} });
+    expect(parsePause(form({ until: " " }))).toEqual({ ok: true, body: {} });
+    expect(parsePause(form({ until: "2027-01-20" }))).toEqual({ ok: true, body: { until: "2027-01-20" } });
+    expect(parsePause(form({ until: "demain" }))).toEqual({ ok: false, reason: "until" });
+  });
+
+  it("reads the threshold in dollars, from 0 to 100 $", () => {
+    expect(parseThreshold(form({ threshold: "10" }))).toEqual({ ok: true, body: { thresholdCents: 1000 } });
+    expect(parseThreshold(form({ threshold: "12,50" }))).toEqual({ ok: true, body: { thresholdCents: 1250 } });
+    expect(parseThreshold(form({ threshold: "0" }))).toEqual({ ok: true, body: { thresholdCents: 0 } });
+    expect(parseThreshold(form({ threshold: "100.01" }))).toEqual({ ok: false, reason: "threshold" });
+    expect(parseThreshold(form({ threshold: "-1" }))).toEqual({ ok: false, reason: "threshold" });
+    expect(parseThreshold(form({}))).toEqual({ ok: false, reason: "threshold" });
+  });
+
+  it("reads the cases and the answers of the core", () => {
+    expect(arrearsCaseListSchema.parse({ items: [arrears] }).items[0]?.daysLate).toBe(7);
+    expect(outcomeOf({ ok: true })).toEqual({ status: "done" });
+    expect(outcomeOf({ ok: false, code: "arrears.case.not_open", message: "Non" })).toEqual({
+      status: "refused",
+      message: "Non",
+    });
+    expect(isSelfHelpBlocked("text.self_help_blocked")).toBe(true);
+    expect(isSelfHelpBlocked(undefined)).toBe(false);
+  });
+});
+
+describe("the arrears calls to the BFF (FR-ARR-01)", () => {
+  beforeEach(() => {
+    revalidatePath.mockClear();
+    vi.unstubAllGlobals();
+  });
+
+  it("reads the cases and the threshold, or nothing when the core cannot answer", async () => {
+    const { fetchArrearsCases, fetchArrearsSettings } = await import("@/features/arrears/server/arrears.service");
+    const cases = answer(200, { items: [arrears] });
+    vi.stubGlobal("fetch", cases);
+    expect(await fetchArrearsCases("fr-CA")).toHaveLength(1);
+    expect(await fetchArrearsCases("fr-CA", LEASE)).toHaveLength(1);
+    expect(urlOf(cases, 1).searchParams.get("leaseId")).toBe(LEASE);
+    expect(await fetchArrearsCases("fr-CA", "nope")).toBeNull();
+    vi.stubGlobal("fetch", answer(200, { thresholdCents: 1000 }));
+    expect(await fetchArrearsSettings("fr-CA")).toEqual({ thresholdCents: 1000 });
+    vi.stubGlobal("fetch", answer(500, {}));
+    expect(await fetchArrearsCases("fr-CA")).toBeNull();
+    expect(await fetchArrearsSettings("fr-CA")).toBeNull();
+  });
+
+  it("pauses, resumes and sets the threshold, refusing what the form can check", async () => {
+    const service = await import("@/features/arrears/server/arrears.service");
+    const fetcher = answer(200, arrears);
+    vi.stubGlobal("fetch", fetcher);
+    expect(await service.pauseCase("nope", form({}), "fr-CA")).toEqual({ status: "invalid", reason: "id" });
+    expect(await service.pauseCase(CASE, form({ until: "x" }), "fr-CA")).toEqual({
+      status: "invalid",
+      reason: "until",
+    });
+    expect(await service.resumeCase("nope", "fr-CA")).toEqual({ status: "invalid", reason: "id" });
+    expect(await service.updateThreshold(form({ threshold: "200" }), "fr-CA")).toEqual({
+      status: "invalid",
+      reason: "threshold",
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+
+    expect(await service.pauseCase(CASE, form({ until: "2027-01-20" }), "fr-CA")).toEqual({ status: "done" });
+    expect(urlOf(fetcher).pathname).toBe(`/actions/pause-arrears-case/${CASE}`);
+    expect(bodyOf(fetcher)).toEqual({ until: "2027-01-20" });
+    expect(await service.resumeCase(CASE, "fr-CA")).toEqual({ status: "done" });
+    expect(urlOf(fetcher, 1).pathname).toBe(`/actions/resume-arrears-case/${CASE}`);
+    expect(await service.updateThreshold(form({ threshold: "5" }), "fr-CA")).toEqual({ status: "done" });
+    expect(bodyOf(fetcher, 2)).toEqual({ thresholdCents: 500 });
+  });
+
+  it("refreshes the payments page and the lease only when it worked", async () => {
+    const actions = await import("@/features/arrears/server/arrears.actions");
+    vi.stubGlobal("fetch", answer(200, arrears));
+    expect((await actions.pauseArrearsCaseAction(CASE, form({}))).status).toBe("done");
+    expect((await actions.resumeArrearsCaseAction(CASE)).status).toBe("done");
+    expect((await actions.updateArrearsThresholdAction(form({ threshold: "10" }))).status).toBe("done");
+    expect(revalidatePath).toHaveBeenCalledWith("/payments");
+    expect(revalidatePath).toHaveBeenCalledWith("/leases/[leaseId]", "page");
+    revalidatePath.mockClear();
+    vi.stubGlobal("fetch", answer(403, { code: "arrears.settings.owner_only", detail: "Propriétaire seulement" }));
+    expect(await actions.updateArrearsThresholdAction(form({ threshold: "10" }))).toEqual({
+      status: "refused",
+      message: "Propriétaire seulement",
+    });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+});

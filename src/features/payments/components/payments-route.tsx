@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { homePath, navAudience } from "@/config/navigation";
+import { ArrearsCases } from "@/features/arrears/components/arrears-cases";
+import { fetchArrearsCases, fetchArrearsSettings } from "@/features/arrears/server/arrears.service";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { PaymentsToConfirm } from "@/features/rent-payments/components/payments-to-confirm";
 import { fetchDepositEmail, fetchPaymentsToConfirm } from "@/features/rent-payments/server/rent-payments.service";
@@ -59,11 +61,15 @@ export async function PaymentsRoute({ rawQuery }: { rawQuery: RawQuery }) {
   let data: PaymentsPage;
   let toConfirm: Awaited<ReturnType<typeof fetchPaymentsToConfirm>>;
   let deposit: Awaited<ReturnType<typeof fetchDepositEmail>>;
+  let arrears: Awaited<ReturnType<typeof fetchArrearsCases>>;
+  let settings: Awaited<ReturnType<typeof fetchArrearsSettings>>;
   try {
-    [data, toConfirm, deposit] = await Promise.all([
+    [data, toConfirm, deposit, arrears, settings] = await Promise.all([
       fetchPayments(query, locale),
       fetchPaymentsToConfirm(locale),
       fetchDepositEmail(locale),
+      fetchArrearsCases(locale),
+      fetchArrearsSettings(locale),
     ]);
   } catch (error) {
     redirectIfUnauthenticated(error, locale, "/payments");
@@ -83,6 +89,7 @@ export async function PaymentsRoute({ rawQuery }: { rawQuery: RawQuery }) {
       {header}
       <div className="grid gap-5">
         {toConfirm ? <PaymentsToConfirm signals={toConfirm} depositEmailSet={Boolean(deposit?.email)} /> : null}
+        {arrears ? <ArrearsCases cases={arrears} thresholdCents={settings?.thresholdCents ?? null} /> : null}
         <Overview data={data} query={query} locale={locale} />
       </div>
     </>

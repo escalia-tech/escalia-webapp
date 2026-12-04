@@ -328,5 +328,66 @@
     "buildingsHelp": "Ces immeubles n'utilisent pas l'adresse ci-dessus. Pour en ajouter un, ouvrez l'immeuble.",
     "waitingCode": "Code envoyé à {email}",
     "manage": "Gérer"
+  },
+  "arrears": {
+    "title": "Retards de loyer",
+    "description": "Chaque matin, Escalia ouvre un dossier pour chaque bail dont le loyer est impayé après son échéance, au-delà du seuil. Le dossier suit les paiements et se ferme quand le montant dû passe sous le seuil.",
+    "caption": "Dossiers de retard ouverts, du plus ancien retard au plus récent",
+    "empty": "Aucun retard de loyer pour le moment.",
+    "columns": {
+      "unit": "Logement",
+      "due": "Montant dû",
+      "late": "Retard",
+      "state": "État",
+      "actions": "Actions"
+    },
+    "atOpen": "{amount} à l’ouverture",
+    "daysLate": "{days, plural, one {# jour} other {# jours}}",
+    "since": "depuis le <day></day>",
+    "threeWeeks": "Plus de 3 semaines de retard",
+    "threeWeeksHelp": "Lorsque le loyer est en retard de plus de trois semaines, le locateur peut demander au Tribunal administratif du logement (TAL) la résiliation du bail (art. 1971 C.c.Q.). Seul le TAL peut l’ordonner.",
+    "states": {
+      "OPEN": "Ouvert",
+      "PAUSED": "En pause",
+      "PAYMENT_SIGNALLED": "Paiement signalé",
+      "PLAN": "Entente de paiement",
+      "ESCALATED": "Mise en demeure",
+      "RESOLVED": "Réglé",
+      "pausedUntil": "jusqu’au <day></day> inclus",
+      "pausedOpenEnded": "jusqu’à la reprise",
+      "signalledAction": "Voir le paiement à confirmer"
+    },
+    "more": "Autres actions pour {unit}",
+    "openLease": "Ouvrir le bail",
+    "pause": "Mettre en pause",
+    "resume": "Reprendre",
+    "resumeOne": "Reprendre le dossier de {unit}",
+    "resumed": "Le dossier de {unit} est repris.",
+    "pauseDialog": {
+      "title": "Mettre en pause le dossier de {unit}",
+      "description": "Le dossier reste ouvert et continue de suivre les paiements, mais n’attend plus d’action de votre part. Utile quand vous avez convenu d’un délai avec le locataire.",
+      "until": "Jusqu’au (facultatif)",
+      "untilHelp": "Au plus 60 jours. Le dossier redevient ouvert le lendemain. Sans date, il reste en pause jusqu’à ce que vous le repreniez.",
+      "cancel": "Annuler",
+      "submit": "Mettre en pause",
+      "done": "Le dossier de {unit} est en pause."
+    },
+    "threshold": {
+      "button": "Seuil",
+      "current": "Seuil : <amount></amount>",
+      "title": "Seuil des retards",
+      "description": "Aucun dossier ne s’ouvre lorsque le montant dû est sous ce seuil, pour éviter de suivre quelques sous.",
+      "label": "Seuil en dollars",
+      "help": "Entre 0 et 100 $. Par défaut : 10 $. Seul le propriétaire peut le changer.",
+      "cancel": "Annuler",
+      "submit": "Enregistrer",
+      "done": "Le seuil est enregistré. Il s’applique dès la vérification de demain matin."
+    },
+    "problems": {
+      "id": "Ce dossier n’existe plus. Rechargez la page.",
+      "until": "Choisissez une date valide, ou laissez vide.",
+      "threshold": "Entrez un montant entre 0 et 100 $.",
+      "refused": "L’action a été refusée. Réessayez."
+    }
   }
 }

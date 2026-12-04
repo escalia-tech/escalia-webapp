@@ -6,6 +6,7 @@ import { Link2, MoreHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SelfHelpBlocked } from "@/components/feedback/self-help-blocked";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -377,6 +378,7 @@ function DecisionDialog({
   const ids = { received: useId(), amount: useId(), note: useId(), reason: useId(), text: useId() };
   const [key, setKey] = useState(newKey);
   const [error, setError] = useState<string>();
+  const [blocked, setBlocked] = useState(false);
   const [reason, setReason] = useState<string>("NOT_RECEIVED");
   const [pending, start] = useTransition();
   const day = today();
@@ -387,15 +389,18 @@ function DecisionDialog({
     if (outcome.status === "done") {
       setKey(newKey());
       setError(undefined);
+      setBlocked(false);
       router.refresh();
       onDone(text);
     } else {
+      setBlocked(outcome.status === "refused" && outcome.selfHelp === true);
       setError(problem(outcome));
     }
   };
   const close = (open: boolean) => {
     if (!open) {
       setError(undefined);
+      setBlocked(false);
       onClose();
     }
   };
@@ -430,7 +435,7 @@ function DecisionDialog({
                 min={earliest ? shiftDay(earliest, -1) : undefined}
               />
             </div>
-            {error ? <Callout tone="danger">{error}</Callout> : null}
+            <Problem error={error} blocked={blocked} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 {t("cancel")}
@@ -482,7 +487,7 @@ function DecisionDialog({
               <Textarea id={ids.note} name="note" required maxLength={NOTE_MAX} rows={2} />
               <p className="text-muted-foreground text-xs">{t("differentHelp")}</p>
             </div>
-            {error ? <Callout tone="danger">{error}</Callout> : null}
+            <Problem error={error} blocked={blocked} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 {t("cancel")}
@@ -521,7 +526,7 @@ function DecisionDialog({
               <Label htmlFor={ids.text}>{reason === "OTHER" ? t("textRequired") : t("text")}</Label>
               <Textarea id={ids.text} name="text" required={reason === "OTHER"} maxLength={NOTE_MAX} rows={2} />
             </div>
-            {error ? <Callout tone="danger">{error}</Callout> : null}
+            <Problem error={error} blocked={blocked} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 {t("cancel")}
@@ -535,4 +540,10 @@ function DecisionDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+/** A refusal of the dialog: the explanation and what to do instead for a forbidden action (FR-ARR-06), or the words. */
+function Problem({ error, blocked }: { error: string | undefined; blocked: boolean }) {
+  if (blocked) return <SelfHelpBlocked />;
+  return error ? <Callout tone="danger">{error}</Callout> : null;
 }
