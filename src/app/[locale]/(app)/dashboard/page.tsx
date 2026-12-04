@@ -11,6 +11,7 @@ import { homePath, navAudience } from "@/config/navigation";
 import { getDashboardSummary } from "@/features/buildings/server/buildings.service";
 import { KpiCard } from "@/features/dashboard/components/kpi-card";
 import { RealMetrics } from "@/features/dashboard/components/real-metrics";
+import { SetupCard } from "@/features/dashboard/components/setup-card";
 import { TypesDonutChart } from "@/features/dashboard/components/types-donut-chart";
 import { UnitsBarChart } from "@/features/dashboard/components/units-bar-chart";
 import { type DashboardView, fromBff, fromDemo } from "@/features/dashboard/lib/dashboard-view";
@@ -79,7 +80,9 @@ export default async function DashboardPage() {
         }
       />
 
-      <section aria-label={t("title")} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {view.setup ? <SetupCard setup={view.setup} /> : null}
+
+      <section aria-label={t("title")} className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           icon={Building2}
           label={t("kpi.buildings.label")}

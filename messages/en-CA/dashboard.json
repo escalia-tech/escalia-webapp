@@ -112,5 +112,51 @@
       "lastRent": "Last rent"
     }
   },
-  "descriptionReal": "Overview of your building portfolio."
+  "descriptionReal": "Overview of your building portfolio.",
+  "setup": {
+    "title": "Set up Escalia",
+    "progress": "{done} of {total}",
+    "later": "Later",
+    "skipped": "Skipped",
+    "dismiss": "Hide the list",
+    "reopen": "Show the setup list",
+    "failed": "The change could not be saved. Try again.",
+    "steps": {
+      "PROFILE": {
+        "title": "Your profile",
+        "help": "Your name and language are recorded when you sign in.",
+        "action": "See"
+      },
+      "BUILDING": {
+        "title": "Your first building",
+        "help": "Add a building and its units, or import a file.",
+        "action": "Add a building"
+      },
+      "DEPOSIT_EMAIL": {
+        "title": "Your Interac deposit email",
+        "help": "The address where your tenants send their e-Transfers. It shows on their payment page.",
+        "action": "Set it"
+      },
+      "LEASE": {
+        "title": "A current lease",
+        "help": "Create a lease, or record one that is already signed.",
+        "action": "Open leases"
+      },
+      "INVITATION": {
+        "title": "Invite your tenant",
+        "help": "They get access to their lease and their payments.",
+        "action": "Invite"
+      },
+      "FIRST_PAYMENT": {
+        "title": "First rent confirmed",
+        "help": "Record the first rent payment, or confirm your tenant's signal.",
+        "action": "Open payments"
+      }
+    },
+    "complete": {
+      "title": "Your first rent is confirmed.",
+      "description": "Your setup is done. The list is closed from now on.",
+      "close": "Close"
+    }
+  }
 }
