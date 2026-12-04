@@ -9,12 +9,14 @@ import { failureState } from "@/server/bff-pages/failure";
 import { fetchTenantAnnexes, fetchTenantDocuments } from "../server/bylaws.service";
 import { fetchTenantHome, fetchTenantLanguage, fetchTenantLease, fetchTenantLeases } from "../server/leases.service";
 import { fetchTenantLedger } from "../server/ledger.service";
+import { fetchMessageThread } from "../server/messages.service";
 import { fetchTenantReceipts, fetchTenantStatements } from "../server/receipts.service";
 import { fetchRentSplit } from "../server/rent-split.service";
 import { fetchTenantSchedule } from "../server/schedule.service";
 import { fetchTenantSigning } from "../server/signing.service";
 import { AcceptInvitationForm } from "./accept-invitation-form";
 import { LanguageChoice } from "./language-choice";
+import { MessagesPanel } from "./messages-panel";
 import { RentSplitPanel } from "./rent-split-panel";
 import { TenantSchedule } from "./schedule-panel";
 import { TenantAnnexes } from "./tenant-annexes";
@@ -89,7 +91,7 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
   ]);
   try {
     const lease = await fetchTenantLease(id, locale);
-    const [home, language, annexes, documents, signing, ledger, schedule, split, receipts, statements] =
+    const [home, language, annexes, documents, signing, ledger, schedule, split, receipts, statements, thread] =
       await Promise.all([
         fetchTenantHome(id, locale),
         lease.role === "OCCUPANT" ? undefined : fetchTenantLanguage(id, locale),
@@ -101,6 +103,7 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
         lease.role === "TENANT" ? fetchRentSplit(id, locale, true) : undefined,
         lease.role === "TENANT" ? fetchTenantReceipts(id, locale) : undefined,
         lease.role === "TENANT" ? fetchTenantStatements(id, locale) : null,
+        lease.role === "TENANT" ? fetchMessageThread(id, locale, true) : undefined,
       ]);
     return (
       <>
@@ -120,6 +123,7 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
         {signing ? <TenantSigning view={signing} /> : null}
         {schedule ? <TenantSchedule schedule={schedule} /> : null}
         {split !== undefined ? <RentSplitPanel leaseId={id} split={split} tenant /> : null}
+        {thread !== undefined ? <MessagesPanel leaseId={id} thread={thread} tenant /> : null}
         {ledger ? <TenantLedger view={ledger} /> : null}
         {receipts !== undefined ? <TenantReceipts leaseId={id} receipts={receipts} statements={statements} /> : null}
         {language ? <LanguageChoice leaseId={id} state={language} /> : null}
