@@ -1,0 +1,152 @@
+{
+  "title": "Showings",
+  "description": "Open windows: visitors book their own 15 to 30 minute visit, no account needed.",
+  "unavailable": "Showings are temporarily unavailable.",
+  "occupied": "The unit is occupied. When you publish, the tenants get an entry notice: at least 24 hours ahead, between 9 a.m. and 9 p.m.",
+  "noticeSent": "Notice sent to the tenants on {date}.",
+  "empty": "No windows yet. Add one so visitors can book.",
+  "noBookings": "Nobody has booked yet.",
+  "cancel": "Cancel",
+  "minutes": "{count, plural, one {# minute} other {# minutes}}",
+  "perSlot": "{count, plural, one {# person per visit} other {# people per visit}}",
+  "visitors": "{count, plural, one {# visitor} other {# visitors}}",
+  "window": {
+    "DRAFT": "Draft",
+    "PUBLISHED": "Published",
+    "CANCELLED": "Cancelled"
+  },
+  "booking": {
+    "PENDING": "Waiting for the code",
+    "BOOKED": "Booked",
+    "CANCELLED": "Cancelled",
+    "ATTENDED": "Came",
+    "NO_SHOW": "No-show"
+  },
+  "attendance": {
+    "came": "Came",
+    "absent": "No-show"
+  },
+  "add": {
+    "action": "Add a window",
+    "title": "Add a showing window",
+    "description": "Visits follow each other inside the window, one every 15, 20 or 30 minutes.",
+    "date": "Day",
+    "start": "From",
+    "end": "To",
+    "slot": "Length of a visit",
+    "capacity": "People per visit",
+    "capacityHint": "Several people can share one visit up to this limit.",
+    "instructions": "Arrival instructions (optional)",
+    "instructionsExample": "E.g. Ring bell 5",
+    "instructionsHint": "Sent with the confirmation, never shown on the public page.",
+    "submit": "Add"
+  },
+  "publish": {
+    "action": "{count, plural, one {Publish the window} other {Publish # windows}}",
+    "title": "{count, plural, one {Publish this window?} other {Publish these # windows?}}",
+    "occupied": "The tenants and occupants of the unit will now receive an entry notice with these windows. Once the notice is sent, the 24 hour delay cannot be shortened.",
+    "vacant": "The unit is vacant: no notice is sent. Visitors can book right away.",
+    "confirm": "Publish",
+    "confirmOccupied": "Publish and notify the tenants"
+  },
+  "cancelWindow": {
+    "action": "Cancel window",
+    "title": "Cancel this window?",
+    "draft": "The window is not published yet: nobody is told.",
+    "published": "Visitors who booked are told by email.",
+    "publishedOccupied": "Visitors who booked and the tenants are told by email.",
+    "keep": "Keep the window",
+    "confirm": "Cancel the window"
+  },
+  "problems": {
+    "date": "Pick a day.",
+    "time": "The end time must come after the start time.",
+    "slot": "Pick a visit length of 15, 20 or 30 minutes.",
+    "capacity": "Pick 1 to 5 people per visit.",
+    "instructions": "Instructions have at most 300 characters.",
+    "id": "This action is not valid.",
+    "refused": "The action was refused.",
+    "name": "Enter a name.",
+    "email": "Enter a valid email.",
+    "phone": "The number is too long.",
+    "visitors": "Pick 1 to 4 visitors.",
+    "code": "The code has 6 digits.",
+    "language": "Unsupported language."
+  },
+  "public": {
+    "title": "Book a visit",
+    "description": "Pick a time. You will get a code by email, then the address and instructions once the visit is confirmed.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "step": {
+      "details": {
+        "title": "Your details"
+      },
+      "code": {
+        "title": "Enter the code you received",
+        "description": "We sent a 6 digit code to {email}. It holds your place for 30 minutes."
+      },
+      "done": {
+        "title": "Visit confirmed",
+        "description": "A confirmation email with the address, instructions and a link to cancel or add the visit to your calendar was sent to {email}."
+      }
+    },
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone (optional)",
+      "visitors": "Visitors",
+      "privacy": "Your details are only used to organize this visit.",
+      "submit": "Get the code"
+    },
+    "code": {
+      "label": "6 digit code",
+      "hint": "Check your spam folder if you do not see it. After 5 tries the place is released.",
+      "submit": "Confirm the visit"
+    },
+    "problems": {
+      "slot": "This time is no longer available. Pick another.",
+      "name": "Enter your name.",
+      "email": "Enter a valid email.",
+      "phone": "The number is too long.",
+      "visitors": "Pick 1 to 4 visitors.",
+      "code": "The code has 6 digits.",
+      "id": "This booking is not valid.",
+      "language": "Unsupported language.",
+      "refused": "The request was refused. Try again.",
+      "date": "Invalid date.",
+      "time": "Invalid time.",
+      "capacity": "Invalid capacity.",
+      "instructions": "Invalid instructions."
+    }
+  },
+  "visit": {
+    "title": "Your visit",
+    "description": "Add the visit to your calendar, or cancel it if you can no longer come.",
+    "calendar": "Add to calendar",
+    "cancel": "Cancel the visit",
+    "cancelled": "Your visit is cancelled. The place is available again.",
+    "confirm": {
+      "title": "Cancel your visit?",
+      "description": "The place will be offered to others. You can book another one later.",
+      "keep": "Keep the visit",
+      "action": "Cancel the visit"
+    },
+    "problems": {
+      "id": "This link is no longer valid.",
+      "refused": "The cancellation was refused. Try again."
+    }
+  },
+  "tenant": {
+    "title": "Planned visits",
+    "description": "Your landlord tells you about visits to your unit. You only have to confirm that you received the notice.",
+    "type": {
+      "SHOWING_PROSPECTIVE_TENANT": "Visit by prospective tenants",
+      "SHOWING_BUYER": "Visit by buyers"
+    },
+    "who": "{present, select, yes {{who} will be present.} other {{who} will let the visitors in.}}",
+    "cancelled": "Cancelled",
+    "acknowledge": "Received",
+    "acknowledged": "You confirmed receipt."
+  }
+}
