@@ -883,6 +883,36 @@
       "refused": "Le partage a été refusé. Vérifiez que le total est exact et que la date est après aujourd’hui."
     }
   },
+  "receipts": {
+    "title": "Reçus et relevés",
+    "description": "Un reçu est fait pour chaque paiement inscrit au registre et envoyé aux locataires, sans frais. Il est annulé, jamais effacé, si le paiement est corrigé.",
+    "unavailable": "Les reçus ne peuvent pas être lus pour le moment.",
+    "empty": "Aucun reçu pour l'instant : il en sera fait un au prochain paiement inscrit.",
+    "open": "Ouvrir",
+    "resend": "Renvoyer",
+    "resent": "Le reçu a été renvoyé aux locataires.",
+    "openFailed": "Le document ne peut pas être ouvert pour le moment.",
+    "voided": "annulé : {reason}",
+    "voidedShort": "annulé",
+    "statements": {
+      "title": "Relevés annuels des loyers payés",
+      "description": "Un relevé par locataire pour une année terminée. Ils sont faits le 15 janvier pour l'année précédente; vous pouvez aussi les préparer ici. Ce relevé ne remplace pas le relevé 31 lorsque celui-ci est exigé.",
+      "empty": "Aucun relevé pour l'instant.",
+      "year": "Année",
+      "generate": "Préparer les relevés",
+      "generated": "Les relevés ont été préparés et les locataires avisés."
+    },
+    "problems": {
+      "id": "Ce bail ou ce reçu est introuvable.",
+      "year": "Choisissez une année terminée.",
+      "refused": "La demande a été refusée."
+    },
+    "tenant": {
+      "title": "Mes reçus",
+      "description": "Vos reçus de paiement et vos relevés annuels des loyers payés.",
+      "statement": "Relevé des loyers {year}"
+    }
+  },
   "anonymized": {
     "title": "Baux anonymisés",
     "description": "Données anonymisées : les baux terminés depuis plus de 7 ans sont présentés sous forme de totaux.",

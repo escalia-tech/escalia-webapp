@@ -9,6 +9,7 @@ import { failureState } from "@/server/bff-pages/failure";
 import { fetchTenantAnnexes, fetchTenantDocuments } from "../server/bylaws.service";
 import { fetchTenantHome, fetchTenantLanguage, fetchTenantLease, fetchTenantLeases } from "../server/leases.service";
 import { fetchTenantLedger } from "../server/ledger.service";
+import { fetchTenantReceipts, fetchTenantStatements } from "../server/receipts.service";
 import { fetchRentSplit } from "../server/rent-split.service";
 import { fetchTenantSchedule } from "../server/schedule.service";
 import { fetchTenantSigning } from "../server/signing.service";
@@ -21,6 +22,7 @@ import { TenantDocuments } from "./tenant-documents";
 import { TenantHome } from "./tenant-home";
 import { TenantLeaseCard } from "./tenant-lease-card";
 import { TenantLedger } from "./tenant-ledger";
+import { TenantReceipts } from "./tenant-receipts";
 import { TenantSigning } from "./tenant-signing";
 
 async function crumbs(title: string) {
@@ -87,16 +89,19 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
   ]);
   try {
     const lease = await fetchTenantLease(id, locale);
-    const [home, language, annexes, documents, signing, ledger, schedule, split] = await Promise.all([
-      fetchTenantHome(id, locale),
-      lease.role === "OCCUPANT" ? undefined : fetchTenantLanguage(id, locale),
-      fetchTenantAnnexes(id, locale),
-      fetchTenantDocuments(id, locale),
-      lease.role === "OCCUPANT" ? undefined : fetchTenantSigning(id, locale),
-      lease.role === "OCCUPANT" ? undefined : fetchTenantLedger(id, locale),
-      lease.role === "TENANT" ? fetchTenantSchedule(id, locale) : null,
-      lease.role === "TENANT" ? fetchRentSplit(id, locale, true) : undefined,
-    ]);
+    const [home, language, annexes, documents, signing, ledger, schedule, split, receipts, statements] =
+      await Promise.all([
+        fetchTenantHome(id, locale),
+        lease.role === "OCCUPANT" ? undefined : fetchTenantLanguage(id, locale),
+        fetchTenantAnnexes(id, locale),
+        fetchTenantDocuments(id, locale),
+        lease.role === "OCCUPANT" ? undefined : fetchTenantSigning(id, locale),
+        lease.role === "OCCUPANT" ? undefined : fetchTenantLedger(id, locale),
+        lease.role === "TENANT" ? fetchTenantSchedule(id, locale) : null,
+        lease.role === "TENANT" ? fetchRentSplit(id, locale, true) : undefined,
+        lease.role === "TENANT" ? fetchTenantReceipts(id, locale) : undefined,
+        lease.role === "TENANT" ? fetchTenantStatements(id, locale) : null,
+      ]);
     return (
       <>
         <PageHeader
@@ -116,6 +121,7 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
         {schedule ? <TenantSchedule schedule={schedule} /> : null}
         {split !== undefined ? <RentSplitPanel leaseId={id} split={split} tenant /> : null}
         {ledger ? <TenantLedger view={ledger} /> : null}
+        {receipts !== undefined ? <TenantReceipts leaseId={id} receipts={receipts} statements={statements} /> : null}
         {language ? <LanguageChoice leaseId={id} state={language} /> : null}
       </>
     );
