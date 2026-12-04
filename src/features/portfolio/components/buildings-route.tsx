@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ContractsSection } from "@/features/contracts/components/contracts-section";
 import { BylawsPanel } from "@/features/leases/components/bylaws-route";
 import { BuildingLeases, UnitLeases, UnitOccupants } from "@/features/leases/components/leases-route";
+import { UnitListing } from "@/features/listings/components/unit-listing";
 import { NoticesSection } from "@/features/notices/components/notices-section";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { LoyersSection } from "@/features/payments/components/loyers-section";
@@ -222,6 +223,7 @@ export async function UnitRoute({ id, tab }: { id: string; tab?: string | undefi
           {current === "occupants" ? <UnitOccupants unitId={unit.id} /> : null}
           {current === "leases" ? (
             <>
+              <UnitListing unitId={unit.id} />
               <UnitLeases unitId={unit.id} />
               <DocumentsSection subjectType="UNIT" subjectId={unit.id} />
             </>

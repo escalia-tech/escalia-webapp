@@ -1,0 +1,92 @@
+{
+  "title": "Annonce",
+  "description": "Annoncez ce logement quand il se libère : un lien public à partager sur Marketplace, Kijiji ou par texto.",
+  "unavailable": "L'annonce est momentanément indisponible.",
+  "empty": "Ce logement n'a pas d'annonce.",
+  "create": "Créer une annonce",
+  "save": "Enregistrer",
+  "publish": "Publier",
+  "resume": "Republier",
+  "pause": "Mettre en pause",
+  "closeRented": "Fermer : logement loué",
+  "closeWithdrawn": "Fermer : annonce retirée",
+  "closed": "Cette annonce est fermée.",
+  "link": "Lien public :",
+  "views": "{count, plural, one {# visite} other {# visites}}",
+  "warning": "Une annonce ne peut pas exclure des personnes pour un motif protégé (âge, état civil, condition sociale...). Ces mots pourraient le faire :",
+  "acknowledge": "J'ai lu cet avertissement et je veux publier tout de même.",
+  "warningField": {
+    "TITLE": "Titre",
+    "DESCRIPTION": "Description"
+  },
+  "state": {
+    "DRAFT": "Brouillon",
+    "PUBLISHED": "Publiée",
+    "PAUSED": "En pause",
+    "CLOSED": "Fermée"
+  },
+  "criteria": {
+    "RENT_ON_TIME_12_MONTHS": "Paiement du loyer à temps depuis 12 mois",
+    "FORMER_LANDLORD_REFERENCE": "Référence d'un ancien locateur",
+    "SUFFICIENT_INCOME": "Revenus suffisants (au choix du candidat)"
+  },
+  "form": {
+    "titleFr": "Titre (80 caractères)",
+    "descriptionFr": "Description (de 50 à 3 000 caractères)",
+    "english": "Version anglaise (facultatif)",
+    "titleEn": "Titre en anglais",
+    "descriptionEn": "Description en anglais",
+    "rent": "Loyer par mois ($)",
+    "availableOn": "Disponible le",
+    "criteria": "Ce que le locateur vérifie",
+    "criteriaHint": "Les critères ne peuvent plus être modifiés une fois des candidatures reçues.",
+    "showExactAddress": "Montrer l'adresse exacte (par défaut, seule la rue est affichée)"
+  },
+  "photos": {
+    "title": "{count, plural, =0 {Aucune photo} one {# photo} other {# photos}} (de 1 à 20)",
+    "remove": "Retirer",
+    "file": "Photo (JPEG ou PNG, 10 Mo au plus)",
+    "alt": "Décrivez la photo (ex. : cuisine avec comptoir en bois)",
+    "altEn": "Description en anglais (facultatif)",
+    "add": "Ajouter la photo"
+  },
+  "problems": {
+    "title": "Le titre doit compter de 1 à 80 caractères.",
+    "description": "La description doit compter au plus 3 000 caractères.",
+    "rent": "Indiquez un loyer mensuel valide.",
+    "date": "Indiquez la date de disponibilité.",
+    "photo": "Choisissez une photo de 10 Mo ou moins.",
+    "alt": "Décrivez la photo en 200 caractères ou moins.",
+    "id": "Annonce ou logement introuvable.",
+    "refused": "Le serveur a refusé cette opération."
+  },
+  "public": {
+    "unavailable": "Ce logement n'est plus disponible.",
+    "photos": "Photos du logement",
+    "rent": "{amount} / mois",
+    "availableOn": "Disponible le {date}",
+    "included": "Inclus",
+    "criteria": "Ce que le locateur vérifie",
+    "noFee": "Aucun frais de candidature. Aucun dépôt. (C.c.Q., art. 1904)",
+    "toFrench": "Français",
+    "toEnglish": "English",
+    "facts": {
+      "HEATING": "Chauffage",
+      "HOT_WATER": "Eau chaude",
+      "ELECTRICITY": "Électricité",
+      "FURNISHED": "Meublé",
+      "SNOW_REMOVAL": "Déneigement",
+      "LAWN": "Pelouse",
+      "STOVE": "Cuisinière",
+      "REFRIGERATOR": "Réfrigérateur",
+      "DISHWASHER": "Lave-vaisselle",
+      "WASHER": "Laveuse",
+      "DRYER": "Sécheuse"
+    },
+    "criteriaList": {
+      "RENT_ON_TIME_12_MONTHS": "Paiement du loyer à temps depuis 12 mois",
+      "FORMER_LANDLORD_REFERENCE": "Référence d'un ancien locateur",
+      "SUFFICIENT_INCOME": "Revenus suffisants (au choix du candidat)"
+    }
+  }
+}
