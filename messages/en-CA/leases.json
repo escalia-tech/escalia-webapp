@@ -972,5 +972,30 @@
     "withdrawing": "Withdrawing the message…"
   },
   "emptyHint": "Import your signed leases to create your buildings, units and tenants in one go.",
-  "emptyAction": "Import leases"
+  "emptyAction": "Import leases",
+  "glance": {
+    "label": "Lease at a glance",
+    "term": "From {start} to {end}",
+    "termOpen": "Since {start}, indefinite term",
+    "termLabel": "Term",
+    "rent": "Monthly rent",
+    "balance": "Balance owed",
+    "none": "—",
+    "next": {
+      "terms": "Complete the terms",
+      "send": "Send for signature",
+      "follow": "Follow the signature",
+      "invite": "Invite the tenants",
+      "payment": "Record a payment"
+    }
+  },
+  "sections": {
+    "label": "On this page",
+    "parties": "Parties and terms",
+    "signature": "Signature and documents",
+    "money": "Money",
+    "communication": "Communication",
+    "settings": "Lease settings"
+  },
+  "pageTitle": "Lease · {place}"
 }

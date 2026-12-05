@@ -79,9 +79,11 @@ function EntryRow({
   const [pending, start] = useTransition();
   const field = useId();
   return (
-    <tr className="border-t align-top">
-      <td className="py-2 pr-3 whitespace-nowrap">{formatCalendarDate(entry.effectiveOn, locale)}</td>
-      <td className="py-2 pr-3">
+    <tr className="border-t align-top max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:rounded-lg max-sm:border max-sm:p-3">
+      <td className="py-2 pr-3 whitespace-nowrap max-sm:col-span-3 max-sm:py-0 max-sm:font-medium">
+        {formatCalendarDate(entry.effectiveOn, locale)}
+      </td>
+      <td className="py-2 pr-3 max-sm:col-span-3">
         <div>{pick(entry.description, locale)}</div>
         <div className="mt-1 flex flex-wrap gap-1">
           {entry.reversed ? <Badge variant="outline">{t("corrected")}</Badge> : null}
@@ -95,12 +97,25 @@ function EntryRow({
           ) : null}
         </div>
       </td>
-      <td className="py-2 pr-3 text-right">{entry.chargeCents > 0 ? <Money cents={entry.chargeCents} /> : null}</td>
-      <td className="py-2 pr-3 text-right">{entry.paymentCents > 0 ? <Money cents={entry.paymentCents} /> : null}</td>
-      <td className="py-2 pr-3 text-right font-medium">
+      <td
+        data-label={t("columns.charge")}
+        className="max-sm:before:text-muted-foreground py-2 pr-3 text-right max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:content-[attr(data-label)]"
+      >
+        {entry.chargeCents > 0 ? <Money cents={entry.chargeCents} /> : null}
+      </td>
+      <td
+        data-label={t("columns.payment")}
+        className="max-sm:before:text-muted-foreground py-2 pr-3 text-right max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:content-[attr(data-label)]"
+      >
+        {entry.paymentCents > 0 ? <Money cents={entry.paymentCents} /> : null}
+      </td>
+      <td
+        data-label={t("columns.balance")}
+        className="max-sm:before:text-muted-foreground py-2 pr-3 text-right font-medium max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:content-[attr(data-label)]"
+      >
         <Money cents={entry.balanceCents} />
       </td>
-      <td className="py-2">
+      <td className="py-2 max-sm:col-span-3">
         {correctable(entry) && !open ? (
           <Button type="button" variant="outline" onClick={() => setOpen(true)}>
             {t("correct")}
@@ -443,8 +458,8 @@ export function LedgerPanel({
           {view.entries.length === 0 ? (
             <p className="text-muted-foreground">{t("empty")}</p>
           ) : (
-            <table className="w-full text-left">
-              <thead className="text-muted-foreground text-xs">
+            <table className="w-full text-left max-sm:block">
+              <thead className="text-muted-foreground text-xs max-sm:sr-only">
                 <tr>
                   <th className="pr-3 font-normal">{t("columns.date")}</th>
                   <th className="pr-3 font-normal">{t("columns.description")}</th>
@@ -454,7 +469,7 @@ export function LedgerPanel({
                   <th className="font-normal">{t("columns.actions")}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="max-sm:grid max-sm:gap-3">
                 {view.entries.map((entry) => (
                   <EntryRow key={entry.id} leaseId={leaseId} entry={entry} onDone={outcome(t("entry.corrected"))} />
                 ))}
