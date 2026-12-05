@@ -42,6 +42,11 @@ export function SearchCommand() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const debounced = useDebounced(query.trim(), 250);
+  // UX audit PR-13: Windows and Linux use Ctrl, not ⌘.
+  const [shortcut, setShortcut] = useState("⌘K");
+  useEffect(() => {
+    if (!/Mac|iPhone|iPad/.test(navigator.userAgent)) setShortcut("Ctrl K");
+  }, []);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -82,7 +87,7 @@ export function SearchCommand() {
           aria-hidden
           className="bg-muted text-muted-foreground pointer-events-none ml-auto hidden rounded border px-1.5 font-sans text-[11px] font-medium md:inline"
         >
-          ⌘K
+          {shortcut}
         </kbd>
       </Button>
 

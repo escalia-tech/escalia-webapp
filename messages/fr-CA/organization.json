@@ -29,7 +29,8 @@
       "forbidden": "Vous n'avez pas accès à cette organisation.",
       "notFound": "L'organisation est introuvable.",
       "unavailable": "L'organisation n'a pas pu être chargée. Réessayez dans un instant."
-    }
+    },
+    "payments": "Paiements"
   },
   "invite": {
     "title": "Inviter un copropriétaire",

@@ -60,5 +60,6 @@
     "description": "The same rules, explained in plain words for your side of the lease.",
     "all": "Open the full guide",
     "unavailable": "The guide couldn't be loaded."
-  }
+  },
+  "backToApp": "Back to my account"
 }

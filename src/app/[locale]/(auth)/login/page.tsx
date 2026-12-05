@@ -36,16 +36,18 @@ export default async function LoginPage({
     redirect({ href: returnTo, locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale });
   }
   const t = await getTranslations("auth.login");
-  const { demoAvailable, devSignInAvailable } = getAuthProviderStatus();
+  const { providerConfigured, demoAvailable, devSignInAvailable } = getAuthProviderStatus();
 
   return (
     <>
       <ClearOfflineCache />
       <AuthHeading title={t("title")} subtitle={t("subtitle")} />
       {reauthenticate ? <Callout tone="info">{t("reauthenticate")}</Callout> : null}
+      {/* UX audit PR-13: the way in that works comes first; the email form says up front that it is not live yet. */}
       {devSignInAvailable ? <DevSignIn returnTo={returnTo} /> : null}
-      <LoginForm />
       {demoAvailable && !devSignInAvailable ? <DemoEntry returnTo={returnTo} /> : null}
+      {providerConfigured ? null : <Callout tone="info">{t("notAvailable")}</Callout>}
+      <LoginForm />
     </>
   );
 }
