@@ -24,7 +24,21 @@ async function load(slug: string, english: boolean) {
   }
 }
 
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+/** UX audit PR-15: the listing's own title in the tab and in a shared link's preview; still not indexed. */
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
+  const english = (Array.isArray(query.lang) ? query.lang[0] : query.lang) === "en";
+  const listing = await fetchPublicListing(slug, await getLocale(), english).catch(() => undefined);
+  const robots = { index: false, follow: false };
+  if (!listing) return { robots };
+  const description = listing.description.slice(0, 200);
+  return {
+    title: listing.title,
+    description,
+    robots,
+    openGraph: { title: listing.title, description, type: "website" },
+  };
+}
 
 export default async function Page({ params, searchParams }: PageProps) {
   const [{ slug }, query, t] = await Promise.all([params, searchParams, getTranslations("listings.public")]);

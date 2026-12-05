@@ -33,7 +33,7 @@ export function LegalChip({ citation, title, sentence, alternative, ruleKey, aud
   return (
     <Popover>
       <PopoverTrigger
-        className="border-border bg-secondary text-secondary-foreground focus-visible:ring-ring inline-flex min-h-6 items-center gap-1 rounded-full border px-2 align-middle text-xs font-medium focus-visible:ring-2 focus-visible:outline-none"
+        className="border-border bg-secondary text-secondary-foreground focus-visible:ring-ring relative inline-flex min-h-6 items-center gap-1 rounded-full border px-2 align-middle text-xs font-medium after:absolute after:-inset-x-1 after:-inset-y-2.5 focus-visible:ring-2 focus-visible:outline-none pointer-coarse:after:-inset-y-3"
         aria-label={t("open", { citation })}
       >
         <ScaleIcon aria-hidden className="size-3" />

@@ -18,6 +18,8 @@ export function clearOfflinePages(): void {
  * when the network is gone shows "Hors ligne – données du {date} à {heure}" and disables the page's controls.
  * `renderedAt` is when the server rendered the page; a page served from the cache keeps the time it was saved.
  */
+const OFFLINE_INERT = "main form, main button, main a[download]";
+
 export function OfflineSupport({ sessionKey, renderedAt }: { sessionKey: string; renderedAt: string }) {
   const t = useTranslations("common.offline");
   const format = useFormatter();
@@ -45,6 +47,8 @@ export function OfflineSupport({ sessionKey, renderedAt }: { sessionKey: string;
 
   useEffect(() => {
     document.documentElement.toggleAttribute("data-offline", offline);
+    // UX audit PR-15: actions are really out of reach offline (no click, no keyboard), not only greyed out.
+    for (const control of document.querySelectorAll(OFFLINE_INERT)) control.toggleAttribute("inert", offline);
   }, [offline]);
 
   if (!offline) return null;

@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { Callout } from "@/components/feedback/callout";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { RuleChip } from "@/components/legal/rule-chip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -106,7 +107,10 @@ export function ArrearsCases({ cases, thresholdCents }: { cases: ArrearsCase[]; 
   return (
     <Card id="arrears">
       <CardHeader>
-        <CardTitle>{t("title")}</CardTitle>
+        <CardTitle className="flex flex-wrap items-center gap-2">
+          {t("title")}
+          <RuleChip rule="arrearsTermination" />
+        </CardTitle>
         <CardDescription>{t("description")}</CardDescription>
         <CardAction>
           <Button type="button" size="sm" variant="outline" onClick={() => setEditing(true)}>

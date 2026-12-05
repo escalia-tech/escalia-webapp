@@ -147,7 +147,9 @@
 /* FR-TEN-01 BR-9: offline, a page cached for reading takes no action (the banner says why). */
 html[data-offline] main :is(button, input, select, textarea, a[download]) {
   pointer-events: none;
-  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(1);
+  border-style: dashed;
 }
 
 /* The phone tab bar (md:hidden) announces its height, so the help button and the page end clear of it. */
