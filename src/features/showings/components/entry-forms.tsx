@@ -5,6 +5,7 @@ import { type ReactNode, useId, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { RuleChip } from "@/components/legal/rule-chip";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -65,6 +66,9 @@ function FormDialog({
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
+          <div>
+            <RuleChip rule="entryNotice" />
+          </div>
         </DialogHeader>
         <form
           className="grid gap-3"

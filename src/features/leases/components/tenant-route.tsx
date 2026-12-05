@@ -41,9 +41,9 @@ import { TenantLedger } from "./tenant-ledger";
 import { TenantReceipts } from "./tenant-receipts";
 import { TenantSigning } from "./tenant-signing";
 
+/** A tenant's home is "Mes baux" (`homePath`), not the landlord's dashboard (UX audit PR-15). */
 async function crumbs(title: string) {
-  const tNav = await getTranslations("shell.nav.items");
-  return [{ label: tNav("dashboard"), href: "/dashboard" as const }, { label: title }];
+  return [{ label: title }];
 }
 
 /** A section of the page: its content, or "could not be loaded" with "Réessayer" (UX audit PR-2). */
@@ -162,11 +162,7 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
         <PageHeader
           title={home.ok ? t("tenant.yourHome", { address: homeAddress(home.value) }) : t("one.title")}
           description={t(`status.${lease.status}`)}
-          breadcrumbs={[
-            ...(await crumbs(t("tenant.title"))).slice(0, 1),
-            { label: t("tenant.title"), href: "/tenant?all=1" as const },
-            { label: t("one.title") },
-          ]}
+          breadcrumbs={[{ label: t("tenant.title"), href: "/tenant?all=1" as const }, { label: t("one.title") }]}
           actions={<RightsLink />}
         />
         <section aria-label={t("tenant.todo")} className="grid gap-4">

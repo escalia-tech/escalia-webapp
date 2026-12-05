@@ -7,6 +7,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { CONTROL } from "@/components/forms/control";
+import { RuleChip } from "@/components/legal/rule-chip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatCalendarDate } from "@/lib/dates";
@@ -82,7 +83,10 @@ export function RentChangeForm({ leaseId }: { leaseId: string }) {
         })
       }
     >
-      <h3 className="font-medium sm:col-span-3">{t("title")}</h3>
+      <h3 className="flex flex-wrap items-center gap-2 font-medium sm:col-span-3">
+        {t("title")}
+        <RuleChip rule="renewalNotice" />
+      </h3>
       <p className="text-muted-foreground text-xs sm:col-span-3">{t("hint")}</p>
       <label htmlFor={`${id}-from`} className="grid gap-1 text-sm">
         {t("effectiveFrom")}

@@ -24,9 +24,8 @@ export async function PublicShell({ children, width = "max-w-3xl" }: { children:
         {tCommon("skipToContent")}
       </a>
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 py-2">
-        <Link href="/login" aria-label="Escalia">
-          <BrandLogo className="h-9 sm:h-10" priority />
-        </Link>
+        {/* UX audit PR-15: on a public page the logo is not a way to the sign-in. */}
+        <BrandLogo className="h-9 sm:h-10" priority />
         <div className="flex items-center gap-1.5">
           <LocaleSwitcher />
           <ThemeSwitcher />

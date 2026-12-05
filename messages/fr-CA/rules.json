@@ -30,7 +30,7 @@
   "chip": {
     "open": "Source légale : {citation}. Ouvrir l'explication",
     "panel": "En savoir plus",
-    "disclaimer": "Information juridique générale, pas un avis juridique.",
+    "disclaimer": "Information générale, pas un avis juridique.",
     "learnMore": "Lire l'article du guide"
   },
   "values": {
@@ -41,5 +41,32 @@
     "HOURS": "{count, plural, one {# heure} other {# heures}}",
     "months": "{min} à {max} mois",
     "between": "De {from} à {to}"
+  },
+  "known": {
+    "entryNotice": {
+      "title": "Visite : avis de 24 heures",
+      "sentence": "Le locateur doit donner un avis d'au moins 24 heures avant d'entrer dans le logement.",
+      "alternative": "Envoyez l'avis dans Escalia."
+    },
+    "deposit": {
+      "title": "Dépôt interdit au Québec",
+      "sentence": "Au Québec, un locateur ne peut pas exiger de dépôt de garantie, par exemple pour les clés ou les dommages.",
+      "alternative": "Vous pouvez demander le premier mois de loyer à l'avance, pas plus."
+    },
+    "renewalNotice": {
+      "title": "Avis de reconduction : 3 à 6 mois",
+      "sentence": "Pour un bail de 12 mois ou plus, l'avis se donne de 3 à 6 mois avant la fin.",
+      "alternative": "Escalia calcule les dates pour vous."
+    },
+    "arrearsTermination": {
+      "title": "Résiliation : plus de 3 semaines",
+      "sentence": "Le locateur peut demander la résiliation du bail seulement si le loyer est en retard de plus de 3 semaines.",
+      "alternative": "Avant cela, proposez une entente de paiement."
+    },
+    "rentIncrease": {
+      "title": "Hausse de loyer : méthode du TAL",
+      "sentence": "La hausse de loyer proposée se calcule avec la méthode du Tribunal administratif du logement.",
+      "alternative": "Utilisez le calculateur d'Escalia."
+    }
   }
 }
