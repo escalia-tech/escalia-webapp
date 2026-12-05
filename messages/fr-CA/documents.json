@@ -50,6 +50,10 @@
     "until": "jusqu'au {date}",
     "lift": "Lever",
     "reason": "Raison de la conservation",
-    "place": "Placer une conservation"
+    "place": "Placer une conservation",
+    "liftConfirm": {
+      "title": "Lever cette conservation légale ?",
+      "description": "Motif : {reason}. Les documents visés suivront de nouveau les durées de conservation et pourront être détruits à leur échéance."
+    }
   }
 }

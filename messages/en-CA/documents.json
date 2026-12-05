@@ -50,6 +50,10 @@
     "until": "until {date}",
     "lift": "Lift",
     "reason": "Reason for the hold",
-    "place": "Place a hold"
+    "place": "Place a hold",
+    "liftConfirm": {
+      "title": "Lift this legal hold?",
+      "description": "Reason: {reason}. The documents it covers follow the retention periods again and may be destroyed when they are due."
+    }
   }
 }

@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,14 +37,17 @@ export function InviteAllTenants() {
           ) : null}
         </div>
         <div>
-          <Button
-            type="button"
-            disabled={pending}
-            aria-busy={pending}
-            onClick={() => start(async () => setOutcome(await inviteTenantsWithoutAccountAction()))}
-          >
-            {t("invitations.bulk.action")}
-          </Button>
+          <ConfirmAction
+            trigger={
+              <Button type="button" disabled={pending} aria-busy={pending}>
+                {t("invitations.bulk.action")}
+              </Button>
+            }
+            title={t("invitations.bulk.confirm.title")}
+            description={t("invitations.bulk.confirm.description")}
+            confirmLabel={t("invitations.bulk.confirm.action")}
+            onConfirm={() => start(async () => setOutcome(await inviteTenantsWithoutAccountAction()))}
+          />
         </div>
       </CardContent>
     </Card>

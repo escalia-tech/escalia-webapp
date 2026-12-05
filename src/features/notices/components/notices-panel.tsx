@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SelfHelpBlocked } from "@/components/feedback/self-help-blocked";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -125,15 +126,18 @@ function Row({ notice, onOutcome }: { notice: BuildingNotice; onOutcome: (outcom
           >
             {notice.pinned ? t("unpin") : t("pin")}
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={pending}
-            onClick={() => start(async () => onOutcome(await cancelNoticeAction(notice.id)))}
-          >
-            {t("cancel")}
-          </Button>
+          <ConfirmAction
+            trigger={
+              <Button type="button" size="sm" variant="ghost" disabled={pending}>
+                {t("cancel")}
+              </Button>
+            }
+            title={t("cancelConfirm.title", { title: notice.title })}
+            description={t("cancelConfirm.description")}
+            confirmLabel={t("cancelConfirm.action")}
+            destructive
+            onConfirm={() => start(async () => onOutcome(await cancelNoticeAction(notice.id)))}
+          />
         </div>
       ) : null}
     </li>

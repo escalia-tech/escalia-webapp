@@ -60,5 +60,9 @@
   },
   "offline": {
     "banner": "Offline – data from {date} at {time}. Actions are disabled until the network is back."
+  },
+  "confirm": {
+    "keep": "Cancel",
+    "undo": "Undo"
   }
 }

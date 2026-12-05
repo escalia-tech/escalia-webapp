@@ -60,5 +60,9 @@
   },
   "offline": {
     "banner": "Hors ligne – données du {date} à {time}. Les actions sont désactivées jusqu'au retour du réseau."
+  },
+  "confirm": {
+    "keep": "Annuler",
+    "undo": "Annuler"
   }
 }
