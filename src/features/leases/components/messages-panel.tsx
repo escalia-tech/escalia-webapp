@@ -59,7 +59,7 @@ function Bubble({
       >
         <Textarea name="body" defaultValue={message.body ?? ""} maxLength={BODY_MAX} required rows={3} />
         <div className="flex gap-2">
-          <Button type="submit" size="sm" disabled={pending}>
+          <Button type="submit" size="sm" pending={pending}>
             {t("save")}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
@@ -180,7 +180,7 @@ export function MessagesPanel({
                 </label>
                 <Textarea id={`${id}-body`} name="body" maxLength={BODY_MAX} required rows={3} />
                 <div>
-                  <Button type="submit" disabled={pending}>
+                  <Button type="submit" pending={pending}>
                     {t("send")}
                   </Button>
                 </div>

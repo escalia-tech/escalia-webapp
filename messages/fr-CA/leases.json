@@ -204,7 +204,8 @@
       "payments": "Paiements",
       "documents": "Documents",
       "rules": "Règlement"
-    }
+    },
+    "emptyHint": "Ouvrez le lien d'invitation reçu par courriel pour joindre votre bail. Pas de courriel ? Demandez à votre locateur de vous inviter."
   },
   "terms": {
     "title": "Conditions du bail",
@@ -697,7 +698,8 @@
     "count": "{count, plural, one {# bail} other {# baux}}",
     "unit": "Logement {label}",
     "tab": "Baux",
-    "none": "Aucun bail dans cet immeuble pour l'instant."
+    "none": "Aucun bail dans cet immeuble pour l'instant.",
+    "noneHint": "Un bail commence depuis la page d'un logement : ouvrez l'onglet Logements, puis « Nouveau bail »."
   },
   "schedule": {
     "title": "Échéancier",
@@ -774,7 +776,8 @@
     "title": "Occupants du logement",
     "description": "Les personnes inscrites aux baux en vigueur de ce logement.",
     "none": "Aucun bail en vigueur : aucun occupant pour l'instant.",
-    "noContact": "Aucun courriel ni téléphone"
+    "noContact": "Aucun courriel ni téléphone",
+    "noneHint": "Elles apparaissent ici dès qu'un bail du logement est signé."
   },
   "events": {
     "title": "Événements du bail",

@@ -60,7 +60,7 @@ function AnswerForm({
         <Input id={`${id}-reason`} name="reason" />
       </label>
       <div className="sm:col-span-2">
-        <Button type="submit" variant="outline" disabled={pending}>
+        <Button type="submit" variant="outline" pending={pending}>
           {t("answer.submit")}
         </Button>
       </div>
@@ -188,7 +188,7 @@ function Recording({ leaseId, onOutcome }: { leaseId: string; onOutcome: (o: Eve
         </div>
       ) : null}
       <div className="flex gap-2 sm:col-span-2">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("record.submit")}
         </Button>
         <Button type="button" variant="ghost" onClick={() => setOpen(false)}>

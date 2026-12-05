@@ -361,7 +361,7 @@ export function TermsEditor({ lease }: { lease: Lease }) {
           <Outcome state={state} />
           <div className="flex flex-wrap items-center gap-3">
             {locked ? null : (
-              <Button type="submit" disabled={pending}>
+              <Button type="submit" pending={pending}>
                 {t("terms.save")}
               </Button>
             )}

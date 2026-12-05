@@ -74,7 +74,7 @@ export function UnitCopyForm({ unit }: { unit: UnitPage }) {
               </div>
             </fieldset>
             <div>
-              <Button type="submit" variant="outline" disabled={pending}>
+              <Button type="submit" variant="outline" pending={pending}>
                 {t("copy.submit")}
               </Button>
             </div>

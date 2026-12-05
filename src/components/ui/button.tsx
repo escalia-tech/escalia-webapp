@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
+import { Loader2Icon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
@@ -40,15 +41,23 @@ const buttonVariants = cva(
   }
 )
 
+/**
+ * `pending` (UX audit PR-14): the button is disabled, says it is busy (`aria-busy`) and shows a spinner before its
+ * label, so a slow action is visibly under way.
+ */
 function Button({
   className,
   variant = "default",
   size = "default",
   asChild = false,
+  pending = false,
+  disabled,
+  children,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
+    pending?: boolean
   }) {
   const Comp = asChild ? Slot.Root : "button"
 
@@ -58,8 +67,13 @@ function Button({
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
+      disabled={disabled || pending}
+      aria-busy={pending || undefined}
       {...props}
-    />
+    >
+      {pending && !asChild ? <Loader2Icon className="animate-spin" aria-hidden /> : null}
+      {children}
+    </Comp>
   )
 }
 

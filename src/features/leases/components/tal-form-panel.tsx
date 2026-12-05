@@ -330,7 +330,7 @@ export function TalFormPanel({ lease, view }: { lease: Lease; view: LeaseFormVie
           </fieldset>
           <Outcome state={state} />
           {locked ? null : (
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" pending={pending}>
               {t("save")}
             </Button>
           )}

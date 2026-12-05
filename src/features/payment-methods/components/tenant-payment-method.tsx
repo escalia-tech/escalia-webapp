@@ -177,7 +177,7 @@ function ChoiceDialog({
             </p>
           ) : null}
           <DialogFooter>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" pending={pending}>
               {t("save")}
             </Button>
           </DialogFooter>
@@ -238,7 +238,7 @@ function AskAnother({ leaseId, view }: { leaseId: string; view: TenantPaymentMet
               </p>
             ) : null}
             {sent ? <SuccessToast message={t("sent")} /> : null}
-            <Button type="submit" variant="outline" disabled={pending}>
+            <Button type="submit" variant="outline" pending={pending}>
               {t("submit")}
             </Button>
           </form>

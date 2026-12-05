@@ -204,7 +204,8 @@
       "payments": "Payments",
       "documents": "Documents",
       "rules": "By-laws"
-    }
+    },
+    "emptyHint": "Open the invitation link you received by email to join your lease. No email? Ask your landlord to invite you."
   },
   "terms": {
     "title": "Lease terms",
@@ -697,7 +698,8 @@
     "count": "{count, plural, one {# lease} other {# leases}}",
     "unit": "Unit {label}",
     "tab": "Leases",
-    "none": "No lease in this building yet."
+    "none": "No lease in this building yet.",
+    "noneHint": "A lease starts from a unit's page: open the Units tab, then \"New lease\"."
   },
   "schedule": {
     "title": "Rent schedule",
@@ -774,7 +776,8 @@
     "title": "Occupants of the unit",
     "description": "The people named on the leases in force for this unit.",
     "none": "No lease in force: no occupant yet.",
-    "noContact": "No email or phone"
+    "noContact": "No email or phone",
+    "noneHint": "They show here as soon as a lease of the unit is signed."
   },
   "events": {
     "title": "Lease events",

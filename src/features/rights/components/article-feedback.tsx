@@ -72,7 +72,7 @@ export function ArticleFeedback({ articleId, version }: { articleId: string; ver
           <p id={`${commentId}-hint`} className="text-muted-foreground text-xs">
             {t("hint", { max: MAX_COMMENT })}
           </p>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" pending={pending}>
             {t("send")}
           </Button>
         </>

@@ -57,7 +57,7 @@ function CopyLine({
             {t("handLabel")}
           </label>
           <Input id={field} name="date" type="date" required max={businessDate} />
-          <Button type="submit" variant="outline" disabled={pending}>
+          <Button type="submit" variant="outline" pending={pending}>
             {t("hand")}
           </Button>
         </form>

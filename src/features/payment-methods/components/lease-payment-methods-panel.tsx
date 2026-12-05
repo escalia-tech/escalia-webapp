@@ -169,7 +169,7 @@ function PendingRequest({ leaseId, request }: { leaseId: string; request: Method
           <Label htmlFor={reasonId}>{t("reason")}</Label>
           <Textarea id={reasonId} name="reason" required maxLength={NOTE_MAX} rows={2} />
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="sm" variant="destructive" disabled={pending}>
+            <Button type="submit" size="sm" variant="destructive" pending={pending}>
               {t("confirmDecline")}
             </Button>
             <Button type="button" size="sm" variant="ghost" onClick={() => setDeclining(false)}>
@@ -181,7 +181,7 @@ function PendingRequest({ leaseId, request }: { leaseId: string; request: Method
         <div className="flex flex-wrap gap-2">
           <form action={decide}>
             <input type="hidden" name="accept" value="true" />
-            <Button type="submit" size="sm" disabled={pending}>
+            <Button type="submit" size="sm" pending={pending}>
               {t("accept")}
             </Button>
           </form>

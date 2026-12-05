@@ -251,7 +251,7 @@ function PartiesForm({ lease }: { lease: Lease }) {
         </Button>
       </div>
       <div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("save")}
         </Button>
       </div>
@@ -312,7 +312,7 @@ function OccupantsAnytime({ lease }: { lease: Lease }) {
           <input name="relation" maxLength={60} className={CONTROL} />
         </label>
         <div className="flex items-end">
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" pending={pending}>
             {t("occupants.add")}
           </Button>
         </div>

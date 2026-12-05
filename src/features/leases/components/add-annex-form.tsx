@@ -42,7 +42,7 @@ export function AddAnnexForm({ leaseId }: { leaseId: string }) {
         ) : null}
       </div>
       <div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("annexes.addButton")}
         </Button>
       </div>

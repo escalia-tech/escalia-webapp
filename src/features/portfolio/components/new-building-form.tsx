@@ -61,7 +61,7 @@ export function NewBuildingForm() {
         </div>
       </fieldset>
       <div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("submit")}
         </Button>
       </div>

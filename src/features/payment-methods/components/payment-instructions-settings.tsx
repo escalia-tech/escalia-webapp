@@ -90,7 +90,7 @@ function MethodForm({ method, instruction }: { method: Written; instruction: Ins
       ) : null}
       {saved ? <SuccessToast message={t("saved")} /> : null}
       <div>
-        <Button type="submit" size="sm" variant="outline" disabled={pending}>
+        <Button type="submit" size="sm" variant="outline" pending={pending}>
           {t("save")}
         </Button>
       </div>

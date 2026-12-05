@@ -208,7 +208,7 @@ function CancelSignal({ leaseId, signalId }: { leaseId: string; signalId: string
           {error ? <Callout tone="danger">{error}</Callout> : null}
           <AlertDialogFooter>
             <AlertDialogCancel type="button">{t("keep")}</AlertDialogCancel>
-            <Button type="submit" variant="destructive" disabled={pending} aria-busy={pending}>
+            <Button type="submit" variant="destructive" pending={pending} aria-busy={pending}>
               {t("confirm")}
             </Button>
           </AlertDialogFooter>
@@ -452,7 +452,7 @@ function SignalDialog({
             <Button type="button" variant="outline" onClick={() => close(false)}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={pending} aria-busy={pending}>
+            <Button type="submit" pending={pending} aria-busy={pending}>
               {warning ? t("continue") : t("submit")}
             </Button>
           </DialogFooter>

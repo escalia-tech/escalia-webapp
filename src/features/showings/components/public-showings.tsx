@@ -102,7 +102,7 @@ function Booking({ slug, slot, onClose }: { slug: string; slot: PublicSlot; onCl
             <Button type="button" variant="outline" onClick={onClose}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" pending={pending}>
               {t("form.submit")}
             </Button>
           </DialogFooter>
@@ -137,7 +137,7 @@ function Booking({ slug, slot, onClose }: { slug: string; slot: PublicSlot; onCl
             <Button type="button" variant="outline" onClick={onClose}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" pending={pending}>
               {t("code.submit")}
             </Button>
           </DialogFooter>

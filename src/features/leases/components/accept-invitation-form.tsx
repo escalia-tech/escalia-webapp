@@ -74,7 +74,7 @@ export function AcceptInvitationForm({ token }: { token: string }) {
             </Link>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" pending={pending}>
               {t("accept.submit")}
             </Button>
             {refused?.reason === "invitationExpired" ? (

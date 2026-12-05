@@ -42,7 +42,7 @@ export function CreateOrganizationCard() {
             <p className="text-muted-foreground text-xs">{t("nameHelp")}</p>
           </div>
           <div>
-            <Button type="submit" disabled={pending} aria-busy={pending}>
+            <Button type="submit" pending={pending} aria-busy={pending}>
               {t("submit")}
             </Button>
           </div>
