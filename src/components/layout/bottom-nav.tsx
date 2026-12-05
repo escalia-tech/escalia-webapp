@@ -20,7 +20,7 @@ export function BottomNav() {
   const t = useTranslations("shell.nav");
   const pathname = usePathname();
   const audience = useNavAudience();
-  const { setOpenMobile } = useSidebar();
+  const { openMobile, setOpenMobile } = useSidebar();
   const items = navFor(MAIN_NAV, audience).slice(0, BOTTOM_NAV_LIMIT);
 
   return (
@@ -39,7 +39,7 @@ export function BottomNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-full flex-col items-center justify-center gap-0.5 px-1 text-[0.6875rem] leading-tight font-medium",
+                  "flex h-full flex-col items-center justify-center gap-0.5 px-1 text-xs leading-tight font-medium",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
               >
@@ -53,7 +53,9 @@ export function BottomNav() {
           <button
             type="button"
             onClick={() => setOpenMobile(true)}
-            className="text-muted-foreground flex h-full w-full flex-col items-center justify-center gap-0.5 px-1 text-[0.6875rem] leading-tight font-medium"
+            aria-haspopup="dialog"
+            aria-expanded={openMobile}
+            className="text-muted-foreground flex h-full w-full flex-col items-center justify-center gap-0.5 px-1 text-xs leading-tight font-medium"
           >
             <Ellipsis className="size-5" aria-hidden />
             <span>{t("more")}</span>
