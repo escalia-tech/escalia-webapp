@@ -8,7 +8,10 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+
+import { assistHidden } from "../assist-visibility";
 
 type AssistView = "home" | "help" | "faq" | "contact" | "conversation";
 type ResourceKey = "helpTitle" | "faqTitle" | "contactTitle" | "conversationTitle";
@@ -34,11 +37,14 @@ export function AssistWidget() {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<AssistView>("home");
   const detail = view === "home" ? null : VIEWS[view];
+  const pathname = usePathname();
 
   function onOpenChange(next: boolean) {
     setOpen(next);
     if (!next) setView("home");
   }
+
+  if (assistHidden(pathname)) return null;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>

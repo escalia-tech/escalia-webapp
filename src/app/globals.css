@@ -132,6 +132,13 @@
     bottom: var(--assist-bottom, max(1rem, env(safe-area-inset-bottom)));
   }
 
+  /* On phones the help button steps aside while the person types (UX audit PR-11). */
+  @media (pointer: coarse) {
+    body:has(:is(input, textarea, select):focus) .assist-fab {
+      display: none;
+    }
+  }
+
   .pt-safe {
     padding-top: env(safe-area-inset-top);
   }
