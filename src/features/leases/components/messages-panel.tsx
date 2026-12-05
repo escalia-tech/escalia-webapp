@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { SelfHelpBlocked } from "@/components/feedback/self-help-blocked";
+import { withUndo } from "@/components/feedback/undo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,6 +37,7 @@ function Bubble({
   onOutcome: (outcome: MessageOutcome) => void;
 }) {
   const t = useTranslations("leases.messages");
+  const tCommon = useTranslations("common.confirm");
   const format = useFormatter();
   const [editing, setEditing] = useState(false);
   const [pending, start] = useTransition();
@@ -97,7 +99,11 @@ function Bubble({
             size="sm"
             variant="ghost"
             disabled={pending}
-            onClick={() => start(async () => onOutcome(await withdrawMessageAction(leaseId, message.id, tenant)))}
+            onClick={() =>
+              withUndo(t("withdrawing"), tCommon("undo"), () =>
+                start(async () => onOutcome(await withdrawMessageAction(leaseId, message.id, tenant))),
+              )
+            }
           >
             {t("withdraw")}
           </Button>

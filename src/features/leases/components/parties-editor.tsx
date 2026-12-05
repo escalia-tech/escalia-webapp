@@ -5,6 +5,7 @@ import { useActionState, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -280,17 +281,20 @@ function OccupantsAnytime({ lease }: { lease: Lease }) {
                 {one.legalName}
                 {one.relation ? <span className="text-muted-foreground"> ({one.relation})</span> : null}
               </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={removing}
-                onClick={() =>
+              <ConfirmAction
+                trigger={
+                  <Button type="button" variant="ghost" size="sm" disabled={removing}>
+                    {t("party.remove")}
+                  </Button>
+                }
+                title={t("party.removeConfirm.title", { name: one.legalName })}
+                description={t("party.removeConfirm.description")}
+                confirmLabel={t("party.remove")}
+                destructive
+                onConfirm={() =>
                   startRemoving(async () => setRemoved(await removeOccupantAction(lease.id, one.personId)))
                 }
-              >
-                {t("party.remove")}
-              </Button>
+              />
             </li>
           ))}
         </ul>
