@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { CONTROL } from "@/components/forms/control";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,7 +31,6 @@ import {
 } from "../server/ledger.actions";
 import type { LedgerOutcome } from "../server/ledger.service";
 
-const SELECT = "border-input bg-background h-9 rounded-md border px-2 text-sm";
 type Message = { tone: "success" | "danger"; text: string };
 
 function newKey(): string {
@@ -279,7 +279,7 @@ function PaymentForm({
       </label>
       <label htmlFor={`${id}-method`} className="grid gap-1 text-sm">
         {t("payment.method")}
-        <select id={`${id}-method`} name="method" defaultValue="INTERAC" className={SELECT}>
+        <select id={`${id}-method`} name="method" defaultValue="INTERAC" className={CONTROL}>
           {PAYMENT_METHODS.map((method) => (
             <option key={method} value={method}>
               {t(`methods.${method}`)}
@@ -289,7 +289,7 @@ function PaymentForm({
       </label>
       <label htmlFor={`${id}-designated`} className="grid gap-1 text-sm">
         {t("payment.designated")}
-        <select id={`${id}-designated`} name="designated" defaultValue="" className={SELECT}>
+        <select id={`${id}-designated`} name="designated" defaultValue="" className={CONTROL}>
           <option value="">{t("payment.oldest")}</option>
           {charges.map((charge) => (
             <option key={charge.id} value={charge.id}>
@@ -341,7 +341,7 @@ function EntryForm({
       <h3 className="font-medium sm:col-span-2">{t("entry.title")}</h3>
       <label htmlFor={`${id}-type`} className="grid gap-1 text-sm">
         {t("entry.type")}
-        <select id={`${id}-type`} name="type" defaultValue="OTHER_CHARGE" className={SELECT}>
+        <select id={`${id}-type`} name="type" defaultValue="OTHER_CHARGE" className={CONTROL}>
           {MANUAL_TYPES.map((type) => (
             <option key={type} value={type}>
               {t(`types.${type}`)}

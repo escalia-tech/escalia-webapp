@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { withUndo } from "@/components/feedback/undo";
+import { CONTROL } from "@/components/forms/control";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,8 +24,6 @@ import {
   type RecordableEventType,
 } from "../schemas/lease-events.schema";
 import { answerLeaseEventAction, cancelLeaseEventAction, recordLeaseEventAction } from "../server/lease-events.actions";
-
-const SELECT = "border-input bg-background h-9 rounded-md border px-2 text-sm";
 
 /** One open request: the landlord consents, or refuses with a serious reason (FR-LEASE-06 BR-3). */
 function AnswerForm({
@@ -47,7 +46,7 @@ function AnswerForm({
       <p className="text-muted-foreground text-xs sm:col-span-2">{t("answer.rule")}</p>
       <label htmlFor={`${id}-answer`} className="grid gap-1">
         {t("answer.label")}
-        <select id={`${id}-answer`} name="answer" defaultValue="consent" className={SELECT}>
+        <select id={`${id}-answer`} name="answer" defaultValue="consent" className={CONTROL}>
           <option value="consent">{t("answer.consent")}</option>
           <option value="refuse">{t("answer.refuse")}</option>
         </select>
@@ -155,7 +154,7 @@ function Recording({ leaseId, onOutcome }: { leaseId: string; onOutcome: (o: Eve
           id={`${id}-type`}
           name="type"
           value={type}
-          className={SELECT}
+          className={CONTROL}
           onChange={(change) => setType(change.target.value as RecordableEventType)}
         >
           {RECORDABLE_EVENT_TYPES.map((one) => (

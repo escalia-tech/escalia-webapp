@@ -5,6 +5,8 @@ import { useActionState, useId, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 
@@ -26,8 +28,16 @@ export function UploadForm() {
       return { status: "unknown" };
     }
   }, undefined);
+  const kept = useKeptForm(action, state);
   return (
-    <form action={action} onSubmit={() => setReviewed(false)} className="grid gap-3">
+    <form
+      ref={kept.ref}
+      onSubmit={(event) => {
+        setReviewed(false);
+        kept.onSubmit(event);
+      }}
+      className="grid gap-3"
+    >
       <label className="grid gap-1 text-sm">
         {t("upload.label")}
         <input
@@ -42,11 +52,11 @@ export function UploadForm() {
       <p id={hint} className="text-muted-foreground text-xs">
         {t("upload.hint")}
       </p>
-      {state?.status === "invalid" ? <Callout tone="danger">{t(`invalid.${state.reason}`)}</Callout> : null}
+      {state?.status === "invalid" ? <FormAlert of={state}>{t(`invalid.${state.reason}`)}</FormAlert> : null}
       {state?.status === "refused" ? (
-        <Callout tone="danger">
+        <FormAlert of={state}>
           {state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}
-        </Callout>
+        </FormAlert>
       ) : null}
       <p role="status" className="text-muted-foreground text-sm">
         {pending ? t("upload.reading") : null}

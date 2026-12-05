@@ -51,7 +51,9 @@
     "unitsHelp": "Give a number or a range, not both. You can add more later.",
     "submit": "Create the building",
     "invalid": "Check the fields: the address is required, and units are a number or a range, not both.",
-    "refused": "The building could not be created."
+    "refused": "The building could not be created.",
+    "postalCodeHint": "Format A1A 1A1",
+    "unitsLegend": "Units"
   },
   "states": {
     "notConnected": "The buildings service is not connected in this environment.",

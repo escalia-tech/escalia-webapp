@@ -51,7 +51,9 @@
     "unitsHelp": "Indiquez un nombre ou une plage, pas les deux. Vous pourrez en ajouter plus tard.",
     "submit": "Créer l'immeuble",
     "invalid": "Vérifiez les champs : l'adresse est obligatoire, et il faut un nombre ou une plage de logements, pas les deux.",
-    "refused": "L'immeuble n'a pas pu être créé."
+    "refused": "L'immeuble n'a pas pu être créé.",
+    "postalCodeHint": "Format A1A 1A1",
+    "unitsLegend": "Logements"
   },
   "states": {
     "notConnected": "Le service des immeubles n'est pas connecté dans cet environnement.",

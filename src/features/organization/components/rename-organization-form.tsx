@@ -4,8 +4,9 @@ import { useActionState } from "react";
 
 import { useTranslations } from "next-intl";
 
-import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,13 +17,14 @@ import { type OrganizationFormState, renameOrganizationAction } from "../server/
 export function RenameOrganizationForm({ name }: { name: string }) {
   const t = useTranslations("organization.settings");
   const [state, action, pending] = useActionState<OrganizationFormState, FormData>(renameOrganizationAction, undefined);
+  const kept = useKeptForm(action, state);
 
   return (
-    <form action={action} className="grid gap-3">
+    <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3">
       <div aria-live="polite">
         {state?.status === "saved" ? <SuccessToast message={t("renamed")} of={state} /> : null}
-        {state?.status === "invalid" ? <Callout tone="danger">{t("invalid")}</Callout> : null}
-        {state?.status === "refused" ? <Callout tone="danger">{state.message ?? t("refused")}</Callout> : null}
+        {state?.status === "invalid" ? <FormAlert of={state}>{t("invalid")}</FormAlert> : null}
+        {state?.status === "refused" ? <FormAlert of={state}>{state.message ?? t("refused")}</FormAlert> : null}
       </div>
       <div className="grid gap-2">
         <Label htmlFor="organization-rename">{t("name")}</Label>

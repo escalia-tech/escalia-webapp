@@ -4,8 +4,9 @@ import { useActionState } from "react";
 
 import { useTranslations } from "next-intl";
 
-import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -110,14 +111,15 @@ export function UnitAttributesForm({ unitId, current }: { unitId: string; curren
     saveUnitAttributesAction.bind(null, unitId),
     undefined,
   );
+  const kept = useKeptForm(action, state);
   const value = current ?? BLANK;
   const { typeAndSize, included, parkingAndStorage: park, accessibility } = value;
 
   return (
-    <form action={action} className="grid gap-5">
+    <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-5">
       <div aria-live="polite" className="grid gap-2">
-        {state?.status === "invalid" ? <Callout tone="danger">{t("invalid")}</Callout> : null}
-        {state?.status === "refused" ? <Callout tone="danger">{state.message ?? t("refused")}</Callout> : null}
+        {state?.status === "invalid" ? <FormAlert of={state}>{t("invalid")}</FormAlert> : null}
+        {state?.status === "refused" ? <FormAlert of={state}>{state.message ?? t("refused")}</FormAlert> : null}
         {state?.status === "saved" && state.version ? (
           <SuccessToast message={t("saved", { version: state.version })} of={state} />
         ) : null}

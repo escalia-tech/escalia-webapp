@@ -4,8 +4,9 @@ import { useActionState } from "react";
 
 import { useTranslations } from "next-intl";
 
-import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -26,6 +27,7 @@ export function UnitCopyForm({ unit }: { unit: UnitPage }) {
     copyUnitAttributesAction.bind(null, unit.buildingId, unit.id),
     undefined,
   );
+  const kept = useKeptForm(action, state);
   const targets = unit.siblings.filter((sibling) => !sibling.archived);
   const ready = unit.current != null && targets.length > 0;
 
@@ -41,10 +43,10 @@ export function UnitCopyForm({ unit }: { unit: UnitPage }) {
           <p className="text-muted-foreground text-sm">{t("copy.noTargets")}</p>
         ) : null}
         {ready ? (
-          <form action={action} className="grid gap-4">
+          <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-4">
             <div aria-live="polite" className="grid gap-2">
-              {state?.status === "invalid" ? <Callout tone="danger">{t("copy.invalid")}</Callout> : null}
-              {state?.status === "refused" ? <Callout tone="danger">{state.message ?? t("refused")}</Callout> : null}
+              {state?.status === "invalid" ? <FormAlert of={state}>{t("copy.invalid")}</FormAlert> : null}
+              {state?.status === "refused" ? <FormAlert of={state}>{state.message ?? t("refused")}</FormAlert> : null}
               {state?.status === "saved" ? (
                 <SuccessToast message={t("copy.done", { count: state.count ?? 0 })} of={state} />
               ) : null}

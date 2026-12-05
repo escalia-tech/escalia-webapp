@@ -8,6 +8,7 @@ import { DownloadIcon, ExternalLinkIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { CONTROL } from "@/components/forms/control";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -22,8 +23,6 @@ import {
 } from "../server/signing.actions";
 import type { CodeOutcome, Outcome } from "../server/signing.service";
 import { DrawingPad } from "./drawing-pad";
-
-const INPUT = "border-input bg-background h-9 rounded-md border px-2 text-sm";
 
 type Notice = { tone: "danger" | "success" | "info"; text: string };
 
@@ -174,7 +173,7 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
             <form className="flex flex-wrap items-end gap-2" action={(form) => run(() => verifyCodeAction(who, form))}>
               <label className="grid gap-1 text-sm">
                 {t("code.label")}
-                <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className={INPUT} />
+                <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className={CONTROL} />
               </label>
               <Button type="submit" disabled={pending}>
                 {t("code.verify")}
@@ -203,7 +202,7 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
                   name="typedName"
                   defaultValue={view.expectedName}
                   autoComplete="name"
-                  className={`${INPUT} max-w-md`}
+                  className={`${CONTROL} max-w-md`}
                 />
               </label>
               {variation ? (

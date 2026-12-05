@@ -7,6 +7,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { Callout } from "@/components/feedback/callout";
 import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { CONTROL } from "@/components/forms/control";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { LegalChip } from "@/components/legal/legal-chip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,7 +24,6 @@ import {
 } from "../server/leases.actions";
 import { centsText } from "./parties-editor";
 
-const INPUT = "border-input bg-background h-9 rounded-md border px-2 text-sm";
 const TONES: Partial<Record<string, "danger" | "warning" | "info">> = { BLOCK: "danger", WARN: "warning" };
 
 /** A yes-or-no select: "" when nothing was chosen. */
@@ -36,9 +38,9 @@ function Outcome({ state }: { state: LeaseFormState }) {
   const t = useTranslations("leases");
   if (state === undefined) return null;
   if (state.status === "done") return <SuccessToast message={t("terms.saved")} of={state} />;
-  if (state.status === "invalid") return <Callout tone="danger">{t(`invalid.${state.reason}`)}</Callout>;
+  if (state.status === "invalid") return <FormAlert of={state}>{t(`invalid.${state.reason}`)}</FormAlert>;
   return (
-    <Callout tone="danger">{state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}</Callout>
+    <FormAlert of={state}>{state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}</FormAlert>
   );
 }
 
@@ -121,7 +123,7 @@ function ClauseG({ lease }: { lease: Lease }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-sm">
           {t("terms.clauseG.kind")}
-          <select name="clauseGKind" value={kind} onChange={(event) => setKind(event.target.value)} className={INPUT}>
+          <select name="clauseGKind" value={kind} onChange={(event) => setKind(event.target.value)} className={CONTROL}>
             <option value="">{t("terms.choose")}</option>
             {CLAUSE_G_KINDS.map((one) => (
               <option key={one} value={one}>
@@ -137,7 +139,7 @@ function ClauseG({ lease }: { lease: Lease }) {
             inputMode="decimal"
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
-            className={INPUT}
+            className={CONTROL}
           />
         </label>
         <label className="grid gap-1 text-sm">
@@ -147,7 +149,7 @@ function ClauseG({ lease }: { lease: Lease }) {
             name="clauseGStart"
             value={start}
             onChange={(event) => setStart(event.target.value)}
-            className={INPUT}
+            className={CONTROL}
           />
         </label>
         <label className="grid gap-1 text-sm">
@@ -157,12 +159,12 @@ function ClauseG({ lease }: { lease: Lease }) {
             name="clauseGEnd"
             value={end}
             onChange={(event) => setEnd(event.target.value)}
-            className={INPUT}
+            className={CONTROL}
           />
         </label>
         <label className="grid gap-1 text-sm">
           {t("terms.clauseG.ref")}
-          <input name="clauseGRef" defaultValue={clause?.talDecisionRef ?? ""} maxLength={60} className={INPUT} />
+          <input name="clauseGRef" defaultValue={clause?.talDecisionRef ?? ""} maxLength={60} className={CONTROL} />
         </label>
       </div>
       <div className="flex items-center gap-3">
@@ -214,6 +216,7 @@ export function TermsEditor({ lease }: { lease: Lease }) {
     saveTermsAction.bind(null, lease.id),
     undefined,
   );
+  const kept = useKeptForm(action, state);
   const terms = lease.terms;
   const locked = LOCKED.includes(lease.status);
   const [kind, setKind] = useState<string>(terms?.termKind ?? "FIXED");
@@ -230,7 +233,7 @@ export function TermsEditor({ lease }: { lease: Lease }) {
           </p>
         ) : null}
         {locked ? <Callout tone="info">{t("terms.locked")}</Callout> : null}
-        <form action={action} className="grid gap-4">
+        <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-4">
           <fieldset disabled={locked} className="grid gap-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="grid gap-1 text-sm">
@@ -239,7 +242,7 @@ export function TermsEditor({ lease }: { lease: Lease }) {
                   name="termKind"
                   value={kind}
                   onChange={(event) => setKind(event.target.value)}
-                  className={INPUT}
+                  className={CONTROL}
                 >
                   {TERM_KINDS.map((one) => (
                     <option key={one} value={one}>
@@ -250,12 +253,18 @@ export function TermsEditor({ lease }: { lease: Lease }) {
               </label>
               <label className="grid gap-1 text-sm">
                 {t("terms.startDate")}
-                <input type="date" name="startDate" defaultValue={terms?.startDate ?? ""} required className={INPUT} />
+                <input
+                  type="date"
+                  name="startDate"
+                  defaultValue={terms?.startDate ?? ""}
+                  required
+                  className={CONTROL}
+                />
               </label>
               {kind === "FIXED" ? (
                 <label className="grid gap-1 text-sm">
                   {t("terms.endDate")}
-                  <input type="date" name="endDate" defaultValue={terms?.endDate ?? ""} className={INPUT} />
+                  <input type="date" name="endDate" defaultValue={terms?.endDate ?? ""} className={CONTROL} />
                 </label>
               ) : null}
               <label className="grid gap-1 text-sm">
@@ -265,12 +274,12 @@ export function TermsEditor({ lease }: { lease: Lease }) {
                   inputMode="decimal"
                   defaultValue={centsText(terms?.rentCents)}
                   required
-                  className={INPUT}
+                  className={CONTROL}
                 />
               </label>
               <label className="grid gap-1 text-sm">
                 {t("terms.dueDay")}
-                <input name="dueDay" defaultValue={terms?.dueDay ?? "1"} required className={INPUT} />
+                <input name="dueDay" defaultValue={terms?.dueDay ?? "1"} required className={CONTROL} />
               </label>
               <label className="grid gap-1 text-sm">
                 {t("terms.firstPaymentDate")}
@@ -279,7 +288,7 @@ export function TermsEditor({ lease }: { lease: Lease }) {
                   name="firstPaymentDate"
                   defaultValue={terms?.firstPaymentDate ?? ""}
                   required
-                  className={INPUT}
+                  className={CONTROL}
                 />
               </label>
               <label className="grid gap-1 text-sm">
@@ -289,7 +298,7 @@ export function TermsEditor({ lease }: { lease: Lease }) {
                   inputMode="decimal"
                   defaultValue={centsText(terms?.firstPaymentCents)}
                   required
-                  className={INPUT}
+                  className={CONTROL}
                 />
               </label>
             </div>
@@ -320,7 +329,7 @@ export function TermsEditor({ lease }: { lease: Lease }) {
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="grid gap-1 text-sm">
                   {t("terms.clauseF.applies")}
-                  <select name="clauseF" defaultValue={yesNo(terms?.clauseF?.applies)} className={INPUT}>
+                  <select name="clauseF" defaultValue={yesNo(terms?.clauseF?.applies)} className={CONTROL}>
                     <option value="">{t("terms.choose")}</option>
                     <option value="yes">{t("terms.yes")}</option>
                     <option value="no">{t("terms.no")}</option>
@@ -332,7 +341,7 @@ export function TermsEditor({ lease }: { lease: Lease }) {
                     name="clauseFMax"
                     inputMode="decimal"
                     defaultValue={centsText(terms?.clauseF?.maxRentCents)}
-                    className={INPUT}
+                    className={CONTROL}
                   />
                 </label>
               </div>

@@ -6,14 +6,13 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { CONTROL } from "@/components/forms/control";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatCalendarDate } from "@/lib/dates";
 
 import { RENT_CHANGE_SOURCES, type RentChangePreview, rentChangeProblem } from "../schemas/schedule.schema";
 import { previewRentChangeAction, recordRentChangeAction } from "../server/schedule.actions";
-
-const SELECT = "border-input bg-background h-9 rounded-md border px-2 text-sm";
 
 function newKey(): string {
   return crypto.randomUUID();
@@ -95,7 +94,7 @@ export function RentChangeForm({ leaseId }: { leaseId: string }) {
       </label>
       <label htmlFor={`${id}-source`} className="grid gap-1 text-sm">
         {t("source")}
-        <select id={`${id}-source`} name="source" defaultValue="TAL_DECISION" className={SELECT}>
+        <select id={`${id}-source`} name="source" defaultValue="TAL_DECISION" className={CONTROL}>
           {RENT_CHANGE_SOURCES.map((source) => (
             <option key={source} value={source}>
               {t(`sources.${source}`)}

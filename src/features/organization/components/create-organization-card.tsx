@@ -4,8 +4,9 @@ import { useActionState } from "react";
 
 import { useTranslations } from "next-intl";
 
-import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,7 @@ import { createOrganizationAction, type OrganizationFormState } from "../server/
 export function CreateOrganizationCard() {
   const t = useTranslations("organization.create");
   const [state, action, pending] = useActionState<OrganizationFormState, FormData>(createOrganizationAction, undefined);
+  const kept = useKeptForm(action, state);
 
   return (
     <Card>
@@ -28,11 +30,11 @@ export function CreateOrganizationCard() {
         <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={action} className="grid gap-3">
+        <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3">
           <div aria-live="polite">
             {state?.status === "saved" ? <SuccessToast message={t("created")} of={state} /> : null}
-            {state?.status === "invalid" ? <Callout tone="danger">{t("invalid")}</Callout> : null}
-            {state?.status === "refused" ? <Callout tone="danger">{state.message ?? t("refused")}</Callout> : null}
+            {state?.status === "invalid" ? <FormAlert of={state}>{t("invalid")}</FormAlert> : null}
+            {state?.status === "refused" ? <FormAlert of={state}>{state.message ?? t("refused")}</FormAlert> : null}
           </div>
           <div className="grid gap-2">
             <Label htmlFor="organization-name">{t("name")}</Label>

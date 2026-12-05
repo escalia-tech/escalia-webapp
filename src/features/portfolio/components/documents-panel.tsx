@@ -7,6 +7,8 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Callout } from "@/components/feedback/callout";
 import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,8 +29,8 @@ function Outcome({ state }: { state: DocumentFormState }) {
   const t = useTranslations("documents");
   if (state === undefined) return null;
   if (state.status === "done") return <SuccessToast message={t("done")} of={state} />;
-  if (state.status === "invalid") return <Callout tone="danger">{t(`invalid.${state.reason ?? "file"}`)}</Callout>;
-  if (state.status === "refused") return <Callout tone="danger">{state.message ?? t("refused")}</Callout>;
+  if (state.status === "invalid") return <FormAlert of={state}>{t(`invalid.${state.reason ?? "file"}`)}</FormAlert>;
+  if (state.status === "refused") return <FormAlert of={state}>{state.message ?? t("refused")}</FormAlert>;
   return null;
 }
 
@@ -38,8 +40,9 @@ function UploadForm({ page }: { page: DocumentsPage }) {
     uploadDocumentAction.bind(null, page.subjectType, page.subjectId),
     undefined,
   );
+  const kept = useKeptForm(action, state, (value) => value?.status === "done");
   return (
-    <form action={action} className="grid gap-3">
+    <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3">
       <div aria-live="polite">
         <Outcome state={state} />
       </div>
@@ -122,6 +125,7 @@ function Holds({ page }: { page: DocumentsPage }) {
     placeHoldAction.bind(null, page.subjectType, page.subjectId),
     undefined,
   );
+  const kept = useKeptForm(action, state, (value) => value?.status === "done");
   const [lifting, start] = useTransition();
   const active = page.holds.filter((hold) => !hold.liftedAt);
   return (
@@ -154,7 +158,7 @@ function Holds({ page }: { page: DocumentsPage }) {
             </li>
           ))}
         </ul>
-        <form action={action} className="grid gap-2">
+        <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-2">
           <div aria-live="polite">
             <Outcome state={state} />
           </div>

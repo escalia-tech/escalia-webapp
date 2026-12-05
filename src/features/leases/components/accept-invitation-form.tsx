@@ -6,14 +6,15 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { CONTROL } from "@/components/forms/control";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 import { LANGUAGES } from "../schemas/leases.schema";
 import { type AcceptFormState, acceptInvitationAction, requestNewInvitationAction } from "../server/leases.actions";
 import type { RequestOutcome } from "../server/leases.service";
-
-const INPUT = "border-input bg-background h-9 rounded-md border px-2 text-sm";
 
 /** FR-TEN-01 BR-2, BR-3: the signed-in person joins the lease and accepts the terms. */
 export function AcceptInvitationForm({ token }: { token: string }) {
@@ -23,6 +24,7 @@ export function AcceptInvitationForm({ token }: { token: string }) {
     acceptInvitationAction.bind(null, token),
     undefined,
   );
+  const kept = useKeptForm(action, state);
   const [asking, ask] = useTransition();
   const [asked, setAsked] = useState<RequestOutcome | undefined>();
   const refused = state?.status === "refused" ? state : undefined;
@@ -33,9 +35,9 @@ export function AcceptInvitationForm({ token }: { token: string }) {
         <CardDescription>{t("accept.description")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={action} className="grid gap-4">
+        <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-4">
           <div aria-live="polite" className="grid gap-2">
-            {state?.status === "invalid" ? <Callout tone="danger">{t(`invalid.${state.reason}`)}</Callout> : null}
+            {state?.status === "invalid" ? <FormAlert of={state}>{t(`invalid.${state.reason}`)}</FormAlert> : null}
             {refused ? (
               <Callout tone="danger">
                 {refused.reason ? t(`refusals.${refused.reason}`) : (refused.message ?? t("refused"))}
@@ -45,7 +47,7 @@ export function AcceptInvitationForm({ token }: { token: string }) {
           </div>
           <label className="grid gap-1 text-sm">
             {t("accept.language")}
-            <select name="language" defaultValue={locale.startsWith("en") ? "en" : "fr"} className={INPUT}>
+            <select name="language" defaultValue={locale.startsWith("en") ? "en" : "fr"} className={CONTROL}>
               {LANGUAGES.map((one) => (
                 <option key={one} value={one}>
                   {t(`languages.${one}`)}

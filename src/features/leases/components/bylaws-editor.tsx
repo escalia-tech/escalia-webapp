@@ -6,6 +6,8 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { LegalChip } from "@/components/legal/legal-chip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,10 +59,10 @@ function Warnings({ saved }: { saved: BylawsSaved | undefined }) {
 function Outcome({ state }: { state: BylawsFormState }) {
   const t = useTranslations("leases");
   if (!state) return null;
-  if (state.status === "invalid") return <Callout tone="danger">{t(`bylaws.invalid.${state.reason}`)}</Callout>;
+  if (state.status === "invalid") return <FormAlert of={state}>{t(`bylaws.invalid.${state.reason}`)}</FormAlert>;
   if (state.status === "refused") {
     return (
-      <Callout tone="danger">{state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}</Callout>
+      <FormAlert of={state}>{state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}</FormAlert>
     );
   }
   return <SuccessToast message={t("bylaws.saved", { version: state.saved?.version.version ?? 0 })} of={state} />;
@@ -85,6 +87,7 @@ export function BylawsEditor({
     saveBylawsAction.bind(null, buildingId),
     undefined,
   );
+  const kept = useKeptForm(action, state);
   return (
     <Card>
       <CardHeader>
@@ -92,7 +95,7 @@ export function BylawsEditor({
         <CardDescription>{t("bylaws.editHelp")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={action} className="grid gap-4">
+        <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-4">
           {template ? (
             <div className="grid gap-2 rounded-md border p-3">
               {template.preliminary ? <Callout tone="warning">{t("bylaws.template.draft")}</Callout> : null}
