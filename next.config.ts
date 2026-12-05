@@ -35,7 +35,18 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The signer reads the PDF in a frame of the signing page (FR-DOC-02 BR-4): only this page may frame it. Listed
+      // last, so it overrides the DENY above for this one path.
+      {
+        source: "/api/bff/signing/document",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
+    ];
   },
 };
 
