@@ -65,6 +65,11 @@
     "keep": "Annuler",
     "undo": "Annuler"
   },
+  "section": {
+    "title": "« {section} » n'a pas pu être chargé",
+    "body": "Le reste de la page fonctionne. Réessayez dans un instant.",
+    "retry": "Réessayer"
+  },
   "form": {
     "optional": "facultatif"
   }
