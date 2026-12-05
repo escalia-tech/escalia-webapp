@@ -71,6 +71,14 @@
   --chart-5: #8dbeaa;
 }
 
+/* Touch screens: every field and button is at least 44 px tall (UX audit PR-11, WCAG 2.5.8, HIG, M3). */
+@media (pointer: coarse) {
+  :root {
+    --control-height: 2.75rem;
+    --button-height: 2.75rem;
+  }
+}
+
 .dark {
   --background: #101010;
   --foreground: #f1f1ef;
