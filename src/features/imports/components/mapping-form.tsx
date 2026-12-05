@@ -5,6 +5,8 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 
 import { baseField, type ImportJob, MAP_FIELD_PREFIX, partyField } from "../schemas/imports.schema";
@@ -29,9 +31,10 @@ export function MappingForm({ job }: { job: ImportJob }) {
     saveMappingAction.bind(null, job.id),
     undefined,
   );
+  const kept = useKeptForm(action, state);
   const missing = job.required.filter((code) => !Object.values(job.mapping).includes(code));
   return (
-    <form action={action} className="grid gap-3">
+    <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3">
       <p className="text-muted-foreground text-sm">{t("mapping.intro")}</p>
       <div className="grid gap-2">
         {job.headers.map((header) => (
@@ -58,9 +61,9 @@ export function MappingForm({ job }: { job: ImportJob }) {
         </Callout>
       ) : null}
       {state?.status === "refused" ? (
-        <Callout tone="danger">
+        <FormAlert of={state}>
           {state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}
-        </Callout>
+        </FormAlert>
       ) : null}
       <div>
         <Button type="submit" disabled={pending}>

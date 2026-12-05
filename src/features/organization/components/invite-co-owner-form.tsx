@@ -4,8 +4,9 @@ import { useActionState } from "react";
 
 import { useFormatter, useTranslations } from "next-intl";
 
-import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,9 +18,10 @@ export function InviteCoOwnerForm() {
   const t = useTranslations("organization.invite");
   const format = useFormatter();
   const [state, action, pending] = useActionState<InviteCoOwnerState, FormData>(inviteCoOwnerAction, undefined);
+  const kept = useKeptForm(action, state, (value) => value?.status === "sent");
 
   return (
-    <form action={action} className="grid gap-3">
+    <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3">
       <h3 className="text-sm font-semibold">{t("title")}</h3>
       <p className="text-muted-foreground text-sm">{t("description")}</p>
       <div aria-live="polite">
@@ -36,8 +38,8 @@ export function InviteCoOwnerForm() {
             }
           />
         ) : null}
-        {state?.status === "invalid" ? <Callout tone="danger">{t("invalid")}</Callout> : null}
-        {state?.status === "refused" ? <Callout tone="danger">{state.message ?? t("refused")}</Callout> : null}
+        {state?.status === "invalid" ? <FormAlert of={state}>{t("invalid")}</FormAlert> : null}
+        {state?.status === "refused" ? <FormAlert of={state}>{state.message ?? t("refused")}</FormAlert> : null}
       </div>
       <div className="grid gap-2">
         <Label htmlFor="co-owner-email">{t("email")}</Label>

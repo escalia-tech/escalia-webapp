@@ -6,6 +6,9 @@ import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { CONTROL } from "@/components/forms/control";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -23,7 +26,6 @@ import {
 } from "../schemas/tal-form.schema";
 import { saveTalFormAction, type TalFormState } from "../server/tal-form.actions";
 
-const INPUT = "border-input bg-background h-9 rounded-md border px-2 text-sm";
 const LOCKED = ["OUT_FOR_SIGNATURE", "SIGNED", "ACTIVE", "RECORDED", "ENDED", "CANCELLED"];
 
 type Translate = ReturnType<typeof useTranslations>;
@@ -32,7 +34,7 @@ function Text({ name, label, value, wide }: { name: string; label: string; value
   return (
     <label className={`grid gap-1 text-sm ${wide ? "sm:col-span-2" : ""}`}>
       {label}
-      <input name={name} defaultValue={value ?? ""} className={INPUT} />
+      <input name={name} defaultValue={value ?? ""} className={CONTROL} />
     </label>
   );
 }
@@ -47,7 +49,7 @@ function YesNo({ name, label, value, t }: { name: string; label: string; value?:
   return (
     <label className="grid gap-1 text-sm">
       {label}
-      <select name={name} defaultValue={current} className={INPUT}>
+      <select name={name} defaultValue={current} className={CONTROL}>
         <option value="">{t("unanswered")}</option>
         <option value="yes">{t("yes")}</option>
         <option value="no">{t("no")}</option>
@@ -166,7 +168,7 @@ function Services({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
       <Section title={t("rent")}>
         <label className="grid gap-1 text-sm">
           {t("period")}
-          <select name="period" defaultValue={rent?.period ?? "MONTH"} className={INPUT}>
+          <select name="period" defaultValue={rent?.period ?? "MONTH"} className={CONTROL}>
             <option value="MONTH">{t("month")}</option>
             <option value="WEEK">{t("week")}</option>
           </select>
@@ -184,7 +186,7 @@ function Services({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
         {COST_KEYS.map((key) => (
           <label key={key} className="grid gap-1 text-sm">
             {`${key} - ${t("cost")}`}
-            <select name={`cost_${key}`} defaultValue={s?.costs?.[key] ?? ""} className={INPUT}>
+            <select name={`cost_${key}`} defaultValue={s?.costs?.[key] ?? ""} className={CONTROL}>
               <option value="">{t("unanswered")}</option>
               <option value="LANDLORD">{t("landlordPays")}</option>
               <option value="TENANT">{t("tenantPays")}</option>
@@ -193,7 +195,7 @@ function Services({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
         ))}
         <label className="grid gap-1 text-sm">
           {t("heatingSource")}
-          <select name="heatingSource" defaultValue={s?.heatingSource ?? ""} className={INPUT}>
+          <select name="heatingSource" defaultValue={s?.heatingSource ?? ""} className={CONTROL}>
             <option value="">{t("unanswered")}</option>
             {HEATING_SOURCES.map((key) => (
               <option key={key} value={key}>
@@ -227,7 +229,7 @@ function Clauses({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
       <Section title={t("clauseF")} help="lease.clauseF">
         <label className="grid gap-1 text-sm">
           {t("fKind")}
-          <select name="fKind" defaultValue={f?.kind ?? ""} className={INPUT}>
+          <select name="fKind" defaultValue={f?.kind ?? ""} className={CONTROL}>
             <option value="">{t("fNone")}</option>
             <option value="NEW_BUILDING">{t("newBuilding")}</option>
             <option value="CHANGE_OF_USE">{t("changeOfUse")}</option>
@@ -276,9 +278,9 @@ function Outcome({ state }: { state: TalFormState }) {
   const t = useTranslations("leases");
   if (state === undefined) return null;
   if (state.status === "done") return <SuccessToast message={t("tal.saved")} of={state} />;
-  if (state.status === "invalid") return <Callout tone="danger">{t(`tal.invalid.${state.reason}`)}</Callout>;
+  if (state.status === "invalid") return <FormAlert of={state}>{t(`tal.invalid.${state.reason}`)}</FormAlert>;
   return (
-    <Callout tone="danger">{state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}</Callout>
+    <FormAlert of={state}>{state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}</FormAlert>
   );
 }
 
@@ -286,6 +288,7 @@ function Outcome({ state }: { state: TalFormState }) {
 export function TalFormPanel({ lease, view }: { lease: Lease; view: LeaseFormView }) {
   const t = useTranslations("leases.tal");
   const [state, action, pending] = useActionState(saveTalFormAction.bind(null, lease.id), undefined);
+  const kept = useKeptForm(action, state);
   const locked = LOCKED.includes(lease.status);
   const missing = state?.status === "done" && state.view ? state.view.missing : view.missing;
   return (
@@ -307,7 +310,7 @@ export function TalFormPanel({ lease, view }: { lease: Lease; view: LeaseFormVie
             </ul>
           </Callout>
         )}
-        <form action={action} className="grid gap-4">
+        <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-4">
           <fieldset disabled={locked || pending} className="grid gap-4">
             <Landlord contact={view.form.landlord} prefix="l" title={t("landlord")} t={t} />
             <Landlord contact={view.form.coLandlord} prefix="c" title={t("coLandlord")} t={t} />

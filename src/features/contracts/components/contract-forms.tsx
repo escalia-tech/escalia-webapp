@@ -4,8 +4,10 @@ import { useActionState } from "react";
 
 import { useTranslations } from "next-intl";
 
-import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { CONTROL } from "@/components/forms/control";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 
 import { BILLINGS, CATEGORIES, type Contractor, RENEWALS, type ServiceContract } from "../schemas/contracts.schema";
@@ -17,15 +19,13 @@ import {
   updateContractAction,
 } from "../server/contracts.actions";
 
-const INPUT = "border-input bg-background h-9 rounded-md border px-2 text-sm";
-
 function Result({ state }: { state: ContractFormState }) {
   const t = useTranslations("contracts");
   return (
     <div aria-live="polite">
       {state?.status === "saved" ? <SuccessToast message={t("saved")} of={state} /> : null}
-      {state?.status === "invalid" ? <Callout tone="danger">{t(`invalid.${state.reason}`)}</Callout> : null}
-      {state?.status === "refused" ? <Callout tone="danger">{state.message ?? t("refused")}</Callout> : null}
+      {state?.status === "invalid" ? <FormAlert of={state}>{t(`invalid.${state.reason}`)}</FormAlert> : null}
+      {state?.status === "refused" ? <FormAlert of={state}>{state.message ?? t("refused")}</FormAlert> : null}
     </div>
   );
 }
@@ -50,7 +50,7 @@ function ContractFields({ contractors, contract }: { contractors: Contractor[]; 
     <div className="grid gap-3 md:grid-cols-2">
       <label className="grid gap-1 text-sm">
         {t("fields.category")}
-        <select name="category" required className={INPUT} defaultValue={contract?.category}>
+        <select name="category" required className={CONTROL} defaultValue={contract?.category}>
           {CATEGORIES.map((value) => (
             <option key={value} value={value}>
               {t(`category.${value}`)}
@@ -60,7 +60,7 @@ function ContractFields({ contractors, contract }: { contractors: Contractor[]; 
       </label>
       <label className="grid gap-1 text-sm">
         {t("fields.contractor")}
-        <select name="contractorId" className={INPUT} defaultValue={contract?.contractorId ?? ""}>
+        <select name="contractorId" className={CONTROL} defaultValue={contract?.contractorId ?? ""}>
           <option value="">{t("fields.noContractor")}</option>
           {contractors.map((contractor) => (
             <option key={contractor.id} value={contractor.id}>
@@ -71,7 +71,7 @@ function ContractFields({ contractors, contract }: { contractors: Contractor[]; 
       </label>
       <label className="grid gap-1 text-sm">
         {t("fields.label")}
-        <input name="label" maxLength={120} className={INPUT} defaultValue={contract?.label ?? ""} />
+        <input name="label" maxLength={120} className={CONTROL} defaultValue={contract?.label ?? ""} />
       </label>
       <label className="grid gap-1 text-sm">
         {t("fields.amount")}
@@ -79,13 +79,13 @@ function ContractFields({ contractors, contract }: { contractors: Contractor[]; 
           name="amount"
           inputMode="decimal"
           required
-          className={INPUT}
+          className={CONTROL}
           defaultValue={dollars(contract?.amountCents)}
         />
       </label>
       <label className="grid gap-1 text-sm">
         {t("fields.billingPeriod")}
-        <select name="billingPeriod" required className={INPUT} defaultValue={contract?.billingPeriod ?? "MONTHLY"}>
+        <select name="billingPeriod" required className={CONTROL} defaultValue={contract?.billingPeriod ?? "MONTHLY"}>
           {BILLINGS.map((value) => (
             <option key={value} value={value}>
               {t(`billing.${value}`)}
@@ -99,15 +99,15 @@ function ContractFields({ contractors, contract }: { contractors: Contractor[]; 
       </label>
       <label className="grid gap-1 text-sm">
         {t("fields.startsOn")}
-        <input name="startsOn" type="date" required className={INPUT} defaultValue={contract?.startsOn} />
+        <input name="startsOn" type="date" required className={CONTROL} defaultValue={contract?.startsOn} />
       </label>
       <label className="grid gap-1 text-sm">
         {t("fields.endsOn")}
-        <input name="endsOn" type="date" className={INPUT} defaultValue={contract?.endsOn ?? ""} />
+        <input name="endsOn" type="date" className={CONTROL} defaultValue={contract?.endsOn ?? ""} />
       </label>
       <label className="grid gap-1 text-sm">
         {t("fields.renewalKind")}
-        <select name="renewalKind" required className={INPUT} defaultValue={contract?.renewalKind ?? "NONE"}>
+        <select name="renewalKind" required className={CONTROL} defaultValue={contract?.renewalKind ?? "NONE"}>
           {RENEWALS.map((value) => (
             <option key={value} value={value}>
               {t(`renewal.${value}`)}
@@ -121,13 +121,13 @@ function ContractFields({ contractors, contract }: { contractors: Contractor[]; 
           name="renewalMonths"
           type="number"
           min={1}
-          className={INPUT}
+          className={CONTROL}
           defaultValue={contract?.renewalMonths ?? ""}
         />
       </label>
       <label className="grid gap-1 text-sm">
         {t("fields.noticeDays")}
-        <input name="noticeDays" type="number" min={1} className={INPUT} defaultValue={contract?.noticeDays ?? ""} />
+        <input name="noticeDays" type="number" min={1} className={CONTROL} defaultValue={contract?.noticeDays ?? ""} />
       </label>
     </div>
   );
@@ -145,8 +145,9 @@ export function AddContractForm({
 }) {
   const t = useTranslations("contracts");
   const [state, action, pending] = useActionState(addContractAction.bind(null, buildingId), undefined);
+  const kept = useKeptForm(action, state, (value) => value?.status === "saved");
   return (
-    <form action={action} className="grid gap-3 border-t pt-4" aria-label={t("add.title")}>
+    <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3 border-t pt-4" aria-label={t("add.title")}>
       <h3 className="text-sm font-medium">{t("add.title")}</h3>
       <ContractFields contractors={contractors} />
       {others.length > 0 ? (
@@ -159,7 +160,7 @@ export function AddContractForm({
               name={`percent:${buildingId}`}
               inputMode="decimal"
               aria-label={t("share.percentOf", { name: t("share.thisBuilding") })}
-              className={`${INPUT} w-24`}
+              className={`${CONTROL} w-24`}
             />
             <span>%</span>
           </label>
@@ -173,7 +174,7 @@ export function AddContractForm({
                 name={`percent:${other.id}`}
                 inputMode="decimal"
                 aria-label={t("share.percentOf", { name: other.name })}
-                className={`${INPUT} w-24`}
+                className={`${CONTROL} w-24`}
               />
               <span>%</span>
             </div>
@@ -205,9 +206,10 @@ export function EditContractForm({
 }) {
   const t = useTranslations("contracts");
   const [state, action, pending] = useActionState(updateContractAction.bind(null, contract.id), undefined);
+  const kept = useKeptForm(action, state);
   const shares = new Map(contract.buildings.map((share) => [share.buildingId, share.shareBp]));
   return (
-    <form action={action} className="grid gap-3 pt-3" aria-label={t("edit.title")}>
+    <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3 pt-3" aria-label={t("edit.title")}>
       <ContractFields contractors={contractors} contract={contract} />
       <fieldset className="grid gap-2 rounded-md border p-3">
         <legend className="px-1 text-sm font-medium">{t("edit.buildings")}</legend>
@@ -224,7 +226,7 @@ export function EditContractForm({
                 name={`percent:${building.id}`}
                 inputMode="decimal"
                 aria-label={t("share.percentOf", { name: building.name })}
-                className={`${INPUT} w-24`}
+                className={`${CONTROL} w-24`}
                 defaultValue={share === undefined ? "" : percent(share)}
               />
               <span>%</span>
@@ -246,15 +248,21 @@ export function EditContractForm({
 export function EndContractForm({ contractId }: { contractId: string }) {
   const t = useTranslations("contracts");
   const [state, action, pending] = useActionState(endContractAction.bind(null, contractId), undefined);
+  const kept = useKeptForm(action, state);
   return (
-    <form action={action} className="flex flex-wrap items-end gap-2" aria-label={t("end.title")}>
+    <form
+      ref={kept.ref}
+      onSubmit={kept.onSubmit}
+      className="flex flex-wrap items-end gap-2"
+      aria-label={t("end.title")}
+    >
       <label className="grid gap-1 text-xs">
         {t("end.date")}
-        <input name="endedOn" type="date" required className={INPUT} />
+        <input name="endedOn" type="date" required className={CONTROL} />
       </label>
       <label className="grid gap-1 text-xs">
         {t("end.note")}
-        <input name="note" maxLength={500} className={INPUT} />
+        <input name="note" maxLength={500} className={CONTROL} />
       </label>
       <Button type="submit" variant="outline" size="sm" disabled={pending}>
         {t("end.button")}
@@ -268,21 +276,27 @@ export function EndContractForm({ contractId }: { contractId: string }) {
 export function AddContractorForm() {
   const t = useTranslations("contracts");
   const [state, action, pending] = useActionState(addContractorAction, undefined);
+  const kept = useKeptForm(action, state, (value) => value?.status === "saved");
   return (
-    <form action={action} className="grid gap-3 border-t pt-4" aria-label={t("contractor.title")}>
+    <form
+      ref={kept.ref}
+      onSubmit={kept.onSubmit}
+      className="grid gap-3 border-t pt-4"
+      aria-label={t("contractor.title")}
+    >
       <h3 className="text-sm font-medium">{t("contractor.title")}</h3>
       <div className="grid gap-3 md:grid-cols-3">
         <label className="grid gap-1 text-sm">
           {t("contractor.name")}
-          <input name="name" required maxLength={120} className={INPUT} />
+          <input name="name" required maxLength={120} className={CONTROL} />
         </label>
         <label className="grid gap-1 text-sm">
           {t("contractor.phone")}
-          <input name="phone" type="tel" className={INPUT} />
+          <input name="phone" type="tel" className={CONTROL} />
         </label>
         <label className="grid gap-1 text-sm">
           {t("contractor.email")}
-          <input name="email" type="email" className={INPUT} />
+          <input name="email" type="email" className={CONTROL} />
         </label>
       </div>
       <Result state={state} />

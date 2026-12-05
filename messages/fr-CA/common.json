@@ -64,5 +64,8 @@
   "confirm": {
     "keep": "Annuler",
     "undo": "Annuler"
+  },
+  "form": {
+    "optional": "facultatif"
   }
 }
