@@ -116,9 +116,9 @@ async function FileLine({ file }: { file: ImportFile }) {
 
 /** One batch: the drop zone, then each file with its state chip and what is left to complete. */
 export async function LeaseBatchRoute({ id }: { id: string }) {
-  const [t, tPortfolio, locale] = await Promise.all([
+  const [t, tCommon, locale] = await Promise.all([
     getTranslations("imports.leases"),
-    getTranslations("portfolio"),
+    getTranslations("common"),
     getLocale(),
   ]);
   try {
@@ -179,7 +179,7 @@ export async function LeaseBatchRoute({ id }: { id: string }) {
       </>
     );
   } catch (error) {
-    return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
+    return <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>;
   }
 }
 
@@ -195,9 +195,9 @@ async function nextHref(file: { fileId: string; batchId: string }, locale: strin
 
 /** What was read from one signed lease, by tab of the review: each value can be corrected or verified (BR-12, BR-14). */
 export async function LeaseFileRoute({ id }: { id: string }) {
-  const [t, tPortfolio, locale] = await Promise.all([
+  const [t, tCommon, locale] = await Promise.all([
     getTranslations("imports.leases"),
-    getTranslations("portfolio"),
+    getTranslations("common"),
     getLocale(),
   ]);
   try {
@@ -248,7 +248,7 @@ export async function LeaseFileRoute({ id }: { id: string }) {
       </>
     );
   } catch (error) {
-    return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
+    return <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>;
   }
 }
 

@@ -72,5 +72,12 @@
   },
   "form": {
     "optional": "optional"
+  },
+  "states": {
+    "notConnected": "This service is not connected in this environment.",
+    "unauthenticated": "Sign in to see this page.",
+    "forbidden": "You don't have access to this page.",
+    "notFound": "This page doesn't exist, or it isn't open to you.",
+    "unavailable": "This page couldn't be loaded. Try again in a moment."
   }
 }
