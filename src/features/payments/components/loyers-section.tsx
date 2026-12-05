@@ -3,6 +3,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Callout } from "@/components/feedback/callout";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatCalendarDate } from "@/lib/dates";
+import { formatMonth } from "@/lib/format";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState } from "@/server/bff-pages/failure";
 
@@ -25,7 +27,8 @@ export async function LoyersSection({ buildingId }: { buildingId: string }) {
     getTranslations("payments"),
     getLocale(),
   ]);
-  const detail = (late: { dueOn: string; paidOn: string }) => t("detail", { due: late.dueOn, paid: late.paidOn });
+  const detail = (late: { dueOn: string; paidOn: string }) =>
+    t("detail", { due: formatCalendarDate(late.dueOn, locale), paid: formatCalendarDate(late.paidOn, locale) });
   try {
     const grid = await fetchLoyers(buildingId, locale);
     if (grid.units.length === 0) return <Callout tone="info">{t("empty")}</Callout>;
@@ -50,28 +53,30 @@ export async function LoyersSection({ buildingId }: { buildingId: string }) {
           <caption className="sr-only">{t("caption")}</caption>
           <TableHeader>
             <TableRow>
-              <TableHead>{t("unit")}</TableHead>
+              <TableHead className="bg-background sticky left-0 z-10">{t("unit")}</TableHead>
               {grid.months.map((month) => (
-                <TableHead key={month}>{month}</TableHead>
+                <TableHead key={month} className="whitespace-nowrap">
+                  {formatMonth(month, locale)}
+                </TableHead>
               ))}
             </TableRow>
           </TableHeader>
           <TableBody>
             {grid.units.map((unit) => (
               <TableRow key={unit.unitId}>
-                <TableCell className="font-medium">{unit.label}</TableCell>
+                <TableCell className="bg-background sticky left-0 z-10 font-medium">{unit.label}</TableCell>
                 {unit.cells.map((cell, index) => (
                   <TableCell key={grid.months[index]}>
-                    <Badge
-                      variant={TONE[cell]}
-                      tabIndex={unit.late?.[index] ? 0 : undefined}
-                      title={unit.late?.[index] ? detail(unit.late[index]) : undefined}
-                    >
+                    <Badge variant={TONE[cell]}>
                       {unit.late?.[index]
                         ? t("status.PAID_LATE", { days: unit.late[index].lateDays })
                         : t(`status.${cell}`)}
                     </Badge>
-                    {unit.late?.[index] ? <span className="sr-only">{detail(unit.late[index])}</span> : null}
+                    {unit.late?.[index] ? (
+                      <span className="text-muted-foreground mt-1 block text-xs whitespace-nowrap">
+                        {detail(unit.late[index])}
+                      </span>
+                    ) : null}
                   </TableCell>
                 ))}
               </TableRow>

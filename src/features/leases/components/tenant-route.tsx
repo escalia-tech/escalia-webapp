@@ -7,6 +7,7 @@ import { SectionError } from "@/components/feedback/section-error";
 import { PageHeader } from "@/components/layout/page-header";
 import { RightsLink } from "@/components/legal/rights-link";
 import { Badge } from "@/components/ui/badge";
+import { LinkTabs } from "@/components/ui/link-tabs";
 import { TenantNotices } from "@/features/notices/components/tenant-notices";
 import { fetchTenantNotices } from "@/features/notices/server/notices.service";
 import { fetchTenantPaymentMethod } from "@/features/payment-methods/server/payment-methods.service";
@@ -14,10 +15,11 @@ import { TenantRentCard } from "@/features/rent-payments/components/tenant-rent-
 import { fetchTenantRent } from "@/features/rent-payments/server/rent-payments.service";
 import { TenantEntryNotices } from "@/features/showings/components/tenant-entry-notices";
 import { fetchEntryNotices } from "@/features/showings/server/showings.service";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { failureState } from "@/server/bff-pages/failure";
 import { type Loaded, settle } from "@/server/bff-pages/sections";
 
+import { homeAddress, parseTenantTab, tenantTabs } from "../schemas/tenant-tabs";
 import { fetchTenantAnnexes, fetchTenantDocuments } from "../server/bylaws.service";
 import { fetchTenantHome, fetchTenantLanguage, fetchTenantLease, fetchTenantLeases } from "../server/leases.service";
 import { fetchTenantLedger } from "../server/ledger.service";
@@ -50,7 +52,7 @@ function part<T>(loaded: Loaded<T>, title: string, render: (value: T) => ReactNo
 }
 
 /** The leases the signed-in person joined (FR-TEN-01). */
-export async function TenantLeasesRoute() {
+export async function TenantLeasesRoute({ all = false }: { all?: boolean } = {}) {
   const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
   const header = (
     <PageHeader
@@ -60,32 +62,9 @@ export async function TenantLeasesRoute() {
       actions={<RightsLink />}
     />
   );
+  let leases: Awaited<ReturnType<typeof fetchTenantLeases>>;
   try {
-    const leases = await fetchTenantLeases(locale);
-    return (
-      <>
-        {header}
-        {leases.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{t("tenant.empty")}</p>
-        ) : (
-          <ul className="grid gap-3">
-            {leases.map((lease) => (
-              <li key={lease.leaseId}>
-                <Link
-                  href={`/tenant/${lease.leaseId}` as `/${string}`}
-                  className="hover:bg-muted block rounded-lg border p-4"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-medium">{t(`roles.${lease.role}`)}</span>
-                    <Badge variant="outline">{t(`status.${lease.status}`)}</Badge>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </>
-    );
+    leases = await fetchTenantLeases(locale);
   } catch (error) {
     return (
       <>
@@ -94,13 +73,46 @@ export async function TenantLeasesRoute() {
       </>
     );
   }
+  // One lease: open it at once (UX audit PR-7); "?all=1" keeps the list reachable from the lease's breadcrumb.
+  const only = leases.length === 1 ? leases[0] : undefined;
+  if (only && !all) redirect({ href: `/tenant/${only.leaseId}`, locale });
+  const homes = await Promise.all(leases.map((lease) => settle(fetchTenantHome(lease.leaseId, locale))));
+  return (
+    <>
+      {header}
+      {leases.length === 0 ? (
+        <p className="text-muted-foreground text-sm">{t("tenant.empty")}</p>
+      ) : (
+        <ul className="grid gap-3">
+          {leases.map((lease, index) => {
+            const home = homes[index];
+            return (
+              <li key={lease.leaseId}>
+                <Link
+                  href={`/tenant/${lease.leaseId}` as `/${string}`}
+                  className="hover:bg-muted grid gap-1 rounded-lg border p-4"
+                >
+                  <span className="font-medium">{home?.ok ? homeAddress(home.value) : t("one.title")}</span>
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="text-muted-foreground text-sm">{t(`roles.${lease.role}`)}</span>
+                    <Badge variant="outline">{t(`status.${lease.status}`)}</Badge>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
 }
 
 /** One joined lease: a tenant of a signed lease sees their share and who answers for the rent (BR-4). */
-export async function TenantLeaseRoute({ id }: { id: string }) {
+export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string | string[] }) {
   const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
   try {
     const lease = await fetchTenantLease(id, locale);
+    const current = parseTenantTab(tab, lease.role);
     const [
       home,
       language,
@@ -148,43 +160,71 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
     return (
       <>
         <PageHeader
-          title={t("one.title")}
+          title={home.ok ? t("tenant.yourHome", { address: homeAddress(home.value) }) : t("one.title")}
           description={t(`status.${lease.status}`)}
           breadcrumbs={[
             ...(await crumbs(t("tenant.title"))).slice(0, 1),
-            { label: t("tenant.title"), href: "/tenant" as const },
+            { label: t("tenant.title"), href: "/tenant?all=1" as const },
             { label: t("one.title") },
           ]}
           actions={<RightsLink />}
         />
-        {part(rent, tRent("title"), (value) => (value ? <TenantRentCard rent={value} method={method} /> : null))}
-        {part(home, tHome("title"), (value) => (
-          <TenantHome home={value} />
-        ))}
-        <TenantLeaseCard lease={lease} />
-        {part(entryNotices, tEntries("title"), (value) => (value ? <TenantEntryNotices notices={value} /> : null))}
-        {part(notices, tNotices("title"), (value) => (value ? <TenantNotices notices={value} /> : null))}
-        {part(annexes, t("annexes.tenantTitle"), (value) => (
-          <TenantAnnexes leaseId={id} annexes={value} />
-        ))}
-        {part(documents, t("documents.title"), (value) => (
-          <TenantDocuments leaseId={id} documents={value} />
-        ))}
-        {part(signing, t("signing.tenantTitle"), (value) => (value ? <TenantSigning view={value} /> : null))}
-        {part(schedule, tSchedule("title"), (value) => (value ? <TenantSchedule schedule={value} /> : null))}
-        {part(split, tSplit("title"), (value) =>
-          value !== undefined ? <RentSplitPanel leaseId={id} split={value} tenant /> : null,
-        )}
-        {part(thread, tMessages("title"), (value) =>
-          value !== undefined ? <MessagesPanel leaseId={id} thread={value} tenant /> : null,
-        )}
-        {part(ledger, tLedger("tenant.title"), (value) => (value ? <TenantLedger view={value} /> : null))}
-        {part(statements.ok ? receipts : statements, tReceipts("tenant.title"), (value) =>
-          value !== undefined && statements.ok ? (
-            <TenantReceipts leaseId={id} receipts={value} statements={statements.value} />
-          ) : null,
-        )}
-        {part(language, t("choice.title"), (value) => (value ? <LanguageChoice leaseId={id} state={value} /> : null))}
+        <section aria-label={t("tenant.todo")} className="grid gap-4">
+          {part(rent, tRent("title"), (value) => (value ? <TenantRentCard rent={value} method={method} /> : null))}
+          {part(entryNotices, tEntries("title"), (value) => (value ? <TenantEntryNotices notices={value} /> : null))}
+          {part(notices, tNotices("title"), (value) => (value ? <TenantNotices notices={value} /> : null))}
+          {lease.status === "OUT_FOR_SIGNATURE"
+            ? part(signing, t("signing.tenantTitle"), (value) => (value ? <TenantSigning view={value} /> : null))
+            : null}
+          {part(language, t("choice.title"), (value) => (value ? <LanguageChoice leaseId={id} state={value} /> : null))}
+        </section>
+        <LinkTabs
+          label={t("tenant.views")}
+          current={current}
+          tabs={tenantTabs(lease.role).map((key) => ({
+            key,
+            href: (key === "home" ? `/tenant/${id}` : `/tenant/${id}?tab=${key}`) as `/${string}`,
+            label: t(`tenant.tabs.${key}`),
+          }))}
+        />
+        {current === "home" ? (
+          <>
+            {part(home, tHome("title"), (value) => (
+              <TenantHome home={value} />
+            ))}
+            {part(thread, tMessages("title"), (value) =>
+              value !== undefined ? <MessagesPanel leaseId={id} thread={value} tenant /> : null,
+            )}
+          </>
+        ) : null}
+        {current === "lease" ? (
+          <>
+            <TenantLeaseCard lease={lease} />
+            {lease.status === "OUT_FOR_SIGNATURE"
+              ? null
+              : part(signing, t("signing.tenantTitle"), (value) => (value ? <TenantSigning view={value} /> : null))}
+            {part(split, tSplit("title"), (value) =>
+              value !== undefined ? <RentSplitPanel leaseId={id} split={value} tenant /> : null,
+            )}
+          </>
+        ) : null}
+        {current === "payments" ? (
+          <>
+            {part(schedule, tSchedule("title"), (value) => (value ? <TenantSchedule schedule={value} /> : null))}
+            {part(ledger, tLedger("tenant.title"), (value) => (value ? <TenantLedger view={value} /> : null))}
+            {part(statements.ok ? receipts : statements, tReceipts("tenant.title"), (value) =>
+              value !== undefined && statements.ok ? (
+                <TenantReceipts leaseId={id} receipts={value} statements={statements.value} />
+              ) : null,
+            )}
+          </>
+        ) : null}
+        {current === "documents"
+          ? part(documents, t("documents.title"), (value) => <TenantDocuments leaseId={id} documents={value} />)
+          : null}
+        {current === "rules"
+          ? part(annexes, t("annexes.tenantTitle"), (value) => <TenantAnnexes leaseId={id} annexes={value} />)
+          : null}
       </>
     );
   } catch (error) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 import { useRouter } from "next/navigation";
 
@@ -52,6 +52,14 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
   const [drawing, setDrawing] = useState("");
   const [declining, setDeclining] = useState(false);
   const [read, setRead] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  // FR-LEASE-04 §7: after a code is sent, "Renvoyer" waits a minute and says how long.
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown((left) => left - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
   const open = view.state === "OPEN" && view.signerState === "INVITED";
   const needsCode = view.authLevel !== "SESSION" && !view.verified;
@@ -71,11 +79,12 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
     return true;
   }
 
-  function run(task: () => Promise<Outcome | CodeOutcome>, success?: string) {
+  function run(task: () => Promise<Outcome | CodeOutcome>, success?: string, then?: () => void) {
     start(async () => {
       const outcome = await task();
       if (explain(outcome)) {
         setNotice(success ? { tone: "success", text: success } : undefined);
+        then?.();
         router.refresh();
       }
     });
@@ -88,8 +97,27 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
   if (view.signerState === "DECLINED") return <Callout tone="info">{t("state.declined")}</Callout>;
   if (view.signerState === "WAITING") return <Callout tone="info">{t("state.waiting")}</Callout>;
 
+  const steps: Array<"code" | "consent" | "sign"> =
+    view.authLevel === "SESSION" ? ["consent", "sign"] : ["code", "consent", "sign"];
+  const at = steps.indexOf(step);
+
   return (
     <div className="grid max-w-3xl gap-4">
+      <ol aria-label={t("steps.label")} className="flex flex-wrap items-center gap-2 text-sm">
+        {steps.map((one, index) => (
+          <li
+            key={one}
+            aria-current={one === step ? "step" : undefined}
+            className={`flex items-center gap-2 rounded-full border px-3 py-1 ${
+              one === step ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground"
+            }`}
+          >
+            <span aria-hidden>{index < at ? "✓" : index + 1}</span>
+            {t(`steps.${one}`)}
+            {index < at ? <span className="sr-only">{t("steps.done")}</span> : null}
+          </li>
+        ))}
+      </ol>
       {needsCode ? (
         // FR-LEASE-04 AC-10: nothing of the document shows before the link's code is verified; the core sends none.
         <Callout tone="info">{t("code.first")}</Callout>
@@ -167,12 +195,19 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
               <Button
                 type="button"
                 variant="outline"
-                disabled={pending}
-                onClick={() => run(() => sendCodeAction(who), t("code.sent", { email: view.maskedEmail }))}
+                disabled={pending || cooldown > 0}
+                onClick={() =>
+                  run(
+                    () => sendCodeAction(who),
+                    t("code.sent", { email: view.maskedEmail }),
+                    () => setCooldown(60),
+                  )
+                }
               >
-                {t("code.send")}
+                {cooldown > 0 ? t("code.resendIn", { seconds: cooldown }) : t("code.send")}
               </Button>
             </div>
+            <p className="text-muted-foreground text-xs">{t("code.wrongEmail")}</p>
             <form className="flex flex-wrap items-end gap-2" action={(form) => run(() => verifyCodeAction(who, form))}>
               <label className="grid gap-1 text-sm">
                 {t("code.label")}
@@ -227,8 +262,8 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
                 />
                 {t("sign.read")}
               </label>
-              <div>
-                <Button type="submit" disabled={pending || !read}>
+              <div className="max-sm:bg-background max-sm:sticky max-sm:bottom-0 max-sm:-mx-(--card-spacing) max-sm:border-t max-sm:px-(--card-spacing) max-sm:py-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <Button type="submit" disabled={pending || !read} className="max-sm:h-13 max-sm:w-full">
                   {t("sign.submit")}
                 </Button>
               </div>
