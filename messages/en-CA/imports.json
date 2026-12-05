@@ -211,8 +211,16 @@
       "postal_code": "Postal code",
       "rooms": "Number of rooms",
       "party": "{role} {n}: {part}",
-      "partyRoles": { "landlord": "Landlord", "tenant": "Tenant" },
-      "partyParts": { "name": "name", "email": "email", "phone": "phone", "address": "address" },
+      "partyRoles": {
+        "landlord": "Landlord",
+        "tenant": "Tenant"
+      },
+      "partyParts": {
+        "name": "name",
+        "email": "email",
+        "phone": "phone",
+        "address": "address"
+      },
       "landlord_1_name": "Landlord 1: name",
       "landlord_1_email": "Landlord 1: email",
       "landlord_1_phone": "Landlord 1: phone",
@@ -351,5 +359,13 @@
       "confidence": "Reading confidence",
       "verdicts": "Signature verdicts"
     }
+  },
+  "steps": {
+    "label": "Import steps",
+    "upload": "Upload",
+    "map": "Match the columns",
+    "check": "Check",
+    "import": "Import",
+    "done": "(done)"
   }
 }

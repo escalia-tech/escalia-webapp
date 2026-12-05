@@ -1,5 +1,5 @@
 import { FileSignature } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
@@ -18,6 +18,7 @@ import { fetchLeasePaymentMethods } from "@/features/payment-methods/server/paym
 import { parsePaymentsQuery } from "@/features/payments/schemas/payments.schema";
 import { fetchPayments } from "@/features/payments/server/payments.service";
 import { Link } from "@/i18n/navigation";
+import { formatMoney } from "@/lib/format";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
 import { settle } from "@/server/bff-pages/sections";
@@ -60,25 +61,52 @@ async function crumbs(title: string) {
   return [{ label: tNav("dashboard"), href: "/dashboard" as const }, { label: title }];
 }
 
-/** The leases of one group as a list of links; each says its unit, tenants and status. */
-export function LeaseRows({ leases, className }: { leases: LeasesByBuilding[number]["leases"]; className?: string }) {
+/** What the payments page knows of a lease's money: its balance and days late (UX audit PR-13). */
+export type LeaseMoney = Map<string, { balanceCents: number | null | undefined; daysLate: number | null | undefined }>;
+
+/** The leases of one group as a list of links; each says its unit, tenants, status and, when known, its balance. */
+export function LeaseRows({
+  leases,
+  className,
+  money,
+}: {
+  leases: LeasesByBuilding[number]["leases"];
+  className?: string;
+  money?: LeaseMoney;
+}) {
   const t = useTranslations("leases");
+  const locale = useLocale();
   return (
     <ul className={`grid gap-2 ${className ?? ""}`}>
-      {leases.map((lease) => (
-        <li key={lease.id}>
-          <Link href={`/leases/${lease.id}` as `/${string}`} className="hover:bg-muted block rounded-lg border p-3">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-sm">
-                <span className="font-medium">{t("byBuilding.unit", { label: lease.unitLabel })}</span>
-                {" · "}
-                {lease.tenants.join(", ") || t("noTenant")}
-              </span>
-              <Badge variant="outline">{t(`status.${lease.status}`)}</Badge>
-            </div>
-          </Link>
-        </li>
-      ))}
+      {leases.map((lease) => {
+        const figures = money?.get(lease.id);
+        const balance = figures?.balanceCents ? formatMoney(figures.balanceCents, locale) : null;
+        return (
+          <li key={lease.id}>
+            <Link
+              href={`/leases/${lease.id}` as `/${string}`}
+              className="hover:bg-muted block min-h-11 rounded-lg border p-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-sm">
+                  <span className="font-medium">{t("byBuilding.unit", { label: lease.unitLabel })}</span>
+                  {" · "}
+                  {lease.tenants.join(", ") || t("noTenant")}
+                </span>
+                <span className="flex flex-wrap items-center gap-2">
+                  {balance ? (
+                    <span className="text-sm tabular-nums">{t("rows.balance", { amount: balance })}</span>
+                  ) : null}
+                  {figures?.daysLate ? (
+                    <Badge variant="destructive">{t("rows.late", { days: figures.daysLate })}</Badge>
+                  ) : null}
+                  <Badge variant="outline">{t(`status.${lease.status}`)}</Badge>
+                </span>
+              </div>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -112,7 +140,12 @@ export async function BuildingLeases({ buildingId }: { buildingId: string }) {
 export async function LeasesRoute({ rawQuery = {} }: { rawQuery?: Record<string, string | string[] | undefined> }) {
   const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
   const header = (
-    <PageHeader title={t("title")} description={t("description")} breadcrumbs={await crumbs(t("title"))} />
+    <PageHeader
+      title={t("title")}
+      description={t("description")}
+      breadcrumbs={await crumbs(t("title"))}
+      actions={<InviteAllTenants />}
+    />
   );
   try {
     const all = await fetchLeasesByBuilding(locale);
@@ -124,9 +157,10 @@ export async function LeasesRoute({ rawQuery = {} }: { rawQuery?: Record<string,
       0,
     );
     // The count of late leases is the payments page's own figure; the header goes on without it if that page fails.
-    const late = await fetchPayments(parsePaymentsQuery({}), locale).then(
-      (page) => page.totals.lateLeases,
-      () => undefined,
+    const payments = await fetchPayments(parsePaymentsQuery({}), locale).catch(() => undefined);
+    const late = payments?.totals.lateLeases;
+    const money: LeaseMoney = new Map(
+      (payments?.rows ?? []).map((row) => [row.leaseId, { balanceCents: row.balanceCents, daysLate: row.daysLate }]),
     );
     return (
       <>
@@ -145,9 +179,15 @@ export async function LeasesRoute({ rawQuery = {} }: { rawQuery?: Record<string,
         ) : (
           <div className="grid gap-4">
             <p className="text-muted-foreground text-sm">
-              {late === undefined
-                ? t("summary", { count: total, toConfirm })
-                : t("summaryLate", { count: total, late, toConfirm })}
+              {t("summary", { count: total, toConfirm })}
+              {late ? (
+                <>
+                  {" · "}
+                  <Link href="/payments?late=true" className="text-foreground underline underline-offset-4">
+                    {t("lateLink", { count: late })}
+                  </Link>
+                </>
+              ) : null}
             </p>
             <form method="get" className="flex flex-wrap items-end gap-3">
               <div className="grid gap-1 text-sm">
@@ -176,7 +216,6 @@ export async function LeasesRoute({ rawQuery = {} }: { rawQuery?: Record<string,
               </Button>
             </form>
             {groups.length === 0 ? <p className="text-muted-foreground text-sm">{t("filters.none")}</p> : null}
-            <InviteAllTenants />
             {groups.map((group) => (
               <details key={group.buildingId} open className="rounded-lg border">
                 <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 p-4 text-sm font-medium">
@@ -185,7 +224,7 @@ export async function LeasesRoute({ rawQuery = {} }: { rawQuery?: Record<string,
                     {t("byBuilding.count", { count: group.leases.length })}
                   </span>
                 </summary>
-                <LeaseRows leases={group.leases} className="p-4 pt-0" />
+                <LeaseRows leases={group.leases} className="p-4 pt-0" money={money} />
               </details>
             ))}
           </div>
