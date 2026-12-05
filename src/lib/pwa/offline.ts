@@ -7,6 +7,11 @@
 export const PAGES_CACHE = "escalia-tenant-pages-v1";
 /** Built files never change for a given name, so they can be kept across sign-ins. */
 export const ASSETS_CACHE = "escalia-assets-v1";
+/**
+ * FR-TEN-06 BR-9, AC-4: "Mes droits" is the same for everyone and holds nobody's data, so it has its own cache,
+ * kept across sign-ins.
+ */
+export const PUBLIC_CACHE = "escalia-public-pages-v1";
 /** The session the page cache was filled for (localStorage key). */
 export const CACHE_OWNER_KEY = "escalia.offline.session";
 
@@ -16,6 +21,12 @@ const LOCALE_PREFIX = /^\/(fr-CA|en-CA)(?=\/|$)/;
 export function isOfflinePage(pathname: string): boolean {
   const path = pathname.replace(LOCALE_PREFIX, "") || "/";
   return /^\/tenant(\/[0-9a-f-]{36})?\/?$/.test(path);
+}
+
+/** `/droits` and `/droits/{articleId}`, with or without a locale prefix: the public guide, readable offline. */
+export function isPublicOfflinePage(pathname: string): boolean {
+  const path = pathname.replace(LOCALE_PREFIX, "") || "/";
+  return /^\/droits(\/[a-z-]{2,60})?\/?$/.test(path);
 }
 
 /** Built JavaScript, CSS, fonts and media of the app shell. */

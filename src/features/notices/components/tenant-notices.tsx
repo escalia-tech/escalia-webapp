@@ -1,5 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import { RightsLink } from "@/components/legal/rights-link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -14,6 +15,7 @@ export async function TenantNotices({ notices }: { notices: TenantNotice[] }) {
       <CardHeader>
         <CardTitle>{t("title")}</CardTitle>
         <CardDescription>{t("tenantDescription")}</CardDescription>
+        <RightsLink article="tenant-rent-increase" />
       </CardHeader>
       <CardContent>
         <ul className="grid gap-2">

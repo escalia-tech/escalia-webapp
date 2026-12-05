@@ -64,6 +64,8 @@ export function Findings({ findings }: { findings: LeaseFinding[] }) {
                   title={pick(finding.title)}
                   sentence={pick(finding.sentence)}
                   alternative={finding.alternative ? pick(finding.alternative) : null}
+                  ruleKey={finding.ruleKey}
+                  audience="LANDLORD"
                 />
               </>
             ) : null}

@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { PageHeader } from "@/components/layout/page-header";
+import { RightsLink } from "@/components/legal/rights-link";
 import { Badge } from "@/components/ui/badge";
 import { TenantNotices } from "@/features/notices/components/tenant-notices";
 import { fetchTenantNotices } from "@/features/notices/server/notices.service";
@@ -51,6 +52,7 @@ export async function TenantLeasesRoute() {
       title={t("tenant.title")}
       description={t("tenant.description")}
       breadcrumbs={await crumbs(t("tenant.title"))}
+      actions={<RightsLink />}
     />
   );
   try {
@@ -141,6 +143,7 @@ export async function TenantLeaseRoute({ id }: { id: string }) {
             { label: t("tenant.title"), href: "/tenant" as const },
             { label: t("one.title") },
           ]}
+          actions={<RightsLink />}
         />
         {rent ? <TenantRentCard rent={rent} method={method} /> : null}
         <TenantHome home={home} />
