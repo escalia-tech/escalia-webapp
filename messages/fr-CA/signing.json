@@ -30,7 +30,9 @@
     "sent": "Code envoyé à {email}.",
     "label": "Code à six chiffres",
     "verify": "Vérifier le code",
-    "first": "Pour protéger le document, confirmez d'abord votre identité avec le code envoyé par courriel. Le document s'affichera ensuite."
+    "first": "Pour protéger le document, confirmez d'abord votre identité avec le code envoyé par courriel. Le document s'affichera ensuite.",
+    "resendIn": "Renvoyer le code dans {seconds} s",
+    "wrongEmail": "Ce n'est pas votre adresse ? Demandez à la personne qui vous a envoyé le bail de la corriger, puis de renvoyer l'invitation."
   },
   "sign": {
     "title": "Signer",
@@ -85,5 +87,13 @@
   "openDocument": "Ouvrir le document",
   "downloadDocument": "Télécharger",
   "newTab": "(s'ouvre dans un nouvel onglet)",
-  "documentHint": "Le document ne s'affiche pas en entier, par exemple sur un téléphone ? Ouvrez-le ou téléchargez-le pour le lire avant de signer."
+  "documentHint": "Le document ne s'affiche pas en entier, par exemple sur un téléphone ? Ouvrez-le ou téléchargez-le pour le lire avant de signer.",
+  "steps": {
+    "label": "Étapes de la signature",
+    "code": "Vérifier",
+    "consent": "Lire",
+    "sign": "Signer",
+    "done": "(terminé)"
+  },
+  "technical": "Détails techniques"
 }

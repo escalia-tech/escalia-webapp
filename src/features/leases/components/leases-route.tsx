@@ -113,11 +113,7 @@ export function LeaseRows({
 
 /** The leases of one building, for its "Baux" tab. */
 export async function BuildingLeases({ buildingId }: { buildingId: string }) {
-  const [t, tPortfolio, locale] = await Promise.all([
-    getTranslations("leases"),
-    getTranslations("portfolio"),
-    getLocale(),
-  ]);
+  const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
   try {
     const [groups, anonymized] = await Promise.all([
       fetchLeasesByBuilding(locale),
@@ -136,17 +132,13 @@ export async function BuildingLeases({ buildingId }: { buildingId: string }) {
     );
   } catch (error) {
     redirectIfUnauthenticated(error, locale, `/buildings/${buildingId}?tab=leases`);
-    return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
+    return <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>;
   }
 }
 
 /** The leases of the organization; a lease is started from its unit. */
 export async function LeasesRoute({ rawQuery = {} }: { rawQuery?: Record<string, string | string[] | undefined> }) {
-  const [t, tPortfolio, locale] = await Promise.all([
-    getTranslations("leases"),
-    getTranslations("portfolio"),
-    getLocale(),
-  ]);
+  const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
   const header = (
     <PageHeader
       title={t("title")}
@@ -247,7 +239,7 @@ export async function LeasesRoute({ rawQuery = {} }: { rawQuery?: Record<string,
         {isMissingOrganization(error) ? (
           <CreateOrganizationCard />
         ) : (
-          <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>
+          <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>
         )}
       </>
     );
@@ -256,11 +248,7 @@ export async function LeasesRoute({ rawQuery = {} }: { rawQuery?: Record<string,
 
 /** One lease: its parties (FR-LEASE-05). */
 export async function LeaseRoute({ id }: { id: string }) {
-  const [t, tPortfolio, locale] = await Promise.all([
-    getTranslations("leases"),
-    getTranslations("portfolio"),
-    getLocale(),
-  ]);
+  const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
   try {
     const { lease, place } = await fetchLeaseWithPlace(id, locale);
     const [
@@ -362,7 +350,7 @@ export async function LeaseRoute({ id }: { id: string }) {
     return (
       <>
         <PageHeader title={t("title")} breadcrumbs={await crumbs(t("title"))} />
-        <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>
+        <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>
       </>
     );
   }
@@ -370,11 +358,7 @@ export async function LeaseRoute({ id }: { id: string }) {
 
 /** The leases panel of a unit, with the way to start a draft (FR-LEASE-05). */
 export async function UnitLeases({ unitId }: { unitId: string }) {
-  const [t, tPortfolio, locale] = await Promise.all([
-    getTranslations("leases"),
-    getTranslations("portfolio"),
-    getLocale(),
-  ]);
+  const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
   try {
     const leases = await fetchLeases(locale, unitId);
     return (
@@ -400,17 +384,13 @@ export async function UnitLeases({ unitId }: { unitId: string }) {
       </Card>
     );
   } catch (error) {
-    return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
+    return <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>;
   }
 }
 
 /** The people on the leases in force of one unit: tenants, occupants and guarantors, with how to reach them. */
 export async function UnitOccupants({ unitId }: { unitId: string }) {
-  const [t, tPortfolio, locale] = await Promise.all([
-    getTranslations("leases"),
-    getTranslations("portfolio"),
-    getLocale(),
-  ]);
+  const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
   try {
     const inForce = (await fetchLeases(locale, unitId)).filter((lease) =>
       ["SIGNED", "ACTIVE", "RECORDED"].includes(lease.status),
@@ -446,6 +426,6 @@ export async function UnitOccupants({ unitId }: { unitId: string }) {
       </Card>
     );
   } catch (error) {
-    return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
+    return <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>;
   }
 }

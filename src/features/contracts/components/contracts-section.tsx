@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Callout } from "@/components/feedback/callout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { fetchBuildings } from "@/features/portfolio/server/portfolio.service";
+import { formatCalendarDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState } from "@/server/bff-pages/failure";
@@ -14,6 +15,7 @@ import { AddContractForm, AddContractorForm, EditContractForm, EndContractForm }
 export async function ContractsSection({ buildingId }: { buildingId: string }) {
   const [t, locale] = await Promise.all([getTranslations("contracts"), getLocale()]);
   const money = (cents: number) => formatMoney(cents, locale) ?? "";
+  const day = (iso: string) => formatCalendarDate(iso, locale);
   try {
     const [page, contractors, buildings] = await Promise.all([
       fetchBuildingContracts(buildingId, locale),
@@ -75,9 +77,9 @@ export async function ContractsSection({ buildingId }: { buildingId: string }) {
                     </td>
                     <td className="py-2 pr-3">{t(`state.${contract.state}`)}</td>
                     <td className="py-2 pr-3">
-                      {contract.startsOn}
+                      {day(contract.startsOn)}
                       {(contract.currentTermEndsOn ?? contract.endsOn)
-                        ? ` → ${contract.currentTermEndsOn ?? contract.endsOn}`
+                        ? ` → ${day(contract.currentTermEndsOn ?? contract.endsOn ?? "")}`
                         : ""}
                     </td>
                     <td className="py-2 pr-3 text-right tabular-nums">

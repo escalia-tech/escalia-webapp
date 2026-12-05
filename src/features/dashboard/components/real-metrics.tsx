@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ChartCard } from "@/components/charts/chart-card";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatCalendarDate } from "@/lib/dates";
 import { formatMoney, formatNumber } from "@/lib/format";
 
 import type { RealFigures } from "../lib/dashboard-view";
@@ -128,7 +129,7 @@ export async function RealMetrics({ real }: { real: RealFigures }) {
                     <TableRow key={`${row.buildingName}-${row.unitLabel}-${row.endDate}`}>
                       <TableCell>{`${row.buildingName}, ${row.unitLabel}`}</TableCell>
                       <TableCell className="text-right tabular-nums">
-                        {t("ending.days", { count: row.daysLeft, date: row.endDate })}
+                        {t("ending.days", { count: row.daysLeft, date: formatCalendarDate(row.endDate, locale) })}
                       </TableCell>
                     </TableRow>
                   ))}

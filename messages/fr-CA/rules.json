@@ -32,5 +32,14 @@
     "panel": "En savoir plus",
     "disclaimer": "Information juridique générale, pas un avis juridique.",
     "learnMore": "Lire l'article du guide"
+  },
+  "values": {
+    "yes": "Oui",
+    "no": "Non",
+    "DAYS": "{count, plural, one {# jour} other {# jours}}",
+    "MONTHS": "{count} mois",
+    "HOURS": "{count, plural, one {# heure} other {# heures}}",
+    "months": "{min} à {max} mois",
+    "between": "De {from} à {to}"
   }
 }
