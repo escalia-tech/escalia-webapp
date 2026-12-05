@@ -18,6 +18,7 @@ import { PaymentsToConfirm } from "@/features/rent-payments/components/payments-
 import { fetchDepositEmail, fetchPaymentsToConfirm } from "@/features/rent-payments/server/rent-payments.service";
 import { Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { formatCalendarDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 import { fetchShellRoles } from "@/server/auth/shell";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
@@ -112,7 +113,13 @@ async function Overview({ data, query, locale }: { data: PaymentsPage; query: Pa
         <Callout tone="warning">{t("totals.missing", { count: data.totals.missingLeases })}</Callout>
       ) : null}
       {data.unavailable.length > 0 ? (
-        <Callout tone="warning">{t("partial", { sources: data.unavailable.join(", ") })}</Callout>
+        <Callout tone="warning">
+          {t("partial", {
+            sources: data.unavailable
+              .map((source) => (t.has(`sources.${source}`) ? t(`sources.${source}`) : source))
+              .join(", "),
+          })}
+        </Callout>
       ) : null}
 
       <LinkTabs
@@ -249,7 +256,7 @@ async function BalancesTable({ data, filtered, locale }: { data: PaymentsPage; f
             <TableCell className="text-right tabular-nums">{row.daysLate ?? unavailable}</TableCell>
             <TableCell>
               {row.lastPaymentOn
-                ? `${row.lastPaymentOn} · ${formatMoney(row.lastPaymentCents ?? null, locale) ?? unavailable}`
+                ? `${formatCalendarDate(row.lastPaymentOn, locale)} · ${formatMoney(row.lastPaymentCents ?? null, locale) ?? unavailable}`
                 : t("balances.noPayment")}
               {row.lastPaidLateDays ? (
                 <span className="block text-sm">{t("paidLate", { days: row.lastPaidLateDays })}</span>
@@ -307,9 +314,9 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
               <TableCell className="text-right tabular-nums">
                 {row.vacant ? "" : (formatMoney(row.differenceCents ?? null, locale) ?? unavailable)}
               </TableCell>
-              <TableCell>{row.settled?.dueOn ?? ""}</TableCell>
+              <TableCell>{row.settled?.dueOn ? formatCalendarDate(row.settled.dueOn, locale) : ""}</TableCell>
               <TableCell>
-                {row.settled?.paidOn ?? ""}
+                {row.settled?.paidOn ? formatCalendarDate(row.settled.paidOn, locale) : ""}
                 {row.settled?.lateDays ? (
                   <span className="block text-sm">{t("paidLate", { days: row.settled.lateDays })}</span>
                 ) : null}

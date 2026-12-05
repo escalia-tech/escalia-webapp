@@ -85,5 +85,6 @@
   "openDocument": "Open the document",
   "downloadDocument": "Download",
   "newTab": "(opens in a new tab)",
-  "documentHint": "The document doesn't show in full, for example on a phone? Open or download it to read it before you sign."
+  "documentHint": "The document doesn't show in full, for example on a phone? Open or download it to read it before you sign.",
+  "technical": "Technical details"
 }

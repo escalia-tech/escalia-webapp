@@ -23,11 +23,7 @@ async function crumbs(title: string) {
 
 /** The imports of the organization and the upload of a new file (FR-PORT-03). */
 export async function ImportsRoute() {
-  const [t, tPortfolio, locale] = await Promise.all([
-    getTranslations("imports"),
-    getTranslations("portfolio"),
-    getLocale(),
-  ]);
+  const [t, tCommon, locale] = await Promise.all([getTranslations("imports"), getTranslations("common"), getLocale()]);
   const header = (
     <PageHeader title={t("title")} description={t("description")} breadcrumbs={await crumbs(t("title"))} />
   );
@@ -79,7 +75,7 @@ export async function ImportsRoute() {
     return (
       <>
         {header}
-        <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>
+        <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>
       </>
     );
   }
@@ -87,11 +83,7 @@ export async function ImportsRoute() {
 
 /** One import: its columns, then what each row would do, then the report. */
 export async function ImportRoute({ id }: { id: string }) {
-  const [t, tPortfolio, locale] = await Promise.all([
-    getTranslations("imports"),
-    getTranslations("portfolio"),
-    getLocale(),
-  ]);
+  const [t, tCommon, locale] = await Promise.all([getTranslations("imports"), getTranslations("common"), getLocale()]);
   try {
     const job = await fetchImport(id, locale);
     const header = (
@@ -180,6 +172,6 @@ export async function ImportRoute({ id }: { id: string }) {
       </>
     );
   } catch (error) {
-    return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
+    return <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>;
   }
 }
