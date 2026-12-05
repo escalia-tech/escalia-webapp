@@ -1,12 +1,13 @@
 import { Construction } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import type { NavKey } from "@/config/navigation";
+import { homePath, type NavKey, navAudience } from "@/config/navigation";
 import { Link } from "@/i18n/navigation";
+import { fetchShellRoles } from "@/server/auth/shell";
 
 export type PlannedModuleKey = Exclude<NavKey, "dashboard" | "buildings" | "rules" | "settings" | "tenant" | "imports">;
 
@@ -15,14 +16,23 @@ export type PlannedModuleKey = Exclude<NavKey, "dashboard" | "buildings" | "rule
  * its status explicitly and offers NO fake action, data or workflow (docs/product/PRODUCT_SPECIFICATION.md).
  */
 export async function PlannedModule({ module }: { module: PlannedModuleKey }) {
-  const [t, tNav] = await Promise.all([getTranslations("modules"), getTranslations("shell.nav.items")]);
+  const [t, tNav, locale] = await Promise.all([
+    getTranslations("modules"),
+    getTranslations("shell.nav.items"),
+    getLocale(),
+  ]);
+  // The breadcrumb starts where this person's menu starts: a tenant's home is "Mes baux", not the dashboard.
+  const home = homePath(navAudience(await fetchShellRoles(locale)));
 
   return (
     <>
       <PageHeader
         title={t(`${module}.title`)}
         description={t(`${module}.description`)}
-        breadcrumbs={[{ label: tNav("dashboard"), href: "/dashboard" }, { label: t(`${module}.title`) }]}
+        breadcrumbs={[
+          { label: tNav(home === "/tenant" ? "tenant" : "dashboard"), href: home },
+          { label: t(`${module}.title`) },
+        ]}
         actions={<Badge variant="outline">{t("status.badge")}</Badge>}
       />
       <Empty className="bg-card rounded-lg border border-dashed py-14">

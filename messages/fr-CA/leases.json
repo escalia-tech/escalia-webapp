@@ -983,7 +983,8 @@
       "id": "Ce bail est introuvable.",
       "refused": "Le message a été refusé. Un message ne peut être modifié ou retiré que par son auteur, dans les 5 minutes et tant que personne ne l’a lu."
     },
-    "withdrawing": "Retrait du message…"
+    "withdrawing": "Retrait du message…",
+    "sending": "Envoi en cours…"
   },
   "emptyHint": "Importez vos baux signés pour créer vos immeubles, logements et locataires d'un coup.",
   "emptyAction": "Importer des baux",
@@ -1009,7 +1010,8 @@
     "signature": "Signature et documents",
     "money": "Argent",
     "communication": "Communication",
-    "settings": "Réglages du bail"
+    "settings": "Réglages du bail",
+    "showMore": "Afficher"
   },
   "pageTitle": "Bail · {place}",
   "rows": {
