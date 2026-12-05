@@ -32,6 +32,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/properties", destination: "/buildings", permanent: true },
       { source: "/properties/:id", destination: "/buildings/:id", permanent: true },
+      // FR-TEN-06 BR-9: the guide lives at /droits; /rights is the English alias.
+      { source: "/rights", destination: "/droits", permanent: true },
+      { source: "/rights/:id", destination: "/droits/:id", permanent: true },
     ];
   },
   async headers() {

@@ -3,6 +3,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { PageHeader } from "@/components/layout/page-header";
+import { LandlordGuide } from "@/features/rights/components/landlord-guide";
+import type { RightsGuide } from "@/features/rights/schemas/rights.schema";
+import { fetchLandlordGuide } from "@/features/rights/server/rights.service";
 import { RulesTable } from "@/features/rules/components/rules-table";
 import { parseRulesQuery, type RulesPage } from "@/features/rules/schemas/rules.schema";
 import { getRules } from "@/features/rules/server/rules.service";
@@ -28,6 +31,7 @@ export default async function RulesRoute({
 
   let page: RulesPage | undefined;
   let failure: ReturnType<typeof failureState> | undefined;
+  const guide: Promise<RightsGuide | undefined> = fetchLandlordGuide(locale).catch(() => undefined);
   try {
     page = await getRules(query, locale);
   } catch (error) {
@@ -44,7 +48,10 @@ export default async function RulesRoute({
       {failure ? (
         <Callout tone="warning">{t(`states.${failure === "notFound" ? "unavailable" : failure}`)}</Callout>
       ) : null}
-      {page ? <RulesTable page={page} search={query.q ?? ""} locale={locale} /> : null}
+      <div className="grid gap-6">
+        <LandlordGuide guide={await guide} />
+        {page ? <RulesTable page={page} search={query.q ?? ""} locale={locale} /> : null}
+      </div>
     </>
   );
 }

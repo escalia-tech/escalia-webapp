@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { RightsLink } from "@/components/legal/rights-link";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -65,6 +66,7 @@ export function TenantRentCard({ rent, method }: { rent: TenantRent; method?: Te
               })
             : t("description")}
         </CardDescription>
+        <RightsLink article="tenant-rent" />
         <CardAction className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => setHowOpen(true)}>
             {t("howToPay.open")}

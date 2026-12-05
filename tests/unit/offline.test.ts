@@ -6,7 +6,9 @@ import {
   cacheBelongsToSomeoneElse,
   isBuildAsset,
   isOfflinePage,
+  isPublicOfflinePage,
   PAGES_CACHE,
+  PUBLIC_CACHE,
 } from "@/lib/pwa/offline";
 
 import { readFileSync } from "node:fs";
@@ -41,6 +43,17 @@ describe("offline pages (FR-TEN-01 BR-9, AC-7)", () => {
     expect(worker).toContain(`const PAGES_CACHE = "${PAGES_CACHE}"`);
     expect(worker).toContain(`const ASSETS_CACHE = "${ASSETS_CACHE}"`);
     expect(worker).toContain(String.raw`/^\/tenant(\/[0-9a-f-]{36})?\/?$/`);
+    expect(worker).toContain(`const PUBLIC_CACHE = "${PUBLIC_CACHE}"`);
+    expect(worker).toContain(String.raw`/^\/droits(\/[a-z-]{2,60})?\/?$/`);
+  });
+
+  it("keeps the public rights guide offline, nothing else of the public pages (FR-TEN-06 AC-4)", () => {
+    for (const path of ["/droits", "/droits/tenant-access", "/fr-CA/droits/landlord-rent", "/droits/"]) {
+      expect(isPublicOfflinePage(path)).toBe(true);
+    }
+    for (const path of ["/privacy", "/droits/x/y", "/l/abc", "/", "/fr-CA"]) {
+      expect(isPublicOfflinePage(path)).toBe(false);
+    }
   });
 
   it("declares an installable app that opens on the tenant's leases", () => {

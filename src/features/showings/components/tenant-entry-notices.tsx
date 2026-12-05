@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { RightsLink } from "@/components/legal/rights-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -157,6 +158,7 @@ export function TenantEntryNotices({ notices }: { notices: EntryNotice[] }) {
       <CardHeader>
         <CardTitle>{t("title")}</CardTitle>
         <CardDescription>{t("description")}</CardDescription>
+        <RightsLink article="tenant-access" />
       </CardHeader>
       <CardContent>
         <ul className="grid gap-2">
