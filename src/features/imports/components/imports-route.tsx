@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { Steps } from "@/components/feedback/steps";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -98,9 +99,16 @@ export async function ImportRoute({ id }: { id: string }) {
       <PageHeader title={job.fileName} description={t(`status.${job.status}`)} breadcrumbs={await crumbs(t("title"))} />
     );
     const done = job.status === "DONE";
+    const step = { UPLOADED: 1, VALIDATED: 2, DONE: 4, FAILED: 3 }[job.status];
     return (
       <>
         {header}
+        <Steps
+          label={t("steps.label")}
+          steps={[t("steps.upload"), t("steps.map"), t("steps.check"), t("steps.import")]}
+          current={step}
+          doneLabel={t("steps.done")}
+        />
         {job.status === "UPLOADED" || job.status === "VALIDATED" ? (
           <Card>
             <CardHeader>
@@ -154,7 +162,12 @@ export async function ImportRoute({ id }: { id: string }) {
                         <td className="p-2">
                           <ul className="grid gap-0.5">
                             {Object.entries(row.errors).map(([field, code]) => (
-                              <li key={field}>{t(`rowErrors.${rowErrorKey(code)}`)}</li>
+                              <li key={field}>
+                                {t.has(`fields.${field}` as never) ? (
+                                  <span className="font-medium">{t(`fields.${field}` as never)} : </span>
+                                ) : null}
+                                {t(`rowErrors.${rowErrorKey(code)}`)}
+                              </li>
                             ))}
                           </ul>
                         </td>

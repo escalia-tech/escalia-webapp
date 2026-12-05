@@ -1008,5 +1008,10 @@
     "communication": "Communication",
     "settings": "Lease settings"
   },
-  "pageTitle": "Lease · {place}"
+  "pageTitle": "Lease · {place}",
+  "rows": {
+    "balance": "Balance {amount}",
+    "late": "{days, plural, one {# day} other {# days}} late"
+  },
+  "lateLink": "{count} late"
 }
