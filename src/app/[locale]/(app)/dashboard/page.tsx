@@ -82,7 +82,7 @@ export default async function DashboardPage() {
 
       {view.setup ? <SetupCard setup={view.setup} /> : null}
 
-      <section aria-label={t("title")} className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label={t("title")} className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <KpiCard
           icon={Building2}
           label={t("kpi.buildings.label")}

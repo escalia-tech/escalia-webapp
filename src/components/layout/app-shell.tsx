@@ -48,7 +48,7 @@ export function AppShell({ children, defaultSidebarOpen, user, notifications, na
         <AppSidebar />
         <OfflineSupport sessionKey={offline.sessionKey} renderedAt={offline.renderedAt} />
         <SidebarInset id="main-content" tabIndex={-1} className="min-w-0 pt-(--header-height) outline-none">
-          <div className="pb-safe mx-auto w-full max-w-[1600px] flex-1 p-4 md:p-6">{children}</div>
+          <div className="pb-assist mx-auto w-full max-w-[1600px] flex-1 p-4 md:p-6">{children}</div>
         </SidebarInset>
       </SidebarProvider>
     </NavAudienceProvider>

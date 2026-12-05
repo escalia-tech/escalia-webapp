@@ -63,8 +63,8 @@ export function BuildingsTable({ data, query }: { data: BuildingsPage; query: Bu
             <TableHeader>
               <TableRow>
                 <TableHead>{t("columns.building")}</TableHead>
-                <TableHead>{t("columns.code")}</TableHead>
-                <TableHead>{t("columns.address")}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t("columns.code")}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t("columns.address")}</TableHead>
                 <TableHead className="text-right">{t("columns.units")}</TableHead>
               </TableRow>
             </TableHeader>
@@ -80,9 +80,12 @@ export function BuildingsTable({ data, query }: { data: BuildingsPage; query: Bu
                         {t("archived")}
                       </Badge>
                     ) : null}
+                    <span className="text-muted-foreground block text-xs sm:hidden">
+                      {building.street}, {building.city}
+                    </span>
                   </TableCell>
-                  <TableCell className="font-mono text-sm">{building.code}</TableCell>
-                  <TableCell>
+                  <TableCell className="hidden font-mono text-sm sm:table-cell">{building.code}</TableCell>
+                  <TableCell className="hidden sm:table-cell">
                     {building.street}, {building.city}
                   </TableCell>
                   <TableCell className="text-right">{building.unitCount}</TableCell>

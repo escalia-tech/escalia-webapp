@@ -26,7 +26,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
         {tCommon("skipToContent")}
       </a>
 
-      <div className="flex min-w-0 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-10">
+      <div className="pb-assist flex min-w-0 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-10">
         <header className="flex items-center justify-between gap-3 py-2">
           <Link href="/login" aria-label="Escalia" className="focus-visible:ring-ring rounded-md focus-visible:ring-2">
             <BrandLogo className="h-12 sm:h-16 lg:h-[4.125rem]" priority />
