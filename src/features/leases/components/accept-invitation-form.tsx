@@ -4,13 +4,13 @@ import { useActionState, useState, useTransition } from "react";
 
 import { useLocale, useTranslations } from "next-intl";
 
-import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { CONTROL } from "@/components/forms/control";
 import { FormAlert } from "@/components/forms/form-alert";
 import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Link } from "@/i18n/navigation";
 
 import { LANGUAGES } from "../schemas/leases.schema";
 import { type AcceptFormState, acceptInvitationAction, requestNewInvitationAction } from "../server/leases.actions";
@@ -39,9 +39,9 @@ export function AcceptInvitationForm({ token }: { token: string }) {
           <div aria-live="polite" className="grid gap-2">
             {state?.status === "invalid" ? <FormAlert of={state}>{t(`invalid.${state.reason}`)}</FormAlert> : null}
             {refused ? (
-              <Callout tone="danger">
+              <FormAlert of={refused}>
                 {refused.reason ? t(`refusals.${refused.reason}`) : (refused.message ?? t("refused"))}
-              </Callout>
+              </FormAlert>
             ) : null}
             {asked?.status === "requested" ? <SuccessToast message={t("accept.requestSent")} of={asked} /> : null}
           </div>
@@ -55,14 +55,24 @@ export function AcceptInvitationForm({ token }: { token: string }) {
               ))}
             </select>
           </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="terms" className="accent-primary size-4" />
-            {t("accept.terms")}
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="privacy" className="accent-primary size-4" />
-            {t("accept.privacy")}
-          </label>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="terms" required className="accent-primary size-4" />
+              {t("accept.terms")}
+            </label>
+            <Link href="/terms" target="_blank" rel="noopener" className="text-primary underline underline-offset-4">
+              {t("accept.read")}
+            </Link>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="privacy" required className="accent-primary size-4" />
+              {t("accept.privacy")}
+            </label>
+            <Link href="/privacy" target="_blank" rel="noopener" className="text-primary underline underline-offset-4">
+              {t("accept.read")}
+            </Link>
+          </div>
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={pending}>
               {t("accept.submit")}

@@ -243,7 +243,7 @@ function HowToPay({
   const name = method === "OTHER" && how.otherMethodLabel ? how.otherMethodLabel : tMethod(method);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[90dvh] max-sm:max-w-full max-sm:translate-y-0 max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{interac ? t("titleInterac") : t("titleMethod", { method: name })}</DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>
@@ -342,7 +342,7 @@ function SignalDialog({
   };
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[90dvh] max-sm:max-w-full max-sm:translate-y-0 max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-lg">
         <form
           className="grid gap-4"
           action={(form) =>

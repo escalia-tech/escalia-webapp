@@ -182,7 +182,8 @@
     "submit": "Join the lease",
     "requestNew": "Ask for a new link",
     "requestSent": "Your landlord was notified and will send a new link.",
-    "noToken": "This invitation link is not valid."
+    "noToken": "This invitation link is not valid.",
+    "read": "Read (new tab)"
   },
   "tenant": {
     "title": "My leases",
@@ -193,7 +194,17 @@
     "role": "Your role",
     "share": "Your share of the rent",
     "summary": "Who answers for the rent",
-    "unit": "Unit"
+    "unit": "Unit",
+    "yourHome": "Your home: {address}",
+    "todo": "To do",
+    "views": "Your lease",
+    "tabs": {
+      "home": "My home",
+      "lease": "Lease",
+      "payments": "Payments",
+      "documents": "Documents",
+      "rules": "By-laws"
+    }
   },
   "terms": {
     "title": "Lease terms",
