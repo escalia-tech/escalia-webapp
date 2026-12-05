@@ -6,13 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
+import { ruleValue } from "../schemas/rule-value";
 import type { Rule, RulesPage } from "../schemas/rules.schema";
-
-function formatValue(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (typeof value === "boolean" || typeof value === "number") return String(value);
-  return JSON.stringify(value);
-}
 
 function date(value: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
@@ -20,6 +15,7 @@ function date(value: string, locale: string): string {
 
 function RuleRow({ rule, locale }: { rule: Rule; locale: string }) {
   const t = useTranslations("rules");
+  const tValues = useTranslations("rules.values");
   return (
     <TableRow>
       <TableCell className="max-w-md whitespace-normal">
@@ -33,9 +29,8 @@ function RuleRow({ rule, locale }: { rule: Rule; locale: string }) {
         </div>
         <p className="text-muted-foreground mt-1 text-sm">{rule.sentence}</p>
         {rule.alternative ? <p className="mt-1 text-sm">{t("alternative", { text: rule.alternative })}</p> : null}
-        <p className="text-muted-foreground mt-1 font-mono text-xs">{rule.key}</p>
       </TableCell>
-      <TableCell className="font-mono text-sm">{formatValue(rule.value)}</TableCell>
+      <TableCell className="text-sm">{ruleValue(rule.value, (key, values) => tValues(key, values), locale)}</TableCell>
       <TableCell>{date(rule.effectiveFrom, locale)}</TableCell>
       <TableCell className="whitespace-normal">
         <a className="underline underline-offset-2" href={rule.sourceUrl} target="_blank" rel="noopener noreferrer">

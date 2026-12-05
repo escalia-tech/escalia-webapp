@@ -41,7 +41,13 @@ export async function LoyersSection({ buildingId }: { buildingId: string }) {
           <p className="text-muted-foreground text-sm">{t("description")}</p>
         </div>
         {grid.unavailable.length > 0 ? (
-          <Callout tone="warning">{tPayments("partial", { sources: grid.unavailable.join(", ") })}</Callout>
+          <Callout tone="warning">
+            {tPayments("partial", {
+              sources: grid.unavailable
+                .map((source) => (tPayments.has(`sources.${source}`) ? tPayments(`sources.${source}`) : source))
+                .join(", "),
+            })}
+          </Callout>
         ) : null}
         <Table>
           <caption className="sr-only">{t("caption")}</caption>

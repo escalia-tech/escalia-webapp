@@ -40,7 +40,13 @@ export async function OverviewSection({ buildingId }: { buildingId: string }) {
           </p>
         </div>
         {page.unavailable.length > 0 ? (
-          <Callout tone="warning">{tPayments("partial", { sources: page.unavailable.join(", ") })}</Callout>
+          <Callout tone="warning">
+            {tPayments("partial", {
+              sources: page.unavailable
+                .map((source) => (tPayments.has(`sources.${source}`) ? tPayments(`sources.${source}`) : source))
+                .join(", "),
+            })}
+          </Callout>
         ) : null}
         <div className="grid gap-4 md:grid-cols-2">
           <Card>

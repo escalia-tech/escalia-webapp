@@ -53,11 +53,7 @@ function part<T>(loaded: Loaded<T>, title: string, render: (value: T) => ReactNo
 
 /** The leases the signed-in person joined (FR-TEN-01). */
 export async function TenantLeasesRoute({ all = false }: { all?: boolean } = {}) {
-  const [t, tPortfolio, locale] = await Promise.all([
-    getTranslations("leases"),
-    getTranslations("portfolio"),
-    getLocale(),
-  ]);
+  const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
   const header = (
     <PageHeader
       title={t("tenant.title")}
@@ -73,7 +69,7 @@ export async function TenantLeasesRoute({ all = false }: { all?: boolean } = {})
     return (
       <>
         {header}
-        <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>
+        <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>
       </>
     );
   }
@@ -113,11 +109,7 @@ export async function TenantLeasesRoute({ all = false }: { all?: boolean } = {})
 
 /** One joined lease: a tenant of a signed lease sees their share and who answers for the rent (BR-4). */
 export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string | string[] }) {
-  const [t, tPortfolio, locale] = await Promise.all([
-    getTranslations("leases"),
-    getTranslations("portfolio"),
-    getLocale(),
-  ]);
+  const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
   try {
     const lease = await fetchTenantLease(id, locale);
     const current = parseTenantTab(tab, lease.role);
@@ -239,7 +231,7 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
     return (
       <>
         <PageHeader title={t("tenant.title")} breadcrumbs={await crumbs(t("tenant.title"))} />
-        <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>
+        <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>
       </>
     );
   }

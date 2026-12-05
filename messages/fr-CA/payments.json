@@ -244,7 +244,7 @@
     },
     "select": "Sélectionner le paiement de {tenant}",
     "for": "Pour : {charge}",
-    "waitingFor": "En attente depuis {days} jours",
+    "waitingFor": "En attente depuis {days, plural, one {# jour} other {# jours}}",
     "age": "{days, plural, =0 {Envoyé aujourd'hui} one {# jour} other {# jours}}",
     "confirmOne": "Confirmer le paiement de {tenant}",
     "confirm": "Confirmer",
@@ -492,5 +492,10 @@
         "OTHER": "Ex. : comment payer par cet autre mode."
       }
     }
+  },
+  "sources": {
+    "buildings": "immeubles",
+    "leases": "baux",
+    "ledgers": "registres des loyers"
   }
 }
