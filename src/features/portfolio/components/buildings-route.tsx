@@ -6,6 +6,7 @@ import { LinkTabs } from "@/components/ui/link-tabs";
 import { ContractsSection } from "@/features/contracts/components/contracts-section";
 import { BylawsPanel } from "@/features/leases/components/bylaws-route";
 import { BuildingLeases, UnitLeases, UnitOccupants } from "@/features/leases/components/leases-route";
+import { fetchLeasesByBuilding } from "@/features/leases/server/leases.service";
 import { UnitListing } from "@/features/listings/components/unit-listing";
 import { NoticesSection } from "@/features/notices/components/notices-section";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
@@ -15,8 +16,10 @@ import { BuildingDepositEmail } from "@/features/rent-payments/components/buildi
 import { UnitEntries } from "@/features/showings/components/unit-entries";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
+import { settle } from "@/server/bff-pages/sections";
 
 import { parseBuildingsQuery } from "../schemas/portfolio.schema";
+import { unitOccupancy } from "../schemas/unit-occupancy";
 import { fetchDocuments } from "../server/documents.service";
 import { fetchBuilding, fetchBuildings } from "../server/portfolio.service";
 import { fetchUnit } from "../server/unit.service";
@@ -82,7 +85,11 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
     getLocale(),
   ]);
   try {
-    const building = await fetchBuilding(id, locale);
+    const [building, leases] = await Promise.all([fetchBuilding(id, locale), settle(fetchLeasesByBuilding(locale))]);
+    const occupancy = leases.ok ? unitOccupancy(building.id, leases.value) : undefined;
+    const active = building.units.filter((unit) => !unit.archived);
+    const occupied = active.filter((unit) => occupancy?.get(unit.id)).length;
+    const { address } = building;
     const current =
       tab === "loyers" ||
       tab === "units" ||
@@ -94,7 +101,20 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
         : "overview";
     return (
       <>
-        <PageHeader title={building.displayName} breadcrumbs={await crumbs(building.displayName)} />
+        <PageHeader
+          title={building.displayName}
+          description={[
+            `${address.civicNumber} ${address.street}, ${address.city}`,
+            occupancy
+              ? t("detail.occupancy", { occupied, total: active.length })
+              : t("detail.unitCount", { count: active.length }),
+          ].join(" · ")}
+          breadcrumbs={[
+            ...(await crumbs(t("list.title"))).slice(0, 1),
+            { label: t("list.title"), href: "/buildings" as const },
+            { label: building.displayName },
+          ]}
+        />
         <LinkTabs
           label={building.displayName}
           current={current}
@@ -125,7 +145,7 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
         {current === "bylaws" ? <BylawsPanel buildingId={building.id} /> : null}
         {current === "loyers" ? <LoyersSection buildingId={building.id} /> : null}
         {current === "documents" ? <DocumentsSection subjectType="BUILDING" subjectId={building.id} /> : null}
-        {current === "units" ? <BuildingView building={building} /> : null}
+        {current === "units" ? <BuildingView building={building} occupancy={occupancy} /> : null}
       </>
     );
   } catch (error) {
@@ -166,14 +186,10 @@ export async function NewBuildingRoute() {
 
 /** One unit: its attributes (FR-PORT-02), copy to other units, and history. */
 export async function UnitRoute({ id, tab }: { id: string; tab?: string | undefined }) {
-  const [t, tLeases, locale] = await Promise.all([
-    getTranslations("portfolio"),
-    getTranslations("leases"),
-    getLocale(),
-  ]);
+  const [t, locale] = await Promise.all([getTranslations("portfolio"), getLocale()]);
   try {
     const unit = await fetchUnit(id, locale);
-    const current = tab === "occupants" || tab === "leases" ? tab : "technical";
+    const current = tab === "technical" || tab === "listing" || tab === "documents" ? tab : "overview";
     const title = t("unit.title", { label: unit.label });
     return (
       <>
@@ -182,7 +198,8 @@ export async function UnitRoute({ id, tab }: { id: string; tab?: string | undefi
           description={`${unit.buildingName} (${unit.buildingCode})`}
           breadcrumbs={[
             ...(await crumbs(t("list.title"))).slice(0, 1),
-            { label: unit.buildingName, href: `/buildings/${unit.buildingId}` as `/${string}` },
+            { label: t("list.title"), href: "/buildings" as const },
+            { label: unit.buildingName, href: `/buildings/${unit.buildingId}?tab=units` as `/${string}` },
             { label: title },
           ]}
         />
@@ -190,13 +207,20 @@ export async function UnitRoute({ id, tab }: { id: string; tab?: string | undefi
           label={title}
           current={current}
           tabs={[
-            { key: "technical", href: `/units/${id}` as const, label: t("unit.tabTechnical") },
-            { key: "occupants", href: `/units/${id}?tab=occupants` as const, label: t("unit.tabOccupants") },
-            { key: "leases", href: `/units/${id}?tab=leases` as const, label: tLeases("byBuilding.tab") },
+            { key: "overview", href: `/units/${id}` as const, label: t("unit.tabOverview") },
+            { key: "technical", href: `/units/${id}?tab=technical` as const, label: t("unit.tabTechnical") },
+            { key: "listing", href: `/units/${id}?tab=listing` as const, label: t("unit.tabListing") },
+            { key: "documents", href: `/units/${id}?tab=documents` as const, label: t("unit.tabDocuments") },
           ]}
         />
         <div className="grid gap-5">
           {unit.archived ? <Callout tone="warning">{t("unit.archived")}</Callout> : null}
+          {current === "overview" ? (
+            <>
+              <UnitOccupants unitId={unit.id} />
+              <UnitLeases unitId={unit.id} />
+            </>
+          ) : null}
           {current === "technical" ? (
             <>
               <p className="text-muted-foreground text-sm">{t("unit.intro")}</p>
@@ -205,23 +229,22 @@ export async function UnitRoute({ id, tab }: { id: string; tab?: string | undefi
                 unitId={unit.id}
                 current={unit.current?.attributes}
               />
-              <UnitCopyForm unit={unit} />
+              <details className="group rounded-lg border p-4">
+                <summary className="cursor-pointer text-sm font-medium">{t("unit.copyDisclosure")}</summary>
+                <div className="mt-4">
+                  <UnitCopyForm unit={unit} />
+                </div>
+              </details>
               <UnitHistory history={unit.history} />
             </>
           ) : null}
-          {current === "occupants" ? (
+          {current === "listing" ? (
             <>
-              <UnitOccupants unitId={unit.id} />
+              <UnitListing unitId={unit.id} />
               <UnitEntries unitId={unit.id} />
             </>
           ) : null}
-          {current === "leases" ? (
-            <>
-              <UnitListing unitId={unit.id} />
-              <UnitLeases unitId={unit.id} />
-              <DocumentsSection subjectType="UNIT" subjectId={unit.id} />
-            </>
-          ) : null}
+          {current === "documents" ? <DocumentsSection subjectType="UNIT" subjectId={unit.id} /> : null}
         </div>
       </>
     );
