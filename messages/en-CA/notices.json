@@ -52,5 +52,10 @@
     "period": "One of the dates is not valid.",
     "id": "Building or notice not found.",
     "refused": "The server refused this operation."
+  },
+  "cancelConfirm": {
+    "title": "Cancel the notice \"{title}\"?",
+    "description": "The notice is withdrawn for every recipient, who is told. It can't be restored.",
+    "action": "Cancel the notice"
   }
 }

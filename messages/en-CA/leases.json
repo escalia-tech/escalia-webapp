@@ -105,7 +105,11 @@
     "remove": "Remove",
     "addTenant": "Add a tenant",
     "addOccupant": "Add an occupant",
-    "addGuarantor": "Add a guarantor"
+    "addGuarantor": "Add a guarantor",
+    "removeConfirm": {
+      "title": "Remove {name} from the occupants?",
+      "description": "This person will no longer appear on the lease. You can add them again."
+    }
   },
   "solidarity": {
     "title": "Responsibility of the tenants",
@@ -161,7 +165,12 @@
       "title": "Invite all tenants without an account",
       "description": "Sends an invitation to every tenant of a signed or imported lease who has not joined and has no valid link. Occupants and guarantors are not included.",
       "action": "Invite all tenants without an account",
-      "sent": "{count, plural, =0 {Every tenant has joined or holds a valid link.} one {# invitation sent.} other {# invitations sent.}}"
+      "sent": "{count, plural, =0 {Every tenant has joined or holds a valid link.} one {# invitation sent.} other {# invitations sent.}}",
+      "confirm": {
+        "title": "Invite every tenant without an account?",
+        "description": "Each tenant of a signed or imported lease who has not joined yet and has no valid link gets an invitation email. Occupants and guarantors are not included.",
+        "action": "Send the invitations"
+      }
     }
   },
   "accept": {
@@ -245,7 +254,12 @@
     "preview": "See the preview (PDF)",
     "previewNote": "The preview is a working draft, not the official TAL form.",
     "cancel": "Cancel this lease",
-    "toCheck": "To check"
+    "toCheck": "To check",
+    "cancelConfirm": {
+      "title": "Cancel this lease?",
+      "description": "The lease becomes cancelled: it can no longer be signed or edited. This can't be undone.",
+      "action": "Cancel the lease"
+    }
   },
   "language": {
     "title": "Lease language",
@@ -371,7 +385,17 @@
     "download": "Download signed PDF",
     "downloadFailed": "The signed PDF could not be downloaded. Try again.",
     "documentDetails": "Document details",
-    "refresh": "Refresh signing status"
+    "refresh": "Refresh signing status",
+    "sendConfirm": {
+      "title": "Send the lease for signature?",
+      "resendTitle": "Send the signing invitations again?",
+      "description": "The lease and its annexes are frozen as a PDF and each signer gets an email. To change the terms afterwards, you will have to withdraw the lease from signing.",
+      "signers": "Signers: {names}"
+    },
+    "withdrawConfirm": {
+      "title": "Withdraw the lease from signing?",
+      "description": "The signing links stop working and signatures already given are lost. You can then edit the lease and send it again."
+    }
   },
   "ledger": {
     "title": "Tenant account",
@@ -782,7 +806,8 @@
     },
     "cancel": {
       "reason": "Reason for cancelling",
-      "submit": "Cancel the event"
+      "submit": "Cancel the event",
+      "cancelling": "Cancelling the event…"
     },
     "record": {
       "open": "Record an event",
@@ -943,7 +968,8 @@
       "body": "Write a message of 1 to 5,000 characters.",
       "id": "This lease could not be found.",
       "refused": "The message was refused. A message can be edited or withdrawn only by its author, within 5 minutes and while no one has read it."
-    }
+    },
+    "withdrawing": "Withdrawing the message…"
   },
   "emptyHint": "Import your signed leases to create your buildings, units and tenants in one go.",
   "emptyAction": "Import leases"

@@ -61,6 +61,10 @@
   "offline": {
     "banner": "Hors ligne – données du {date} à {time}. Les actions sont désactivées jusqu'au retour du réseau."
   },
+  "confirm": {
+    "keep": "Annuler",
+    "undo": "Annuler"
+  },
   "section": {
     "title": "« {section} » n'a pas pu être chargé",
     "body": "Le reste de la page fonctionne. Réessayez dans un instant.",
