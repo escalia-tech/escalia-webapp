@@ -86,7 +86,7 @@ function FormDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" pending={pending}>
               {submitLabel}
             </Button>
           </DialogFooter>

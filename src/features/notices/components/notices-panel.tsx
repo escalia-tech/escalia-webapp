@@ -71,7 +71,7 @@ function Correction({ notice, onOutcome }: { notice: BuildingNotice; onOutcome: 
         aria-label={t("form.instructions")}
       />
       <div className="flex gap-2">
-        <Button type="submit" size="sm" disabled={pending}>
+        <Button type="submit" size="sm" pending={pending}>
           {t("saveCorrection")}
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
@@ -267,7 +267,7 @@ function PublishForm({
         </label>
       </div>
       <div className="flex gap-2">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("send")}
         </Button>
         <Button type="button" variant="ghost" onClick={() => setOpen(false)}>

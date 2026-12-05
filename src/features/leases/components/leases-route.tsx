@@ -123,7 +123,12 @@ export async function BuildingLeases({ buildingId }: { buildingId: string }) {
     return (
       <>
         {!group || group.leases.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{t("byBuilding.none")}</p>
+          <EmptyState
+            icon={FileSignature}
+            title={t("byBuilding.none")}
+            description={t("byBuilding.noneHint")}
+            className="py-8"
+          />
         ) : (
           <LeaseRows leases={group.leases} />
         )}
@@ -404,7 +409,9 @@ export async function UnitOccupants({ unitId }: { unitId: string }) {
         </CardHeader>
         <CardContent>
           {people.length === 0 ? (
-            <p className="text-muted-foreground text-sm">{t("unitOccupants.none")}</p>
+            <p className="text-muted-foreground text-sm">
+              {t("unitOccupants.none")} {t("unitOccupants.noneHint")}
+            </p>
           ) : (
             <ul className="grid gap-2 text-sm">
               {people.map(({ leaseId, party }) => (

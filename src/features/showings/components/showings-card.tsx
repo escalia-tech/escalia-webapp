@@ -144,7 +144,7 @@ function AddWindow({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" pending={pending}>
               {t("add.submit")}
             </Button>
           </DialogFooter>

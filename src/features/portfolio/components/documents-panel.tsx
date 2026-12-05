@@ -72,7 +72,7 @@ function UploadForm({ page }: { page: DocumentsPage }) {
       </div>
       <p className="text-muted-foreground text-xs">{t("upload.hint")}</p>
       <div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("upload.submit")}
         </Button>
       </div>
@@ -172,7 +172,7 @@ function Holds({ page }: { page: DocumentsPage }) {
             />
           </label>
           <div>
-            <Button type="submit" variant="outline" disabled={pending}>
+            <Button type="submit" variant="outline" pending={pending}>
               {t("holds.place")}
             </Button>
           </div>

@@ -123,7 +123,7 @@ function Proposer({
         </label>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("propose.send")}
         </Button>
         <Button type="button" variant="ghost" onClick={onClose}>

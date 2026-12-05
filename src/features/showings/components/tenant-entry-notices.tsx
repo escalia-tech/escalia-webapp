@@ -79,7 +79,7 @@ function OtherTime({ noticeId }: { noticeId: string }) {
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 {t("cancel")}
               </Button>
-              <Button type="submit" disabled={pending}>
+              <Button type="submit" pending={pending}>
                 {t("tenant.otherTime.submit")}
               </Button>
             </DialogFooter>

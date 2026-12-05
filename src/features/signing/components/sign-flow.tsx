@@ -213,7 +213,7 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
                 {t("code.label")}
                 <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className={CONTROL} />
               </label>
-              <Button type="submit" disabled={pending}>
+              <Button type="submit" pending={pending}>
                 {t("code.verify")}
               </Button>
             </form>
@@ -286,7 +286,7 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
                 />
               </label>
               <div className="flex gap-2">
-                <Button type="submit" variant="destructive" disabled={pending}>
+                <Button type="submit" variant="destructive" pending={pending}>
                   {t("decline.submit")}
                 </Button>
                 <Button type="button" variant="outline" onClick={() => setDeclining(false)}>

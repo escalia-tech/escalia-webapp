@@ -45,7 +45,7 @@ export function InviteCoOwnerForm() {
         <Label htmlFor="co-owner-email">{t("email")}</Label>
         <div className="flex flex-wrap gap-2">
           <Input id="co-owner-email" name="email" type="email" required autoComplete="off" className="max-w-sm" />
-          <Button type="submit" disabled={pending} aria-busy={pending}>
+          <Button type="submit" pending={pending} aria-busy={pending}>
             {t("submit")}
           </Button>
         </div>

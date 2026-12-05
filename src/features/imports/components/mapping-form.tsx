@@ -66,7 +66,7 @@ export function MappingForm({ job }: { job: ImportJob }) {
         </FormAlert>
       ) : null}
       <div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("mapping.check")}
         </Button>
       </div>
