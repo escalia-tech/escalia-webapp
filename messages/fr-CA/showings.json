@@ -71,7 +71,15 @@
     "phone": "Le numéro est trop long.",
     "visitors": "Choisissez de 1 à 4 visiteurs.",
     "code": "Le code a 6 chiffres.",
-    "language": "Langue non prise en charge."
+    "language": "Langue non prise en charge.",
+    "type": "Choisissez le type d'accès.",
+    "reason": "Indiquez le motif (300 caractères au plus).",
+    "who": "Indiquez qui entrera dans le logement.",
+    "actions": "Décrivez ce qui a été fait (500 caractères au plus).",
+    "nature": "Décrivez les travaux (500 caractères au plus).",
+    "days": "Indiquez un nombre de jours entre 0 et 730 (au moins 1 pour la durée).",
+    "note": "Les précisions ont au plus 500 caractères.",
+    "message": "Écrivez un message (500 caractères au plus)."
   },
   "public": {
     "title": "Réserver une visite",
@@ -142,11 +150,106 @@
     "description": "Le propriétaire vous avise des visites de votre logement. Vous n'avez rien à faire, sauf confirmer que vous avez reçu l'avis.",
     "type": {
       "SHOWING_PROSPECTIVE_TENANT": "Visite par des locataires éventuels",
-      "SHOWING_BUYER": "Visite par des acheteurs"
+      "SHOWING_BUYER": "Visite par des acheteurs",
+      "INSPECTION": "Inspection du logement"
     },
     "who": "{present, select, yes {{who} sera présent·e.} other {{who} fera entrer les visiteurs.}}",
     "cancelled": "Annulé",
     "acknowledge": "Bien reçu",
-    "acknowledged": "Vous avez confirmé la réception."
+    "acknowledged": "Vous avez confirmé la réception.",
+    "awaiting": "Le propriétaire demande votre accord : l'avis est plus court que le délai de 24 heures ou hors des heures permises (9 h à 21 h).",
+    "agree": "J'accepte",
+    "agreed": "Vous avez accepté cet avis.",
+    "otherTime": {
+      "action": "Proposer un autre moment",
+      "title": "Proposer un autre moment",
+      "description": "Votre message est envoyé au propriétaire, qui peut vous envoyer un nouvel avis.",
+      "label": "Votre message",
+      "placeholder": "Ex. : Plutôt jeudi après 17 h",
+      "submit": "Envoyer"
+    }
+  },
+  "warning": {
+    "OUTSIDE_SAFE_HOURS": "Plage avant 8 h ou après 21 h : le logement est libre, prévoyez d'être sur place pour accueillir les visiteurs.",
+    "BEFORE_NON_RENEWAL": "Des locataires éventuels ne peuvent visiter un logement occupé qu'après un avis de non-reconduction ou de fin de bail (C.c.Q., art. 1930)."
+  },
+  "entries": {
+    "title": "Accès au logement",
+    "description": "Avis d'accès, entrées urgentes et avis de travaux majeurs : tout ce que vous envoyez aux locataires pour entrer dans ce logement.",
+    "unavailable": "Cette section est momentanément indisponible.",
+    "empty": "Rien d'envoyé pour le moment.",
+    "new": "Nouvelle entrée",
+    "menu": {
+      "notice": "Avis d'accès",
+      "urgent": "Entrée urgente",
+      "works": "Travaux majeurs"
+    },
+    "recipients": "{count, plural, one {# personne avisée} other {# personnes avisées}}",
+    "section": {
+      "notices": "Avis d'accès",
+      "urgent": "Entrées urgentes",
+      "works": "Avis de travaux majeurs"
+    },
+    "type": {
+      "INSPECTION": "Inspection",
+      "SHOWING_PROSPECTIVE_TENANT": "Visite par des locataires éventuels",
+      "SHOWING_BUYER": "Visite par des acheteurs"
+    },
+    "state": {
+      "AWAITING_AGREEMENT": "En attente d'accord",
+      "SENT": "Envoyé",
+      "CANCELLED": "Annulé"
+    },
+    "answered": "{acknowledged} sur {recipients} ont confirmé la réception.",
+    "agreed": "{agreed} locataire(s) sur {tenants} ont accepté.",
+    "proposal": "{from} propose un autre moment : {message}",
+    "cancelNotice": {
+      "action": "Annuler l'avis",
+      "title": "Annuler cet avis ?",
+      "body": "Les locataires et occupants seront avisés de l'annulation.",
+      "keep": "Garder",
+      "confirm": "Annuler l'avis"
+    },
+    "notice": {
+      "title": "Envoyer un avis d'accès",
+      "description": "Les locataires et occupants reçoivent l'avis. Il doit être envoyé au moins 24 heures à l'avance, pour une entrée entre 9 h et 21 h.",
+      "type": "Type d'accès",
+      "reason": "Motif",
+      "reasonExample": "Ex. : Inspection du chauffe-eau",
+      "who": "Qui entrera",
+      "whoExample": "Ex. : Marc Tremblay, plombier",
+      "date": "Jour",
+      "start": "De",
+      "end": "À",
+      "present": "Je serai présent·e",
+      "ask": "Demander l'accord des locataires si le délai ou les heures ne sont pas respectés",
+      "askHint": "L'avis n'est envoyé que lorsque tous les locataires ont accepté dans l'application.",
+      "submit": "Envoyer l'avis"
+    },
+    "urgent": {
+      "title": "Consigner une entrée urgente",
+      "description": "Pour une fuite, un incendie ou tout danger qui ne pouvait pas attendre. Les locataires sont informés après coup.",
+      "date": "Jour",
+      "time": "Heure",
+      "reason": "Pourquoi cela ne pouvait pas attendre",
+      "actions": "Ce qui a été fait",
+      "submit": "Consigner et aviser",
+      "pattern": "C'est plus de 2 entrées urgentes en 30 jours pour ce logement. Le TAL pourrait y voir un abus : gardez vos preuves."
+    },
+    "works": {
+      "title": "Envoyer un avis de travaux majeurs",
+      "description": "Le délai légal dépend de la durée de l'évacuation. Le système le vérifie avant l'envoi.",
+      "nature": "Nature des travaux",
+      "startDate": "Début des travaux",
+      "expectedDays": "Durée prévue (jours)",
+      "evacuationDays": "Jours hors du logement",
+      "evacuationHint": "0 si le locataire n'a pas à quitter le logement.",
+      "compensation": "Indemnité offerte (facultatif)",
+      "conditions": "Conditions de retour (facultatif)",
+      "submit": "Envoyer l'avis",
+      "starts": "Début le {date} · {days, plural, one {# jour} other {# jours}}",
+      "evacuation": "{days, plural, =0 {Sans évacuation} one {Évacuation de # jour} other {Évacuation de # jours}}",
+      "registered": "Un envoi par courrier recommandé est conseillé pour garder la preuve."
+    }
   }
 }

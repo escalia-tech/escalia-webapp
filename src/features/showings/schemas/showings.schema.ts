@@ -41,6 +41,7 @@ const windowSchema = z.object({
   instructions: z.string().nullish(),
   state: z.enum(["DRAFT", "PUBLISHED", "CANCELLED"]),
   bookings: z.array(bookingSchema),
+  warnings: z.array(z.enum(["OUTSIDE_SAFE_HOURS", "BEFORE_NON_RENEWAL"])).default([]),
 });
 export type ShowingWindow = z.infer<typeof windowSchema>;
 
@@ -66,15 +67,18 @@ export const entryNoticeListSchema = z.object({
     z.object({
       id: z.string(),
       unitLabel: z.string(),
-      type: z.enum(["SHOWING_PROSPECTIVE_TENANT", "SHOWING_BUYER"]),
+      type: z.enum(["INSPECTION", "SHOWING_PROSPECTIVE_TENANT", "SHOWING_BUYER"]),
       reason: z.string(),
       who: z.string(),
       landlordPresent: z.boolean(),
       windows: z.array(entryWindowSchema),
-      state: z.enum(["SENT", "CANCELLED"]),
+      state: z.enum(["AWAITING_AGREEMENT", "SENT", "CANCELLED"]),
       sentAt: z.string(),
       acknowledged: z.boolean(),
       acknowledgedAt: z.string().nullish(),
+      agreementFor: z.array(z.enum(["NOTICE_DELAY", "HOURS"])).default([]),
+      canAgree: z.boolean().default(false),
+      agreedAt: z.string().nullish(),
     }),
   ),
 });
@@ -92,7 +96,15 @@ export type ShowingProblem =
   | "visitors"
   | "code"
   | "id"
-  | "language";
+  | "language"
+  | "type"
+  | "reason"
+  | "who"
+  | "actions"
+  | "nature"
+  | "days"
+  | "note"
+  | "message";
 
 export type ShowingOutcome =
   | { status: "done" }
