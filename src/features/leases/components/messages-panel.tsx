@@ -130,6 +130,8 @@ export function MessagesPanel({
   const id = useId();
   const [problem, setProblem] = useState<string>();
   const [pending, start] = useTransition();
+  // Optimistic: the message shows at once while it is sent; it goes if the server refuses it.
+  const [optimistic, setOptimistic] = useState<string>();
   const unread = thread?.unreadCount ?? 0;
   useEffect(() => {
     if (unread > 0) void markMessagesReadAction(leaseId, tenant);
@@ -163,17 +165,26 @@ export function MessagesPanel({
                 ))}
               </ul>
             )}
+            {optimistic ? (
+              <p className="bg-primary/10 ml-auto max-w-[80%] rounded-lg p-3 text-sm whitespace-pre-wrap opacity-70">
+                {optimistic}
+                <span className="text-muted-foreground mt-1 block text-xs">{t("sending")}</span>
+              </p>
+            ) : null}
             {thread.readOnly ? (
               <Callout tone="info">{t("readOnly")}</Callout>
             ) : (
               <form
                 className="grid gap-2"
-                action={(data) =>
+                action={(data) => {
+                  const body = String(data.get("body") ?? "").trim();
+                  if (body) setOptimistic(body);
                   start(async () => {
                     const outcome = await sendMessageAction(leaseId, tenant, data);
+                    setOptimistic(undefined);
                     setProblem(messageProblem(outcome));
-                  })
-                }
+                  });
+                }}
               >
                 <label htmlFor={`${id}-body`} className="text-sm">
                   {t("write")}

@@ -23,6 +23,7 @@ import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
 import { settle } from "@/server/bff-pages/sections";
 
+import { leaseSectionOpen } from "../schemas/lease-sections";
 import { filterLeaseGroups, LEASE_STATUSES, type LeasesByBuilding, parseLeasesQuery } from "../schemas/leases.schema";
 import { fetchAnonymizedTotals } from "../server/anonymized-totals.service";
 import { fetchLeaseAnnexes } from "../server/bylaws.service";
@@ -305,18 +306,18 @@ export async function LeaseRoute({ id }: { id: string }) {
           locale={locale}
         />
         <LeaseSectionsBar />
-        <LeaseSectionBlock id="parties">
+        <LeaseSectionBlock id="parties" open={leaseSectionOpen(lease.status, "parties")}>
           {lease.status === "RECORDED" ? <ImportedLeaseSignatures leaseId={lease.id} /> : null}
           <PartiesEditor lease={lease} />
           <TermsEditor lease={lease} />
           {talForm.ok ? <TalFormPanel lease={lease} view={talForm.value} /> : failed(t("tal.title"))}
         </LeaseSectionBlock>
-        <LeaseSectionBlock id="signature">
+        <LeaseSectionBlock id="signature" open={leaseSectionOpen(lease.status, "signature")}>
           {signing.ok ? <SigningPanel lease={lease} signing={signing.value} /> : failed(t("signing.title"))}
           {annexes.ok ? <AnnexesPanel lease={lease} annexes={annexes.value} /> : failed(t("annexes.title"))}
           {letters.ok ? <LeaseLettersPanel lease={lease} letters={letters.value} /> : failed(t("letters.title"))}
         </LeaseSectionBlock>
-        <LeaseSectionBlock id="money">
+        <LeaseSectionBlock id="money" open={leaseSectionOpen(lease.status, "money")}>
           {ledger.ok ? (
             <LedgerPanel
               leaseId={lease.id}
@@ -340,12 +341,12 @@ export async function LeaseRoute({ id }: { id: string }) {
           {schedule.ok ? <SchedulePanel schedule={schedule.value} leaseId={lease.id} /> : failed(t("schedule.title"))}
           {split.ok ? <RentSplitPanel leaseId={lease.id} split={split.value} /> : failed(t("split.title"))}
         </LeaseSectionBlock>
-        <LeaseSectionBlock id="communication">
+        <LeaseSectionBlock id="communication" open={leaseSectionOpen(lease.status, "communication")}>
           <InvitationsPanel lease={lease} />
           {thread.ok ? <MessagesPanel leaseId={lease.id} thread={thread.value} /> : failed(t("messages.title"))}
           {events.ok ? <LeaseEventsPanel leaseId={lease.id} events={events.value} /> : failed(t("events.title"))}
         </LeaseSectionBlock>
-        <LeaseSectionBlock id="settings">
+        <LeaseSectionBlock id="settings" open={leaseSectionOpen(lease.status, "settings")}>
           {language.ok ? <LanguagePanel leaseId={lease.id} language={language.value} /> : failed(t("language.title"))}
         </LeaseSectionBlock>
       </div>
