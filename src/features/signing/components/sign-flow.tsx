@@ -149,9 +149,12 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
               </a>
             </div>
             <p className="text-muted-foreground text-xs">{t("documentHint")}</p>
-            <p className="text-muted-foreground text-xs break-all">
-              {t("fingerprint")} {view.sha256}
-            </p>
+            <details className="text-muted-foreground text-xs">
+              <summary className="cursor-pointer">{t("technical")}</summary>
+              <p className="mt-1 break-all">
+                {t("fingerprint")} {view.sha256}
+              </p>
+            </details>
           </CardContent>
         </Card>
       )}

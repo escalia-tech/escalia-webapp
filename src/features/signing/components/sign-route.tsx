@@ -10,11 +10,7 @@ import { SignFlow } from "./sign-flow";
 
 /** The page of one signature request, for a signed-in signer or for a signer who holds only a link (FR-DOC-02). */
 export async function SignRoute({ who }: { who: Who }) {
-  const [t, tPortfolio, locale] = await Promise.all([
-    getTranslations("signing"),
-    getTranslations("portfolio"),
-    getLocale(),
-  ]);
+  const [t, tCommon, locale] = await Promise.all([getTranslations("signing"), getTranslations("common"), getLocale()]);
   try {
     const view = await fetchSignView(who, locale);
     return (
@@ -28,7 +24,7 @@ export async function SignRoute({ who }: { who: Who }) {
     return (
       <>
         <PageHeader title={t("title")} />
-        <Callout tone="warning">{state === "notFound" ? t("gone") : tPortfolio(`states.${state}`)}</Callout>
+        <Callout tone="warning">{state === "notFound" ? t("gone") : tCommon(`states.${state}`)}</Callout>
       </>
     );
   }

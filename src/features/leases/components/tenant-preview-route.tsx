@@ -17,9 +17,9 @@ import { TenantLedger } from "./tenant-ledger";
  * the landlord's lease page does not already hold.
  */
 export async function TenantPreviewRoute({ id, personId }: { id: string; personId: string }) {
-  const [t, tPortfolio, tNav, locale] = await Promise.all([
+  const [t, tCommon, tNav, locale] = await Promise.all([
     getTranslations("leases"),
-    getTranslations("portfolio"),
+    getTranslations("common"),
     getTranslations("shell.nav.items"),
     getLocale(),
   ]);
@@ -59,7 +59,7 @@ export async function TenantPreviewRoute({ id, personId }: { id: string; personI
     return (
       <>
         <PageHeader title={t("preview.title")} breadcrumbs={crumbs} />
-        <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>
+        <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>
       </>
     );
   }
