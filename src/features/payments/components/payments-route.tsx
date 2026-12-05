@@ -207,7 +207,7 @@ async function BalancesTable({ data, filtered, locale }: { data: PaymentsPage; f
       <caption className="sr-only">{t("balances.caption")}</caption>
       <TableHeader>
         <TableRow>
-          <TableHead>{t("balances.columns.building")}</TableHead>
+          <TableHead className="bg-background sticky left-0 z-10">{t("balances.columns.building")}</TableHead>
           <TableHead>{t("balances.columns.unit")}</TableHead>
           <TableHead>{t("balances.columns.tenants")}</TableHead>
           <TableHead className="text-right">
@@ -228,7 +228,7 @@ async function BalancesTable({ data, filtered, locale }: { data: PaymentsPage; f
       <TableBody>
         {data.rows.map((row) => (
           <TableRow key={row.leaseId} className="relative">
-            <TableCell>{row.buildingName}</TableCell>
+            <TableCell className="bg-background sticky left-0 z-10">{row.buildingName}</TableCell>
             <TableCell>
               <Link
                 className="underline after:absolute after:inset-0"
@@ -277,7 +277,7 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
         <caption className="sr-only">{t("month.caption", { month: data.month })}</caption>
         <TableHeader>
           <TableRow>
-            <TableHead>{t("month.columns.building")}</TableHead>
+            <TableHead className="bg-background sticky left-0 z-10">{t("month.columns.building")}</TableHead>
             <TableHead>{t("month.columns.unit")}</TableHead>
             <TableHead className="text-right">{t("month.columns.charged")}</TableHead>
             <TableHead className="text-right">{t("month.columns.received")}</TableHead>
@@ -295,7 +295,7 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
         <TableBody>
           {data.months.map((row) => (
             <TableRow key={`${row.buildingName}-${row.unitLabel}`}>
-              <TableCell>{row.buildingName}</TableCell>
+              <TableCell className="bg-background sticky left-0 z-10">{row.buildingName}</TableCell>
               <TableCell>{row.vacant ? `${row.unitLabel} (${t("month.vacant")})` : row.unitLabel}</TableCell>
               <TableCell className="text-right tabular-nums">
                 {row.vacant ? "" : (formatMoney(row.chargedCents ?? null, locale) ?? unavailable)}
@@ -316,7 +316,9 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
             </TableRow>
           ))}
           <TableRow className="font-medium">
-            <TableCell colSpan={2}>{t("month.total")}</TableCell>
+            <TableCell colSpan={2} className="bg-background sticky left-0 z-10">
+              {t("month.total")}
+            </TableCell>
             <TableCell className="text-right tabular-nums">{formatMoney(charged, locale)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatMoney(received, locale)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatMoney(charged - received, locale)}</TableCell>
