@@ -81,7 +81,7 @@ function Photos({ listing, onOutcome }: { listing: Listing; onOutcome: (outcome:
           />
           <Input name="altTextEn" maxLength={ALT_MAX} placeholder={t("photos.altEn")} aria-label={t("photos.altEn")} />
           <div>
-            <Button type="submit" size="sm" variant="outline" disabled={pending}>
+            <Button type="submit" size="sm" variant="outline" pending={pending}>
               {t("photos.add")}
             </Button>
           </div>
@@ -174,7 +174,7 @@ function Offer({ listing, onOutcome }: { listing: Listing; onOutcome: (outcome: 
         {t("form.showExactAddress")}
       </label>
       <div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("save")}
         </Button>
       </div>

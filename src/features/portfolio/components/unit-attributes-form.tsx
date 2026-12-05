@@ -313,7 +313,7 @@ export function UnitAttributesForm({ unitId, current }: { unitId: string; curren
 
       <p className="text-muted-foreground text-sm">{t("futureLeases")}</p>
       <div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("save")}
         </Button>
       </div>

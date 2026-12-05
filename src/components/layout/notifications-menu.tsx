@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useOptimistic, useTransition } from "react";
 
 import { Bell } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -21,7 +21,18 @@ export function NotificationsMenu({ state }: { state: NotificationsState }) {
   const t = useTranslations("shell.header.notifications");
   const format = useFormatter();
   const [pending, startTransition] = useTransition();
-  const count = state.status === "ready" ? state.unreadCount : 0;
+  // UX audit PR-14: a notification looks read at once; the server's answer then refreshes the list.
+  const [read, markRead] = useOptimistic<{ all: boolean; ids: string[] }, string | "all">(
+    { all: false, ids: [] },
+    (current, id) => (id === "all" ? { ...current, all: true } : { ...current, ids: [...current.ids, id] }),
+  );
+  const unread = (item: { id: string; readAt: string | null }) =>
+    item.readAt === null && !read.all && !read.ids.includes(item.id);
+  let count = 0;
+  if (state.status === "ready" && !read.all) {
+    const justRead = state.items.filter((item) => item.readAt === null && read.ids.includes(item.id)).length;
+    count = Math.max(0, state.unreadCount - justRead);
+  }
 
   return (
     <Popover>
@@ -53,20 +64,24 @@ export function NotificationsMenu({ state }: { state: NotificationsState }) {
             ) : (
               <ul className="max-h-96 divide-y overflow-y-auto">
                 {state.items.map((item) => (
-                  <li key={item.id} className={cn("px-4 py-3", item.readAt === null && "bg-muted/40")}>
-                    <p className={cn("text-sm", item.readAt === null && "font-semibold")}>{item.title}</p>
+                  <li key={item.id} className={cn("px-4 py-3", unread(item) && "bg-muted/40")}>
+                    <p className={cn("text-sm", unread(item) && "font-semibold")}>{item.title}</p>
                     <p className="text-muted-foreground mt-0.5 text-sm">{item.body}</p>
                     <p className="text-muted-foreground mt-1 flex items-center justify-between gap-2 text-xs">
                       <time dateTime={item.createdAt}>
                         {format.dateTime(new Date(item.createdAt), { dateStyle: "medium", timeStyle: "short" })}
                       </time>
-                      {item.readAt === null ? (
+                      {unread(item) ? (
                         <Button
                           variant="link"
                           size="sm"
-                          className="h-auto p-0 text-xs"
-                          disabled={pending}
-                          onClick={() => startTransition(() => void markReadAction(item.id))}
+                          className="h-auto p-0 text-xs pointer-coarse:min-h-11"
+                          onClick={() =>
+                            startTransition(async () => {
+                              markRead(item.id);
+                              await markReadAction(item.id);
+                            })
+                          }
                         >
                           {t("markRead")}
                         </Button>
@@ -81,7 +96,12 @@ export function NotificationsMenu({ state }: { state: NotificationsState }) {
                 variant="ghost"
                 size="sm"
                 disabled={pending || count === 0}
-                onClick={() => startTransition(() => void markAllReadAction())}
+                onClick={() =>
+                  startTransition(async () => {
+                    markRead("all");
+                    await markAllReadAction();
+                  })
+                }
               >
                 {t("markAllRead")}
               </Button>

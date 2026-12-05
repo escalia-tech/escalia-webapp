@@ -37,7 +37,7 @@ export function RenameOrganizationForm({ name }: { name: string }) {
             maxLength={120}
             className="max-w-sm"
           />
-          <Button type="submit" variant="outline" disabled={pending} aria-busy={pending}>
+          <Button type="submit" variant="outline" pending={pending} aria-busy={pending}>
             {t("rename")}
           </Button>
         </div>

@@ -303,7 +303,7 @@ function PauseDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={pending} aria-busy={pending}>
+            <Button type="submit" pending={pending} aria-busy={pending}>
               {t("submit")}
             </Button>
           </DialogFooter>
@@ -378,7 +378,7 @@ function ThresholdDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={pending} aria-busy={pending}>
+            <Button type="submit" pending={pending} aria-busy={pending}>
               {t("submit")}
             </Button>
           </DialogFooter>

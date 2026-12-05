@@ -438,7 +438,7 @@ function DecisionDialog({
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 {t("cancel")}
               </Button>
-              <Button type="submit" disabled={pending} aria-busy={pending}>
+              <Button type="submit" pending={pending} aria-busy={pending}>
                 {t("confirmSubmit")}
               </Button>
             </DialogFooter>
@@ -490,7 +490,7 @@ function DecisionDialog({
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 {t("cancel")}
               </Button>
-              <Button type="submit" disabled={pending} aria-busy={pending}>
+              <Button type="submit" pending={pending} aria-busy={pending}>
                 {t("differentSubmit")}
               </Button>
             </DialogFooter>
@@ -529,7 +529,7 @@ function DecisionDialog({
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 {t("cancel")}
               </Button>
-              <Button type="submit" variant="destructive" disabled={pending} aria-busy={pending}>
+              <Button type="submit" variant="destructive" pending={pending} aria-busy={pending}>
                 {t("rejectSubmit")}
               </Button>
             </DialogFooter>
