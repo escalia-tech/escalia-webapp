@@ -42,6 +42,12 @@ describe("menu by membership (page model section 4)", () => {
     expect(isNavItemActive("/buildings", settings)).toBe(false);
   });
 
+  it("keeps modules without a screen out of the menu until they are built", () => {
+    const menu = keys(navFor(MAIN_NAV, navAudience(["OWNER"])));
+    for (const key of ["maintenance", "documents", "reports"]) expect(menu).not.toContain(key);
+    expect(keys([...ALL_NAV])).toContain("reports");
+  });
+
   it("no longer lists the units and tenants placeholders", () => {
     expect(keys([...ALL_NAV])).not.toContain("units");
     expect(keys([...ALL_NAV])).not.toContain("tenants");

@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 
 import { addAnnexAction } from "../server/bylaws.actions";
@@ -28,7 +29,7 @@ export function AddAnnexForm({ leaseId }: { leaseId: string }) {
       </label>
       <p className="text-muted-foreground text-xs">{t("annexes.limits")}</p>
       <div aria-live="polite">
-        {state?.status === "added" ? <Callout tone="success">{t("annexes.added")}</Callout> : null}
+        {state?.status === "added" ? <SuccessToast message={t("annexes.added")} of={state} /> : null}
         {state?.status === "invalid" ? <Callout tone="danger">{t(`invalid.${state.reason}`)}</Callout> : null}
         {state?.status === "refused" ? (
           <Callout tone="danger">

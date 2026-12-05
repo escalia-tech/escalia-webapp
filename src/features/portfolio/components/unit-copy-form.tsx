@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -45,7 +46,7 @@ export function UnitCopyForm({ unit }: { unit: UnitPage }) {
               {state?.status === "invalid" ? <Callout tone="danger">{t("copy.invalid")}</Callout> : null}
               {state?.status === "refused" ? <Callout tone="danger">{state.message ?? t("refused")}</Callout> : null}
               {state?.status === "saved" ? (
-                <Callout tone="success">{t("copy.done", { count: state.count ?? 0 })}</Callout>
+                <SuccessToast message={t("copy.done", { count: state.count ?? 0 })} of={state} />
               ) : null}
             </div>
             <fieldset className="grid gap-2">

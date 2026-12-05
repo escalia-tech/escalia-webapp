@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,11 +28,7 @@ export function VisitManager({ bookingId, token }: { bookingId: string; token: s
   const [open, setOpen] = useState(false);
   const [outcome, setOutcome] = useState<ShowingOutcome | null>(null);
   if (outcome && outcome.status === "done") {
-    return (
-      <Callout tone="success" role="status">
-        {t("cancelled")}
-      </Callout>
-    );
+    return <SuccessToast message={t("cancelled")} of={outcome} />;
   }
   const key = outcome ? showingProblem(outcome) : undefined;
   return (

@@ -6,7 +6,6 @@
     "mobileDescription": "Main application navigation.",
     "groupMain": "Management",
     "groupConfig": "Configuration",
-    "soon": "Coming soon",
     "items": {
       "dashboard": "Dashboard",
       "buildings": "Buildings",
@@ -21,6 +20,21 @@
       "settings": "Settings",
       "tenant": "My leases",
       "imports": "Import"
+    },
+    "bottomLabel": "Bottom navigation",
+    "more": "More",
+    "short": {
+      "dashboard": "Home",
+      "buildings": "Buildings",
+      "rules": "Rules",
+      "imports": "Import",
+      "leases": "Leases",
+      "tenant": "My leases",
+      "payments": "Payments",
+      "maintenance": "Upkeep",
+      "documents": "Documents",
+      "reports": "Reports",
+      "settings": "Settings"
     }
   },
   "header": {

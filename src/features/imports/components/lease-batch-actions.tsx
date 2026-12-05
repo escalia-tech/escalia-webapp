@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -349,7 +350,7 @@ export function InviteTenantsButton({ batchId, confirmed }: { batchId: string; c
           {t("invite.button")}
         </Button>
       </div>
-      {sent ? <Callout tone="success">{t("invite.sent", { count: sent.count })}</Callout> : null}
+      {sent ? <SuccessToast message={t("invite.sent", { count: sent.count })} of={sent} /> : null}
       {failure ? <Callout tone="danger">{t(failure)}</Callout> : null}
     </div>
   );

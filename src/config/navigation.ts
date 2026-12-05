@@ -91,13 +91,18 @@ export function homePath(audience: NavAudience): "/dashboard" | "/tenant" {
   return audience.party && !audience.landlord ? "/tenant" : "/dashboard";
 }
 
-/** The entries one person sees. Hiding an entry is not access control: every page still checks on the server. */
+/**
+ * The entries one person sees. Hiding an entry is not access control: every page still checks on the server.
+ * A planned module has no screen yet, so it stays out of the menu (a dead end in the primary menu costs trust);
+ * its address still answers with the translated "coming soon" page.
+ */
 export function navFor(items: readonly NavItem[], audience: NavAudience): NavItem[] {
   return items.filter(
     (item) =>
-      item.audience === "all" ||
-      (item.audience === "landlord" && audience.landlord) ||
-      (item.audience === "party" && audience.party),
+      item.status === "available" &&
+      (item.audience === "all" ||
+        (item.audience === "landlord" && audience.landlord) ||
+        (item.audience === "party" && audience.party)),
   );
 }
 

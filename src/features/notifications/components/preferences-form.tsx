@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -41,7 +42,7 @@ export function PreferencesForm({ preferences }: { preferences: NotificationPref
             {preferences.emailInvalid ? <Callout tone="danger">{t("emailInvalid")}</Callout> : null}
             {state?.status === "invalid" ? <Callout tone="danger">{t(`invalid.${state.reason}`)}</Callout> : null}
             {state?.status === "refused" ? <Callout tone="danger">{state.message ?? t("refused")}</Callout> : null}
-            {state?.status === "done" ? <Callout tone="success">{t("saved")}</Callout> : null}
+            {state?.status === "done" ? <SuccessToast message={t("saved")} of={state} /> : null}
           </div>
 
           <fieldset className="grid gap-2">
