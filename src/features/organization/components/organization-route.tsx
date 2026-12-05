@@ -3,6 +3,8 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Callout } from "@/components/feedback/callout";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PaymentInstructionsSettings } from "@/features/payment-methods/components/payment-instructions-settings";
+import { fetchPaymentInstructions } from "@/features/payment-methods/server/payment-methods.service";
 import {
   BuildingDepositEmails,
   DepositEmailSettings,
@@ -23,7 +25,11 @@ export async function OrganizationRoute() {
     getFormatter(),
   ]);
   try {
-    const [organization, deposit] = await Promise.all([fetchOrganization(locale), fetchDepositEmails(locale)]);
+    const [organization, deposit, instructions] = await Promise.all([
+      fetchOrganization(locale),
+      fetchDepositEmails(locale),
+      fetchPaymentInstructions(locale),
+    ]);
     return (
       <Card>
         <CardHeader>
@@ -64,6 +70,7 @@ export async function OrganizationRoute() {
               <BuildingDepositEmails buildings={deposit.buildings} />
             </div>
           ) : null}
+          {instructions ? <PaymentInstructionsSettings instructions={instructions} /> : null}
         </CardContent>
       </Card>
     );

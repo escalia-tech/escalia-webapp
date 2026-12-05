@@ -187,7 +187,10 @@
       "noAddress": "Votre locateur n'a pas encore indiqué d'adresse pour les virements Interac. Demandez-la-lui par message.",
       "others": "Votre bail accepte aussi : {methods}.",
       "safety": "Escalia ne vous demandera jamais vos identifiants bancaires.",
-      "paid": "J'ai payé"
+      "paid": "J'ai payé",
+      "titleMethod": "Payer par {method}",
+      "noWords": "Votre locateur n'a pas encore donné d'instructions pour ce mode. Demandez-les-lui par message.",
+      "cash": "Demandez toujours un reçu pour un paiement comptant. Escalia en produit un automatiquement quand votre locateur enregistre le paiement."
     },
     "signal": {
       "open": "J'ai payé",
@@ -388,6 +391,106 @@
       "until": "Choisissez une date valide, ou laissez vide.",
       "threshold": "Entrez un montant entre 0 et 100 $.",
       "refused": "L’action a été refusée. Réessayez."
+    }
+  },
+  "methods": {
+    "states": {
+      "PENDING": "En attente",
+      "ACCEPTED": "Acceptée",
+      "DECLINED": "Refusée"
+    },
+    "problems": {
+      "id": "Lien invalide. Rechargez la page.",
+      "method": "Choisissez un mode de paiement.",
+      "methods": "Cochez au moins un mode de paiement.",
+      "otherLabel": "Précisez l'autre mode de paiement (60 caractères au plus).",
+      "note": "Précisez votre demande (500 caractères au plus ; obligatoire pour « Autre »).",
+      "reason": "Expliquez au locataire pourquoi vous refusez (500 caractères au plus).",
+      "text": "500 caractères au plus.",
+      "refused": "L'action n'a pas pu être faite. Réessayez."
+    },
+    "tenant": {
+      "title": "Mode de paiement",
+      "default": "par défaut",
+      "postdatedOn": "chèques postdatés par choix",
+      "change": "Changer",
+      "question": "Comment voulez-vous payer votre loyer ?",
+      "description": "Choisissez parmi les modes que votre bail accepte. Les instructions de paiement suivent votre choix.",
+      "noRequiredPostdated": "Votre locateur ne peut pas exiger de chèques postdatés · C.c.Q., art. 1904",
+      "postdated": "Je choisis de remettre des chèques postdatés",
+      "postdatedHint": "Votre locateur ne peut pas l'exiger. Vous pouvez changer d'idée.",
+      "cash": "Demandez toujours un reçu pour un paiement comptant. Escalia en produit un automatiquement quand votre locateur enregistre le paiement.",
+      "save": "Enregistrer",
+      "removal": {
+        "title": "Votre locateur souhaite retirer : {method}",
+        "body": "C'est le mode que vous avez choisi. Rien ne change sans votre accord.",
+        "accept": "J'accepte",
+        "decline": "Je refuse"
+      },
+      "ask": {
+        "open": "Demander à votre locateur d'accepter un autre mode de paiement",
+        "method": "Mode souhaité",
+        "note": "Message à votre locateur (facultatif, obligatoire pour « Autre »)",
+        "notePlaceholder": "Ex. : je suis payé comptant chaque semaine.",
+        "submit": "Envoyer la demande",
+        "sent": "Demande envoyée. Votre locateur reçoit un avis.",
+        "names": {
+          "INTERAC": "Virement Interac",
+          "CHEQUE": "Chèque",
+          "CASH": "Comptant",
+          "BANK_TRANSFER": "Virement bancaire",
+          "OTHER": "Autre"
+        }
+      }
+    },
+    "lease": {
+      "title": "Modes de paiement",
+      "description": "Les modes que ce bail accepte et celui que chaque locataire a choisi.",
+      "edit": "Modifier les modes",
+      "noTerms": "Les modes de paiement se choisissent avec les conditions du bail.",
+      "accepted": "Modes acceptés",
+      "pending": "{count, plural, one {# demande en attente} other {# demandes en attente}}",
+      "tenants": "Mode choisi par les locataires",
+      "default": "par défaut",
+      "postdated": "Chèques postdatés par choix du locataire",
+      "history": "{count, plural, one {Voir # demande traitée} other {Voir les # demandes traitées}}",
+      "kinds": {
+        "ADD_METHOD": "{name} a demandé",
+        "REMOVE_METHOD": "Retrait demandé à {name}"
+      },
+      "request": {
+        "asks": "{name} demande à payer par <method></method>.",
+        "waiting": "En attente de l'accord de {name} pour retirer <method></method>.",
+        "accept": "Accepter",
+        "decline": "Refuser",
+        "reason": "Raison du refus (le locataire la lira)",
+        "confirmDecline": "Refuser la demande",
+        "cancel": "Annuler",
+        "agreement": "Accepter ajoute ce mode au bail, comme entente écrite avec le locataire."
+      },
+      "editor": {
+        "title": "Modes de paiement acceptés",
+        "description": "Cochez au moins un mode. Ajouter un mode avise les locataires.",
+        "chosen": "choisi par un locataire",
+        "otherLabel": "Précisez l'autre mode",
+        "removal": "Retirer un mode qu'un locataire a choisi lui demande d'abord son accord : il reste accepté d'ici là.",
+        "noRequiredPostdated": "Un locateur ne peut pas exiger de chèques postdatés · C.c.Q., art. 1904",
+        "save": "Enregistrer"
+      }
+    },
+    "instructions": {
+      "title": "Instructions par mode de paiement",
+      "description": "Ce que vos locataires lisent à côté de chaque mode : à l'ordre de qui faire le chèque, où le déposer. Les virements Interac utilisent l'adresse de dépôt ci-dessus.",
+      "french": "Français",
+      "english": "Anglais (facultatif)",
+      "save": "Enregistrer",
+      "saved": "Instructions enregistrées.",
+      "placeholders": {
+        "CHEQUE": "Ex. : à l'ordre de Gestion Tremblay inc., à déposer dans la boîte aux lettres du 101.",
+        "CASH": "Ex. : au bureau du concierge, le 1er du mois de 17 h à 19 h. Un reçu vous est remis.",
+        "BANK_TRANSFER": "Ex. : ajoutez « Gestion Tremblay » comme fournisseur dans votre banque, numéro de référence : votre code de paiement.",
+        "OTHER": "Ex. : comment payer par cet autre mode."
+      }
     }
   }
 }
