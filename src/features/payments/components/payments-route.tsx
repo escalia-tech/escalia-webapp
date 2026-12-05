@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
+import { LinkTabs } from "@/components/ui/link-tabs";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { homePath, navAudience } from "@/config/navigation";
@@ -114,15 +115,15 @@ async function Overview({ data, query, locale }: { data: PaymentsPage; query: Pa
         <Callout tone="warning">{t("partial", { sources: data.unavailable.join(", ") })}</Callout>
       ) : null}
 
-      <nav aria-label={t("views.label")} className="flex gap-2">
-        {(["balances", "month"] as const).map((view) => (
-          <Button key={view} asChild size="sm" variant={query.view === view ? "default" : "outline"}>
-            <Link href={href(query, view)} aria-current={query.view === view ? "page" : undefined}>
-              {t(`views.${view}`)}
-            </Link>
-          </Button>
-        ))}
-      </nav>
+      <LinkTabs
+        label={t("views.label")}
+        current={query.view}
+        tabs={(["balances", "month"] as const).map((view) => ({
+          key: view,
+          href: href(query, view) as `/${string}`,
+          label: t(`views.${view}`),
+        }))}
+      />
 
       <form method="get" className="flex flex-wrap items-end gap-3">
         {query.view === "month" ? <input type="hidden" name="view" value="month" /> : null}
