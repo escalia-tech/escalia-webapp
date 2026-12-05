@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { ImportedLeaseSignatures } from "@/features/imports/components/lease-batches-route";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
+import { LeasePaymentMethodsPanel } from "@/features/payment-methods/components/lease-payment-methods-panel";
+import { fetchLeasePaymentMethods } from "@/features/payment-methods/server/payment-methods.service";
 import { parsePaymentsQuery } from "@/features/payments/schemas/payments.schema";
 import { fetchPayments } from "@/features/payments/server/payments.service";
 import { Link } from "@/i18n/navigation";
@@ -220,6 +222,7 @@ export async function LeaseRoute({ id }: { id: string }) {
       receipts,
       statements,
       thread,
+      paymentMethods,
     ] = await Promise.all([
       fetchLease(id, locale),
       fetchLeaseLanguage(id, locale),
@@ -234,6 +237,7 @@ export async function LeaseRoute({ id }: { id: string }) {
       fetchLeaseReceipts(id, locale),
       fetchLeaseStatements(id, locale),
       fetchMessageThread(id, locale),
+      fetchLeasePaymentMethods(id, locale),
     ]);
     const title = t("one.title");
     return (
@@ -255,6 +259,7 @@ export async function LeaseRoute({ id }: { id: string }) {
         <AnnexesPanel lease={lease} annexes={annexes} />
         <SigningPanel lease={lease} signing={signing} />
         <LedgerPanel leaseId={lease.id} ledger={ledger} businessDate={signing.businessDate} />
+        {paymentMethods ? <LeasePaymentMethodsPanel leaseId={lease.id} view={paymentMethods} /> : null}
         <ReceiptsPanel
           leaseId={lease.id}
           receipts={receipts}
