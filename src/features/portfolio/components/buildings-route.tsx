@@ -10,6 +10,7 @@ import { NoticesSection } from "@/features/notices/components/notices-section";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { LoyersSection } from "@/features/payments/components/loyers-section";
 import { OverviewSection } from "@/features/payments/components/overview-section";
+import { BuildingDepositEmail } from "@/features/rent-payments/components/building-deposit-email";
 import { UnitEntries } from "@/features/showings/components/unit-entries";
 import { Link } from "@/i18n/navigation";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
@@ -123,6 +124,7 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
                 .filter((unit) => !unit.archived)
                 .map(({ id: unitId, label }) => ({ id: unitId, label }))}
             />
+            <BuildingDepositEmail buildingId={building.id} />
           </div>
         ) : null}
         {current === "leases" ? <BuildingLeases buildingId={building.id} /> : null}

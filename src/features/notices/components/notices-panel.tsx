@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SelfHelpBlocked } from "@/components/feedback/self-help-blocked";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -297,7 +298,10 @@ export function NoticesPanel({
       </CardHeader>
       <CardContent className="grid gap-4">
         {notices === null ? <Callout tone="warning">{t("unavailable")}</Callout> : null}
-        {problem ? <Callout tone="danger">{t(`problems.${problem}` as never)}</Callout> : null}
+        {problem === "selfHelp" ? <SelfHelpBlocked /> : null}
+        {problem && problem !== "selfHelp" ? (
+          <Callout tone="danger">{t(`problems.${problem}` as never)}</Callout>
+        ) : null}
         {notices ? (
           <>
             {notices.length === 0 ? (

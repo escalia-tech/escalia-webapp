@@ -3,6 +3,11 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Callout } from "@/components/feedback/callout";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  BuildingDepositEmails,
+  DepositEmailSettings,
+} from "@/features/rent-payments/components/deposit-email-settings";
+import { fetchDepositEmails } from "@/features/rent-payments/server/rent-payments.service";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
 
 import { fetchOrganization } from "../server/organization.service";
@@ -18,7 +23,7 @@ export async function OrganizationRoute() {
     getFormatter(),
   ]);
   try {
-    const organization = await fetchOrganization(locale);
+    const [organization, deposit] = await Promise.all([fetchOrganization(locale), fetchDepositEmails(locale)]);
     return (
       <Card>
         <CardHeader>
@@ -53,6 +58,12 @@ export async function OrganizationRoute() {
             </ul>
           </section>
           {organization.role === "OWNER" ? <InviteCoOwnerForm /> : null}
+          {deposit ? (
+            <div className="grid gap-4">
+              <DepositEmailSettings deposit={deposit.organization} />
+              <BuildingDepositEmails buildings={deposit.buildings} />
+            </div>
+          ) : null}
         </CardContent>
       </Card>
     );
