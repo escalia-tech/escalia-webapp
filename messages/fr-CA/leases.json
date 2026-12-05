@@ -983,5 +983,30 @@
     "withdrawing": "Retrait du message…"
   },
   "emptyHint": "Importez vos baux signés pour créer vos immeubles, logements et locataires d'un coup.",
-  "emptyAction": "Importer des baux"
+  "emptyAction": "Importer des baux",
+  "glance": {
+    "label": "Le bail en bref",
+    "term": "Du {start} au {end}",
+    "termOpen": "Depuis le {start}, durée indéterminée",
+    "termLabel": "Durée",
+    "rent": "Loyer mensuel",
+    "balance": "Solde dû",
+    "none": "—",
+    "next": {
+      "terms": "Compléter les conditions",
+      "send": "Envoyer pour signature",
+      "follow": "Suivre la signature",
+      "invite": "Inviter les locataires",
+      "payment": "Enregistrer un paiement"
+    }
+  },
+  "sections": {
+    "label": "Sur cette page",
+    "parties": "Parties et conditions",
+    "signature": "Signature et documents",
+    "money": "Argent",
+    "communication": "Communication",
+    "settings": "Réglages du bail"
+  },
+  "pageTitle": "Bail · {place}"
 }
