@@ -93,8 +93,32 @@ export async function LeaseSectionsBar() {
 }
 
 /** One headed section of the lease page; `scroll-mt` keeps its heading clear of the sticky bars. */
-export async function LeaseSectionBlock({ id, children }: { id: LeaseSection; children: React.ReactNode }) {
+export async function LeaseSectionBlock({
+  id,
+  open = true,
+  children,
+}: {
+  id: LeaseSection;
+  open?: boolean;
+  children: React.ReactNode;
+}) {
   const t = await getTranslations("leases");
+  if (!open) {
+    return (
+      <details id={id} className="scroll-mt-32 rounded-xl border">
+        <summary className="cursor-pointer px-4 py-3">
+          <h2
+            id={`${id}-heading`}
+            className="text-muted-foreground inline text-sm font-semibold tracking-wide uppercase"
+          >
+            {t(`sections.${id}`)}
+          </h2>
+          <span className="text-muted-foreground ml-2 text-xs">{t("sections.showMore")}</span>
+        </summary>
+        <div className="grid gap-6 border-t p-4">{children}</div>
+      </details>
+    );
+  }
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className="grid scroll-mt-32 gap-6">
       <h2

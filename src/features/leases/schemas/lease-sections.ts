@@ -29,3 +29,14 @@ export function leaseNextAction(status: Lease["status"]): LeaseNextAction | null
 export function leaseTenants(lease: Pick<Lease, "parties">): string[] {
   return lease.parties.filter((one) => one.role === "TENANT").map((one) => one.legalName);
 }
+
+/**
+ * Whether a section opens by itself on this lease (UX audit: A6). Parties and signature are the work of a draft and of
+ * a lease waiting for signature; once it is signed or running they are kept, closed, under their heading. The money,
+ * communication and settings sections stay open: they are used every month.
+ */
+export function leaseSectionOpen(status: Lease["status"], section: LeaseSection): boolean {
+  if (section === "money" || section === "communication" || section === "settings") return true;
+  if (status === "DRAFT" || status === "READY") return true;
+  return status === "OUT_FOR_SIGNATURE" && section === "signature";
+}
