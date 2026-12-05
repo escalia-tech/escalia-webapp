@@ -182,7 +182,8 @@
     "submit": "Joindre le bail",
     "requestNew": "Demander un nouveau lien",
     "requestSent": "Votre locateur a été avisé et vous enverra un nouveau lien.",
-    "noToken": "Ce lien d'invitation n'est pas valide."
+    "noToken": "Ce lien d'invitation n'est pas valide.",
+    "read": "Lire (nouvel onglet)"
   },
   "tenant": {
     "title": "Mes baux",
@@ -193,7 +194,17 @@
     "role": "Votre rôle",
     "share": "Votre part du loyer",
     "summary": "Qui répond du loyer",
-    "unit": "Logement"
+    "unit": "Logement",
+    "yourHome": "Votre logement : {address}",
+    "todo": "À faire",
+    "views": "Votre bail",
+    "tabs": {
+      "home": "Mon logement",
+      "lease": "Bail",
+      "payments": "Paiements",
+      "documents": "Documents",
+      "rules": "Règlement"
+    }
   },
   "terms": {
     "title": "Conditions du bail",
