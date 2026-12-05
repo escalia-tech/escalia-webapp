@@ -38,5 +38,7 @@ export function leaseTenants(lease: Pick<Lease, "parties">): string[] {
 export function leaseSectionOpen(status: Lease["status"], section: LeaseSection): boolean {
   if (section === "money" || section === "communication" || section === "settings") return true;
   if (status === "DRAFT" || status === "READY") return true;
+  // An imported lease waits for its signatures to be confirmed, and that panel lives in parties.
+  if (status === "RECORDED" && section === "parties") return true;
   return status === "OUT_FOR_SIGNATURE" && section === "signature";
 }

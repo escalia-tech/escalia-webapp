@@ -15,8 +15,13 @@ describe("which lease sections open by themselves", () => {
     expect(leaseSectionOpen("OUT_FOR_SIGNATURE", "parties")).toBe(false);
   });
 
+  it("opens parties on an imported lease, where its signatures are confirmed", () => {
+    expect(leaseSectionOpen("RECORDED", "parties")).toBe(true);
+    expect(leaseSectionOpen("RECORDED", "signature")).toBe(false);
+  });
+
   it("closes parties and signature once the lease is signed or running", () => {
-    for (const status of ["SIGNED", "ACTIVE", "RECORDED", "ENDED"] as const) {
+    for (const status of ["SIGNED", "ACTIVE", "ENDED"] as const) {
       expect(leaseSectionOpen(status, "parties")).toBe(false);
       expect(leaseSectionOpen(status, "signature")).toBe(false);
     }
