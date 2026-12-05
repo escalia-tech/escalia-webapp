@@ -211,8 +211,16 @@
       "postal_code": "Code postal",
       "rooms": "Nombre de pièces",
       "party": "{role} {n} : {part}",
-      "partyRoles": { "landlord": "Locateur", "tenant": "Locataire" },
-      "partyParts": { "name": "nom", "email": "courriel", "phone": "téléphone", "address": "adresse" },
+      "partyRoles": {
+        "landlord": "Locateur",
+        "tenant": "Locataire"
+      },
+      "partyParts": {
+        "name": "nom",
+        "email": "courriel",
+        "phone": "téléphone",
+        "address": "adresse"
+      },
       "landlord_1_name": "Locateur 1 : nom",
       "landlord_1_email": "Locateur 1 : courriel",
       "landlord_1_phone": "Locateur 1 : téléphone",
@@ -351,5 +359,13 @@
       "confidence": "Confiance de lecture",
       "verdicts": "Verdicts de signature"
     }
+  },
+  "steps": {
+    "label": "Étapes de l'import",
+    "upload": "Téléverser",
+    "map": "Associer les colonnes",
+    "check": "Vérifier",
+    "import": "Importer",
+    "done": "(terminé)"
   }
 }
