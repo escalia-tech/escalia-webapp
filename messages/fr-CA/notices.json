@@ -52,5 +52,10 @@
     "period": "Une des dates n'est pas valide.",
     "id": "Immeuble ou avis introuvable.",
     "refused": "Le serveur a refusé cette opération."
+  },
+  "cancelConfirm": {
+    "title": "Annuler l'avis « {title} » ?",
+    "description": "L'avis est retiré pour tous les destinataires, qui en sont informés. Il ne peut pas être rétabli.",
+    "action": "Annuler l'avis"
   }
 }

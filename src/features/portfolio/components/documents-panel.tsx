@@ -5,6 +5,7 @@ import { useActionState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -138,15 +139,18 @@ function Holds({ page }: { page: DocumentsPage }) {
                 {hold.reason} ·{" "}
                 {t("holds.until", { date: format.dateTime(new Date(hold.expiresOn), { dateStyle: "medium" }) })}
               </span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={lifting}
-                onClick={() => start(async () => void (await liftHoldAction(hold.id)))}
-              >
-                {t("holds.lift")}
-              </Button>
+              <ConfirmAction
+                trigger={
+                  <Button type="button" variant="outline" size="sm" disabled={lifting}>
+                    {t("holds.lift")}
+                  </Button>
+                }
+                title={t("holds.liftConfirm.title")}
+                description={t("holds.liftConfirm.description", { reason: hold.reason })}
+                confirmLabel={t("holds.lift")}
+                destructive
+                onConfirm={() => start(async () => void (await liftHoldAction(hold.id)))}
+              />
             </li>
           ))}
         </ul>

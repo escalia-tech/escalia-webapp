@@ -5,6 +5,7 @@ import { useEffect, useId, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -207,13 +208,26 @@ export function SigningPanel({ lease, signing: view }: { lease: Lease; signing: 
         ) : null}
         <div className="flex flex-wrap gap-2">
           {canSend ? (
-            <Button
-              type="button"
-              disabled={pending}
-              onClick={() => start(async () => finish(t("signing.sentOk"))(await sendForSignatureAction(lease.id)))}
-            >
-              {view.sent ? t("signing.resend") : t("signing.send")}
-            </Button>
+            <ConfirmAction
+              trigger={
+                <Button type="button" disabled={pending}>
+                  {view.sent ? t("signing.resend") : t("signing.send")}
+                </Button>
+              }
+              title={t(view.sent ? "signing.sendConfirm.resendTitle" : "signing.sendConfirm.title")}
+              description={
+                <>
+                  <span>{t("signing.sendConfirm.description")}</span>
+                  {view.signers.length > 0 ? (
+                    <span>
+                      {t("signing.sendConfirm.signers", { names: view.signers.map((one) => one.name).join(", ") })}
+                    </span>
+                  ) : null}
+                </>
+              }
+              confirmLabel={view.sent ? t("signing.resend") : t("signing.send")}
+              onConfirm={() => start(async () => finish(t("signing.sentOk"))(await sendForSignatureAction(lease.id)))}
+            />
           ) : null}
           {watching ? (
             <Button type="button" variant="outline" onClick={() => router.refresh()}>
@@ -221,14 +235,18 @@ export function SigningPanel({ lease, signing: view }: { lease: Lease; signing: 
             </Button>
           ) : null}
           {open && !allSigned ? (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={pending}
-              onClick={() => start(async () => finish(t("signing.withdrawn"))(await withdrawSigningAction(lease.id)))}
-            >
-              {t("signing.withdraw")}
-            </Button>
+            <ConfirmAction
+              trigger={
+                <Button type="button" variant="outline" disabled={pending}>
+                  {t("signing.withdraw")}
+                </Button>
+              }
+              title={t("signing.withdrawConfirm.title")}
+              description={t("signing.withdrawConfirm.description")}
+              confirmLabel={t("signing.withdraw")}
+              destructive
+              onConfirm={() => start(async () => finish(t("signing.withdrawn"))(await withdrawSigningAction(lease.id)))}
+            />
           ) : null}
         </div>
       </CardContent>

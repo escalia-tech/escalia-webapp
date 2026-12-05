@@ -5,6 +5,7 @@ import { useActionState, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { LegalChip } from "@/components/legal/legal-chip";
 import { Button } from "@/components/ui/button";
@@ -180,11 +181,17 @@ function CancelButton({ leaseId }: { leaseId: string }) {
     <div className="grid gap-2">
       {failed ? <Callout tone="danger">{failed}</Callout> : null}
       <div>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending}
-          onClick={() =>
+        <ConfirmAction
+          trigger={
+            <Button type="button" variant="outline" disabled={pending}>
+              {t("terms.cancel")}
+            </Button>
+          }
+          title={t("terms.cancelConfirm.title")}
+          description={t("terms.cancelConfirm.description")}
+          confirmLabel={t("terms.cancelConfirm.action")}
+          destructive
+          onConfirm={() =>
             run(async () => {
               const outcome = await cancelLeaseAction(leaseId);
               if (outcome.status === "refused") {
@@ -192,9 +199,7 @@ function CancelButton({ leaseId }: { leaseId: string }) {
               }
             })
           }
-        >
-          {t("terms.cancel")}
-        </Button>
+        />
       </div>
     </div>
   );

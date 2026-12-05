@@ -5,6 +5,7 @@ import { useId, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { withUndo } from "@/components/feedback/undo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -79,6 +80,7 @@ function CancelForm({
   onOutcome: (o: EventOutcome) => void;
 }) {
   const t = useTranslations("leases.events");
+  const tCommon = useTranslations("common.confirm");
   const [pending, start] = useTransition();
   const [reason, setReason] = useState("");
   const id = useId();
@@ -92,7 +94,11 @@ function CancelForm({
         type="button"
         variant="ghost"
         disabled={pending}
-        onClick={() => start(async () => onOutcome(await cancelLeaseEventAction(leaseId, event.id, reason)))}
+        onClick={() =>
+          withUndo(t("cancel.cancelling"), tCommon("undo"), () =>
+            start(async () => onOutcome(await cancelLeaseEventAction(leaseId, event.id, reason))),
+          )
+        }
       >
         {t("cancel.submit")}
       </Button>

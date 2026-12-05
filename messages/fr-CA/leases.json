@@ -105,7 +105,11 @@
     "remove": "Retirer",
     "addTenant": "Ajouter un locataire",
     "addOccupant": "Ajouter un occupant",
-    "addGuarantor": "Ajouter une caution"
+    "addGuarantor": "Ajouter une caution",
+    "removeConfirm": {
+      "title": "Retirer {name} des occupants ?",
+      "description": "Cette personne n'apparaîtra plus au bail. Vous pourrez l'ajouter de nouveau."
+    }
   },
   "solidarity": {
     "title": "Responsabilité des locataires",
@@ -161,7 +165,12 @@
       "title": "Inviter tous les locataires sans compte",
       "description": "Envoie une invitation à chaque locataire d'un bail signé ou importé qui n'a pas encore rejoint et n'a pas de lien valide. Les occupants et les cautions ne sont pas inclus.",
       "action": "Inviter tous les locataires sans compte",
-      "sent": "{count, plural, =0 {Tous les locataires ont rejoint ou ont un lien valide.} one {# invitation envoyée.} other {# invitations envoyées.}}"
+      "sent": "{count, plural, =0 {Tous les locataires ont rejoint ou ont un lien valide.} one {# invitation envoyée.} other {# invitations envoyées.}}",
+      "confirm": {
+        "title": "Inviter tous les locataires sans compte ?",
+        "description": "Chaque locataire d'un bail signé ou importé qui n'a pas encore rejoint et n'a pas de lien valide reçoit un courriel d'invitation. Les occupants et les cautions ne sont pas inclus.",
+        "action": "Envoyer les invitations"
+      }
     }
   },
   "accept": {
@@ -245,7 +254,12 @@
     "preview": "Voir l'aperçu (PDF)",
     "previewNote": "L'aperçu est un brouillon de travail, pas le formulaire officiel du TAL.",
     "cancel": "Annuler ce bail",
-    "toCheck": "À vérifier"
+    "toCheck": "À vérifier",
+    "cancelConfirm": {
+      "title": "Annuler ce bail ?",
+      "description": "Le bail passe à l'état annulé : il ne peut plus être signé ni modifié. Cette action ne peut pas être défaite.",
+      "action": "Annuler le bail"
+    }
   },
   "language": {
     "title": "Langue du bail",
@@ -371,7 +385,17 @@
     "download": "Télécharger le PDF signé",
     "downloadFailed": "Le PDF signé n’a pas pu être téléchargé. Réessayez.",
     "documentDetails": "Détails du document",
-    "refresh": "Actualiser le suivi des signatures"
+    "refresh": "Actualiser le suivi des signatures",
+    "sendConfirm": {
+      "title": "Envoyer le bail en signature ?",
+      "resendTitle": "Renvoyer les invitations à signer ?",
+      "description": "Le bail et ses annexes sont figés en PDF et chaque signataire reçoit un courriel. Pour changer les conditions ensuite, il faudra retirer le bail de la signature.",
+      "signers": "Signataires : {names}"
+    },
+    "withdrawConfirm": {
+      "title": "Retirer le bail de la signature ?",
+      "description": "Les liens de signature cessent de fonctionner et les signatures déjà données sont perdues. Vous pourrez modifier le bail puis le renvoyer."
+    }
   },
   "ledger": {
     "title": "Compte du locataire",
@@ -782,7 +806,8 @@
     },
     "cancel": {
       "reason": "Raison de l'annulation",
-      "submit": "Annuler l'événement"
+      "submit": "Annuler l'événement",
+      "cancelling": "Annulation de l'événement…"
     },
     "record": {
       "open": "Enregistrer un événement",
@@ -943,7 +968,8 @@
       "body": "Écrivez un message de 1 à 5 000 caractères.",
       "id": "Ce bail est introuvable.",
       "refused": "Le message a été refusé. Un message ne peut être modifié ou retiré que par son auteur, dans les 5 minutes et tant que personne ne l’a lu."
-    }
+    },
+    "withdrawing": "Retrait du message…"
   },
   "emptyHint": "Importez vos baux signés pour créer vos immeubles, logements et locataires d'un coup.",
   "emptyAction": "Importer des baux"
