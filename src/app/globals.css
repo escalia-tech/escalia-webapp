@@ -124,7 +124,12 @@
 
   /* Room under the page for the floating help button, so the last action or the pagination can scroll clear of it. */
   .pb-assist {
-    padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
+    padding-bottom: calc(5rem + var(--bottom-nav, env(safe-area-inset-bottom)));
+  }
+
+  /* The help button floats above the phone tab bar when there is one. */
+  .assist-fab {
+    bottom: var(--assist-bottom, max(1rem, env(safe-area-inset-bottom)));
   }
 
   .pt-safe {
@@ -136,4 +141,12 @@
 html[data-offline] main :is(button, input, select, textarea, a[download]) {
   pointer-events: none;
   opacity: 0.5;
+}
+
+/* The phone tab bar (md:hidden) announces its height, so the help button and the page end clear of it. */
+@media (width < 48rem) {
+  body:has([data-bottom-nav]) {
+    --bottom-nav: calc(3.5rem + env(safe-area-inset-bottom));
+    --assist-bottom: calc(var(--bottom-nav) + 1rem);
+  }
 }

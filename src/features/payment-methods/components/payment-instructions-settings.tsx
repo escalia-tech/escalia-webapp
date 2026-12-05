@@ -4,8 +4,8 @@ import { useId, useState, useTransition } from "react";
 
 import { useTranslations } from "next-intl";
 
-import { Callout } from "@/components/feedback/callout";
 import { SelfHelpBlocked } from "@/components/feedback/self-help-blocked";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -88,11 +88,7 @@ function MethodForm({ method, instruction }: { method: Written; instruction: Ins
           {error}
         </p>
       ) : null}
-      {saved ? (
-        <Callout tone="success" role="status">
-          {t("saved")}
-        </Callout>
-      ) : null}
+      {saved ? <SuccessToast message={t("saved")} /> : null}
       <div>
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
           {t("save")}

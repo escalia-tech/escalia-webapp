@@ -1,5 +1,7 @@
+import { Building2, SearchX } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { EmptyState } from "@/components/feedback/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -57,7 +59,21 @@ export function BuildingsTable({ data, query }: { data: BuildingsPage; query: Bu
           {t("count", { count: data.total })}
         </p>
         {data.items.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{query.q ? t("noResults") : t("empty")}</p>
+          <EmptyState
+            icon={query.q ? SearchX : Building2}
+            title={query.q ? t("noResults") : t("empty")}
+            actions={
+              query.q ? (
+                <Button asChild variant="outline">
+                  <Link href="/buildings">{t("clearSearch")}</Link>
+                </Button>
+              ) : (
+                <Button asChild>
+                  <Link href="/buildings/new">{t("add")}</Link>
+                </Button>
+              )
+            }
+          />
         ) : (
           <Table>
             <TableHeader>
@@ -70,9 +86,12 @@ export function BuildingsTable({ data, query }: { data: BuildingsPage; query: Bu
             </TableHeader>
             <TableBody>
               {data.items.map((building) => (
-                <TableRow key={building.id}>
+                <TableRow key={building.id} className="relative">
                   <TableCell>
-                    <Link className="font-medium underline-offset-2 hover:underline" href={`/buildings/${building.id}`}>
+                    <Link
+                      className="font-medium underline-offset-2 after:absolute after:inset-0 hover:underline"
+                      href={`/buildings/${building.id}`}
+                    >
                       {building.displayName}
                     </Link>
                     {building.archived ? (

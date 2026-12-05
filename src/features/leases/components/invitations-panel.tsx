@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
@@ -56,7 +57,7 @@ export function InvitationsPanel({ lease }: { lease: Lease }) {
       <CardContent className="grid gap-3">
         <div aria-live="polite">
           {outcome?.status === "sent" ? (
-            <Callout tone="success">{t("invitations.sent", { count: outcome.count })}</Callout>
+            <SuccessToast message={t("invitations.sent", { count: outcome.count })} of={outcome} />
           ) : null}
           {outcome?.status === "invalid" ? <Callout tone="danger">{t("invalid.id")}</Callout> : null}
           {outcome?.status === "refused" ? (

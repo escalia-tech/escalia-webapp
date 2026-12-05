@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,14 +24,17 @@ export function InviteCoOwnerForm() {
       <p className="text-muted-foreground text-sm">{t("description")}</p>
       <div aria-live="polite">
         {state?.status === "sent" ? (
-          <Callout tone="success">
-            {state.expiresAt
-              ? t("sentUntil", {
-                  email: state.email,
-                  date: format.dateTime(new Date(state.expiresAt), { dateStyle: "medium" }),
-                })
-              : t("sent", { email: state.email })}
-          </Callout>
+          <SuccessToast
+            of={state}
+            message={
+              state.expiresAt
+                ? t("sentUntil", {
+                    email: state.email,
+                    date: format.dateTime(new Date(state.expiresAt), { dateStyle: "medium" }),
+                  })
+                : t("sent", { email: state.email })
+            }
+          />
         ) : null}
         {state?.status === "invalid" ? <Callout tone="danger">{t("invalid")}</Callout> : null}
         {state?.status === "refused" ? <Callout tone="danger">{state.message ?? t("refused")}</Callout> : null}

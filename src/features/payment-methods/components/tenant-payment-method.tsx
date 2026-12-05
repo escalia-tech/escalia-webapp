@@ -6,6 +6,7 @@ import { Scale } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
@@ -236,11 +237,7 @@ function AskAnother({ leaseId, view }: { leaseId: string; view: TenantPaymentMet
                 {error}
               </p>
             ) : null}
-            {sent ? (
-              <Callout tone="success" role="status">
-                {t("sent")}
-              </Callout>
-            ) : null}
+            {sent ? <SuccessToast message={t("sent")} /> : null}
             <Button type="submit" variant="outline" disabled={pending}>
               {t("submit")}
             </Button>

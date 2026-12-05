@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 
 import { BILLINGS, CATEGORIES, type Contractor, RENEWALS, type ServiceContract } from "../schemas/contracts.schema";
@@ -22,7 +23,7 @@ function Result({ state }: { state: ContractFormState }) {
   const t = useTranslations("contracts");
   return (
     <div aria-live="polite">
-      {state?.status === "saved" ? <Callout tone="success">{t("saved")}</Callout> : null}
+      {state?.status === "saved" ? <SuccessToast message={t("saved")} of={state} /> : null}
       {state?.status === "invalid" ? <Callout tone="danger">{t(`invalid.${state.reason}`)}</Callout> : null}
       {state?.status === "refused" ? <Callout tone="danger">{state.message ?? t("refused")}</Callout> : null}
     </div>

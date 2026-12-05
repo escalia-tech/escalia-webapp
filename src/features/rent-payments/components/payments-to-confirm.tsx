@@ -2,11 +2,13 @@
 
 import { useId, useState, useTransition } from "react";
 
-import { Link2, MoreHorizontal } from "lucide-react";
+import { CircleCheck, Link2, MoreHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { SelfHelpBlocked } from "@/components/feedback/self-help-blocked";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -130,11 +132,7 @@ export function PaymentsToConfirm({
           <ToggleGroupItem value="decided">{t("views.decided")}</ToggleGroupItem>
         </ToggleGroup>
         {linkError ? <Callout tone="danger">{linkError}</Callout> : null}
-        {done ? (
-          <Callout tone="success" role="status">
-            {done}
-          </Callout>
-        ) : null}
+        {done ? <SuccessToast message={done} /> : null}
         {depositEmailSet ? null : (
           <Callout tone="info">
             {t("noDepositEmail")}{" "}
@@ -145,7 +143,7 @@ export function PaymentsToConfirm({
         )}
         {view === "decided" ? <DecidedSignals history={history} /> : null}
         {view === "pending" && signals.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{t("empty")}</p>
+          <EmptyState icon={CircleCheck} title={t("empty")} className="py-8" />
         ) : null}
         {view === "pending" && signals.length > 0 ? (
           <>

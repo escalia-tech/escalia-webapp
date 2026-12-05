@@ -35,12 +35,7 @@ function NavGroup({ items, label }: { items: readonly NavItem[]; label: string }
             const Icon = item.icon;
             return (
               <SidebarMenuItem key={item.key}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={active}
-                  tooltip={item.status === "planned" ? `${itemLabel} — ${t("soon")}` : itemLabel}
-                  className="rounded-lg font-medium"
-                >
+                <SidebarMenuButton asChild isActive={active} tooltip={itemLabel} className="rounded-lg font-medium">
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
@@ -48,11 +43,6 @@ function NavGroup({ items, label }: { items: readonly NavItem[]; label: string }
                   >
                     <Icon aria-hidden />
                     <span className="min-w-0 flex-1 leading-tight">{itemLabel}</span>
-                    {item.status === "planned" ? (
-                      <span className="text-muted-foreground ml-auto shrink-0 overflow-visible! text-xs font-normal text-clip! group-data-[collapsible=icon]:hidden">
-                        {t("soon")}
-                      </span>
-                    ) : null}
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

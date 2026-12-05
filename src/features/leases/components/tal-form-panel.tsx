@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -274,7 +275,7 @@ function Clauses({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
 function Outcome({ state }: { state: TalFormState }) {
   const t = useTranslations("leases");
   if (state === undefined) return null;
-  if (state.status === "done") return <Callout tone="success">{t("tal.saved")}</Callout>;
+  if (state.status === "done") return <SuccessToast message={t("tal.saved")} of={state} />;
   if (state.status === "invalid") return <Callout tone="danger">{t(`tal.invalid.${state.reason}`)}</Callout>;
   return (
     <Callout tone="danger">{state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}</Callout>

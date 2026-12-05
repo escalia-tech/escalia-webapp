@@ -11,6 +11,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      position="top-center"
+      offset={{ top: "calc(var(--header-height, 0px) + 0.75rem)" }}
+      mobileOffset={{ top: "calc(var(--header-height, 0px) + 0.5rem)" }}
       icons={{
         success: (
           <CircleCheckIcon className="size-4" />

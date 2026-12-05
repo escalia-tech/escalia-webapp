@@ -48,7 +48,7 @@ export function AssistWidget() {
             type="button"
             size="icon-lg"
             aria-label={t("launcher.label")}
-            className="bg-primary text-primary-foreground fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 size-14 rounded-full shadow-lg shadow-black/15 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
+            className="bg-primary text-primary-foreground assist-fab fixed right-[max(1rem,env(safe-area-inset-right))] z-40 size-14 rounded-full shadow-lg shadow-black/15 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
             onClick={() => setOpen(true)}
           >
             <MessageCircleMore className="size-6" aria-hidden />

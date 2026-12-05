@@ -158,5 +158,19 @@
       "description": "Your setup is done. The list is closed from now on.",
       "close": "Close"
     }
+  },
+  "todo": {
+    "title": "To do",
+    "description": "What needs your attention, most urgent first.",
+    "none": "Nothing is waiting on you.",
+    "caughtUp": "You're all caught up for now.",
+    "items": {
+      "lateRent": "Late rent: {amount}, to chase or confirm",
+      "endingSoon": "{count, plural, one {# lease ends} other {# leases end}} within 60 days",
+      "outForSignature": "{count, plural, one {# lease is} other {# leases are}} waiting for a signature",
+      "invitationsPending": "{count, plural, one {# invitation is} other {# invitations are}} not accepted yet",
+      "neverInvited": "{count, plural, one {# tenant has} other {# tenants have}} never been invited",
+      "vacant": "{count, plural, one {# vacant unit} other {# vacant units}}"
+    }
   }
 }

@@ -2,10 +2,12 @@
 
 import { useId, useState, useTransition } from "react";
 
-import { MoreHorizontal, Scale } from "lucide-react";
+import { CircleCheck, MoreHorizontal, Scale } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { EmptyState } from "@/components/feedback/empty-state";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -115,18 +117,14 @@ export function ArrearsCases({ cases, thresholdCents }: { cases: ArrearsCase[]; 
         </CardAction>
       </CardHeader>
       <CardContent className="grid gap-4">
-        {done ? (
-          <Callout tone="success" role="status">
-            {done}
-          </Callout>
-        ) : null}
+        {done ? <SuccessToast message={done} /> : null}
         {error ? (
           <Callout tone="danger" role="alert">
             {error}
           </Callout>
         ) : null}
         {cases.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{t("empty")}</p>
+          <EmptyState icon={CircleCheck} title={t("empty")} className="py-8" />
         ) : (
           <Table>
             <caption className="sr-only">{t("caption")}</caption>

@@ -1,6 +1,8 @@
+import { History } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -49,7 +51,7 @@ export async function ImportsRoute() {
             {t("history")}
           </h2>
           {items.length === 0 ? (
-            <p className="text-muted-foreground text-sm">{t("empty")}</p>
+            <EmptyState icon={History} title={t("empty")} className="py-8" />
           ) : (
             <ul className="grid gap-3">
               {items.map((item) => (

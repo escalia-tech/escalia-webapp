@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -202,7 +203,7 @@ export function InviteLeaseTenants({ leaseId }: { leaseId: string }) {
       </div>
       <div aria-live="polite">
         {outcome?.status === "sent" ? (
-          <Callout tone="success">{tLeases("invitations.sent", { count: outcome.count })}</Callout>
+          <SuccessToast message={tLeases("invitations.sent", { count: outcome.count })} of={outcome} />
         ) : null}
         {outcome?.status === "invalid" ? <Callout tone="danger">{tLeases("invalid.id")}</Callout> : null}
         {outcome?.status === "refused" ? (

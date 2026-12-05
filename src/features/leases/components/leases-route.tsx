@@ -1,7 +1,9 @@
+import { FileSignature } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -134,7 +136,16 @@ export async function LeasesRoute({ rawQuery = {} }: { rawQuery?: Record<string,
       <>
         {header}
         {total === 0 ? (
-          <p className="text-muted-foreground text-sm">{t("empty")}</p>
+          <EmptyState
+            icon={FileSignature}
+            title={t("empty")}
+            description={t("emptyHint")}
+            actions={
+              <Button asChild>
+                <Link href="/imports">{t("emptyAction")}</Link>
+              </Button>
+            }
+          />
         ) : (
           <div className="grid gap-4">
             <p className="text-muted-foreground text-sm">

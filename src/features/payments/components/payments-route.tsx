@@ -227,11 +227,11 @@ async function BalancesTable({ data, filtered, locale }: { data: PaymentsPage; f
       </TableHeader>
       <TableBody>
         {data.rows.map((row) => (
-          <TableRow key={row.leaseId}>
+          <TableRow key={row.leaseId} className="relative">
             <TableCell>{row.buildingName}</TableCell>
             <TableCell>
               <Link
-                className="underline"
+                className="underline after:absolute after:inset-0"
                 href={`/leases/${row.leaseId}`}
                 aria-label={t("balances.open", { unit: row.unitLabel })}
               >

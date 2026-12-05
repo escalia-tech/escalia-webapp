@@ -5,6 +5,7 @@ import { useActionState, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -40,7 +41,7 @@ export function AcceptInvitationForm({ token }: { token: string }) {
                 {refused.reason ? t(`refusals.${refused.reason}`) : (refused.message ?? t("refused"))}
               </Callout>
             ) : null}
-            {asked?.status === "requested" ? <Callout tone="success">{t("accept.requestSent")}</Callout> : null}
+            {asked?.status === "requested" ? <SuccessToast message={t("accept.requestSent")} of={asked} /> : null}
           </div>
           <label className="grid gap-1 text-sm">
             {t("accept.language")}

@@ -5,6 +5,7 @@ import { useId, useRef, useState, useTransition } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatCalendarDate } from "@/lib/dates";
@@ -54,7 +55,7 @@ export function RentChangeForm({ leaseId }: { leaseId: string }) {
   if (!open) {
     return (
       <div className="grid justify-items-start gap-2">
-        {done ? <Callout tone="success">{t("done")}</Callout> : null}
+        {done ? <SuccessToast message={t("done")} /> : null}
         <Button
           type="button"
           variant="outline"
