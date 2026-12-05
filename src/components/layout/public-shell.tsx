@@ -9,7 +9,11 @@ import { Link } from "@/i18n/navigation";
 
 /** Minimal public page frame (legal pages, 403, maintenance): logo, language, theme, legal footer. */
 export async function PublicShell({ children, width = "max-w-3xl" }: { children: ReactNode; width?: string }) {
-  const [t, tCommon] = await Promise.all([getTranslations("auth.shell"), getTranslations("common.a11y")]);
+  const [t, tCommon, tRights] = await Promise.all([
+    getTranslations("auth.shell"),
+    getTranslations("common.a11y"),
+    getTranslations("rights"),
+  ]);
 
   return (
     <div className="pb-assist flex min-h-svh flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-10">
@@ -47,6 +51,12 @@ export async function PublicShell({ children, width = "max-w-3xl" }: { children:
             className="hover:text-foreground focus-visible:ring-ring rounded-sm underline-offset-4 hover:underline focus-visible:ring-2"
           >
             {t("terms")}
+          </Link>
+          <Link
+            href="/droits"
+            className="hover:text-foreground focus-visible:ring-ring rounded-sm underline-offset-4 hover:underline focus-visible:ring-2"
+          >
+            {tRights("short")}
           </Link>
         </nav>
       </footer>

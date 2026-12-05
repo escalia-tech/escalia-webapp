@@ -6,6 +6,8 @@ import { ScaleIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { type Audience, articleForRule } from "@/features/rights/schemas/rights.schema";
+import { Link } from "@/i18n/navigation";
 
 type LegalChipProps = {
   /** The legal source, for example "C.c.Q., art. 1904". */
@@ -14,15 +16,20 @@ type LegalChipProps = {
   title: string;
   sentence: string;
   alternative?: string | null;
+  /** The rule behind the chip: the panel links to the guide's article on it (FR-TEN-06 BR-6). */
+  ruleKey?: string;
+  /** Whose side of the guide the link opens. */
+  audience?: Audience;
 };
 
 /**
  * FR-JUR-02 BR-6, BR-7, AC-7: the legal source as a chip. It is a button: Enter, Space, a click or a tap opens the
  * "En savoir plus" panel and moves the focus into it; Escape closes it and gives the focus back to the chip.
  */
-export function LegalChip({ citation, title, sentence, alternative }: LegalChipProps) {
+export function LegalChip({ citation, title, sentence, alternative, ruleKey, audience = "TENANT" }: LegalChipProps) {
   const t = useTranslations("rules.chip");
   const panel = useRef<HTMLElement>(null);
+  const article = ruleKey ? articleForRule(ruleKey, audience) : null;
   return (
     <Popover>
       <PopoverTrigger
@@ -45,6 +52,14 @@ export function LegalChip({ citation, title, sentence, alternative }: LegalChipP
           <p>{sentence}</p>
           {alternative ? <p>{alternative}</p> : null}
           <p className="text-muted-foreground text-xs">{citation}</p>
+          {article ? (
+            <Link
+              href={`/droits/${article}` as `/${string}`}
+              className="text-sm font-medium underline underline-offset-4"
+            >
+              {t("learnMore")}
+            </Link>
+          ) : null}
           <p className="text-muted-foreground text-xs">{t("disclaimer")}</p>
         </section>
       </PopoverContent>

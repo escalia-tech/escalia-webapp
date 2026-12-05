@@ -1,0 +1,64 @@
+{
+  "short": "My rights",
+  "title": "My rights and obligations",
+  "landlordTitle": "Your obligations as a landlord",
+  "subtitle": "Quebec housing rules, in plain words.",
+  "toLandlord": "Are you a landlord? See the landlord's guide",
+  "toTenant": "Are you a tenant? See the tenant's guide",
+  "unavailable": "The guide can't be loaded right now. Try again in a moment.",
+  "disclaimer": "General information, not legal advice. For your situation, contact one of the resources below.",
+  "understand": "Understand my rights",
+  "emergency": {
+    "title": "In an emergency",
+    "verified": "Numbers checked on {date}."
+  },
+  "help": {
+    "title": "Get help",
+    "website": "Website",
+    "newTab": "(opens in a new tab)"
+  },
+  "topics": {
+    "title": "Topics",
+    "search": "Search the guide",
+    "searchPlaceholder": "Notice, increase, repair…",
+    "count": "{count, plural, =0 {No topic} one {# topic} other {# topics}}",
+    "empty": "No topic matches your search.",
+    "updated": "Updated"
+  },
+  "article": {
+    "back": "← All topics",
+    "verified": "Checked on {date}",
+    "pendingReview": "awaiting legal review",
+    "englishSoon": "English version coming soon. Here is the French reference text.",
+    "updated": "Updated on {date} after a rule changed.",
+    "brief": "In short",
+    "toc": "In this article",
+    "law": "What the law says",
+    "newTab": "(opens in a new tab)",
+    "disclaimer": "General information, not legal advice. For your situation, contact a resource listed under \"Get help\".",
+    "actions": {
+      "REPORT_PROBLEM": "Report a problem",
+      "ANSWER_NOTICE": "Answer the notice",
+      "SIGNAL_PAYMENT": "Report a payment",
+      "VIEW_LEASE": "See my lease",
+      "VIEW_RULES": "See the rules in force"
+    }
+  },
+  "feedback": {
+    "question": "Did this article help you?",
+    "yes": "Yes",
+    "no": "No",
+    "commentYes": "Any comment? (optional)",
+    "commentNo": "What is missing or unclear? (optional)",
+    "hint": "{max} characters at most. Don't write a name, an email or a phone number.",
+    "send": "Send",
+    "thanks": "Thank you! Your feedback helps us improve the guide.",
+    "failed": "Your feedback couldn't be sent. Try again."
+  },
+  "landlordGuide": {
+    "title": "The landlord's guide",
+    "description": "The same rules, explained in plain words for your side of the lease.",
+    "all": "Open the full guide",
+    "unavailable": "The guide couldn't be loaded."
+  }
+}

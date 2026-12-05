@@ -1,0 +1,64 @@
+{
+  "short": "Mes droits",
+  "title": "Mes droits et obligations",
+  "landlordTitle": "Vos obligations de locateur",
+  "subtitle": "Les règles du logement au Québec, en mots simples.",
+  "toLandlord": "Vous êtes locateur ? Voir le guide du locateur",
+  "toTenant": "Vous êtes locataire ? Voir le guide du locataire",
+  "unavailable": "Impossible de charger le guide pour le moment. Réessayez dans un instant.",
+  "disclaimer": "Information générale, pas un avis juridique. Pour votre situation, consultez une ressource ci-dessous.",
+  "understand": "Comprendre mes droits",
+  "emergency": {
+    "title": "En cas d'urgence",
+    "verified": "Numéros vérifiés le {date}."
+  },
+  "help": {
+    "title": "Obtenir de l'aide",
+    "website": "Site Web",
+    "newTab": "(s'ouvre dans un nouvel onglet)"
+  },
+  "topics": {
+    "title": "Les sujets",
+    "search": "Chercher dans le guide",
+    "searchPlaceholder": "Préavis, augmentation, réparation…",
+    "count": "{count, plural, =0 {Aucun sujet} one {# sujet} other {# sujets}}",
+    "empty": "Aucun sujet ne correspond à votre recherche.",
+    "updated": "Mis à jour"
+  },
+  "article": {
+    "back": "← Tous les sujets",
+    "verified": "Vérifié le {date}",
+    "pendingReview": "en attente de révision juridique",
+    "englishSoon": "Version anglaise à venir. Voici le texte de référence en français.",
+    "updated": "Mis à jour le {date} à la suite d'un changement de règle.",
+    "brief": "En bref",
+    "toc": "Dans cet article",
+    "law": "Ce que dit la loi",
+    "newTab": "(s'ouvre dans un nouvel onglet)",
+    "disclaimer": "Information générale, pas un avis juridique. Pour votre situation, consultez une ressource de « Obtenir de l'aide ».",
+    "actions": {
+      "REPORT_PROBLEM": "Signaler un problème",
+      "ANSWER_NOTICE": "Répondre à l'avis",
+      "SIGNAL_PAYMENT": "Signaler un paiement",
+      "VIEW_LEASE": "Voir mon bail",
+      "VIEW_RULES": "Voir les règles en vigueur"
+    }
+  },
+  "feedback": {
+    "question": "Cet article vous a-t-il aidé ?",
+    "yes": "Oui",
+    "no": "Non",
+    "commentYes": "Un commentaire ? (facultatif)",
+    "commentNo": "Qu'est-ce qui manque ou n'est pas clair ? (facultatif)",
+    "hint": "{max} caractères au plus. N'écrivez ni nom, ni courriel, ni numéro de téléphone.",
+    "send": "Envoyer",
+    "thanks": "Merci ! Votre avis nous aide à améliorer le guide.",
+    "failed": "Votre avis n'a pas pu être envoyé. Réessayez."
+  },
+  "landlordGuide": {
+    "title": "Le guide du locateur",
+    "description": "Les mêmes règles, expliquées en mots simples pour votre côté du bail.",
+    "all": "Ouvrir le guide complet",
+    "unavailable": "Le guide n'a pas pu être chargé."
+  }
+}

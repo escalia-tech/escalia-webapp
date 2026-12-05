@@ -30,6 +30,7 @@
   "chip": {
     "open": "Source légale : {citation}. Ouvrir l'explication",
     "panel": "En savoir plus",
-    "disclaimer": "Information juridique générale, pas un avis juridique."
+    "disclaimer": "Information juridique générale, pas un avis juridique.",
+    "learnMore": "Lire l'article du guide"
   }
 }
