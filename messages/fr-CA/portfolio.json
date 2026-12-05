@@ -19,7 +19,8 @@
     "archived": "Archivé",
     "previous": "Page précédente",
     "next": "Page suivante",
-    "pageOf": "Page {page}"
+    "pageOf": "Page {page}",
+    "clearSearch": "Effacer la recherche"
   },
   "detail": {
     "back": "Retour aux immeubles",

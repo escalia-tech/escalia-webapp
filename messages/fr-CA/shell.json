@@ -6,7 +6,6 @@
     "mobileDescription": "Navigation principale de l’application.",
     "groupMain": "Gestion",
     "groupConfig": "Configuration",
-    "soon": "À venir",
     "items": {
       "dashboard": "Tableau de bord",
       "buildings": "Immeubles",
@@ -21,6 +20,21 @@
       "settings": "Configuration",
       "tenant": "Mes baux",
       "imports": "Importer"
+    },
+    "bottomLabel": "Navigation du bas",
+    "more": "Plus",
+    "short": {
+      "dashboard": "Accueil",
+      "buildings": "Immeubles",
+      "rules": "Règles",
+      "imports": "Importer",
+      "leases": "Baux",
+      "tenant": "Mes baux",
+      "payments": "Paiements",
+      "maintenance": "Entretien",
+      "documents": "Documents",
+      "reports": "Rapports",
+      "settings": "Réglages"
     }
   },
   "header": {

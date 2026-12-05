@@ -944,5 +944,7 @@
       "id": "This lease could not be found.",
       "refused": "The message was refused. A message can be edited or withdrawn only by its author, within 5 minutes and while no one has read it."
     }
-  }
+  },
+  "emptyHint": "Import your signed leases to create your buildings, units and tenants in one go.",
+  "emptyAction": "Import leases"
 }

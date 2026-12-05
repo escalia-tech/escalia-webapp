@@ -158,5 +158,19 @@
       "description": "La configuration est terminée. La liste est fermée à partir de maintenant.",
       "close": "Fermer"
     }
+  },
+  "todo": {
+    "title": "À faire",
+    "description": "Ce qui demande votre attention, le plus urgent en premier.",
+    "none": "Rien n'attend votre action.",
+    "caughtUp": "Tout est à jour pour le moment.",
+    "items": {
+      "lateRent": "Loyers en retard : {amount}, à relancer ou à confirmer",
+      "endingSoon": "{count, plural, one {# bail se termine} other {# baux se terminent}} d'ici 60 jours",
+      "outForSignature": "{count, plural, one {# bail attend} other {# baux attendent}} une signature",
+      "invitationsPending": "{count, plural, one {# invitation n'est pas acceptée} other {# invitations ne sont pas acceptées}}",
+      "neverInvited": "{count, plural, one {# locataire n'a jamais été invité} other {# locataires n'ont jamais été invités}}",
+      "vacant": "{count, plural, one {# unité vacante} other {# unités vacantes}}"
+    }
   }
 }

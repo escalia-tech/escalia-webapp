@@ -944,5 +944,7 @@
       "id": "Ce bail est introuvable.",
       "refused": "Le message a été refusé. Un message ne peut être modifié ou retiré que par son auteur, dans les 5 minutes et tant que personne ne l’a lu."
     }
-  }
+  },
+  "emptyHint": "Importez vos baux signés pour créer vos immeubles, logements et locataires d'un coup.",
+  "emptyAction": "Importer des baux"
 }

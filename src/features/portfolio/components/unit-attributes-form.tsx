@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -118,7 +119,7 @@ export function UnitAttributesForm({ unitId, current }: { unitId: string; curren
         {state?.status === "invalid" ? <Callout tone="danger">{t("invalid")}</Callout> : null}
         {state?.status === "refused" ? <Callout tone="danger">{state.message ?? t("refused")}</Callout> : null}
         {state?.status === "saved" && state.version ? (
-          <Callout tone="success">{t("saved", { version: state.version })}</Callout>
+          <SuccessToast message={t("saved", { version: state.version })} of={state} />
         ) : null}
       </div>
 
