@@ -126,7 +126,8 @@
       "time": "Invalid time.",
       "capacity": "Invalid capacity.",
       "instructions": "Invalid instructions."
-    }
+    },
+    "none": "No visit slots are open right now. Check back later."
   },
   "visit": {
     "title": "Your visit",
