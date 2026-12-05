@@ -11,7 +11,14 @@ export default function RootNotFound() {
           <div style={{ maxWidth: "28rem" }}>
             <h1 style={{ fontSize: "1.5rem", margin: "0 0 0.5rem" }}>Page introuvable · Page not found</h1>
             <p style={{ margin: "0 0 1.5rem", color: "#555" }}>
-              <a href="/dashboard">Français</a> · <a href="/dashboard">English</a>
+              {/* The locale prefix sets the language cookie, then redirects to the clean path (proxy.ts). */}
+              <a href="/fr-CA/dashboard" lang="fr-CA">
+                Français
+              </a>{" "}
+              ·{" "}
+              <a href="/en-CA/dashboard" lang="en-CA">
+                English
+              </a>
             </p>
           </div>
         </main>

@@ -11,20 +11,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Link } from "@/i18n/navigation";
 
-import type { DashboardPage, SetupStepCode } from "../schemas/dashboard.schema";
+import type { DashboardPage } from "../schemas/dashboard.schema";
+import { SETUP_STEP_SCREEN } from "../schemas/setup-steps";
 import { chooseSetupAction } from "../server/setup.actions";
 
 type Setup = NonNullable<DashboardPage["setup"]>;
-
-/** Where each step is done (FR-PORT-05 BR-6): the screen that already exists for it, with no new page. */
-const WHERE: Record<SetupStepCode, "/buildings/new" | "/leases" | "/payments" | "/organization"> = {
-  PROFILE: "/organization",
-  BUILDING: "/buildings/new",
-  DEPOSIT_EMAIL: "/organization",
-  LEASE: "/leases",
-  INVITATION: "/leases",
-  FIRST_PAYMENT: "/payments",
-};
 
 /**
  * FR-PORT-05: "Configurer Escalia", the checklist at the top of the dashboard of a new landlord. The next step is the
@@ -97,7 +88,7 @@ export function SetupCard({ setup }: { setup: Setup }) {
               {step.state === "DONE" ? null : (
                 <div className="flex gap-2">
                   <Button asChild size="sm" variant={step.code === setup.next ? "default" : "outline"}>
-                    <Link href={WHERE[step.code]}>{t(`steps.${step.code}.action`)}</Link>
+                    <Link href={SETUP_STEP_SCREEN[step.code]}>{t(`steps.${step.code}.action`)}</Link>
                   </Button>
                   {step.state === "TODO" ? (
                     <Button
