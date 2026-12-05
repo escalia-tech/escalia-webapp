@@ -122,6 +122,11 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  /* Room under the page for the floating help button, so the last action or the pagination can scroll clear of it. */
+  .pb-assist {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
+  }
+
   .pt-safe {
     padding-top: env(safe-area-inset-top);
   }

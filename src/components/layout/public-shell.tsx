@@ -12,7 +12,7 @@ export async function PublicShell({ children, width = "max-w-3xl" }: { children:
   const [t, tCommon] = await Promise.all([getTranslations("auth.shell"), getTranslations("common.a11y")]);
 
   return (
-    <div className="flex min-h-svh flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-10">
+    <div className="pb-assist flex min-h-svh flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-10">
       <a
         href="#main-content"
         className="bg-background focus:ring-ring sr-only z-50 rounded-md px-3 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:ring-2"
