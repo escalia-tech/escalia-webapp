@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useTranslations } from "next-intl";
 
+import { useNavAudience } from "@/components/layout/nav-audience";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -14,8 +15,11 @@ const SECTIONS = ["profile", "organization", "preferences", "security", "privacy
  * the current section is scrolled into view and the right edge fades while more sections wait off-screen, so the
  * last ones (Privacy, Notifications) are not mistaken for missing.
  */
-export function SettingsNav() {
+export function SettingsNav({ hasCore }: { hasCore: boolean }) {
   const t = useTranslations("settings.nav");
+  const { landlord } = useNavAudience();
+  // "Organisation" exists only for a landlord, and only when the platform core is connected (it 404s otherwise).
+  const sections = SECTIONS.filter((section) => section !== "organization" || (landlord && hasCore));
   const pathname = usePathname();
   const scroller = useRef<HTMLElement>(null);
   const [more, setMore] = useState(false);
@@ -42,7 +46,7 @@ export function SettingsNav() {
       className="-mx-1 overflow-x-auto px-1 data-[more=true]:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] lg:mx-0 lg:w-56 lg:shrink-0 lg:overflow-visible lg:px-0 lg:data-[more=true]:[mask-image:none]"
     >
       <ul className="flex gap-1 lg:flex-col">
-        {SECTIONS.map((section) => {
+        {sections.map((section) => {
           const active = pathname === `/settings/${section}`;
           return (
             <li key={section} className="shrink-0">
