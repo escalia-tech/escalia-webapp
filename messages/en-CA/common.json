@@ -64,5 +64,10 @@
   "confirm": {
     "keep": "Cancel",
     "undo": "Undo"
+  },
+  "section": {
+    "title": "\"{section}\" could not be loaded",
+    "body": "The rest of the page works. Try again in a moment.",
+    "retry": "Try again"
   }
 }

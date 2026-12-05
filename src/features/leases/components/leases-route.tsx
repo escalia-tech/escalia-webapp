@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { SectionError } from "@/components/feedback/section-error";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import { fetchPayments } from "@/features/payments/server/payments.service";
 import { Link } from "@/i18n/navigation";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
+import { settle } from "@/server/bff-pages/sections";
 
 import { filterLeaseGroups, LEASE_STATUSES, type LeasesByBuilding, parseLeasesQuery } from "../schemas/leases.schema";
 import { fetchAnonymizedTotals } from "../server/anonymized-totals.service";
@@ -219,8 +221,8 @@ export async function LeaseRoute({ id }: { id: string }) {
     getLocale(),
   ]);
   try {
+    const lease = await fetchLease(id, locale);
     const [
-      lease,
       language,
       annexes,
       signing,
@@ -235,22 +237,22 @@ export async function LeaseRoute({ id }: { id: string }) {
       thread,
       paymentMethods,
     ] = await Promise.all([
-      fetchLease(id, locale),
-      fetchLeaseLanguage(id, locale),
-      fetchLeaseAnnexes(id, locale),
-      fetchLeaseSigning(id, locale),
-      fetchLeaseLedger(id, locale),
-      fetchLeaseForm(id, locale),
-      fetchLeaseSchedule(id, locale),
-      fetchLeaseEvents(id, locale),
-      fetchLeaseLetters(id, locale),
-      fetchRentSplit(id, locale),
-      fetchLeaseReceipts(id, locale),
-      fetchLeaseStatements(id, locale),
-      fetchMessageThread(id, locale),
+      settle(fetchLeaseLanguage(id, locale)),
+      settle(fetchLeaseAnnexes(id, locale)),
+      settle(fetchLeaseSigning(id, locale)),
+      settle(fetchLeaseLedger(id, locale)),
+      settle(fetchLeaseForm(id, locale)),
+      settle(fetchLeaseSchedule(id, locale)),
+      settle(fetchLeaseEvents(id, locale)),
+      settle(fetchLeaseLetters(id, locale)),
+      settle(fetchRentSplit(id, locale)),
+      settle(fetchLeaseReceipts(id, locale)),
+      settle(fetchLeaseStatements(id, locale)),
+      settle(fetchMessageThread(id, locale)),
       fetchLeasePaymentMethods(id, locale),
     ]);
     const title = t("one.title");
+    const failed = (name: string) => <SectionError title={name} />;
     return (
       <>
         <PageHeader
@@ -265,24 +267,36 @@ export async function LeaseRoute({ id }: { id: string }) {
         {lease.status === "RECORDED" ? <ImportedLeaseSignatures leaseId={lease.id} /> : null}
         <PartiesEditor lease={lease} />
         <TermsEditor lease={lease} />
-        <TalFormPanel lease={lease} view={talForm} />
+        {talForm.ok ? <TalFormPanel lease={lease} view={talForm.value} /> : failed(t("tal.title"))}
         <InvitationsPanel lease={lease} />
-        <AnnexesPanel lease={lease} annexes={annexes} />
-        <SigningPanel lease={lease} signing={signing} />
-        <LedgerPanel leaseId={lease.id} ledger={ledger} businessDate={signing.businessDate} />
+        {annexes.ok ? <AnnexesPanel lease={lease} annexes={annexes.value} /> : failed(t("annexes.title"))}
+        {signing.ok ? <SigningPanel lease={lease} signing={signing.value} /> : failed(t("signing.title"))}
+        {ledger.ok ? (
+          <LedgerPanel
+            leaseId={lease.id}
+            ledger={ledger.value}
+            businessDate={signing.ok ? signing.value.businessDate : undefined}
+          />
+        ) : (
+          failed(t("ledger.title"))
+        )}
         {paymentMethods ? <LeasePaymentMethodsPanel leaseId={lease.id} view={paymentMethods} /> : null}
-        <ReceiptsPanel
-          leaseId={lease.id}
-          receipts={receipts}
-          statements={statements}
-          names={Object.fromEntries(lease.parties.map((one) => [one.personId, one.legalName]))}
-        />
-        <SchedulePanel schedule={schedule} leaseId={lease.id} />
-        <LeaseEventsPanel leaseId={lease.id} events={events} />
-        <RentSplitPanel leaseId={lease.id} split={split} />
-        <MessagesPanel leaseId={lease.id} thread={thread} />
-        <LeaseLettersPanel lease={lease} letters={letters} />
-        <LanguagePanel leaseId={lease.id} language={language} />
+        {receipts.ok && statements.ok ? (
+          <ReceiptsPanel
+            leaseId={lease.id}
+            receipts={receipts.value}
+            statements={statements.value}
+            names={Object.fromEntries(lease.parties.map((one) => [one.personId, one.legalName]))}
+          />
+        ) : (
+          failed(t("receipts.title"))
+        )}
+        {schedule.ok ? <SchedulePanel schedule={schedule.value} leaseId={lease.id} /> : failed(t("schedule.title"))}
+        {events.ok ? <LeaseEventsPanel leaseId={lease.id} events={events.value} /> : failed(t("events.title"))}
+        {split.ok ? <RentSplitPanel leaseId={lease.id} split={split.value} /> : failed(t("split.title"))}
+        {thread.ok ? <MessagesPanel leaseId={lease.id} thread={thread.value} /> : failed(t("messages.title"))}
+        {letters.ok ? <LeaseLettersPanel lease={lease} letters={letters.value} /> : failed(t("letters.title"))}
+        {language.ok ? <LanguagePanel leaseId={lease.id} language={language.value} /> : failed(t("language.title"))}
       </>
     );
   } catch (error) {
