@@ -6,6 +6,7 @@ import { ShieldCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { RightsLink } from "@/components/legal/rights-link";
 import {
   AlertDialog,
@@ -76,11 +77,7 @@ export function TenantRentCard({ rent, method }: { rent: TenantRent; method?: Te
         </CardAction>
       </CardHeader>
       <CardContent className="grid gap-4">
-        {sent ? (
-          <Callout tone="success" role="status">
-            {t("signal.sent")}
-          </Callout>
-        ) : null}
+        {sent ? <SuccessToast message={t("signal.sent")} /> : null}
         <dl className="grid gap-4 sm:grid-cols-3">
           <div className="grid gap-1">
             <dt className="text-muted-foreground text-sm">{t("balance")}</dt>

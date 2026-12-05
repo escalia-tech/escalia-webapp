@@ -5,6 +5,7 @@ import { useActionState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,7 +25,7 @@ const megabytes = (bytes: number) => Math.max(1, Math.round(bytes / (1024 * 1024
 function Outcome({ state }: { state: DocumentFormState }) {
   const t = useTranslations("documents");
   if (state === undefined) return null;
-  if (state.status === "done") return <Callout tone="success">{t("done")}</Callout>;
+  if (state.status === "done") return <SuccessToast message={t("done")} of={state} />;
   if (state.status === "invalid") return <Callout tone="danger">{t(`invalid.${state.reason ?? "file"}`)}</Callout>;
   if (state.status === "refused") return <Callout tone="danger">{state.message ?? t("refused")}</Callout>;
   return null;

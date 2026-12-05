@@ -5,6 +5,7 @@ import { useActionState, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -44,7 +45,7 @@ export function centsText(value: number | null | undefined): string {
 function Outcome({ state }: { state: LeaseFormState }) {
   const t = useTranslations("leases");
   if (state === undefined) return null;
-  if (state.status === "done") return <Callout tone="success">{t("saved")}</Callout>;
+  if (state.status === "done") return <SuccessToast message={t("saved")} of={state} />;
   if (state.status === "invalid") return <Callout tone="danger">{t(`invalid.${state.reason}`)}</Callout>;
   return (
     <Callout tone="danger">{state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}</Callout>

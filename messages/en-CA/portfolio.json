@@ -19,7 +19,8 @@
     "archived": "Archived",
     "previous": "Previous page",
     "next": "Next page",
-    "pageOf": "Page {page}"
+    "pageOf": "Page {page}",
+    "clearSearch": "Clear the search"
   },
   "detail": {
     "back": "Back to buildings",

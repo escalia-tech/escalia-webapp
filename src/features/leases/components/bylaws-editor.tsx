@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { LegalChip } from "@/components/legal/legal-chip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -62,7 +63,7 @@ function Outcome({ state }: { state: BylawsFormState }) {
       <Callout tone="danger">{state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}</Callout>
     );
   }
-  return <Callout tone="success">{t("bylaws.saved", { version: state.saved?.version.version ?? 0 })}</Callout>;
+  return <SuccessToast message={t("bylaws.saved", { version: state.saved?.version.version ?? 0 })} of={state} />;
 }
 
 /** FR-LEASE-03: each save is a new version; the one in force is attached to the leases drafted after it. */

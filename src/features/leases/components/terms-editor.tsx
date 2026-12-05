@@ -5,6 +5,7 @@ import { useActionState, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
 import { LegalChip } from "@/components/legal/legal-chip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,7 +34,7 @@ const LOCKED = ["OUT_FOR_SIGNATURE", "SIGNED", "ACTIVE", "RECORDED", "ENDED", "C
 function Outcome({ state }: { state: LeaseFormState }) {
   const t = useTranslations("leases");
   if (state === undefined) return null;
-  if (state.status === "done") return <Callout tone="success">{t("terms.saved")}</Callout>;
+  if (state.status === "done") return <SuccessToast message={t("terms.saved")} of={state} />;
   if (state.status === "invalid") return <Callout tone="danger">{t(`invalid.${state.reason}`)}</Callout>;
   return (
     <Callout tone="danger">{state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}</Callout>

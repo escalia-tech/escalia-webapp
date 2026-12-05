@@ -12,6 +12,7 @@ import { getDashboardSummary } from "@/features/buildings/server/buildings.servi
 import { KpiCard } from "@/features/dashboard/components/kpi-card";
 import { RealMetrics } from "@/features/dashboard/components/real-metrics";
 import { SetupCard } from "@/features/dashboard/components/setup-card";
+import { TodoCard } from "@/features/dashboard/components/todo-card";
 import { TypesDonutChart } from "@/features/dashboard/components/types-donut-chart";
 import { UnitsBarChart } from "@/features/dashboard/components/units-bar-chart";
 import { type DashboardView, fromBff, fromDemo } from "@/features/dashboard/lib/dashboard-view";
@@ -82,7 +83,9 @@ export default async function DashboardPage() {
 
       {view.setup ? <SetupCard setup={view.setup} /> : null}
 
-      <section aria-label={t("title")} className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {view.real ? <TodoCard real={view.real} /> : null}
+
+      <section aria-label={t("title")} className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <KpiCard
           icon={Building2}
           label={t("kpi.buildings.label")}
