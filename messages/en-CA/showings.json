@@ -71,7 +71,15 @@
     "phone": "The number is too long.",
     "visitors": "Pick 1 to 4 visitors.",
     "code": "The code has 6 digits.",
-    "language": "Unsupported language."
+    "language": "Unsupported language.",
+    "type": "Choose the type of access.",
+    "reason": "Give the reason (300 characters at most).",
+    "who": "Say who will enter the unit.",
+    "actions": "Describe what was done (500 characters at most).",
+    "nature": "Describe the work (500 characters at most).",
+    "days": "Enter a number of days between 0 and 730 (at least 1 for the duration).",
+    "note": "Details are 500 characters at most.",
+    "message": "Write a message (500 characters at most)."
   },
   "public": {
     "title": "Book a visit",
@@ -142,11 +150,106 @@
     "description": "Your landlord tells you about visits to your unit. You only have to confirm that you received the notice.",
     "type": {
       "SHOWING_PROSPECTIVE_TENANT": "Visit by prospective tenants",
-      "SHOWING_BUYER": "Visit by buyers"
+      "SHOWING_BUYER": "Visit by buyers",
+      "INSPECTION": "Inspection of the unit"
     },
     "who": "{present, select, yes {{who} will be present.} other {{who} will let the visitors in.}}",
     "cancelled": "Cancelled",
     "acknowledge": "Received",
-    "acknowledged": "You confirmed receipt."
+    "acknowledged": "You confirmed receipt.",
+    "awaiting": "The landlord asks for your agreement: the notice is shorter than 24 hours or outside the permitted hours (9:00 to 21:00).",
+    "agree": "I agree",
+    "agreed": "You agreed to this notice.",
+    "otherTime": {
+      "action": "Suggest another time",
+      "title": "Suggest another time",
+      "description": "Your message goes to the landlord, who may send you a new notice.",
+      "label": "Your message",
+      "placeholder": "E.g. Thursday after 5 pm instead",
+      "submit": "Send"
+    }
+  },
+  "warning": {
+    "OUTSIDE_SAFE_HOURS": "Window before 8:00 or after 21:00: the unit is vacant, so plan to be there to welcome visitors.",
+    "BEFORE_NON_RENEWAL": "Prospective tenants may visit an occupied unit only after a notice of non-renewal or end of lease (C.c.Q., art. 1930)."
+  },
+  "entries": {
+    "title": "Access to the unit",
+    "description": "Entry notices, urgent entries and notices of major work: everything you send to tenants to enter this unit.",
+    "unavailable": "This section is temporarily unavailable.",
+    "empty": "Nothing sent yet.",
+    "new": "New entry",
+    "menu": {
+      "notice": "Entry notice",
+      "urgent": "Urgent entry",
+      "works": "Major work"
+    },
+    "recipients": "{count, plural, one {# person told} other {# people told}}",
+    "section": {
+      "notices": "Entry notices",
+      "urgent": "Urgent entries",
+      "works": "Notices of major work"
+    },
+    "type": {
+      "INSPECTION": "Inspection",
+      "SHOWING_PROSPECTIVE_TENANT": "Visit by prospective tenants",
+      "SHOWING_BUYER": "Visit by buyers"
+    },
+    "state": {
+      "AWAITING_AGREEMENT": "Awaiting agreement",
+      "SENT": "Sent",
+      "CANCELLED": "Cancelled"
+    },
+    "answered": "{acknowledged} of {recipients} confirmed receipt.",
+    "agreed": "{agreed} of {tenants} tenant(s) agreed.",
+    "proposal": "{from} suggests another time: {message}",
+    "cancelNotice": {
+      "action": "Cancel notice",
+      "title": "Cancel this notice?",
+      "body": "Tenants and occupants will be told it was cancelled.",
+      "keep": "Keep",
+      "confirm": "Cancel notice"
+    },
+    "notice": {
+      "title": "Send an entry notice",
+      "description": "Tenants and occupants receive the notice. It must go out at least 24 hours ahead, for an entry between 9:00 and 21:00.",
+      "type": "Type of access",
+      "reason": "Reason",
+      "reasonExample": "E.g. Water heater inspection",
+      "who": "Who will enter",
+      "whoExample": "E.g. Marc Tremblay, plumber",
+      "date": "Day",
+      "start": "From",
+      "end": "To",
+      "present": "I will be present",
+      "ask": "Ask the tenants to agree if the delay or the hours are not met",
+      "askHint": "The notice goes out only once every tenant has agreed in the app.",
+      "submit": "Send notice"
+    },
+    "urgent": {
+      "title": "Record an urgent entry",
+      "description": "For a leak, a fire or any danger that could not wait. Tenants are told afterwards.",
+      "date": "Day",
+      "time": "Time",
+      "reason": "Why it could not wait",
+      "actions": "What was done",
+      "submit": "Record and tell tenants",
+      "pattern": "That is more than 2 urgent entries in 30 days for this unit. The TAL may read it as abuse: keep your evidence."
+    },
+    "works": {
+      "title": "Send a notice of major work",
+      "description": "The legal delay depends on how long the tenant must leave. The system checks it before sending.",
+      "nature": "Nature of the work",
+      "startDate": "Work starts",
+      "expectedDays": "Expected duration (days)",
+      "evacuationDays": "Days away from the unit",
+      "evacuationHint": "0 if the tenant does not have to leave.",
+      "compensation": "Compensation offered (optional)",
+      "conditions": "Conditions of return (optional)",
+      "submit": "Send notice",
+      "starts": "Starts {date} · {days, plural, one {# day} other {# days}}",
+      "evacuation": "{days, plural, =0 {No evacuation} one {# day away} other {# days away}}",
+      "registered": "Sending by registered mail is advised to keep proof."
+    }
   }
 }

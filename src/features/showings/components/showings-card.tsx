@@ -233,6 +233,13 @@ function WindowRow({
           )}
         </div>
       </div>
+      {window.state !== "CANCELLED"
+        ? window.warnings.map((warning) => (
+            <Callout key={warning} tone="warning">
+              {t(`warning.${warning}`)}
+            </Callout>
+          ))
+        : null}
       {window.state === "PUBLISHED" ? <Bookings window={window} onOutcome={onOutcome} /> : null}
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
         <AlertDialogContent>
