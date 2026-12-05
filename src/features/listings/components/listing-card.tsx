@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { RuleChip } from "@/components/legal/rule-chip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -261,6 +262,7 @@ export function ListingCard({ unitId, listing }: { unitId: string; listing: List
         <CardTitle className="flex items-center gap-2">
           {t("title")}
           {listing ? <Badge variant="outline">{t(`state.${listing.state}`)}</Badge> : null}
+          <RuleChip rule="deposit" />
         </CardTitle>
         <CardDescription>{t("description")}</CardDescription>
       </CardHeader>

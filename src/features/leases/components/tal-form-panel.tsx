@@ -9,6 +9,7 @@ import { SuccessToast } from "@/components/feedback/success-toast";
 import { CONTROL } from "@/components/forms/control";
 import { FormAlert } from "@/components/forms/form-alert";
 import { useKeptForm } from "@/components/forms/kept-form";
+import { RuleChip } from "@/components/legal/rule-chip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -294,7 +295,10 @@ export function TalFormPanel({ lease, view }: { lease: Lease; view: LeaseFormVie
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t("title")}</CardTitle>
+        <CardTitle className="flex flex-wrap items-center gap-2">
+          {t("title")}
+          <RuleChip rule="rentIncrease" />
+        </CardTitle>
         <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">

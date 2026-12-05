@@ -30,7 +30,7 @@
   "chip": {
     "open": "Legal source: {citation}. Open the explanation",
     "panel": "Learn more",
-    "disclaimer": "General legal information, not legal advice.",
+    "disclaimer": "General information, not legal advice.",
     "learnMore": "Read the guide's article"
   },
   "values": {
@@ -41,5 +41,32 @@
     "HOURS": "{count, plural, one {# hour} other {# hours}}",
     "months": "{min} to {max} months",
     "between": "From {from} to {to}"
+  },
+  "known": {
+    "entryNotice": {
+      "title": "Entry: 24 hours' notice",
+      "sentence": "The landlord must give at least 24 hours' notice before entering the unit.",
+      "alternative": "Send the notice in Escalia."
+    },
+    "deposit": {
+      "title": "Deposit not allowed in Quebec",
+      "sentence": "In Quebec, a landlord cannot require a security deposit, for example for keys or damage.",
+      "alternative": "You may ask for the first month's rent in advance, no more."
+    },
+    "renewalNotice": {
+      "title": "Renewal notice: 3 to 6 months",
+      "sentence": "For a lease of 12 months or more, notice is given 3 to 6 months before it ends.",
+      "alternative": "Escalia calculates the dates for you."
+    },
+    "arrearsTermination": {
+      "title": "Termination: over 3 weeks",
+      "sentence": "The landlord can ask to terminate the lease only if rent is more than 3 weeks late.",
+      "alternative": "Before that, offer a payment plan."
+    },
+    "rentIncrease": {
+      "title": "Rent increase: TAL method",
+      "sentence": "The proposed rent increase is calculated with the method of the Tribunal administratif du logement.",
+      "alternative": "Use Escalia's calculator."
+    }
   }
 }
