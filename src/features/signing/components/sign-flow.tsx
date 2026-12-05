@@ -4,10 +4,11 @@ import { useState, useTransition } from "react";
 
 import { useRouter } from "next/navigation";
 
+import { DownloadIcon, ExternalLinkIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 import type { RefusalKey, SignerView, Who } from "../schemas/signing.schema";
@@ -102,12 +103,25 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">
-            <iframe
-              title={t("document")}
-              src={documentUrl(who)}
-              className="h-[28rem] w-full rounded-md border"
-              sandbox=""
-            />
+            {/* Same-origin PDF served with nosniff: no sandbox, which would stop Chrome's and Safari's PDF viewers. */}
+            <iframe title={t("document")} src={documentUrl(who)} className="h-[28rem] w-full rounded-md border" />
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={documentUrl(who)}
+                target="_blank"
+                rel="noopener"
+                className={buttonVariants({ variant: "outline" })}
+              >
+                <ExternalLinkIcon aria-hidden />
+                {t("openDocument")}
+                <span className="sr-only">{t("newTab")}</span>
+              </a>
+              <a href={documentUrl(who)} download="bail.pdf" className={buttonVariants({ variant: "ghost" })}>
+                <DownloadIcon aria-hidden />
+                {t("downloadDocument")}
+              </a>
+            </div>
+            <p className="text-muted-foreground text-xs">{t("documentHint")}</p>
             <p className="text-muted-foreground text-xs break-all">
               {t("fingerprint")} {view.sha256}
             </p>
