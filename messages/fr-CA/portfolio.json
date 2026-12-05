@@ -36,7 +36,11 @@
     "noCommonAreas": "Aucune aire commune.",
     "archived": "Archivé",
     "bylaws": "Règlement de l'immeuble",
-    "bylawsLink": "Voir et modifier le règlement"
+    "bylawsLink": "Voir et modifier le règlement",
+    "vacant": "Vacant",
+    "occupied": "Occupé",
+    "occupancy": "{occupied} logements occupés sur {total}",
+    "unitCount": "{count, plural, one {# logement} other {# logements}}"
   },
   "new": {
     "title": "Ajouter un immeuble",
@@ -174,6 +178,10 @@
     "yes": "inclus",
     "no": "non inclus",
     "tabTechnical": "Fiche technique",
-    "tabOccupants": "Occupants"
+    "tabOccupants": "Occupants",
+    "tabOverview": "Aperçu",
+    "tabListing": "Annonce et visites",
+    "tabDocuments": "Documents",
+    "copyDisclosure": "Copier ces caractéristiques vers d'autres logements"
   }
 }

@@ -36,7 +36,11 @@
     "noCommonAreas": "No common area.",
     "archived": "Archived",
     "bylaws": "Building by-laws",
-    "bylawsLink": "View and edit the by-laws"
+    "bylawsLink": "View and edit the by-laws",
+    "vacant": "Vacant",
+    "occupied": "Occupied",
+    "occupancy": "{occupied} of {total} units occupied",
+    "unitCount": "{count, plural, one {# unit} other {# units}}"
   },
   "new": {
     "title": "Add a building",
@@ -174,6 +178,10 @@
     "yes": "included",
     "no": "not included",
     "tabTechnical": "Technical sheet",
-    "tabOccupants": "Occupants"
+    "tabOccupants": "Occupants",
+    "tabOverview": "Overview",
+    "tabListing": "Listing and showings",
+    "tabDocuments": "Documents",
+    "copyDisclosure": "Copy these features to other units"
   }
 }
