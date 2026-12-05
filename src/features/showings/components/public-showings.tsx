@@ -2,9 +2,11 @@
 
 import { useId, useState, useTransition } from "react";
 
+import { CalendarX } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -163,7 +165,16 @@ export function PublicShowings({ slug, slots }: { slug: string; slots: PublicSlo
   const format = useFormatter();
   const locale = useLocale();
   const [chosen, setChosen] = useState<PublicSlot>();
-  if (slots.length === 0) return null;
+  if (slots.length === 0) {
+    return (
+      <section className="grid gap-3 rounded-md border p-3" aria-labelledby={`${slug}-visits`}>
+        <h2 id={`${slug}-visits`} className="text-lg font-semibold">
+          {t("title")}
+        </h2>
+        <EmptyState icon={CalendarX} title={t("none")} className="border-0 py-6" />
+      </section>
+    );
+  }
   return (
     <section className="grid gap-3 rounded-md border p-3" aria-labelledby={`${slug}-visits`}>
       <div>

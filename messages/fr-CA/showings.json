@@ -126,7 +126,8 @@
       "time": "Heure invalide.",
       "capacity": "Capacité invalide.",
       "instructions": "Consignes invalides."
-    }
+    },
+    "none": "Aucune visite n'est ouverte pour le moment. Revenez plus tard."
   },
   "visit": {
     "title": "Votre visite",

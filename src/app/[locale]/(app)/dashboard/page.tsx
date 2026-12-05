@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { Building2, CircleDollarSign, DoorOpen, HandCoins } from "lucide-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
@@ -10,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { homePath, navAudience } from "@/config/navigation";
 import { getDashboardSummary } from "@/features/buildings/server/buildings.service";
 import { KpiCard } from "@/features/dashboard/components/kpi-card";
-import { RealMetrics } from "@/features/dashboard/components/real-metrics";
+import { RealKpis, RealMetrics } from "@/features/dashboard/components/real-metrics";
 import { SetupCard } from "@/features/dashboard/components/setup-card";
 import { TodoCard } from "@/features/dashboard/components/todo-card";
 import { TypesDonutChart } from "@/features/dashboard/components/types-donut-chart";
@@ -119,9 +121,14 @@ export default async function DashboardPage() {
               : undefined
           }
         />
+        {view.real ? <RealKpis real={view.real} /> : null}
       </section>
 
-      {view.real ? <RealMetrics real={view.real} /> : null}
+      {view.real ? (
+        <Suspense fallback={<ChartsFallback />}>
+          <RealMetrics real={view.real} />
+        </Suspense>
+      ) : null}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <ChartCard
@@ -227,4 +234,15 @@ export default async function DashboardPage() {
 async function loadView(locale: string): Promise<DashboardView> {
   if (!getServerEnv().bffBaseUrl) return fromDemo(await getDashboardSummary());
   return fromBff(await fetchDashboard(locale), new Date().toISOString().slice(0, 7));
+}
+
+/** Placeholder for the real figures while they load: the page's shape stays put, so nothing jumps. */
+function ChartsFallback() {
+  return (
+    <div className="mt-4 grid gap-4 lg:grid-cols-2" aria-busy="true" aria-live="polite">
+      {["cards", "arrears", "ending"].map((name) => (
+        <div key={name} className="bg-muted h-48 animate-pulse rounded-xl lg:col-span-2" />
+      ))}
+    </div>
+  );
 }
