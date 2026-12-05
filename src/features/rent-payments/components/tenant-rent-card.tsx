@@ -31,6 +31,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { TenantPaymentMethodRow } from "@/features/payment-methods/components/tenant-payment-method";
+import type { TenantPaymentMethod } from "@/features/payment-methods/schemas/payment-methods.schema";
 import { formatMoney } from "@/lib/format";
 
 import { NOTE_MAX, type Outcome, type TenantRent, type Warning } from "../schemas/rent-payments.schema";
@@ -43,7 +45,7 @@ const VISIBLE_SIGNALS = 5;
  * FR-TEN-02: the tenant's "Loyer" card. The balance first, what waits for the landlord's confirmation beside it,
  * and the two things a tenant comes here to do: see how to pay, and say "J'ai payé".
  */
-export function TenantRentCard({ rent }: { rent: TenantRent }) {
+export function TenantRentCard({ rent, method }: { rent: TenantRent; method?: TenantPaymentMethod | null }) {
   const t = useTranslations("payments.rent");
   const [howOpen, setHowOpen] = useState(false);
   const [signalOpen, setSignalOpen] = useState(false);
@@ -104,6 +106,7 @@ export function TenantRentCard({ rent }: { rent: TenantRent }) {
             </div>
           ) : null}
         </dl>
+        {method ? <TenantPaymentMethodRow leaseId={rent.leaseId} view={method} /> : null}
         {signals.length > 0 ? <SignalList rent={rent} signals={signals} /> : null}
       </CardContent>
       <HowToPay
@@ -232,14 +235,18 @@ function HowToPay({
   const tMethod = useTranslations("payments.signal.methods");
   const locale = useLocale();
   const how = rent.instructions;
-  const interac = how.methods.length === 0 || how.methods.includes("INTERAC");
+  const method = how.defaultMethod;
+  const interac = method === "INTERAC";
   const amount = formatMoney(rent.suggestedAmount.amountCents, locale) ?? "";
-  const others = how.methods.filter((method) => method !== "INTERAC");
+  const others = how.methods.filter((one) => one !== method);
+  const own = how.methodTexts?.find((one) => one.method === method);
+  const words = (locale.startsWith("en") ? own?.textEn || own?.textFr : own?.textFr || own?.textEn) ?? undefined;
+  const name = method === "OTHER" && how.otherMethodLabel ? how.otherMethodLabel : tMethod(method);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{interac ? t("titleInterac") : t("title")}</DialogTitle>
+          <DialogTitle>{interac ? t("titleInterac") : t("titleMethod", { method: name })}</DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
@@ -269,8 +276,11 @@ function HowToPay({
             </>
           ) : null}
           {interac && !how.depositEmail ? <Callout tone="info">{t("noAddress")}</Callout> : null}
+          {words ? <p className="rounded-md border p-3 text-sm whitespace-pre-line">{words}</p> : null}
+          {!interac && !words ? <p className="text-muted-foreground text-sm">{t("noWords")}</p> : null}
+          {method === "CASH" ? <Callout tone="info">{t("cash")}</Callout> : null}
           {others.length > 0 ? (
-            <p className="text-sm">{t("others", { methods: others.map((method) => tMethod(method)).join(", ") })}</p>
+            <p className="text-sm">{t("others", { methods: others.map((one) => tMethod(one)).join(", ") })}</p>
           ) : null}
           <p className="text-muted-foreground flex items-center gap-2 text-xs">
             <ShieldCheck aria-hidden className="size-4" />

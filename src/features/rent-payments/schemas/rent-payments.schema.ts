@@ -71,6 +71,13 @@ export const tenantRentSchema = z.object({
     previousUntil: z.string().nullish(),
     autodepositDeclared: z.boolean(),
     paymentCode: z.string().nullish(),
+    /** FR-TEN-03 BR-7: the organization's words for the accepted methods. */
+    methodTexts: z
+      .array(z.object({ method: methodSchema, textFr: z.string().nullish(), textEn: z.string().nullish() }))
+      .nullish(),
+    otherMethodLabel: z.string().nullish(),
+    /** FR-TEN-03 BR-3: `defaultMethod` is the tenant's own choice. */
+    chosen: z.boolean().nullish(),
   }),
   signals: z.array(paymentSignalSchema),
 });

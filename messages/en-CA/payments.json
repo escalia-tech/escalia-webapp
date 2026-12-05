@@ -187,7 +187,10 @@
       "noAddress": "Your landlord has not given an address for Interac transfers yet. Ask them by message.",
       "others": "Your lease also accepts: {methods}.",
       "safety": "Escalia will never ask for your banking credentials.",
-      "paid": "I paid"
+      "paid": "I paid",
+      "titleMethod": "Pay by {method}",
+      "noWords": "Your landlord has not given instructions for this method yet. Ask them by message.",
+      "cash": "Always ask for a receipt when you pay cash. Escalia issues one automatically when your landlord records the payment."
     },
     "signal": {
       "open": "I paid",
@@ -388,6 +391,106 @@
       "until": "Choose a valid date, or leave it empty.",
       "threshold": "Enter an amount between $0 and $100.",
       "refused": "The action was refused. Try again."
+    }
+  },
+  "methods": {
+    "states": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "DECLINED": "Declined"
+    },
+    "problems": {
+      "id": "Invalid link. Reload the page.",
+      "method": "Choose a payment method.",
+      "methods": "Check at least one payment method.",
+      "otherLabel": "Name the other payment method (60 characters at most).",
+      "note": "Say more about your request (500 characters at most; required for \"Other\").",
+      "reason": "Tell the tenant why you decline (500 characters at most).",
+      "text": "500 characters at most.",
+      "refused": "The action could not be done. Try again."
+    },
+    "tenant": {
+      "title": "Payment method",
+      "default": "default",
+      "postdatedOn": "post-dated cheques by choice",
+      "change": "Change",
+      "question": "How do you want to pay your rent?",
+      "description": "Choose among the methods your lease accepts. The payment instructions follow your choice.",
+      "noRequiredPostdated": "Your landlord cannot require post-dated cheques · Civil Code of Québec, art. 1904",
+      "postdated": "I choose to give post-dated cheques",
+      "postdatedHint": "Your landlord cannot require it. You can change your mind.",
+      "cash": "Always ask for a receipt when you pay cash. Escalia issues one automatically when your landlord records the payment.",
+      "save": "Save",
+      "removal": {
+        "title": "Your landlord wants to remove: {method}",
+        "body": "It is the method you chose. Nothing changes without your agreement.",
+        "accept": "I agree",
+        "decline": "I refuse"
+      },
+      "ask": {
+        "open": "Ask your landlord to accept another payment method",
+        "method": "Method you want",
+        "note": "Message to your landlord (optional, required for \"Other\")",
+        "notePlaceholder": "E.g. I am paid in cash every week.",
+        "submit": "Send the request",
+        "sent": "Request sent. Your landlord is notified.",
+        "names": {
+          "INTERAC": "Interac e-Transfer",
+          "CHEQUE": "Cheque",
+          "CASH": "Cash",
+          "BANK_TRANSFER": "Bank transfer",
+          "OTHER": "Other"
+        }
+      }
+    },
+    "lease": {
+      "title": "Payment methods",
+      "description": "The methods this lease accepts and the one each tenant chose.",
+      "edit": "Edit methods",
+      "noTerms": "Payment methods are chosen with the lease terms.",
+      "accepted": "Accepted methods",
+      "pending": "{count, plural, one {# pending request} other {# pending requests}}",
+      "tenants": "Method chosen by the tenants",
+      "default": "default",
+      "postdated": "Post-dated cheques by the tenant's choice",
+      "history": "{count, plural, one {See # decided request} other {See the # decided requests}}",
+      "kinds": {
+        "ADD_METHOD": "{name} asked for",
+        "REMOVE_METHOD": "Removal asked of {name}"
+      },
+      "request": {
+        "asks": "{name} asks to pay by <method></method>.",
+        "waiting": "Waiting for {name}'s agreement to remove <method></method>.",
+        "accept": "Accept",
+        "decline": "Decline",
+        "reason": "Reason (the tenant will read it)",
+        "confirmDecline": "Decline the request",
+        "cancel": "Cancel",
+        "agreement": "Accepting adds this method to the lease, as a written agreement with the tenant."
+      },
+      "editor": {
+        "title": "Accepted payment methods",
+        "description": "Check at least one method. Adding a method notifies the tenants.",
+        "chosen": "chosen by a tenant",
+        "otherLabel": "Name the other method",
+        "removal": "Removing a method a tenant chose asks for their agreement first: it stays accepted until then.",
+        "noRequiredPostdated": "A landlord cannot require post-dated cheques · Civil Code of Québec, art. 1904",
+        "save": "Save"
+      }
+    },
+    "instructions": {
+      "title": "Instructions per payment method",
+      "description": "What your tenants read beside each method: who a cheque is payable to, where to drop it. Interac e-Transfers use the deposit email above.",
+      "french": "French",
+      "english": "English (optional)",
+      "save": "Save",
+      "saved": "Instructions saved.",
+      "placeholders": {
+        "CHEQUE": "E.g. payable to Gestion Tremblay inc., drop it in the mailbox of unit 101.",
+        "CASH": "E.g. at the janitor's office, on the 1st from 5 to 7 p.m. You get a receipt.",
+        "BANK_TRANSFER": "E.g. add \"Gestion Tremblay\" as a payee in your bank; reference number: your payment code.",
+        "OTHER": "E.g. how to pay by this other method."
+      }
     }
   }
 }
