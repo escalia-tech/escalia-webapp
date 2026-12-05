@@ -60,5 +60,6 @@
     "description": "Les mêmes règles, expliquées en mots simples pour votre côté du bail.",
     "all": "Ouvrir le guide complet",
     "unavailable": "Le guide n'a pas pu être chargé."
-  }
+  },
+  "backToApp": "Retour à mon espace"
 }

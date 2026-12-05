@@ -29,7 +29,8 @@
       "forbidden": "You are not allowed to see this organization.",
       "notFound": "The organization could not be found.",
       "unavailable": "The organization could not be loaded. Try again in a moment."
-    }
+    },
+    "payments": "Payments"
   },
   "invite": {
     "title": "Invite a co-owner",

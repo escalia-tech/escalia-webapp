@@ -1008,5 +1008,10 @@
     "communication": "Communication",
     "settings": "Réglages du bail"
   },
-  "pageTitle": "Bail · {place}"
+  "pageTitle": "Bail · {place}",
+  "rows": {
+    "balance": "Solde {amount}",
+    "late": "{days, plural, one {# jour} other {# jours}} de retard"
+  },
+  "lateLink": "{count, plural, one {# en retard} other {# en retard}}"
 }
