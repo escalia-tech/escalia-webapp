@@ -37,7 +37,8 @@ describe("an action that can be undone for a few seconds (UX audit PR-3)", () =>
   it("drops the action on Annuler", () => {
     const commit = vi.fn();
     withUndo("Message retiré", "Annuler", commit, 1000);
-    (toast.mock.calls[0]?.[1] as Options).action.onClick();
+    const [, options] = toast.mock.calls[0] as [string, Options];
+    options.action.onClick();
     vi.advanceTimersByTime(2000);
     expect(commit).not.toHaveBeenCalled();
     expect(listeners.has("pagehide")).toBe(false);
