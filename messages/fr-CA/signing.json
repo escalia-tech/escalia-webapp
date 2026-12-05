@@ -81,5 +81,9 @@
     "found": "Document scellé par Escalia : « {title} », terminé le {date}, signé par {signers} personne(s).",
     "notFound": "Ce fichier n'est pas un document scellé par Escalia, ou il a été modifié.",
     "error": "La vérification n'a pas pu être faite. Réessayez plus tard."
-  }
+  },
+  "openDocument": "Ouvrir le document",
+  "downloadDocument": "Télécharger",
+  "newTab": "(s'ouvre dans un nouvel onglet)",
+  "documentHint": "Le document ne s'affiche pas en entier, par exemple sur un téléphone ? Ouvrez-le ou téléchargez-le pour le lire avant de signer."
 }
