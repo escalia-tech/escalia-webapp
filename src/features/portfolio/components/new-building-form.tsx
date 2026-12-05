@@ -4,55 +4,60 @@ import { useActionState } from "react";
 
 import { useTranslations } from "next-intl";
 
-import { Callout } from "@/components/feedback/callout";
+import { FormAlert } from "@/components/forms/form-alert";
+import { FormField } from "@/components/forms/form-field";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { type CreateBuildingState, createBuildingAction } from "../server/create-building.action";
 
-function Field({
-  name,
-  label,
-  required,
-  inputMode,
-}: {
-  name: string;
-  label: string;
-  required?: boolean;
-  inputMode?: "numeric";
-}) {
-  return (
-    <div className="grid gap-1.5">
-      <label htmlFor={name} className="text-sm font-medium">
-        {label}
-      </label>
-      <Input id={name} name={name} required={required} inputMode={inputMode} autoComplete="off" />
-    </div>
-  );
-}
-
 export function NewBuildingForm() {
   const t = useTranslations("portfolio.new");
   const [state, action, pending] = useActionState<CreateBuildingState, FormData>(createBuildingAction, undefined);
+  const kept = useKeptForm(action, state);
 
   return (
-    <form action={action} className="grid max-w-xl gap-4">
-      {state?.error === "invalid" ? <Callout tone="danger">{t("invalid")}</Callout> : null}
-      {state?.error === "refused" ? <Callout tone="danger">{state.message ?? t("refused")}</Callout> : null}
+    <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid max-w-xl gap-4">
+      {state?.error === "invalid" ? <FormAlert of={state}>{t("invalid")}</FormAlert> : null}
+      {state?.error === "refused" ? <FormAlert of={state}>{state.message ?? t("refused")}</FormAlert> : null}
       <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
-        <Field name="civicNumber" label={t("civicNumber")} required />
-        <Field name="street" label={t("street")} required />
+        <FormField label={t("civicNumber")}>
+          <Input name="civicNumber" required autoComplete="off" inputMode="numeric" />
+        </FormField>
+        <FormField label={t("street")}>
+          <Input name="street" required autoComplete="address-line1" />
+        </FormField>
       </div>
       <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
-        <Field name="city" label={t("city")} required />
-        <Field name="postalCode" label={t("postalCode")} required />
+        <FormField label={t("city")}>
+          <Input name="city" required autoComplete="address-level2" />
+        </FormField>
+        <FormField label={t("postalCode")} hint={t("postalCodeHint")}>
+          <Input
+            name="postalCode"
+            required
+            autoComplete="postal-code"
+            autoCapitalize="characters"
+            maxLength={7}
+            pattern="[A-Za-z][0-9][A-Za-z] ?[0-9][A-Za-z][0-9]"
+            placeholder="H2X 1Y4"
+          />
+        </FormField>
       </div>
-      <Field name="displayName" label={t("displayName")} />
+      <FormField label={t("displayName")} optional>
+        <Input name="displayName" autoComplete="off" />
+      </FormField>
       <fieldset className="grid gap-3">
+        <legend className="text-sm font-medium">{t("unitsLegend")}</legend>
         <p className="text-muted-foreground text-sm">{t("unitsHelp")}</p>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field name="unitCount" label={t("unitCount")} inputMode="numeric" />
-          <Field name="unitRange" label={t("unitRange")} />
+          <FormField label={t("unitCount")} optional>
+            <Input name="unitCount" inputMode="numeric" autoComplete="off" />
+          </FormField>
+          <FormField label={t("unitRange")} optional>
+            <Input name="unitRange" autoComplete="off" />
+          </FormField>
         </div>
       </fieldset>
       <div>

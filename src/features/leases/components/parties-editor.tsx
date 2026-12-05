@@ -7,6 +7,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { Callout } from "@/components/feedback/callout";
 import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SuccessToast } from "@/components/feedback/success-toast";
+import { CONTROL } from "@/components/forms/control";
+import { FormAlert } from "@/components/forms/form-alert";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -25,8 +28,6 @@ import {
   removeOccupantAction,
   savePartiesAction,
 } from "../server/leases.actions";
-
-const INPUT = "border-input bg-background h-9 rounded-md border px-2 text-sm";
 
 /** Hundredths of a percent as the text the landlord types: 3333 becomes "33,33". */
 export function basisPointsText(value: number | null | undefined): string {
@@ -47,9 +48,9 @@ function Outcome({ state }: { state: LeaseFormState }) {
   const t = useTranslations("leases");
   if (state === undefined) return null;
   if (state.status === "done") return <SuccessToast message={t("saved")} of={state} />;
-  if (state.status === "invalid") return <Callout tone="danger">{t(`invalid.${state.reason}`)}</Callout>;
+  if (state.status === "invalid") return <FormAlert of={state}>{t(`invalid.${state.reason}`)}</FormAlert>;
   return (
-    <Callout tone="danger">{state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}</Callout>
+    <FormAlert of={state}>{state.reason ? t(`refusals.${state.reason}`) : (state.message ?? t("refused"))}</FormAlert>
   );
 }
 
@@ -75,7 +76,7 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-sm">
           {t("party.legalName")}
-          <input name={name("legalName")} defaultValue={party?.legalName} maxLength={120} className={INPUT} />
+          <input name={name("legalName")} defaultValue={party?.legalName} maxLength={120} className={CONTROL} />
         </label>
         <label className="grid gap-1 text-sm">
           {t("party.email")}
@@ -84,16 +85,16 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
             name={name("email")}
             defaultValue={party?.email ?? ""}
             maxLength={254}
-            className={INPUT}
+            className={CONTROL}
           />
         </label>
         <label className="grid gap-1 text-sm">
           {t("party.phone")}
-          <input type="tel" name={name("phone")} defaultValue={party?.phone ?? ""} maxLength={30} className={INPUT} />
+          <input type="tel" name={name("phone")} defaultValue={party?.phone ?? ""} maxLength={30} className={CONTROL} />
         </label>
         <label className="grid gap-1 text-sm">
           {t("party.language")}
-          <select name={name("language")} defaultValue={party?.language ?? "fr"} className={INPUT}>
+          <select name={name("language")} defaultValue={party?.language ?? "fr"} className={CONTROL}>
             <option value="fr">{t("languages.fr")}</option>
             <option value="en">{t("languages.en")}</option>
           </select>
@@ -106,7 +107,7 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
                 name={name("address")}
                 defaultValue={party?.postalAddress ?? ""}
                 maxLength={300}
-                className={INPUT}
+                className={CONTROL}
               />
             </label>
             <label className="grid gap-1 text-sm">
@@ -116,7 +117,7 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
                 inputMode="decimal"
                 defaultValue={basisPointsText(party?.shareBasisPoints)}
                 placeholder={t("party.sharePlaceholder")}
-                className={INPUT}
+                className={CONTROL}
               />
             </label>
           </>
@@ -124,7 +125,7 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
         {row.role === "OCCUPANT" ? (
           <label className="grid gap-1 text-sm">
             {t("party.relation")}
-            <input name={name("relation")} defaultValue={party?.relation ?? ""} maxLength={60} className={INPUT} />
+            <input name={name("relation")} defaultValue={party?.relation ?? ""} maxLength={60} className={CONTROL} />
           </label>
         ) : null}
         {row.role === "GUARANTOR" ? (
@@ -135,7 +136,7 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
                 name={name("address")}
                 defaultValue={party?.postalAddress ?? ""}
                 maxLength={300}
-                className={INPUT}
+                className={CONTROL}
               />
             </label>
             <label className="grid gap-1 text-sm">
@@ -143,7 +144,7 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
               <select
                 name={name("scope")}
                 defaultValue={party?.guarantee?.scope ?? "ALL_OBLIGATIONS"}
-                className={INPUT}
+                className={CONTROL}
               >
                 {GUARANTEE_SCOPES.map((one) => (
                   <option key={one} value={one}>
@@ -157,7 +158,7 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
               <select
                 name={name("duration")}
                 defaultValue={party?.guarantee?.duration ?? "INITIAL_TERM"}
-                className={INPUT}
+                className={CONTROL}
               >
                 {GUARANTEE_DURATIONS.map((one) => (
                   <option key={one} value={one}>
@@ -172,12 +173,12 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
                 name={name("maxAmount")}
                 inputMode="decimal"
                 defaultValue={centsText(party?.guarantee?.maxAmountCents)}
-                className={INPUT}
+                className={CONTROL}
               />
             </label>
             <label className="grid gap-1 text-sm">
               {t("guarantee.guaranteed")}
-              <input name={name("guaranteed")} placeholder={t("guarantee.guaranteedPlaceholder")} className={INPUT} />
+              <input name={name("guaranteed")} placeholder={t("guarantee.guaranteedPlaceholder")} className={CONTROL} />
             </label>
           </>
         ) : null}
@@ -192,6 +193,7 @@ function PartiesForm({ lease }: { lease: Lease }) {
     savePartiesAction.bind(null, lease.id),
     undefined,
   );
+  const kept = useKeptForm(action, state);
   const [rows, setRows] = useState<Row[]>(() =>
     lease.parties.filter((one) => one.role !== "OCCUPANT").map((party, key) => ({ key, role: party.role, party })),
   );
@@ -202,7 +204,7 @@ function PartiesForm({ lease }: { lease: Lease }) {
   };
 
   return (
-    <form action={action} className="grid gap-4">
+    <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-4">
       <div aria-live="polite">
         <Outcome state={state} />
       </div>
@@ -263,6 +265,7 @@ function OccupantsAnytime({ lease }: { lease: Lease }) {
     addOccupantAction.bind(null, lease.id),
     undefined,
   );
+  const kept = useKeptForm(action, state, (value) => value?.status === "done");
   const [removing, startRemoving] = useTransition();
   const [removed, setRemoved] = useState<LeaseFormState>(undefined);
   const occupants = lease.parties.filter((one) => one.role === "OCCUPANT");
@@ -299,14 +302,14 @@ function OccupantsAnytime({ lease }: { lease: Lease }) {
           ))}
         </ul>
       )}
-      <form action={action} className="grid gap-3 sm:grid-cols-3">
+      <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3 sm:grid-cols-3">
         <label className="grid gap-1 text-sm">
           {t("party.legalName")}
-          <input name="legalName" maxLength={120} required className={INPUT} />
+          <input name="legalName" maxLength={120} required className={CONTROL} />
         </label>
         <label className="grid gap-1 text-sm">
           {t("party.relation")}
-          <input name="relation" maxLength={60} className={INPUT} />
+          <input name="relation" maxLength={60} className={CONTROL} />
         </label>
         <div className="flex items-end">
           <Button type="submit" disabled={pending}>
