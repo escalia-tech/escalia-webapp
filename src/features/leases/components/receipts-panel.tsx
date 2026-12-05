@@ -146,7 +146,7 @@ export function ReceiptsPanel({
               ))}
             </NativeSelect>
           </label>
-          <Button type="submit" variant="outline" disabled={pending}>
+          <Button type="submit" variant="outline" pending={pending}>
             {t("statements.generate")}
           </Button>
         </form>

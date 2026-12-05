@@ -183,7 +183,7 @@ export function AddContractForm({
       ) : null}
       <Result state={state} />
       <div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("add.button")}
         </Button>
       </div>
@@ -236,7 +236,7 @@ export function EditContractForm({
       </fieldset>
       <Result state={state} />
       <div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("edit.button")}
         </Button>
       </div>
@@ -264,7 +264,7 @@ export function EndContractForm({ contractId }: { contractId: string }) {
         {t("end.note")}
         <input name="note" maxLength={500} className={CONTROL} />
       </label>
-      <Button type="submit" variant="outline" size="sm" disabled={pending}>
+      <Button type="submit" variant="outline" size="sm" pending={pending}>
         {t("end.button")}
       </Button>
       <Result state={state} />
@@ -301,7 +301,7 @@ export function AddContractorForm() {
       </div>
       <Result state={state} />
       <div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("contractor.button")}
         </Button>
       </div>

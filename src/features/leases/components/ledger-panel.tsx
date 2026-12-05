@@ -137,7 +137,7 @@ function EntryRow({
               {t("correctReason")}
             </label>
             <Input id={field} name="reason" required maxLength={200} />
-            <Button type="submit" variant="outline" disabled={pending}>
+            <Button type="submit" variant="outline" pending={pending}>
               {t("correctConfirm")}
             </Button>
           </form>

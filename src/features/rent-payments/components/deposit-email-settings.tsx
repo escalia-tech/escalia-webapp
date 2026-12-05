@@ -153,7 +153,7 @@ export function DepositEmailSettings({
               required
               className="w-32 font-mono tracking-widest"
             />
-            <Button type="submit" disabled={pending} aria-busy={pending}>
+            <Button type="submit" pending={pending} aria-busy={pending}>
               {t("verify")}
             </Button>
             <Button type="button" variant="ghost" onClick={() => setEditing(true)}>
@@ -197,7 +197,7 @@ export function DepositEmailSettings({
             <Callout tone="warning">{building ? t("changeWarningBuilding") : t("changeWarning")}</Callout>
           ) : null}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={pending} aria-busy={pending}>
+            <Button type="submit" pending={pending} aria-busy={pending}>
               {t("send")}
             </Button>
             {building || own ? (

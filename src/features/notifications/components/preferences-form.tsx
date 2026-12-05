@@ -145,7 +145,7 @@ export function PreferencesForm({ preferences }: { preferences: NotificationPref
           </fieldset>
 
           <div>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" pending={pending}>
               {t("save")}
             </Button>
           </div>

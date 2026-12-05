@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 
+import { HomeIcon } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { SectionError } from "@/components/feedback/section-error";
 import { PageHeader } from "@/components/layout/page-header";
 import { RightsLink } from "@/components/legal/rights-link";
@@ -85,7 +87,7 @@ export async function TenantLeasesRoute({ all = false }: { all?: boolean } = {})
     <>
       {header}
       {leases.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{t("tenant.empty")}</p>
+        <EmptyState icon={HomeIcon} title={t("tenant.empty")} description={t("tenant.emptyHint")} />
       ) : (
         <ul className="grid gap-3">
           {leases.map((lease, index) => {

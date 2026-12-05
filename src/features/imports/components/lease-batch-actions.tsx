@@ -237,7 +237,7 @@ export function FieldEditor({
           }}
         />
         {editable && value !== (field.value ?? "") ? (
-          <Button type="submit" size="sm" disabled={pending}>
+          <Button type="submit" size="sm" pending={pending}>
             {t("save")}
           </Button>
         ) : null}

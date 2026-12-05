@@ -118,7 +118,7 @@ function Composer({
         <Button type="button" variant="outline" onClick={() => void showPreview()}>
           {t("compose.preview")}
         </Button>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t("compose.send")}
         </Button>
         <Button type="button" variant="ghost" onClick={onClose}>

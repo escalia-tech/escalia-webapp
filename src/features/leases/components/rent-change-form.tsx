@@ -126,7 +126,7 @@ export function RentChangeForm({ leaseId }: { leaseId: string }) {
         </div>
       ) : null}
       <div className="flex flex-wrap gap-2 sm:col-span-3">
-        <Button type="submit" variant="outline" disabled={pending}>
+        <Button type="submit" variant="outline" pending={pending}>
           {t("preview")}
         </Button>
         <Button type="button" disabled={pending || !preview} onClick={record}>
