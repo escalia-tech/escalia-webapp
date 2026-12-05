@@ -244,7 +244,7 @@
     },
     "select": "Select the payment of {tenant}",
     "for": "For: {charge}",
-    "waitingFor": "Waiting for {days} days",
+    "waitingFor": "Waiting for {days, plural, one {# day} other {# days}}",
     "age": "{days, plural, =0 {Sent today} one {# day} other {# days}}",
     "confirmOne": "Confirm the payment of {tenant}",
     "confirm": "Confirm",
@@ -492,5 +492,10 @@
         "OTHER": "E.g. how to pay by this other method."
       }
     }
+  },
+  "sources": {
+    "buildings": "buildings",
+    "leases": "leases",
+    "ledgers": "rent ledgers"
   }
 }

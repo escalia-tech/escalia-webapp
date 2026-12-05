@@ -9,7 +9,7 @@ import { BylawsEditor, BylawsVersions } from "./bylaws-editor";
 
 /** The editor and the versions of a building's by-laws; used by the "Règlement" tab and the by-laws page. */
 export async function BylawsPanel({ buildingId }: { buildingId: string }) {
-  const [tPortfolio, locale] = await Promise.all([getTranslations("portfolio"), getLocale()]);
+  const [tCommon, locale] = await Promise.all([getTranslations("common"), getLocale()]);
   try {
     const [fetched, template] = await Promise.all([
       fetchBylaws(buildingId, locale),
@@ -23,7 +23,7 @@ export async function BylawsPanel({ buildingId }: { buildingId: string }) {
       </div>
     );
   } catch (error) {
-    return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
+    return <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>;
   }
 }
 

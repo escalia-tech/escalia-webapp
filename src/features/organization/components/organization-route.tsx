@@ -31,24 +31,28 @@ export async function OrganizationRoute() {
       fetchPaymentInstructions(locale),
     ]);
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("title")}</CardTitle>
-          <CardDescription>{t("description")}</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-6">
-          {organization.role === "OWNER" ? (
-            <RenameOrganizationForm name={organization.name} />
-          ) : (
-            <dl className="grid gap-1">
-              <dt className="text-muted-foreground text-sm">{t("name")}</dt>
-              <dd className="text-sm font-medium">{organization.name}</dd>
-            </dl>
-          )}
-          <section aria-labelledby="organization-members" className="grid gap-2">
-            <h3 id="organization-members" className="text-sm font-semibold">
-              {t("members")}
-            </h3>
+      <div className="grid gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("title")}</CardTitle>
+            <CardDescription>{t("description")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {organization.role === "OWNER" ? (
+              <RenameOrganizationForm name={organization.name} />
+            ) : (
+              <dl className="grid gap-1">
+                <dt className="text-muted-foreground text-sm">{t("name")}</dt>
+                <dd className="text-sm font-medium">{organization.name}</dd>
+              </dl>
+            )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("members")}</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-6">
             <ul className="grid gap-2 text-sm">
               {organization.members.map((member) => (
                 <li key={member.personId} className="flex flex-wrap items-center justify-between gap-2">
@@ -62,17 +66,24 @@ export async function OrganizationRoute() {
                 </li>
               ))}
             </ul>
+            {organization.role === "OWNER" ? <InviteCoOwnerForm /> : null}
+          </CardContent>
+        </Card>
+        {deposit || instructions ? (
+          <section id="payments" aria-labelledby="organization-payments" className="grid scroll-mt-24 gap-4">
+            <h2 id="organization-payments" className="text-lg font-semibold">
+              {t("payments")}
+            </h2>
+            {deposit ? (
+              <>
+                <DepositEmailSettings deposit={deposit.organization} />
+                <BuildingDepositEmails buildings={deposit.buildings} />
+              </>
+            ) : null}
+            {instructions ? <PaymentInstructionsSettings instructions={instructions} /> : null}
           </section>
-          {organization.role === "OWNER" ? <InviteCoOwnerForm /> : null}
-          {deposit ? (
-            <div className="grid gap-4">
-              <DepositEmailSettings deposit={deposit.organization} />
-              <BuildingDepositEmails buildings={deposit.buildings} />
-            </div>
-          ) : null}
-          {instructions ? <PaymentInstructionsSettings instructions={instructions} /> : null}
-        </CardContent>
-      </Card>
+        ) : null}
+      </div>
     );
   } catch (error) {
     if (isMissingOrganization(error)) return <CreateOrganizationCard />;

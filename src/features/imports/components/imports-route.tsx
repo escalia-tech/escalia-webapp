@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { Steps } from "@/components/feedback/steps";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,11 +24,7 @@ async function crumbs(title: string) {
 
 /** The imports of the organization and the upload of a new file (FR-PORT-03). */
 export async function ImportsRoute() {
-  const [t, tPortfolio, locale] = await Promise.all([
-    getTranslations("imports"),
-    getTranslations("portfolio"),
-    getLocale(),
-  ]);
+  const [t, tCommon, locale] = await Promise.all([getTranslations("imports"), getTranslations("common"), getLocale()]);
   const header = (
     <PageHeader title={t("title")} description={t("description")} breadcrumbs={await crumbs(t("title"))} />
   );
@@ -79,7 +76,7 @@ export async function ImportsRoute() {
     return (
       <>
         {header}
-        <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>
+        <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>
       </>
     );
   }
@@ -87,20 +84,23 @@ export async function ImportsRoute() {
 
 /** One import: its columns, then what each row would do, then the report. */
 export async function ImportRoute({ id }: { id: string }) {
-  const [t, tPortfolio, locale] = await Promise.all([
-    getTranslations("imports"),
-    getTranslations("portfolio"),
-    getLocale(),
-  ]);
+  const [t, tCommon, locale] = await Promise.all([getTranslations("imports"), getTranslations("common"), getLocale()]);
   try {
     const job = await fetchImport(id, locale);
     const header = (
       <PageHeader title={job.fileName} description={t(`status.${job.status}`)} breadcrumbs={await crumbs(t("title"))} />
     );
     const done = job.status === "DONE";
+    const step = { UPLOADED: 1, VALIDATED: 2, DONE: 4, FAILED: 3 }[job.status];
     return (
       <>
         {header}
+        <Steps
+          label={t("steps.label")}
+          steps={[t("steps.upload"), t("steps.map"), t("steps.check"), t("steps.import")]}
+          current={step}
+          doneLabel={t("steps.done")}
+        />
         {job.status === "UPLOADED" || job.status === "VALIDATED" ? (
           <Card>
             <CardHeader>
@@ -154,7 +154,12 @@ export async function ImportRoute({ id }: { id: string }) {
                         <td className="p-2">
                           <ul className="grid gap-0.5">
                             {Object.entries(row.errors).map(([field, code]) => (
-                              <li key={field}>{t(`rowErrors.${rowErrorKey(code)}`)}</li>
+                              <li key={field}>
+                                {t.has(`fields.${field}` as never) ? (
+                                  <span className="font-medium">{t(`fields.${field}` as never)} : </span>
+                                ) : null}
+                                {t(`rowErrors.${rowErrorKey(code)}`)}
+                              </li>
                             ))}
                           </ul>
                         </td>
@@ -180,6 +185,6 @@ export async function ImportRoute({ id }: { id: string }) {
       </>
     );
   } catch (error) {
-    return <Callout tone="warning">{tPortfolio(`states.${failureState(error)}`)}</Callout>;
+    return <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>;
   }
 }
