@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 
 import type { BuildingPage } from "../schemas/portfolio.schema";
+import type { UnitOccupancy } from "../schemas/unit-occupancy";
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -15,11 +16,58 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-export function BuildingView({ building }: { building: BuildingPage }) {
+/**
+ * The building's units first, each with whether someone lives there and who (UX audit PR-8), then its facts and common
+ * areas. `occupancy` is left out when the leases could not be read: the units still show, without a state.
+ */
+export function BuildingView({
+  building,
+  occupancy,
+}: {
+  building: BuildingPage;
+  occupancy: Map<string, UnitOccupancy> | undefined;
+}) {
   const t = useTranslations("portfolio.detail");
   const { address } = building;
   return (
     <div className="grid gap-5 lg:grid-cols-2">
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle>{t("units")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {building.units.length === 0 ? (
+            <p className="text-muted-foreground text-sm">{t("noUnits")}</p>
+          ) : (
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {building.units.map((unit) => {
+                const lives = occupancy?.get(unit.id);
+                let state = t("vacant");
+                if (unit.archived) state = t("archived");
+                else if (lives) state = t("occupied");
+                return (
+                  <li key={unit.id}>
+                    <Link
+                      href={`/units/${unit.id}` as `/${string}`}
+                      className="hover:bg-muted focus-visible:ring-ring/50 grid min-h-11 gap-1 rounded-lg border p-3 outline-none focus-visible:ring-3"
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="font-medium">{unit.label}</span>
+                        {occupancy || unit.archived ? (
+                          <Badge variant={lives && !unit.archived ? "secondary" : "outline"}>{state}</Badge>
+                        ) : null}
+                      </span>
+                      {lives && lives.tenants.length > 0 ? (
+                        <span className="text-muted-foreground truncate text-sm">{lives.tenants.join(", ")}</span>
+                      ) : null}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
       <Card>
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center gap-2">
@@ -44,29 +92,6 @@ export function BuildingView({ building }: { building: BuildingPage }) {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>{t("units")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {building.units.length === 0 ? (
-            <p className="text-muted-foreground text-sm">{t("noUnits")}</p>
-          ) : (
-            <ul className="flex flex-wrap gap-2">
-              {building.units.map((unit) => (
-                <li key={unit.id}>
-                  <Link
-                    href={`/units/${unit.id}` as `/${string}`}
-                    className="focus-visible:ring-ring/50 rounded-full outline-none focus-visible:ring-3"
-                  >
-                    <Badge variant={unit.archived ? "secondary" : "outline"}>{unit.label}</Badge>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
           <CardTitle>{t("commonAreas")}</CardTitle>
         </CardHeader>
         <CardContent>
@@ -79,16 +104,6 @@ export function BuildingView({ building }: { building: BuildingPage }) {
               ))}
             </ul>
           )}
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("bylaws")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Link href={`/buildings/${building.id}/bylaws` as `/${string}`} className="underline">
-            {t("bylawsLink")}
-          </Link>
         </CardContent>
       </Card>
     </div>
