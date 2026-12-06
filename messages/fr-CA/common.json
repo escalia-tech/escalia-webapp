@@ -6,6 +6,23 @@
   "brand": {
     "tagline": "Les artisans de la gestion immobilière"
   },
+  "legalDisclaimer": {
+    "title": "Obtenir de l’aide juridique",
+    "draft": "Escalia vous aide à préparer ce document. Ce n’est pas un avis juridique : relisez-le et, au besoin, consultez un professionnel.",
+    "information": "Escalia fournit de l’information juridique générale. Pour des conseils adaptés à votre situation, consultez un professionnel.",
+    "long": "Escalia fournit de l’information générale et prépare des projets de documents à partir des renseignements que vous saisissez. Vous êtes responsable de relire le contenu et d’envoyer le document. Pour des conseils adaptés à votre situation, consultez un avocat ou un notaire. Un bureau d’aide juridique, une association de locataires ou une association de locateurs peut vous orienter en matière de logement.",
+    "landlords": "Pour les locateurs",
+    "tenants": "Pour les locataires",
+    "referrals": {
+      "barreau": "Service de référence du Barreau du Québec",
+      "notaires": "Chambre des notaires du Québec",
+      "corpiq": "Corporation des propriétaires immobiliers du Québec",
+      "apq": "Association des propriétaires du Québec",
+      "legalAid": "Aide juridique (Commission des services juridiques)",
+      "committees": "Trouver un comité logement (RCLALQ)",
+      "tal": "Joindre le Tribunal administratif du logement"
+    }
+  },
   "a11y": {
     "close": "Fermer",
     "loading": "Chargement en cours",

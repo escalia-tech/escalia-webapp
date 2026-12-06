@@ -159,9 +159,13 @@
     "description": "Votre solde et vos paiements signalés.",
     "next": "Prochain loyer : <amount></amount> le <date></date>",
     "balance": "Solde dû",
+    "unavailable": "Indisponible",
+    "balanceUnavailable": "Votre solde personnel est indisponible : certains paiements ou la répartition du loyer ne peuvent pas être attribués. Aucun montant d'un autre locataire n'est inclus.",
+    "overdue": "En retard : <amount></amount> reste dû.",
     "share": "Votre part par période",
     "pending": "En attente de confirmation",
     "after": "Solde après confirmation : <amount></amount>",
+    "afterUnavailable": "Le solde personnel est indisponible jusqu'à la confirmation des écritures.",
     "signals": "Vos paiements signalés",
     "receivedDifferent": "Votre locateur a reçu <amount></amount>.",
     "waiting": "Votre locateur doit confirmer la réception.",
@@ -376,19 +380,28 @@
       "done": "Le dossier de {unit} est en pause."
     },
     "threshold": {
-      "button": "Seuil",
+      "button": "Paramètres des rappels",
       "current": "Seuil : <amount></amount>",
-      "title": "Seuil des retards",
+      "title": "Paramètres des retards de loyer",
       "description": "Aucun dossier ne s’ouvre lorsque le montant dû est sous ce seuil, pour éviter de suivre quelques sous.",
       "label": "Seuil en dollars",
       "help": "Entre 0 et 100 $. Par défaut : 10 $. Seul le propriétaire peut le changer.",
       "cancel": "Annuler",
       "submit": "Enregistrer",
-      "done": "Le seuil est enregistré. Il s’applique dès la vérification de demain matin."
+      "done": "Les paramètres des retards de loyer sont enregistrés.",
+      "reminderTone": "Ton des rappels",
+      "reminderSteps": "Jours de rappel",
+      "reminderDay": "Jour {day}",
+      "tones": {
+        "CORDIAL": "Cordial",
+        "NEUTRE": "Neutre",
+        "FERME": "Ferme"
+      }
     },
     "problems": {
       "id": "Ce dossier n’existe plus. Rechargez la page.",
       "until": "Choisissez une date valide, ou laissez vide.",
+      "reminderTone": "Choisissez un ton de rappel valide.",
       "threshold": "Entrez un montant entre 0 et 100 $.",
       "refused": "L’action a été refusée. Réessayez."
     }

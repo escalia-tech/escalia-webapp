@@ -78,11 +78,17 @@ export function TenantRentCard({ rent, method }: { rent: TenantRent; method?: Te
       </CardHeader>
       <CardContent className="grid gap-4">
         {sent ? <SuccessToast message={t("signal.sent")} /> : null}
+        {rent.balanceStatus === "UNAVAILABLE" ? <Callout tone="info">{t("balanceUnavailable")}</Callout> : null}
+        {rent.overdue && rent.overdue.amountCents > 0 ? (
+          <Callout tone="warning">
+            {t.rich("overdue", { amount: () => <Money cents={rent.overdue?.amountCents ?? 0} /> })}
+          </Callout>
+        ) : null}
         <dl className="grid gap-4 sm:grid-cols-3">
           <div className="grid gap-1">
             <dt className="text-muted-foreground text-sm">{t("balance")}</dt>
             <dd className="text-2xl font-semibold">
-              <Money cents={rent.balance.amountCents} />
+              {rent.balance ? <Money cents={rent.balance.amountCents} /> : t("unavailable")}
             </dd>
           </div>
           {rent.share ? (
@@ -99,7 +105,11 @@ export function TenantRentCard({ rent, method }: { rent: TenantRent; method?: Te
               <dd className="text-lg font-medium">
                 <Money cents={pending} />
                 <span className="text-muted-foreground block text-sm font-normal">
-                  {t.rich("after", { amount: () => <Money cents={rent.balanceAfterConfirmation.amountCents} /> })}
+                  {rent.balanceAfterConfirmation
+                    ? t.rich("after", {
+                        amount: () => <Money cents={rent.balanceAfterConfirmation?.amountCents ?? 0} />,
+                      })
+                    : t("afterUnavailable")}
                 </span>
               </dd>
             </div>
@@ -236,7 +246,8 @@ function HowToPay({
   const how = rent.instructions;
   const method = how.defaultMethod;
   const interac = method === "INTERAC";
-  const amount = formatMoney(rent.suggestedAmount.amountCents, locale) ?? "";
+  const suggestedCents = rent.suggestedAmount?.amountCents;
+  const amount = suggestedCents === undefined ? undefined : formatMoney(suggestedCents, locale);
   const others = how.methods.filter((one) => one !== method);
   const own = how.methodTexts?.find((one) => one.method === method);
   const words = (locale.startsWith("en") ? own?.textEn || own?.textFr : own?.textFr || own?.textEn) ?? undefined;
@@ -260,7 +271,7 @@ function HowToPay({
               {how.paymentCode ? (
                 <CopyValue label={t("code")} value={how.paymentCode} copyLabel={t("copyCode")} />
               ) : null}
-              {rent.suggestedAmount.amountCents > 0 ? (
+              {suggestedCents !== undefined && suggestedCents > 0 && amount ? (
                 <CopyValue label={t("amount")} value={amount} copyLabel={t("copyAmount")} />
               ) : null}
               {how.previousDepositEmail && how.previousUntil ? (
@@ -365,7 +376,9 @@ function SignalDialog({
                 inputMode="decimal"
                 required
                 defaultValue={
-                  rent.suggestedAmount.amountCents > 0 ? (rent.suggestedAmount.amountCents / 100).toFixed(2) : ""
+                  rent.suggestedAmount && rent.suggestedAmount.amountCents > 0
+                    ? (rent.suggestedAmount.amountCents / 100).toFixed(2)
+                    : ""
                 }
                 onChange={() => setWarning(undefined)}
               />

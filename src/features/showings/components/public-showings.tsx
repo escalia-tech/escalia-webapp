@@ -31,7 +31,7 @@ import {
   TIME_ZONE,
   VISITORS,
 } from "../schemas/showings.schema";
-import { bookShowingAction, confirmShowingAction } from "../server/showings.actions";
+import { bookShowingAction, confirmShowingAction, resendShowingCodeAction } from "../server/showings.actions";
 
 type Step = "details" | "code" | "done";
 
@@ -44,6 +44,7 @@ function Booking({ slug, slot, onClose }: { slug: string; slot: PublicSlot; onCl
   const [bookingId, setBookingId] = useState("");
   const [email, setEmail] = useState("");
   const [problem, setProblem] = useState<ShowingOutcome>();
+  const [resent, setResent] = useState(false);
   const key = problem ? showingProblem(problem) : undefined;
   const when = format.dateTime(new Date(slot.start), { dateStyle: "full", timeStyle: "short", timeZone: TIME_ZONE });
   return (
@@ -135,6 +136,22 @@ function Booking({ slug, slot, onClose }: { slug: string; slot: PublicSlot; onCl
             />
             <span className="text-muted-foreground text-xs">{t("code.hint")}</span>
           </div>
+          {resent ? <Callout role="status">{t("code.resent")}</Callout> : null}
+          <Button
+            type="button"
+            variant="link"
+            className="w-fit px-0"
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                const outcome = await resendShowingCodeAction(bookingId);
+                setProblem(outcome);
+                setResent(outcome.status === "done");
+              })
+            }
+          >
+            {t("code.resend")}
+          </Button>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               {t("cancel")}
