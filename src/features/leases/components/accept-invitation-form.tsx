@@ -17,7 +17,7 @@ import { type AcceptFormState, acceptInvitationAction, requestNewInvitationActio
 import type { RequestOutcome } from "../server/leases.service";
 
 /** FR-TEN-01 BR-2, BR-3: the signed-in person joins the lease and accepts the terms. */
-export function AcceptInvitationForm({ token }: { token: string }) {
+export function AcceptInvitationForm({ token, expired = false }: { token: string; expired?: boolean }) {
   const t = useTranslations("leases");
   const locale = useLocale();
   const [state, action, pending] = useActionState<AcceptFormState, FormData>(
@@ -28,6 +28,23 @@ export function AcceptInvitationForm({ token }: { token: string }) {
   const [asking, ask] = useTransition();
   const [asked, setAsked] = useState<RequestOutcome | undefined>();
   const refused = state?.status === "refused" ? state : undefined;
+  if (expired) {
+    return (
+      <div className="grid gap-3">
+        {asked?.status === "requested" ? <SuccessToast message={t("accept.requestSent")} of={asked} /> : null}
+        {asked?.status === "refused" ? <FormAlert of={asked}>{t("refused")}</FormAlert> : null}
+        <div>
+          <Button
+            type="button"
+            pending={asking}
+            onClick={() => ask(async () => setAsked(await requestNewInvitationAction(token)))}
+          >
+            {t("accept.requestNew")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
   return (
     <Card className="max-w-xl">
       <CardHeader>

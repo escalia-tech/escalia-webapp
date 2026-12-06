@@ -183,7 +183,10 @@
     "requestNew": "Demander un nouveau lien",
     "requestSent": "Votre locateur a été avisé et vous enverra un nouveau lien.",
     "noToken": "Ce lien d'invitation n'est pas valide.",
-    "read": "Lire (nouvel onglet)"
+    "read": "Lire (nouvel onglet)",
+    "preview": "{landlord} vous invite à rejoindre votre logement à {city}.",
+    "signIn": "Se connecter",
+    "previewUnavailable": "Les détails de cette invitation sont temporairement indisponibles."
   },
   "tenant": {
     "title": "Mes baux",

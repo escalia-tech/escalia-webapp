@@ -11,6 +11,7 @@ import {
   buildingsPageSchema,
   PAGE_SIZE,
 } from "../schemas/portfolio.schema";
+import { unitFinancesSchema } from "../schemas/unit-finances";
 
 const BUILDING_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -32,4 +33,13 @@ export function fetchBuilding(id: string, language: string): Promise<BuildingPag
     throw new ApplicationError("resource.not_found", "Building not found");
   }
   return fetchBffPage("buildings.get", `/pages/buildings/${id}`, buildingPageSchema, { language });
+}
+
+export function fetchUnitFinances(buildingId: string, language: string) {
+  return fetchBffPage(
+    "buildings.unitFinances",
+    `/pages/buildings/${encodeURIComponent(buildingId)}/unit-finances`,
+    unitFinancesSchema,
+    { language },
+  );
 }

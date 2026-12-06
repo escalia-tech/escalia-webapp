@@ -21,7 +21,7 @@ import { settle } from "@/server/bff-pages/sections";
 import { parseBuildingsQuery } from "../schemas/portfolio.schema";
 import { unitOccupancy } from "../schemas/unit-occupancy";
 import { fetchDocuments } from "../server/documents.service";
-import { fetchBuilding, fetchBuildings } from "../server/portfolio.service";
+import { fetchBuilding, fetchBuildings, fetchUnitFinances } from "../server/portfolio.service";
 import { fetchUnit } from "../server/unit.service";
 import { BuildingView } from "./building-view";
 import { BuildingsTable } from "./buildings-table";
@@ -85,8 +85,17 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
     getLocale(),
   ]);
   try {
-    const [building, leases] = await Promise.all([fetchBuilding(id, locale), settle(fetchLeasesByBuilding(locale))]);
-    const occupancy = leases.ok ? unitOccupancy(building.id, leases.value) : undefined;
+    const [building, leases, unitFinances] = await Promise.all([
+      fetchBuilding(id, locale),
+      tab === "units" ? undefined : settle(fetchLeasesByBuilding(locale)),
+      tab === "units" ? settle(fetchUnitFinances(id, locale)) : undefined,
+    ]);
+    const finances = unitFinances?.ok ? unitFinances.value.items : undefined;
+    const occupancy = finances
+      ? new Map(finances.map((unit) => [unit.unitId, { occupied: true, tenants: unit.tenants, leaseId: unit.leaseId }]))
+      : leases?.ok
+        ? unitOccupancy(building.id, leases.value)
+        : undefined;
     const active = building.units.filter((unit) => !unit.archived);
     const occupied = active.filter((unit) => occupancy?.get(unit.id)).length;
     const { address } = building;
@@ -145,7 +154,7 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
         {current === "bylaws" ? <BylawsPanel buildingId={building.id} /> : null}
         {current === "loyers" ? <LoyersSection buildingId={building.id} /> : null}
         {current === "documents" ? <DocumentsSection subjectType="BUILDING" subjectId={building.id} /> : null}
-        {current === "units" ? <BuildingView building={building} occupancy={occupancy} /> : null}
+        {current === "units" ? <BuildingView building={building} occupancy={occupancy} finances={finances} /> : null}
       </>
     );
   } catch (error) {

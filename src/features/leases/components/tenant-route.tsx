@@ -18,11 +18,14 @@ import { fetchTenantRent } from "@/features/rent-payments/server/rent-payments.s
 import { TenantEntryNotices } from "@/features/showings/components/tenant-entry-notices";
 import { fetchEntryNotices } from "@/features/showings/server/showings.service";
 import { Link, redirect } from "@/i18n/navigation";
+import { isApplicationError } from "@/lib/observability/errors/application-error";
+import { hasBffSession } from "@/server/auth/bff-session";
 import { failureState } from "@/server/bff-pages/failure";
 import { type Loaded, settle } from "@/server/bff-pages/sections";
 
 import { homeAddress, parseTenantTab, tenantTabs } from "../schemas/tenant-tabs";
 import { fetchTenantAnnexes, fetchTenantDocuments } from "../server/bylaws.service";
+import { fetchInvitationPreview } from "../server/invitation-preview";
 import { fetchTenantHome, fetchTenantLanguage, fetchTenantLease, fetchTenantLeases } from "../server/leases.service";
 import { fetchTenantLedger } from "../server/ledger.service";
 import { fetchMessageThread } from "../server/messages.service";
@@ -237,11 +240,38 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
 
 /** The page behind an invitation link: the form that joins the lease. */
 export async function InvitationRoute({ token }: { token: string }) {
-  const t = await getTranslations("leases");
+  const [t, locale] = await Promise.all([getTranslations("leases"), getLocale()]);
+  const heading = <PageHeader title={t("accept.title")} />;
+  const preview = await fetchInvitationPreview(token, locale).catch((error: unknown) => {
+    if (isApplicationError(error) && error.code === "resource.not_found") return undefined;
+    return null;
+  });
+  if (!preview) {
+    return (
+      <>
+        {heading}
+        <Callout tone="warning">
+          {t(preview === null ? "accept.previewUnavailable" : "refusals.invitationNotFound")}
+        </Callout>
+      </>
+    );
+  }
+  const signedIn = await hasBffSession(locale);
+  const login = preview.state === "USED" ? "/login" : `/login?returnTo=${encodeURIComponent(`/invitation/${token}`)}`;
+
   return (
     <>
-      <PageHeader title={t("accept.title")} breadcrumbs={await crumbs(t("accept.title"))} />
-      <AcceptInvitationForm token={token} />
+      {heading}
+      {preview.landlordName && preview.city ? (
+        <p>{t("accept.preview", { landlord: preview.landlordName, city: preview.city })}</p>
+      ) : null}
+      {preview.state === "EXPIRED" ? <Callout tone="warning">{t("refusals.invitationExpired")}</Callout> : null}
+      {preview.state === "USED" ? <Callout tone="info">{t("refusals.invitationUsed")}</Callout> : null}
+      {signedIn && preview.state !== "USED" ? (
+        <AcceptInvitationForm token={token} expired={preview.state === "EXPIRED"} />
+      ) : (
+        <Link href={login}>{t("accept.signIn")}</Link>
+      )}
     </>
   );
 }

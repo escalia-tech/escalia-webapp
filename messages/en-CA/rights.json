@@ -53,7 +53,8 @@
     "hint": "{max} characters at most. Don't write a name, an email or a phone number.",
     "send": "Send",
     "thanks": "Thank you! Your feedback helps us improve the guide.",
-    "failed": "Your feedback couldn't be sent. Try again."
+    "failed": "Your feedback couldn't be sent. Try again.",
+    "voted": "Thanks, your vote was recorded."
   },
   "landlordGuide": {
     "title": "The landlord's guide",

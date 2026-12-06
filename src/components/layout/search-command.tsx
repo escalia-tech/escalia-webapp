@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { useQuery } from "@tanstack/react-query";
-import { Building2, Search } from "lucide-react";
+import { Building2, DoorOpen, FileText, Search, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useNavAudience } from "@/components/layout/nav-audience";
@@ -22,6 +22,20 @@ import type { BuildingListResult } from "@/features/buildings/schemas/building.s
 import { useRouter } from "@/i18n/navigation";
 import { bffFetch } from "@/lib/bff-client";
 
+type SearchKind = "LEASE" | "UNIT" | "TENANT";
+type SearchHit = { kind: SearchKind; id: string; label: string; context: string };
+
+const GROUPS = [
+  { kind: "LEASE", label: "groupLeases", icon: FileText },
+  { kind: "UNIT", label: "groupUnits", icon: DoorOpen },
+  { kind: "TENANT", label: "groupTenants", icon: UserRound },
+] as const;
+
+function matches(text: string, query: string) {
+  const fold = (value: string) => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+  return fold(text).includes(fold(query));
+}
+
 function useDebounced(value: string, delayMs: number) {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
@@ -31,10 +45,7 @@ function useDebounced(value: string, delayMs: number) {
   return debounced;
 }
 
-/**
- * Global search (Ctrl/Cmd + K): navigation pages plus demo buildings fetched through the BFF.
- * Buildings come from fictional fixtures; the group label says so.
- */
+/** Global search combines local navigation, demo buildings, and the landlord’s portfolio. */
 export function SearchCommand() {
   const audience = useNavAudience();
   const t = useTranslations("shell");
@@ -63,8 +74,23 @@ export function SearchCommand() {
     queryKey: ["buildings", "search", debounced],
     queryFn: ({ signal }) =>
       bffFetch<BuildingListResult>(`/api/bff/buildings?q=${encodeURIComponent(debounced)}&pageSize=10`, { signal }),
-    enabled: open && debounced.length >= 2,
+    enabled: open && audience.landlord && debounced.length >= 2,
   });
+
+  const matchesQuery = open && audience.landlord && debounced.length >= 1 && query.trim() === debounced;
+  const portfolio = useQuery({
+    queryKey: ["command-portfolio", debounced],
+    queryFn: ({ signal }) =>
+      bffFetch<{ items: SearchHit[]; partial: boolean }>(
+        `/api/bff/search?q=${encodeURIComponent(debounced)}`,
+        { signal },
+      ),
+    enabled: matchesQuery,
+    gcTime: 0,
+    retry: false,
+  });
+  const results = matchesQuery ? (portfolio.data?.items ?? []) : [];
+  const navigation = navFor(ALL_NAV, audience).filter((item) => matches(t(`nav.items.${item.key}`), query.trim()));
 
   function go(href: string) {
     setOpen(false);
@@ -97,12 +123,24 @@ export function SearchCommand() {
         title={t("header.search.title")}
         description={t("header.search.description")}
       >
-        <Command shouldFilter>
-          <CommandInput value={query} onValueChange={setQuery} placeholder={t("header.search.placeholder")} />
+        <Command shouldFilter={false}>
+          <CommandInput
+            maxLength={100}
+            value={query}
+            onValueChange={setQuery}
+            placeholder={t("header.search.placeholder")}
+          />
           <CommandList>
-            <CommandEmpty>{buildings.isError ? t("header.search.unavailable") : t("header.search.empty")}</CommandEmpty>
+            <CommandEmpty>
+              {portfolio.isFetching || buildings.isFetching ? t("header.search.loading") : t("header.search.empty")}
+            </CommandEmpty>
+            {portfolio.isError || portfolio.data?.partial || buildings.isError ? (
+              <p role="status" className="px-2 py-1 text-sm">
+                {t("header.search.unavailable")}
+              </p>
+            ) : null}
             <CommandGroup heading={t("header.search.groupPages")}>
-              {navFor(ALL_NAV, audience).map((item) => {
+              {navigation.map((item) => {
                 const Icon = item.icon;
                 const label = t(`nav.items.${item.key}`);
                 return (
@@ -113,7 +151,31 @@ export function SearchCommand() {
                 );
               })}
             </CommandGroup>
-            {buildings.data && buildings.data.items.length > 0 ? (
+            {GROUPS.map(({ kind, label, icon: Icon }) => {
+              const hits = results.filter((hit) => hit.kind === kind);
+              return hits.length > 0 ? (
+                <CommandGroup key={kind} heading={t(`header.search.${label}`)}>
+                  {hits.map((hit, index) => (
+                    <CommandItem
+                      key={`${kind}:${hit.id}:${index}`}
+                      value={`${kind}:${hit.id}:${index}`}
+                      onSelect={() =>
+                        go(
+                          hit.kind === "UNIT"
+                            ? `/units/${hit.id}`
+                            : `/leases/${hit.id}${hit.kind === "TENANT" ? "#parties" : ""}`,
+                        )
+                      }
+                    >
+                      <Icon aria-hidden />
+                      <span>{hit.label}</span>
+                      <span className="text-muted-foreground ml-auto text-xs">{hit.context}</span>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              ) : null;
+            })}
+            {open && query.trim() === debounced && buildings.data && buildings.data.items.length > 0 ? (
               <CommandGroup heading={t("header.search.groupBuildings")}>
                 {buildings.data.items.map((building) => (
                   <CommandItem

@@ -40,7 +40,13 @@
     "vacant": "Vacant",
     "occupied": "Occupé",
     "occupancy": "{occupied} logements occupés sur {total}",
-    "unitCount": "{count, plural, one {# logement} other {# logements}}"
+    "unitCount": "{count, plural, one {# logement} other {# logements}}",
+    "unitRent": "Loyer mensuel : {amount}",
+    "unitBalance": "Solde : {amount}",
+    "unitCredit": "Crédit : {amount}",
+    "rentUnavailable": "Loyer indisponible",
+    "balanceUnconfirmed": "Solde après confirmation du bail",
+    "balanceUnavailable": "Solde indisponible"
   },
   "new": {
     "title": "Ajouter un immeuble",
@@ -183,5 +189,13 @@
     "tabListing": "Annonce et visites",
     "tabDocuments": "Documents",
     "copyDisclosure": "Copier ces caractéristiques vers d'autres logements"
+  },
+  "addUnit": {
+    "label": "Numéro ou nom du logement",
+    "submit": "Ajouter un logement",
+    "created": "Logement ajouté.",
+    "invalid": "Indiquez un libellé de 1 à 20 caractères.",
+    "refused": "Le logement n’a pas pu être ajouté.",
+    "unavailable": "Actualisez la liste avant de réessayer."
   }
 }

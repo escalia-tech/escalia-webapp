@@ -183,7 +183,10 @@
     "requestNew": "Ask for a new link",
     "requestSent": "Your landlord was notified and will send a new link.",
     "noToken": "This invitation link is not valid.",
-    "read": "Read (new tab)"
+    "read": "Read (new tab)",
+    "preview": "{landlord} invited you to join your rental home in {city}.",
+    "signIn": "Sign in",
+    "previewUnavailable": "This invitation is temporarily unavailable."
   },
   "tenant": {
     "title": "My leases",

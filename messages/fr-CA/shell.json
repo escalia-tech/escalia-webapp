@@ -49,7 +49,11 @@
       "empty": "Aucun résultat.",
       "groupPages": "Pages",
       "groupBuildings": "Immeubles (données fictives)",
-      "unavailable": "La recherche d’immeubles est momentanément indisponible."
+      "unavailable": "La recherche d’immeubles est momentanément indisponible.",
+      "groupLeases": "Baux",
+      "groupUnits": "Logements",
+      "groupTenants": "Locataires",
+      "loading": "Recherche en cours…"
     },
     "help": {
       "label": "Aide",
