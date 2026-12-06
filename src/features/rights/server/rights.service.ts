@@ -1,5 +1,7 @@
 import "server-only";
 
+import { z } from "zod";
+
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import {
@@ -38,12 +40,18 @@ export function fetchRightsArticle(articleId: string, language: string): Promise
 export type FeedbackOutcome = { status: "done" } | { status: "invalid" } | { status: "failed" };
 
 /** BR-8: "Cet article vous a-t-il aidé ?", anonymous. */
-export async function rateArticle(articleId: string, form: FormData, language: string): Promise<FeedbackOutcome> {
+export async function rateArticle(
+  articleId: string,
+  form: FormData,
+  language: string,
+  voteKey?: string,
+): Promise<FeedbackOutcome> {
   const feedback = parseFeedback(form);
-  if (!isArticleId(articleId) || !feedback.ok) return { status: "invalid" };
+  if (!isArticleId(articleId) || !feedback.ok || (voteKey && !z.uuid().safeParse(voteKey).success))
+    return { status: "invalid" };
   const result = await postBffAction(
     "rights.rate",
-    `/actions/public/rate-article/${articleId}`,
+    voteKey ? `/actions/public/rate-article/${articleId}/${voteKey}` : `/actions/public/rate-article/${articleId}`,
     feedback.body,
     language,
   );

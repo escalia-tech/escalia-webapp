@@ -49,7 +49,11 @@
       "empty": "No results.",
       "groupPages": "Pages",
       "groupBuildings": "Buildings (fictional data)",
-      "unavailable": "Building search is temporarily unavailable."
+      "unavailable": "Building search is temporarily unavailable.",
+      "groupLeases": "Leases",
+      "groupUnits": "Units",
+      "groupTenants": "Tenants",
+      "loading": "Searching…"
     },
     "help": {
       "label": "Help",

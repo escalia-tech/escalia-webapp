@@ -71,8 +71,12 @@ function Button({
       aria-busy={pending || undefined}
       {...props}
     >
-      {pending && !asChild ? <Loader2Icon className="animate-spin" aria-hidden /> : null}
-      {children}
+      {asChild ? children : (
+        <>
+          {pending ? <Loader2Icon className="animate-spin" aria-hidden /> : null}
+          {children}
+        </>
+      )}
     </Comp>
   )
 }

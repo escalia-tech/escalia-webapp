@@ -53,7 +53,8 @@
     "hint": "{max} caractères au plus. N'écrivez ni nom, ni courriel, ni numéro de téléphone.",
     "send": "Envoyer",
     "thanks": "Merci ! Votre avis nous aide à améliorer le guide.",
-    "failed": "Votre avis n'a pas pu être envoyé. Réessayez."
+    "failed": "Votre avis n'a pas pu être envoyé. Réessayez.",
+    "voted": "Merci, votre vote a été enregistré."
   },
   "landlordGuide": {
     "title": "Le guide du locateur",

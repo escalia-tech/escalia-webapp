@@ -1,11 +1,13 @@
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 
 import type { BuildingPage } from "../schemas/portfolio.schema";
+import type { UnitFinance } from "../schemas/unit-finances";
 import type { UnitOccupancy } from "../schemas/unit-occupancy";
+import { AddUnitForm } from "./add-unit-form";
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -23,11 +25,16 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 export function BuildingView({
   building,
   occupancy,
+  finances,
 }: {
   building: BuildingPage;
   occupancy: Map<string, UnitOccupancy> | undefined;
+  finances?: UnitFinance[];
 }) {
   const t = useTranslations("portfolio.detail");
+  const format = useFormatter();
+  const byUnit = new Map(finances?.map((unit) => [unit.unitId, unit]));
+  const money = (amount: number) => format.number(amount / 100, { style: "currency", currency: "CAD" });
   const { address } = building;
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -36,12 +43,14 @@ export function BuildingView({
           <CardTitle>{t("units")}</CardTitle>
         </CardHeader>
         <CardContent>
+          {building.archived ? null : <AddUnitForm buildingId={building.id} />}
           {building.units.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("noUnits")}</p>
           ) : (
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {building.units.map((unit) => {
                 const lives = occupancy?.get(unit.id);
+                const finance = byUnit.get(unit.id);
                 let state = t("vacant");
                 if (unit.archived) state = t("archived");
                 else if (lives) state = t("occupied");
@@ -57,6 +66,22 @@ export function BuildingView({
                           <Badge variant={lives && !unit.archived ? "secondary" : "outline"}>{state}</Badge>
                         ) : null}
                       </span>
+                      {finance && !unit.archived ? (
+                        <span className="text-muted-foreground grid gap-1 text-sm">
+                          <span>
+                            {finance.rent.amountCents === null
+                              ? t("rentUnavailable")
+                              : t("unitRent", { amount: money(finance.rent.amountCents) })}
+                          </span>
+                          <span>
+                            {finance.balance.amountCents === null
+                              ? t(finance.leaseStatus === "RECORDED" ? "balanceUnconfirmed" : "balanceUnavailable")
+                              : finance.balance.amountCents < 0
+                                ? t("unitCredit", { amount: money(-finance.balance.amountCents) })
+                                : t("unitBalance", { amount: money(finance.balance.amountCents) })}
+                          </span>
+                        </span>
+                      ) : null}
                       {lives && lives.tenants.length > 0 ? (
                         <span className="text-muted-foreground truncate text-sm">{lives.tenants.join(", ")}</span>
                       ) : null}

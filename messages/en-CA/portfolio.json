@@ -40,7 +40,13 @@
     "vacant": "Vacant",
     "occupied": "Occupied",
     "occupancy": "{occupied} of {total} units occupied",
-    "unitCount": "{count, plural, one {# unit} other {# units}}"
+    "unitCount": "{count, plural, one {# unit} other {# units}}",
+    "unitRent": "Monthly rent: {amount}",
+    "unitBalance": "Balance: {amount}",
+    "unitCredit": "Credit: {amount}",
+    "rentUnavailable": "Rent unavailable",
+    "balanceUnconfirmed": "Balance available after lease confirmation",
+    "balanceUnavailable": "Balance unavailable"
   },
   "new": {
     "title": "Add a building",
@@ -183,5 +189,13 @@
     "tabListing": "Listing and showings",
     "tabDocuments": "Documents",
     "copyDisclosure": "Copy these features to other units"
+  },
+  "addUnit": {
+    "label": "Unit number or name",
+    "submit": "Add unit",
+    "created": "Unit added.",
+    "invalid": "Enter a label of 1 to 20 characters.",
+    "refused": "The unit could not be added.",
+    "unavailable": "Refresh the list before trying again."
   }
 }
