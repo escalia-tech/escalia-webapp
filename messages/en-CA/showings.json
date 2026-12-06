@@ -108,6 +108,8 @@
       "submit": "Get the code"
     },
     "code": {
+      "resend": "Send a new code",
+      "resent": "A new code is on its way. Use the code in the latest email.",
       "label": "6 digit code",
       "hint": "Check your spam folder if you do not see it. After 5 tries the place is released.",
       "submit": "Confirm the visit"

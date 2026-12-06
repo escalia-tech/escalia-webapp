@@ -28,6 +28,7 @@ type LegalChipProps = {
  */
 export function LegalChip({ citation, title, sentence, alternative, ruleKey, audience = "TENANT" }: LegalChipProps) {
   const t = useTranslations("rules.chip");
+  const legal = useTranslations("common.legalDisclaimer");
   const panel = useRef<HTMLElement>(null);
   const article = ruleKey ? articleForRule(ruleKey, audience) : null;
   return (
@@ -61,6 +62,9 @@ export function LegalChip({ citation, title, sentence, alternative, ruleKey, aud
             </Link>
           ) : null}
           <p className="text-muted-foreground text-xs">{t("disclaimer")}</p>
+          <Link href="/legal-help" className="text-sm font-medium underline underline-offset-4">
+            {legal("title")}
+          </Link>
         </section>
       </PopoverContent>
     </Popover>

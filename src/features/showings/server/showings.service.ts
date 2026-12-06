@@ -92,6 +92,13 @@ export async function bookShowing(
     : { status: "refused", message: undefined };
 }
 
+export async function resendShowingCode(bookingId: string, language: string): Promise<ShowingOutcome> {
+  if (!isId(bookingId)) return { status: "invalid", reason: "id" };
+  return outcomeOf(
+    await postBffAction("showings.resend", `/actions/public/resend-showing-code/${bookingId}`, {}, language),
+  );
+}
+
 export async function confirmShowing(bookingId: string, code: string, language: string): Promise<ShowingOutcome> {
   if (!isId(bookingId)) return { status: "invalid", reason: "id" };
   if (!isCode(code)) return { status: "invalid", reason: "code" };

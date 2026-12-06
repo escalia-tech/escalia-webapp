@@ -11,7 +11,7 @@ import {
   ID,
   outcomeOf,
   parsePause,
-  parseThreshold,
+  parseSettings,
 } from "../schemas/arrears.schema";
 
 /** The cases not resolved, the most days late first, or one lease's cases; null when the core cannot answer. */
@@ -55,7 +55,7 @@ export async function resumeCase(caseId: string, language: string): Promise<Arre
 
 /** BR-1: the threshold under which no case opens; owners only (the core refuses co-owners). */
 export async function updateThreshold(form: FormData, language: string): Promise<ArrearsOutcome> {
-  const parsed = parseThreshold(form);
+  const parsed = parseSettings(form);
   if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
   return outcomeOf(await postBffAction("arrears.settings", "/actions/update-arrears-settings", parsed.body, language));
 }

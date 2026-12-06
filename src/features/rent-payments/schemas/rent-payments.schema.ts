@@ -53,11 +53,13 @@ export const paymentSignalListSchema = z.object({ items: z.array(paymentSignalSc
 /** `TenantRent` of the core (FR-TEN-02 BR-1, BR-3): the tenant's rent card. */
 export const tenantRentSchema = z.object({
   leaseId: z.string(),
-  balance: moneySchema,
+  balance: moneySchema.nullish(),
   pending: moneySchema,
-  balanceAfterConfirmation: moneySchema,
+  balanceStatus: z.enum(["AVAILABLE", "UNAVAILABLE"]),
+  balanceAfterConfirmation: moneySchema.nullish(),
   share: moneySchema.nullish(),
-  suggestedAmount: moneySchema,
+  suggestedAmount: moneySchema.nullish(),
+  overdue: moneySchema.nullish(),
   monthlyRent: moneySchema.nullish(),
   nextRent: z.object({ amount: moneySchema, dueOn: z.string() }).nullish(),
   openCharges: z.array(

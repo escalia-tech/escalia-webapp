@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
+import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
 import { EmergencyContacts } from "@/features/rights/components/emergency-contacts";
 import { HelpContacts } from "@/features/rights/components/help-contacts";
 import { RightsTopics } from "@/features/rights/components/rights-topics";
@@ -54,7 +55,7 @@ export default async function Page({ searchParams }: PageProps) {
       ) : (
         <Callout tone="warning">{t("unavailable")}</Callout>
       )}
-      <Callout>{t("disclaimer")}</Callout>
+      <LegalDisclaimer variant="information" />
     </div>
   );
 }

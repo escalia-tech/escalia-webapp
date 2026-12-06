@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 
 import { Bell } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 export function NotificationsMenu({ state }: { state: NotificationsState }) {
   const t = useTranslations("shell.header.notifications");
   const format = useFormatter();
+  const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   // UX audit PR-14: a notification looks read at once; the server's answer then refreshes the list.
   const [read, markRead] = useOptimistic<{ all: boolean; ids: string[] }, string | "all">(
@@ -35,7 +36,7 @@ export function NotificationsMenu({ state }: { state: NotificationsState }) {
   }
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
@@ -65,7 +66,27 @@ export function NotificationsMenu({ state }: { state: NotificationsState }) {
               <ul className="max-h-96 divide-y overflow-y-auto">
                 {state.items.map((item) => (
                   <li key={item.id} className={cn("px-4 py-3", unread(item) && "bg-muted/40")}>
-                    <p className={cn("text-sm", unread(item) && "font-semibold")}>{item.title}</p>
+                    <p className={cn("text-sm", unread(item) && "font-semibold")}>
+                      {item.href ? (
+                        <Link
+                          href={item.href}
+                          className="underline"
+                          onClick={() => {
+                            setOpen(false);
+                            if (unread(item)) {
+                              startTransition(async () => {
+                                markRead(item.id);
+                                await markReadAction(item.id);
+                              });
+                            }
+                          }}
+                        >
+                          {item.title}
+                        </Link>
+                      ) : (
+                        item.title
+                      )}
+                    </p>
                     <p className="text-muted-foreground mt-0.5 text-sm">{item.body}</p>
                     <p className="text-muted-foreground mt-1 flex items-center justify-between gap-2 text-xs">
                       <time dateTime={item.createdAt}>
