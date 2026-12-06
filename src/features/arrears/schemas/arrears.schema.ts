@@ -33,10 +33,18 @@ export type ArrearsCase = z.infer<typeof arrearsCaseSchema>;
 
 export const arrearsCaseListSchema = z.object({ items: z.array(arrearsCaseSchema) });
 
-export const arrearsSettingsSchema = z.object({ thresholdCents: z.number() });
+export const REMINDER_TONES = ["CORDIAL", "NEUTRE", "FERME"] as const;
+const reminderToneSchema = z.enum(REMINDER_TONES);
+export const arrearsSettingsSchema = z.object({
+  thresholdCents: z.number(),
+  reminderTone: reminderToneSchema.optional(),
+  remindOnDay1: z.boolean().optional(),
+  remindOnDay5: z.boolean().optional(),
+  remindOnDay10: z.boolean().optional(),
+});
 export type ArrearsSettings = z.infer<typeof arrearsSettingsSchema>;
 
-export type ArrearsProblem = "id" | "until" | "threshold";
+export type ArrearsProblem = "id" | "until" | "threshold" | "reminderTone";
 
 export type ArrearsOutcome =
   | { status: "done" }
@@ -62,6 +70,23 @@ export function parseThreshold(form: FormData): Parsed<{ thresholdCents: number 
   return thresholdCents <= MAX_THRESHOLD_CENTS
     ? { ok: true, body: { thresholdCents } }
     : { ok: false, reason: "threshold" };
+}
+
+export function parseSettings(form: FormData): Parsed<ArrearsSettings> {
+  const threshold = parseThreshold(form);
+  if (!threshold.ok || !form.has("reminderTone")) return threshold;
+  const tone = reminderToneSchema.safeParse(form.get("reminderTone"));
+  if (!tone.success) return { ok: false, reason: "reminderTone" };
+  return {
+    ok: true,
+    body: {
+      ...threshold.body,
+      reminderTone: tone.data,
+      remindOnDay1: form.get("remindOnDay1") === "on",
+      remindOnDay5: form.get("remindOnDay5") === "on",
+      remindOnDay10: form.get("remindOnDay10") === "on",
+    },
+  };
 }
 
 export function outcomeOf(

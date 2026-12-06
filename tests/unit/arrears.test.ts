@@ -4,6 +4,7 @@ import {
   arrearsCaseListSchema,
   outcomeOf,
   parsePause,
+  parseSettings,
   parseThreshold,
 } from "@/features/arrears/schemas/arrears.schema";
 import { isSelfHelpBlocked } from "@/lib/self-help";
@@ -61,6 +62,24 @@ describe("what a landlord types about an arrears case (FR-ARR-01)", () => {
     expect(parseThreshold(form({ threshold: "100.01" }))).toEqual({ ok: false, reason: "threshold" });
     expect(parseThreshold(form({ threshold: "-1" }))).toEqual({ ok: false, reason: "threshold" });
     expect(parseThreshold(form({}))).toEqual({ ok: false, reason: "threshold" });
+  });
+
+  it("preserves threshold-only submissions and sends all selected reminder steps", () => {
+    expect(parseSettings(form({ threshold: "10" }))).toEqual({ ok: true, body: { thresholdCents: 1000 } });
+    expect(parseSettings(form({ threshold: "10", reminderTone: "FERME", remindOnDay5: "on" }))).toEqual({
+      ok: true,
+      body: {
+        thresholdCents: 1000,
+        reminderTone: "FERME",
+        remindOnDay1: false,
+        remindOnDay5: true,
+        remindOnDay10: false,
+      },
+    });
+    expect(parseSettings(form({ threshold: "10", reminderTone: "UNKNOWN" }))).toEqual({
+      ok: false,
+      reason: "reminderTone",
+    });
   });
 
   it("reads the cases and the answers of the core", () => {

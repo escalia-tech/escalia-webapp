@@ -28,6 +28,7 @@ export const dashboardPageSchema = z.object({
       within90: z.number().int(),
       next: z.array(
         z.object({
+          leaseId: z.uuid().optional(),
           buildingName: z.string(),
           unitLabel: z.string(),
           endDate: z.string(),
@@ -41,6 +42,7 @@ export const dashboardPageSchema = z.object({
     .nullish(),
   vacantUnits: z.array(
     z.object({
+      unitId: z.uuid().optional(),
       buildingName: z.string(),
       unitLabel: z.string(),
       daysVacant: z.number().int().nullish(),

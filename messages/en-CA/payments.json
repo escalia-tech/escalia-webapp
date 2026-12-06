@@ -159,9 +159,13 @@
     "description": "Your balance and the payments you signalled.",
     "next": "Next rent: <amount></amount> on <date></date>",
     "balance": "Balance due",
+    "unavailable": "Unavailable",
+    "balanceUnavailable": "Your personal balance is unavailable because some payments or the rent split cannot be attributed. No other tenant's amount is included.",
+    "overdue": "Overdue: <amount></amount> remains due.",
     "share": "Your share per period",
     "pending": "Waiting for confirmation",
     "after": "Balance after confirmation: <amount></amount>",
+    "afterUnavailable": "Your personal balance is unavailable until the entries are confirmed.",
     "signals": "Payments you signalled",
     "receivedDifferent": "Your landlord received <amount></amount>.",
     "waiting": "Your landlord has to confirm they received it.",
@@ -376,19 +380,28 @@
       "done": "The case of {unit} is paused."
     },
     "threshold": {
-      "button": "Threshold",
+      "button": "Reminder settings",
       "current": "Threshold: <amount></amount>",
-      "title": "Late rent threshold",
+      "title": "Late rent settings",
       "description": "No case opens when the amount due is under this threshold, so a few cents are not followed.",
       "label": "Threshold in dollars",
       "help": "Between $0 and $100. Default: $10. Only the owner can change it.",
       "cancel": "Cancel",
       "submit": "Save",
-      "done": "The threshold is saved. It applies from tomorrow morning's check."
+      "done": "Late rent settings saved.",
+      "reminderTone": "Reminder tone",
+      "reminderSteps": "Reminder days",
+      "reminderDay": "Day {day}",
+      "tones": {
+        "CORDIAL": "Friendly",
+        "NEUTRE": "Neutral",
+        "FERME": "Firm"
+      }
     },
     "problems": {
       "id": "This case no longer exists. Reload the page.",
       "until": "Choose a valid date, or leave it empty.",
+      "reminderTone": "Choose a valid reminder tone.",
       "threshold": "Enter an amount between $0 and $100.",
       "refused": "The action was refused. Try again."
     }

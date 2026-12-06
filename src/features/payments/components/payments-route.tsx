@@ -91,7 +91,7 @@ export async function PaymentsRoute({ rawQuery }: { rawQuery: RawQuery }) {
       {header}
       <div className="grid gap-5">
         {toConfirm ? <PaymentsToConfirm signals={toConfirm} depositEmailSet={Boolean(deposit?.email)} /> : null}
-        {arrears ? <ArrearsCases cases={arrears} thresholdCents={settings?.thresholdCents ?? null} /> : null}
+        {arrears ? <ArrearsCases cases={arrears} settings={settings} /> : null}
         <Overview data={data} query={query} locale={locale} />
       </div>
     </>

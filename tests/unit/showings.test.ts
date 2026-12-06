@@ -247,6 +247,8 @@ describe("showings (FR-APP-07, FR-MNT-04)", () => {
 
     vi.stubGlobal("fetch", answer(200, {}));
     expect(await actions.confirmShowingAction(BOOKING, "123456")).toEqual({ status: "done" });
+    expect(await actions.resendShowingCodeAction(BOOKING)).toEqual({ status: "done" });
+    expect(await actions.resendShowingCodeAction("bad")).toEqual({ status: "invalid", reason: "id" });
     expect(await actions.confirmShowingAction("x", "123456")).toEqual({ status: "invalid", reason: "id" });
     expect(await actions.confirmShowingAction(BOOKING, "12")).toEqual({ status: "invalid", reason: "code" });
 

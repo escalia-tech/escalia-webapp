@@ -28,11 +28,18 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Day, Money, shiftDay, today } from "@/features/rent-payments/components/shared";
 import { Link, useRouter } from "@/i18n/navigation";
 
-import { type ArrearsCase, type ArrearsOutcome, PAUSE_DAYS } from "../schemas/arrears.schema";
+import {
+  type ArrearsCase,
+  type ArrearsOutcome,
+  type ArrearsSettings,
+  PAUSE_DAYS,
+  REMINDER_TONES,
+} from "../schemas/arrears.schema";
 import {
   pauseArrearsCaseAction,
   resumeArrearsCaseAction,
@@ -83,7 +90,8 @@ function StateCell({ arrears }: { arrears: ArrearsCase }) {
  * past its due date above the threshold, and follows it with the payments. The landlord sees who owes what and for how
  * long, may pause a case (an arrangement made by phone, a known delay) and changes the threshold.
  */
-export function ArrearsCases({ cases, thresholdCents }: { cases: ArrearsCase[]; thresholdCents: number | null }) {
+export function ArrearsCases({ cases, settings }: { cases: ArrearsCase[]; settings: ArrearsSettings | null }) {
+  const thresholdCents = settings?.thresholdCents ?? null;
   const t = useTranslations("payments.arrears");
   const problem = useProblem();
   const router = useRouter();
@@ -233,7 +241,7 @@ export function ArrearsCases({ cases, thresholdCents }: { cases: ArrearsCase[]; 
       />
       <ThresholdDialog
         open={editing}
-        thresholdCents={thresholdCents}
+        settings={settings}
         onClose={() => setEditing(false)}
         onDone={(text) => {
           setEditing(false);
@@ -315,12 +323,12 @@ function PauseDialog({
 
 function ThresholdDialog({
   open,
-  thresholdCents,
+  settings,
   onClose,
   onDone,
 }: {
   open: boolean;
-  thresholdCents: number | null;
+  settings: ArrearsSettings | null;
   onClose: () => void;
   onDone: (text: string) => void;
 }) {
@@ -365,10 +373,33 @@ function ThresholdDialog({
               name="threshold"
               inputMode="decimal"
               required
-              defaultValue={thresholdCents === null ? "10" : String(thresholdCents / 100)}
+              defaultValue={String((settings?.thresholdCents ?? 1000) / 100)}
             />
             <p className="text-muted-foreground text-xs">{t("help")}</p>
           </div>
+          {settings?.reminderTone ? (
+            <>
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${id}-tone`}>{t("reminderTone")}</Label>
+                <NativeSelect id={`${id}-tone`} name="reminderTone" defaultValue={settings.reminderTone}>
+                  {REMINDER_TONES.map((tone) => (
+                    <NativeSelectOption key={tone} value={tone}>
+                      {t(`tones.${tone}`)}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </div>
+              <fieldset className="grid gap-2">
+                <legend className="mb-2 text-sm font-medium">{t("reminderSteps")}</legend>
+                {([1, 5, 10] as const).map((day) => (
+                  <Label key={day} className="min-h-8 gap-2">
+                    <input type="checkbox" name={`remindOnDay${day}`} defaultChecked={settings[`remindOnDay${day}`]} />
+                    {t("reminderDay", { day })}
+                  </Label>
+                ))}
+              </fieldset>
+            </>
+          ) : null}
           {error ? (
             <Callout tone="danger" role="alert">
               {error}

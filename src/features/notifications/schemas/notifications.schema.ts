@@ -15,6 +15,7 @@ const notificationSchema = z.object({
   body: z.string(),
   createdAt: z.string(),
   readAt: z.string().nullish(),
+  data: z.record(z.string(), z.string()).nullish(),
 });
 
 export const notificationsPageSchema = z.object({
@@ -26,8 +27,31 @@ export const notificationsPageSchema = z.object({
 });
 export type NotificationsPage = z.infer<typeof notificationsPageSchema>;
 
+/** Links are built from known codes and validated identifiers. Template data can never supply a URL. */
+function notificationHref(code: string, data: Record<string, string> | null | undefined): AppNotification["href"] {
+  switch (code) {
+    case "PAYMENT_SIGNALLED":
+    case "PAYMENT_SIGNAL_PENDING":
+    case "RENT_LATE_LANDLORD":
+      return "/payments";
+    case "ARREARS_REMINDER_CORDIAL":
+    case "ARREARS_REMINDER_NEUTRE":
+    case "ARREARS_REMINDER_FERME":
+    case "LEASE_ENDING": {
+      const lease = z.uuid().safeParse(data?.leaseId);
+      if (!lease.success) return undefined;
+      return code === "LEASE_ENDING" ? `/leases/${lease.data}` : `/tenant/${lease.data}`;
+    }
+    default:
+      return undefined;
+  }
+}
+
 export function toNotifications(page: NotificationsPage): AppNotification[] {
-  return page.items.map((item) => ({ ...item, readAt: item.readAt ?? null }));
+  return page.items.map(({ data, ...item }) => {
+    const href = notificationHref(item.code, data);
+    return { ...item, readAt: item.readAt ?? null, ...(href === undefined ? {} : { href }) };
+  });
 }
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;

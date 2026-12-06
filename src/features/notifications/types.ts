@@ -7,6 +7,7 @@ export interface AppNotification {
   body: string;
   createdAt: string;
   readAt: string | null;
+  href?: `/${string}`;
 }
 
 export type NotificationsState =

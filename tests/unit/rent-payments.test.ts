@@ -60,10 +60,12 @@ const signal = {
 };
 const rent = {
   leaseId: LEASE,
+  balanceStatus: "AVAILABLE",
   balance: CAD(155000),
   pending: CAD(0),
   balanceAfterConfirmation: CAD(155000),
   suggestedAmount: CAD(155000),
+  overdue: CAD(0),
   monthlyRent: CAD(155000),
   nextRent: { amount: CAD(155000), dueOn: "2027-02-01" },
   openCharges: [{ entryId: OTHER, label: "Loyer janvier", effectiveOn: "2027-01-01", open: CAD(155000) }],
@@ -211,6 +213,16 @@ describe("what a person types about a rent payment (FR-TEN-02)", () => {
 
   it("reads what the core sends", () => {
     expect(tenantRentSchema.parse(rent).signals[0]?.tenantName).toBe("Alex Roy");
+    expect(
+      tenantRentSchema.parse({
+        ...rent,
+        balanceStatus: "UNAVAILABLE",
+        balance: undefined,
+        balanceAfterConfirmation: null,
+        suggestedAmount: null,
+        overdue: null,
+      }),
+    ).toMatchObject({ balanceStatus: "UNAVAILABLE", balance: undefined, suggestedAmount: null });
     expect(depositEmailSchema.parse({ autodepositDeclared: false }).email).toBeUndefined();
     const matched = { ...signal, matchingPayment: { entryId: OTHER, amount: CAD(155000), effectiveOn: "2027-01-05" } };
     expect(paymentSignalSchema.parse(matched).matchingPayment?.entryId).toBe(OTHER);

@@ -52,6 +52,31 @@ function form(values: Record<string, string>) {
 }
 
 describe("notification schemas (FR-COM-02)", () => {
+  it("C1: links only supported notifications to known application routes", () => {
+    const item = page.items[0];
+    const items = toNotifications(
+      notificationsPageSchema.parse({
+        ...page,
+        items: [
+          { ...item, code: "LEASE_ENDING", data: { leaseId: ID } },
+          { ...item, code: "ARREARS_REMINDER_FERME", data: { leaseId: ID } },
+          { ...item, code: "PAYMENT_SIGNALLED" },
+          { ...item, code: "LEASE_ENDING", data: { leaseId: "//example.test", link: "https://example.test" } },
+          { ...item, data: { leaseId: ID, link: "https://example.test" } },
+        ],
+      }),
+    );
+
+    expect(items.map((entry) => entry.href)).toEqual([
+      `/leases/${ID}`,
+      `/tenant/${ID}`,
+      "/payments",
+      undefined,
+      undefined,
+    ]);
+    expect(items[0]).not.toHaveProperty("data");
+  });
+
   it("reads the page and turns a missing read time into null", () => {
     const items = toNotifications(notificationsPageSchema.parse(page));
 

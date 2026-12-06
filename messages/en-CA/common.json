@@ -6,6 +6,23 @@
   "brand": {
     "tagline": "Les artisans de la gestion immobilière"
   },
+  "legalDisclaimer": {
+    "title": "Get legal help",
+    "draft": "Escalia helps you prepare this document. It is not legal advice. Review it and consult a professional if needed.",
+    "information": "Escalia provides general legal information. For advice about your situation, speak to a qualified professional.",
+    "long": "Escalia provides general information and prepares drafts from the details you enter. You are responsible for reviewing the contents and sending the document. For advice about your situation, speak to a lawyer or notary. A legal aid office, tenant association or landlord association can help you find support with a housing issue.",
+    "landlords": "For landlords",
+    "tenants": "For tenants",
+    "referrals": {
+      "barreau": "Barreau du Québec referral service",
+      "notaires": "Chambre des notaires du Québec",
+      "corpiq": "Corporation des propriétaires immobiliers du Québec",
+      "apq": "Association des propriétaires du Québec",
+      "legalAid": "Legal aid (Commission des services juridiques)",
+      "committees": "Find a local tenants’ association (RCLALQ)",
+      "tal": "Contact the Tribunal administratif du logement"
+    }
+  },
   "a11y": {
     "close": "Close",
     "loading": "Loading",

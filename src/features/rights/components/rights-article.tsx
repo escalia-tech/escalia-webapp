@@ -2,6 +2,7 @@ import { ExternalLinkIcon, ScaleIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
+import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 
@@ -100,7 +101,7 @@ export async function RightsArticleView({ article }: { article: RightsArticle })
         </div>
       ) : null}
 
-      <Callout tone="info">{t("disclaimer")}</Callout>
+      <LegalDisclaimer variant="information" />
 
       <ArticleFeedback articleId={article.id} version={article.version} />
     </article>

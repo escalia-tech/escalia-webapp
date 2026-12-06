@@ -14,6 +14,7 @@ import {
   confirmShowing,
   markAttendance,
   publishWindows,
+  resendShowingCode,
 } from "./showings.service";
 
 const UNIT_PAGE = "/buildings/[id]";
@@ -45,6 +46,10 @@ export async function bookShowingAction(
   form: FormData,
 ): Promise<ShowingOutcome & { bookingId?: string }> {
   return bookShowing(slug, form, await getLocale());
+}
+
+export async function resendShowingCodeAction(bookingId: string): Promise<ShowingOutcome> {
+  return resendShowingCode(bookingId, await getLocale());
 }
 
 export async function confirmShowingAction(bookingId: string, code: string): Promise<ShowingOutcome> {

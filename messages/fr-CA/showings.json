@@ -108,6 +108,8 @@
       "submit": "Recevoir le code"
     },
     "code": {
+      "resend": "Envoyer un nouveau code",
+      "resent": "Un nouveau code est en route. Utilisez le code du dernier courriel.",
       "label": "Code à 6 chiffres",
       "hint": "Vérifiez vos pourriels si vous ne le voyez pas. Après 5 essais, la place est libérée.",
       "submit": "Confirmer la visite"

@@ -5,6 +5,7 @@ import { type ReactNode, useId, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
 import { RuleChip } from "@/components/legal/rule-chip";
 import { Button } from "@/components/ui/button";
 import {
@@ -68,6 +69,7 @@ function FormDialog({
           <DialogDescription>{description}</DialogDescription>
           <div>
             <RuleChip rule="entryNotice" />
+            <LegalDisclaimer variant="draft" />
           </div>
         </DialogHeader>
         <form

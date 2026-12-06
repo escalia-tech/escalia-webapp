@@ -81,10 +81,9 @@ export function SearchCommand() {
   const portfolio = useQuery({
     queryKey: ["command-portfolio", debounced],
     queryFn: ({ signal }) =>
-      bffFetch<{ items: SearchHit[]; partial: boolean }>(
-        `/api/bff/search?q=${encodeURIComponent(debounced)}`,
-        { signal },
-      ),
+      bffFetch<{ items: SearchHit[]; partial: boolean }>(`/api/bff/search?q=${encodeURIComponent(debounced)}`, {
+        signal,
+      }),
     enabled: matchesQuery,
     gcTime: 0,
     retry: false,
