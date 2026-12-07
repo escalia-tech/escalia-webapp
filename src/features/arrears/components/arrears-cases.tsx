@@ -213,6 +213,12 @@ export function ArrearsCases({ cases, settings }: { cases: ArrearsCase[]; settin
                             <DropdownMenuItem asChild>
                               <Link href={`/leases/${arrears.leaseId}`}>{t("openLease")}</Link>
                             </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <Link href={`/payments/arrears/${arrears.id}?kind=plan`}>{t("today.plan")}</Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <Link href={`/payments/arrears/${arrears.id}?kind=demand`}>{t("today.demand")}</Link>
+                            </DropdownMenuItem>
                             <DropdownMenuItem onSelect={() => setPausing(arrears)}>{t("pause")}</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -252,7 +258,7 @@ export function ArrearsCases({ cases, settings }: { cases: ArrearsCase[]; settin
   );
 }
 
-function PauseDialog({
+export function PauseDialog({
   arrears,
   onClose,
   onDone,

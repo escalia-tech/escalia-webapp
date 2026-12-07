@@ -5,9 +5,12 @@ import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 import {
   type ArrearsCase,
   type ArrearsOutcome,
+  type ArrearsPreparation,
   type ArrearsSettings,
   arrearsCaseListSchema,
+  arrearsPreparationSchema,
   arrearsSettingsSchema,
+  draftInstalmentsSchema,
   ID,
   type LeaseReminderSettings,
   leaseReminderSettingsSchema,
@@ -15,6 +18,7 @@ import {
   parseLeaseReminderSettings,
   parsePause,
   parseSettings,
+  reviewedRentSchema,
 } from "../schemas/arrears.schema";
 
 /** The cases not resolved, the most days late first, or one lease's cases; null when the core cannot answer. */
@@ -82,5 +86,52 @@ export async function updateLeaseReminderSettings(
   if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
   return outcomeOf(
     await postBffAction("arrears.lease-settings", `/actions/set-lease-reminder-tone/${leaseId}`, parsed.body, language),
+  );
+}
+
+export async function fetchArrearsToday(language: string): Promise<ArrearsCase[]> {
+  return (await fetchBffPage("arrears.today", "/pages/today", arrearsCaseListSchema, { language })).items;
+}
+
+export function fetchArrearsPreparation(caseId: string, language: string): Promise<ArrearsPreparation> {
+  return fetchBffPage("arrears.preparation", `/pages/arrears-preparation/${caseId}`, arrearsPreparationSchema, {
+    language,
+  });
+}
+
+export async function savePaymentPlanDraft(
+  caseId: string,
+  instalments: { dueOn: string; amountCents: number }[],
+  language: string,
+): Promise<ArrearsOutcome> {
+  if (!ID.test(caseId)) return { status: "invalid", reason: "id" };
+  const parsed = draftInstalmentsSchema.safeParse(instalments);
+  if (!parsed.success) return { status: "invalid", reason: "instalments" };
+  return outcomeOf(
+    await postBffAction(
+      "arrears.plan-draft",
+      `/actions/save-payment-plan-draft/${caseId}`,
+      { instalments: parsed.data },
+      language,
+    ),
+  );
+}
+
+export async function saveFormalDemandDraft(
+  caseId: string,
+  acknowledgeNoReminder: boolean,
+  reviewedRent: { dueOn: string; amountCents: number }[],
+  language: string,
+): Promise<ArrearsOutcome> {
+  if (!ID.test(caseId)) return { status: "invalid", reason: "id" };
+  const parsed = reviewedRentSchema.safeParse(reviewedRent);
+  if (!parsed.success) return { status: "refused", message: undefined };
+  return outcomeOf(
+    await postBffAction(
+      "arrears.demand-draft",
+      `/actions/save-formal-demand-draft/${caseId}`,
+      { acknowledgeNoReminder, reviewedRent: parsed.data },
+      language,
+    ),
   );
 }

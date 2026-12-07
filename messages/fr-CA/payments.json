@@ -398,6 +398,36 @@
         "FERME": "Ferme"
       }
     },
+    "today": {
+      "title": "Aujourd’hui · Retards de loyer",
+      "description": "Dossiers ouverts dont le solde est en retard de plus de dix jours.",
+      "empty": "Aucun dossier de retard à traiter aujourd’hui.",
+      "lease": "Ouvrir le bail",
+      "balance": "{amount} à payer · {days, plural, one {# jour de retard} other {# jours de retard}}",
+      "plan": "Proposer une entente de paiement",
+      "demand": "Préparer une mise en demeure"
+    },
+    "preparation": {
+      "plan": "Proposer une entente de paiement",
+      "demand": "Préparer une mise en demeure",
+      "ineligible": "Ce dossier ne peut plus être préparé. Consultez son solde et son état dans Paiements.",
+      "save": "Enregistrer le brouillon privé",
+      "saved": "Brouillon enregistré.",
+      "draft": "Brouillon à relire.",
+      "back": "Retour à Aujourd’hui",
+      "caseTitle": "Retard de loyer du logement {unit}",
+      "balance": "Solde en retard",
+      "regularRent": "Le loyer courant reste à payer en plus de ces versements.",
+      "planAmount": "Montant de l’entente en dollars",
+      "instalments": "Versements mensuels",
+      "firstInstalment": "Date du premier versement",
+      "invalidPlan": "Prévoyez de 1 à 12 versements mensuels dans l’année à venir et un montant qui ne dépasse pas le solde en retard.",
+      "noRent": "Aucun loyer en retard ne peut être inclus dans cette mise en demeure.",
+      "noReminder": "Aucun rappel n’a été enregistré. Je comprends et je veux consulter le brouillon.",
+      "savedRent": "Périodes de loyer dans le brouillon enregistré",
+      "rentTotal": "Loyer en retard seulement",
+      "openLedger": "Ouvrir le registre du bail"
+    },
     "leaseSettings": {
       "title": "Rappels de loyer pour ce bail",
       "description": "Ces choix s’appliquent à ce bail. Vous pouvez reprendre les réglages de l’organisation pour chaque option.",
@@ -407,6 +437,7 @@
       "saved": "Réglages des rappels du bail enregistrés."
     },
     "problems": {
+      "instalments": "Saisissez un calendrier de versements valide.",
       "reminderSteps": "Choisissez une option valide pour chaque rappel.",
       "id": "Ce dossier n’existe plus. Rechargez la page.",
       "until": "Choisissez une date valide, ou laissez vide.",

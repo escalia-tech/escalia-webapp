@@ -398,6 +398,36 @@
         "FERME": "Firm"
       }
     },
+    "today": {
+      "title": "Today · Late rent",
+      "description": "Open cases more than ten days overdue.",
+      "empty": "No late-rent cases need attention today.",
+      "lease": "Open lease",
+      "balance": "{amount} outstanding · {days, plural, one {# day late} other {# days late}}",
+      "plan": "Propose a payment plan",
+      "demand": "Prepare a formal demand"
+    },
+    "preparation": {
+      "plan": "Propose a payment plan",
+      "demand": "Prepare a formal demand",
+      "ineligible": "This case is no longer eligible. Review the current balance and case status in Payments.",
+      "save": "Save private draft",
+      "saved": "Draft saved.",
+      "draft": "Working draft for review.",
+      "back": "Back to Today",
+      "caseTitle": "Late rent for {unit}",
+      "balance": "Outstanding balance",
+      "regularRent": "Regular rent stays due independently of these instalments.",
+      "planAmount": "Plan amount in dollars",
+      "instalments": "Monthly instalments",
+      "firstInstalment": "First instalment date",
+      "invalidPlan": "Choose 1 to 12 monthly instalments within the next year and an amount up to the outstanding balance.",
+      "noRent": "There are no overdue rent charges for this demand.",
+      "noReminder": "A reminder hasn’t been recorded. I understand and want to review the draft.",
+      "savedRent": "Rent periods in the saved draft",
+      "rentTotal": "Overdue rent only",
+      "openLedger": "Open the lease ledger"
+    },
     "leaseSettings": {
       "title": "Rent reminders for this lease",
       "description": "These choices apply to this lease. You can use the organization setting for any option.",
@@ -407,6 +437,7 @@
       "saved": "Lease reminder settings saved."
     },
     "problems": {
+      "instalments": "Enter a valid instalment schedule.",
       "reminderSteps": "Choose a valid option for each reminder.",
       "id": "This case no longer exists. Reload the page.",
       "until": "Choose a valid date, or leave it empty.",
