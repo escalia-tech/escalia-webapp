@@ -398,7 +398,16 @@
         "FERME": "Ferme"
       }
     },
+    "leaseSettings": {
+      "title": "Rappels de loyer pour ce bail",
+      "description": "Ces choix s’appliquent à ce bail. Vous pouvez reprendre les réglages de l’organisation pour chaque option.",
+      "inherit": "Réglage de l’organisation",
+      "enabled": "Activé",
+      "disabled": "Désactivé",
+      "saved": "Réglages des rappels du bail enregistrés."
+    },
     "problems": {
+      "reminderSteps": "Choisissez une option valide pour chaque rappel.",
       "id": "Ce dossier n’existe plus. Rechargez la page.",
       "until": "Choisissez une date valide, ou laissez vide.",
       "reminderTone": "Choisissez un ton de rappel valide.",

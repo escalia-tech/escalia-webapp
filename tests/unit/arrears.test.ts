@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   arrearsCaseListSchema,
   outcomeOf,
+  parseLeaseReminderSettings,
   parsePause,
   parseSettings,
   parseThreshold,
@@ -82,6 +83,21 @@ describe("what a landlord types about an arrears case (FR-ARR-01)", () => {
     });
   });
 
+  it("keeps inherited lease settings distinct from explicitly disabled reminders", () => {
+    expect(
+      parseLeaseReminderSettings(
+        form({
+          reminderTone: "FERME",
+          remindOnDay1: "disabled",
+          remindOnDay5: "inherit",
+          remindOnDay10: "enabled",
+        }),
+      ),
+    ).toEqual({ ok: true, body: { reminderTone: "FERME", remindOnDay1: false, remindOnDay10: true } });
+    expect(parseLeaseReminderSettings(form({ reminderTone: "inherit" }))).toEqual({ ok: true, body: {} });
+    expect(parseLeaseReminderSettings(form({ remindOnDay1: "maybe" }))).toEqual({ ok: false, reason: "reminderSteps" });
+  });
+
   it("reads the cases and the answers of the core", () => {
     expect(arrearsCaseListSchema.parse({ items: [arrears] }).items[0]?.daysLate).toBe(7);
     expect(outcomeOf({ ok: true })).toEqual({ status: "done" });
@@ -138,6 +154,22 @@ describe("the arrears calls to the BFF (FR-ARR-01)", () => {
     expect(urlOf(fetcher, 1).pathname).toBe(`/actions/resume-arrears-case/${CASE}`);
     expect(await service.updateThreshold(form({ threshold: "5" }), "fr-CA")).toEqual({ status: "done" });
     expect(bodyOf(fetcher, 2)).toEqual({ thresholdCents: 500 });
+  });
+
+  it("reads and replaces lease overrides through the BFF, preserving an explicit false", async () => {
+    const service = await import("@/features/arrears/server/arrears.service");
+    const fetcher = answer(200, { remindOnDay1: false, remindOnDay5: null });
+    vi.stubGlobal("fetch", fetcher);
+    expect(await service.fetchLeaseReminderSettings(LEASE, "fr-CA")).toEqual({
+      remindOnDay1: false,
+      remindOnDay5: null,
+    });
+    expect(urlOf(fetcher).pathname).toBe(`/pages/lease-reminder-settings/${LEASE}`);
+    expect(await service.updateLeaseReminderSettings(LEASE, form({ remindOnDay1: "disabled" }), "fr-CA")).toEqual({
+      status: "done",
+    });
+    expect(urlOf(fetcher, 1).pathname).toBe(`/actions/set-lease-reminder-tone/${LEASE}`);
+    expect(bodyOf(fetcher, 1)).toEqual({ remindOnDay1: false });
   });
 
   it("refreshes the payments page and the lease only when it worked", async () => {

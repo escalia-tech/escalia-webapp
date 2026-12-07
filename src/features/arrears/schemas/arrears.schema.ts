@@ -44,7 +44,16 @@ export const arrearsSettingsSchema = z.object({
 });
 export type ArrearsSettings = z.infer<typeof arrearsSettingsSchema>;
 
-export type ArrearsProblem = "id" | "until" | "threshold" | "reminderTone";
+export const LEASE_REMINDER_DAYS = [1, 5, 10] as const;
+export const leaseReminderSettingsSchema = z.object({
+  reminderTone: reminderToneSchema.nullish(),
+  remindOnDay1: z.boolean().nullish(),
+  remindOnDay5: z.boolean().nullish(),
+  remindOnDay10: z.boolean().nullish(),
+});
+export type LeaseReminderSettings = z.infer<typeof leaseReminderSettingsSchema>;
+
+export type ArrearsProblem = "id" | "until" | "threshold" | "reminderTone" | "reminderSteps";
 
 export type ArrearsOutcome =
   | { status: "done" }
@@ -93,4 +102,23 @@ export function outcomeOf(
   result: { ok: true } | { ok: false; code: string | undefined; message: string | undefined },
 ): ArrearsOutcome {
   return result.ok ? { status: "done" } : { status: "refused", message: result.message };
+}
+
+/** An omitted field inherits the organization setting, while "disabled" is an explicit override. */
+export function parseLeaseReminderSettings(form: FormData): Parsed<LeaseReminderSettings> {
+  const body: LeaseReminderSettings = {};
+  const tone = form.get("reminderTone");
+  if (tone !== null && tone !== "inherit") {
+    const parsed = reminderToneSchema.safeParse(tone);
+    if (!parsed.success) return { ok: false, reason: "reminderTone" };
+    body.reminderTone = parsed.data;
+  }
+  for (const day of LEASE_REMINDER_DAYS) {
+    const field = `remindOnDay${day}` as const;
+    const value = form.get(field);
+    if (value === null || value === "inherit") continue;
+    if (value !== "enabled" && value !== "disabled") return { ok: false, reason: "reminderSteps" };
+    body[field] = value === "enabled";
+  }
+  return { ok: true, body };
 }
