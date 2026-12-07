@@ -10,6 +10,7 @@ import { RentTrendChart } from "@/components/charts/rent-trend-chart";
 import { PageHeader } from "@/components/layout/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { homePath, navAudience } from "@/config/navigation";
+import { TodayArrearsCard } from "@/features/arrears/components/today-arrears-card";
 import { getDashboardSummary } from "@/features/buildings/server/buildings.service";
 import { KpiCard } from "@/features/dashboard/components/kpi-card";
 import { RealKpis, RealMetrics } from "@/features/dashboard/components/real-metrics";
@@ -86,6 +87,11 @@ export default async function DashboardPage() {
       {view.setup ? <SetupCard setup={view.setup} /> : null}
 
       {view.real ? <TodoCard real={view.real} /> : null}
+      {view.real ? (
+        <Suspense>
+          <TodayArrearsCard locale={locale} />
+        </Suspense>
+      ) : null}
 
       <section aria-label={t("title")} className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <KpiCard

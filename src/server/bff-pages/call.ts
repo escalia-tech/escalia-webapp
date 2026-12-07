@@ -55,6 +55,9 @@ export async function callBffPage<T>(call: BffCall<T>): Promise<T> {
     }
     throw new ApplicationError("resource.not_found", "Not found");
   }
+  if (response.status === 422) {
+    throw new ApplicationError("validation.failed", "The requested page could not be processed", { status: 422 });
+  }
   if (!response.ok) {
     throw new ApplicationError("upstream.unavailable", `The BFF answered ${response.status}`, { retryable: true });
   }
