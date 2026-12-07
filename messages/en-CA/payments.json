@@ -398,7 +398,16 @@
         "FERME": "Firm"
       }
     },
+    "leaseSettings": {
+      "title": "Rent reminders for this lease",
+      "description": "These choices apply to this lease. You can use the organization setting for any option.",
+      "inherit": "Organization setting",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "saved": "Lease reminder settings saved."
+    },
     "problems": {
+      "reminderSteps": "Choose a valid option for each reminder.",
       "id": "This case no longer exists. Reload the page.",
       "until": "Choose a valid date, or leave it empty.",
       "reminderTone": "Choose a valid reminder tone.",

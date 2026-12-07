@@ -9,7 +9,10 @@ import {
   arrearsCaseListSchema,
   arrearsSettingsSchema,
   ID,
+  type LeaseReminderSettings,
+  leaseReminderSettingsSchema,
   outcomeOf,
+  parseLeaseReminderSettings,
   parsePause,
   parseSettings,
 } from "../schemas/arrears.schema";
@@ -58,4 +61,26 @@ export async function updateThreshold(form: FormData, language: string): Promise
   const parsed = parseSettings(form);
   if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
   return outcomeOf(await postBffAction("arrears.settings", "/actions/update-arrears-settings", parsed.body, language));
+}
+
+export async function fetchLeaseReminderSettings(leaseId: string, language: string): Promise<LeaseReminderSettings> {
+  return fetchBffPage(
+    "arrears.lease-settings",
+    `/pages/lease-reminder-settings/${leaseId}`,
+    leaseReminderSettingsSchema,
+    { language },
+  );
+}
+
+export async function updateLeaseReminderSettings(
+  leaseId: string,
+  form: FormData,
+  language: string,
+): Promise<ArrearsOutcome> {
+  if (!ID.test(leaseId)) return { status: "invalid", reason: "id" };
+  const parsed = parseLeaseReminderSettings(form);
+  if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
+  return outcomeOf(
+    await postBffAction("arrears.lease-settings", `/actions/set-lease-reminder-tone/${leaseId}`, parsed.body, language),
+  );
 }

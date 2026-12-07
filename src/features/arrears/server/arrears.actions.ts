@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 
 import type { ArrearsOutcome } from "../schemas/arrears.schema";
-import { pauseCase, resumeCase, updateThreshold } from "./arrears.service";
+import { pauseCase, resumeCase, updateLeaseReminderSettings, updateThreshold } from "./arrears.service";
 
 const PAYMENTS_PAGE = "/payments";
 const LEASE_PAGE = "/leases/[leaseId]";
@@ -28,4 +28,8 @@ export async function resumeArrearsCaseAction(caseId: string): Promise<ArrearsOu
 
 export async function updateArrearsThresholdAction(form: FormData): Promise<ArrearsOutcome> {
   return refresh(await updateThreshold(form, await getLocale()));
+}
+
+export async function updateLeaseReminderSettingsAction(leaseId: string, form: FormData): Promise<ArrearsOutcome> {
+  return refresh(await updateLeaseReminderSettings(leaseId, form, await getLocale()));
 }
