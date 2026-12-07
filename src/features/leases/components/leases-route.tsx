@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { LeaseReminderSettingsPanel } from "@/features/arrears/components/lease-reminder-settings-panel";
+import { fetchLeaseReminderSettings } from "@/features/arrears/server/arrears.service";
 import { ImportedLeaseSignatures } from "@/features/imports/components/lease-batches-route";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { LeasePaymentMethodsPanel } from "@/features/payment-methods/components/lease-payment-methods-panel";
@@ -271,6 +273,8 @@ export async function LeaseRoute({ id }: { id: string }) {
       statements,
       thread,
       paymentMethods,
+      reminderSettings,
+      tPayments,
     ] = await Promise.all([
       settle(fetchLeaseLanguage(id, locale)),
       settle(fetchLeaseAnnexes(id, locale)),
@@ -285,6 +289,8 @@ export async function LeaseRoute({ id }: { id: string }) {
       settle(fetchLeaseStatements(id, locale)),
       settle(fetchMessageThread(id, locale)),
       fetchLeasePaymentMethods(id, locale),
+      settle(fetchLeaseReminderSettings(id, locale)),
+      getTranslations("payments.arrears.leaseSettings"),
     ]);
     const title = t("one.title");
     const failed = (name: string) => <SectionError title={name} />;
@@ -328,6 +334,11 @@ export async function LeaseRoute({ id }: { id: string }) {
             failed(t("ledger.title"))
           )}
           {paymentMethods ? <LeasePaymentMethodsPanel leaseId={lease.id} view={paymentMethods} /> : null}
+          {reminderSettings.ok ? (
+            <LeaseReminderSettingsPanel leaseId={lease.id} settings={reminderSettings.value} />
+          ) : (
+            failed(tPayments("title"))
+          )}
           {receipts.ok && statements.ok ? (
             <ReceiptsPanel
               leaseId={lease.id}

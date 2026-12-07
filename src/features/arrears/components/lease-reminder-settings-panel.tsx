@@ -1,0 +1,100 @@
+"use client";
+
+import { useId, useState, useTransition } from "react";
+
+import { useTranslations } from "next-intl";
+
+import { Callout } from "@/components/feedback/callout";
+import { SuccessToast } from "@/components/feedback/success-toast";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+
+import {
+  type ArrearsOutcome,
+  LEASE_REMINDER_DAYS,
+  type LeaseReminderSettings,
+  REMINDER_TONES,
+} from "../schemas/arrears.schema";
+import { updateLeaseReminderSettingsAction } from "../server/arrears.actions";
+
+function selection(value: boolean | null | undefined) {
+  if (value === true) return "enabled";
+  if (value === false) return "disabled";
+  return "inherit";
+}
+
+export function LeaseReminderSettingsPanel({
+  leaseId,
+  settings,
+}: {
+  leaseId: string;
+  settings: LeaseReminderSettings;
+}) {
+  const t = useTranslations("payments.arrears");
+  const id = useId();
+  const [pending, start] = useTransition();
+  const [outcome, setOutcome] = useState<ArrearsOutcome>();
+  let error: string | undefined;
+  if (outcome?.status === "invalid") error = t(`problems.${outcome.reason}`);
+  if (outcome?.status === "refused") error = outcome.message ?? t("problems.refused");
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("leaseSettings.title")}</CardTitle>
+        <CardDescription>{t("leaseSettings.description")}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form
+          className="grid gap-4"
+          aria-label={t("leaseSettings.title")}
+          aria-describedby={error ? `${id}-error` : undefined}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = new FormData(event.currentTarget);
+            start(async () => setOutcome(await updateLeaseReminderSettingsAction(leaseId, form)));
+          }}
+        >
+          <fieldset disabled={pending} className="grid gap-4 sm:grid-cols-2">
+            <div className="grid content-start gap-2">
+              <Label htmlFor={`${id}-tone`}>{t("threshold.reminderTone")}</Label>
+              <NativeSelect id={`${id}-tone`} name="reminderTone" defaultValue={settings.reminderTone ?? "inherit"}>
+                <option value="inherit">{t("leaseSettings.inherit")}</option>
+                {REMINDER_TONES.map((tone) => (
+                  <option key={tone} value={tone}>
+                    {t(`threshold.tones.${tone}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+            {LEASE_REMINDER_DAYS.map((day) => (
+              <div key={day} className="grid content-start gap-2">
+                <Label htmlFor={`${id}-day-${day}`}>{t("threshold.reminderDay", { day })}</Label>
+                <NativeSelect
+                  id={`${id}-day-${day}`}
+                  name={`remindOnDay${day}`}
+                  defaultValue={selection(settings[`remindOnDay${day}`])}
+                >
+                  <option value="inherit">{t("leaseSettings.inherit")}</option>
+                  <option value="enabled">{t("leaseSettings.enabled")}</option>
+                  <option value="disabled">{t("leaseSettings.disabled")}</option>
+                </NativeSelect>
+              </div>
+            ))}
+          </fieldset>
+          {error ? (
+            <Callout id={`${id}-error`} tone="danger" role="alert">
+              {error}
+            </Callout>
+          ) : null}
+          {outcome?.status === "done" ? <SuccessToast message={t("leaseSettings.saved")} of={outcome} /> : null}
+          <Button type="submit" pending={pending} className="justify-self-start">
+            {t("threshold.submit")}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
