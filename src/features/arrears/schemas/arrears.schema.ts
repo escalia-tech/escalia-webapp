@@ -33,6 +33,24 @@ export type ArrearsCase = z.infer<typeof arrearsCaseSchema>;
 
 export const arrearsCaseListSchema = z.object({ items: z.array(arrearsCaseSchema) });
 
+const draftLineSchema = z.object({ dueOn: z.iso.date(), amountCents: z.number().int().positive() });
+const savedDraftSchema = z.object({
+  id: z.uuid(),
+  lines: z.array(draftLineSchema),
+  acknowledgedNoReminder: z.boolean(),
+});
+export const draftInstalmentsSchema = z.array(draftLineSchema).min(1).max(12);
+export const reviewedRentSchema = z.array(draftLineSchema).min(1);
+export const arrearsPreparationSchema = z.object({
+  arrears: arrearsCaseSchema,
+  businessDate: z.iso.date(),
+  reminderRecorded: z.boolean(),
+  rentCharges: z.array(draftLineSchema),
+  paymentPlan: savedDraftSchema.nullish(),
+  formalDemand: savedDraftSchema.nullish(),
+});
+export type ArrearsPreparation = z.infer<typeof arrearsPreparationSchema>;
+
 export const REMINDER_TONES = ["CORDIAL", "NEUTRE", "FERME"] as const;
 const reminderToneSchema = z.enum(REMINDER_TONES);
 export const arrearsSettingsSchema = z.object({
@@ -53,7 +71,7 @@ export const leaseReminderSettingsSchema = z.object({
 });
 export type LeaseReminderSettings = z.infer<typeof leaseReminderSettingsSchema>;
 
-export type ArrearsProblem = "id" | "until" | "threshold" | "reminderTone" | "reminderSteps";
+export type ArrearsProblem = "id" | "until" | "threshold" | "reminderTone" | "reminderSteps" | "instalments";
 
 export type ArrearsOutcome =
   | { status: "done" }

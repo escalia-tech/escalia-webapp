@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { paymentPlanDraft } from "@/features/arrears/lib/payment-plan-draft";
 import {
   arrearsCaseListSchema,
   outcomeOf,
@@ -187,5 +188,65 @@ describe("the arrears calls to the BFF (FR-ARR-01)", () => {
       message: "Propriétaire seulement",
     });
     expect(revalidatePath).not.toHaveBeenCalled();
+  });
+});
+
+describe("arrears escalation preparation (FR-ARR-01 BR-9, FR-ARR-02 BR-2)", () => {
+  it("uses exact cents, preserves the due day, and keeps instalments within the outstanding balance", () => {
+    expect(paymentPlanDraft("100,01", 3, "2027-01-31", "2027-01-30", 10_001)).toEqual([
+      { dueOn: "2027-01-31", amountCents: 3334 },
+      { dueOn: "2027-02-28", amountCents: 3334 },
+      { dueOn: "2027-03-31", amountCents: 3333 },
+    ]);
+    expect(paymentPlanDraft("100", 1, "2029-02-28", "2028-02-29", 10_000)).toHaveLength(1);
+    expect(paymentPlanDraft("100", 1, "2029-03-01", "2028-02-29", 10_000)).toEqual([]);
+    for (const [amount, count, date] of [
+      ["100.02", 3, "2027-01-31"],
+      ["100.01", 13, "2027-01-31"],
+      ["100.01", 2, "2027-01-29"],
+      ["100.01", 2, "2027-02-30"],
+      ["100.01", 2, "2028-01-30"],
+      ["0.01", 2, "2027-01-31"],
+    ] as const) {
+      expect(paymentPlanDraft(amount, count, date, "2027-01-30", 10_001)).toEqual([]);
+    }
+  });
+
+  it("loads the Today queue and the exact case preparation through the BFF", async () => {
+    const { fetchArrearsToday, fetchArrearsPreparation } = await import("@/features/arrears/server/arrears.service");
+    const queue = answer(200, { items: [arrears] });
+    vi.stubGlobal("fetch", queue);
+    expect(await fetchArrearsToday("fr-CA")).toEqual([arrears]);
+    expect(urlOf(queue).pathname).toBe("/pages/today");
+
+    const draft = {
+      arrears,
+      businessDate: "2027-01-20",
+      reminderRecorded: false,
+      rentCharges: [{ dueOn: "2027-01-05", amountCents: 150_000 }],
+    };
+    const preview = answer(200, draft);
+    vi.stubGlobal("fetch", preview);
+    expect(await fetchArrearsPreparation(CASE, "fr-CA")).toEqual(draft);
+    expect(urlOf(preview).pathname).toBe(`/pages/arrears-preparation/${CASE}`);
+    vi.stubGlobal("fetch", answer(422, { code: "arrears.case.preparation_unavailable" }));
+    await expect(fetchArrearsPreparation(CASE, "fr-CA")).rejects.toMatchObject({ status: 422, retryable: false });
+    vi.unstubAllGlobals();
+  });
+  it("validates draft inputs and sends the selected case and warning acknowledgement", async () => {
+    const service = await import("@/features/arrears/server/arrears.service");
+    const fetcher = answer(200, {});
+    vi.stubGlobal("fetch", fetcher);
+    expect(await service.savePaymentPlanDraft(CASE, [], "fr-CA")).toEqual({ status: "invalid", reason: "instalments" });
+    expect(fetcher).not.toHaveBeenCalled();
+    const instalments = [{ dueOn: "2027-02-01", amountCents: 50_000 }];
+    expect(await service.savePaymentPlanDraft(CASE, instalments, "fr-CA")).toEqual({ status: "done" });
+    expect(urlOf(fetcher).pathname).toBe(`/actions/save-payment-plan-draft/${CASE}`);
+    expect(bodyOf(fetcher)).toEqual({ instalments });
+
+    expect(await service.saveFormalDemandDraft(CASE, true, instalments, "fr-CA")).toEqual({ status: "done" });
+    expect(urlOf(fetcher, 1).pathname).toBe(`/actions/save-formal-demand-draft/${CASE}`);
+    expect(bodyOf(fetcher, 1)).toEqual({ acknowledgeNoReminder: true, reviewedRent: instalments });
+    vi.unstubAllGlobals();
   });
 });
