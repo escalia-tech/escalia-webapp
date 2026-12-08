@@ -8,23 +8,16 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { homeAddress } from "@/features/leases/schemas/tenant-tabs";
-import { fetchTenantHome, fetchTenantLeases } from "@/features/leases/server/leases.service";
+import { TIME_ZONE } from "@/features/showings/schemas/showings.schema";
 import { Link } from "@/i18n/navigation";
 import { getLogger } from "@/lib/observability/logger/logger.server";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState } from "@/server/bff-pages/failure";
 import { settle } from "@/server/bff-pages/sections";
 
-import {
-  type RepairSummary,
-  type RepairView,
-  repairLeases,
-  repairPath,
-  supportedActions,
-} from "../schemas/repairs.schema";
+import { type RepairSummary, type RepairView, repairPath, supportedActions } from "../schemas/repairs.schema";
 import { createRepairAction, updateRepairAction } from "../server/repairs.actions";
-import { fetchRepair, fetchRepairs } from "../server/repairs.service";
+import { fetchRepair, fetchRepairLocations, fetchRepairs } from "../server/repairs.service";
 import { RepairIntakeForm, RepairTransitions } from "./repair-forms";
 
 async function routeLabels(view: RepairView) {
@@ -84,29 +77,13 @@ async function ReadFailure({
 
 async function TenantRepairIntake({ locale }: { locale: string }) {
   const t = await getTranslations("repairs");
-  const leases = await settle(fetchTenantLeases(locale));
-  if (!leases.ok) return <Callout tone="warning">{t("intake.unitsUnavailable")}</Callout>;
-  const eligible = repairLeases(leases.value);
-  if (eligible.length === 0) return <Callout>{t("intake.noUnits")}</Callout>;
-  const homes = await Promise.all(eligible.map((lease) => settle(fetchTenantHome(lease.leaseId, locale))));
-  const units = eligible.flatMap((lease, index) => {
-    const home = homes[index];
-    const label = home?.ok ? homeAddress(home.value) : "";
-    if (!label && eligible.length > 1) return [];
-    return [{ id: lease.unitId, label: label || t("intake.unitFallback") }];
-  });
-  if (units.length !== eligible.length || new Set(units.map(({ label }) => label)).size !== units.length) {
-    return <Callout tone="warning">{t("intake.unitsUnavailable")}</Callout>;
+  const locations = await settle(fetchRepairLocations(locale));
+  if (!locations.ok) return <Callout tone="warning">{t("intake.locationsUnavailable")}</Callout>;
+  if (locations.value.items.length === 0) return <Callout>{t("intake.noLocations")}</Callout>;
+  if (new Set(locations.value.items.map(({ kind, id }) => `${kind}:${id}`)).size !== locations.value.items.length) {
+    return <Callout tone="warning">{t("intake.locationsUnavailable")}</Callout>;
   }
-  return (
-    <RepairIntakeForm
-      units={units}
-      submit={createRepairAction.bind(
-        null,
-        units.map(({ id }) => id),
-      )}
-    />
-  );
+  return <RepairIntakeForm locations={locations.value.items} submit={createRepairAction} />;
 }
 
 function RepairSummaryBadges({
@@ -127,7 +104,7 @@ function RepairSummaryBadges({
 }
 
 function repairDate(locale: string) {
-  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "America/Toronto" });
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: TIME_ZONE });
 }
 
 export async function RepairListRoute({ view, page }: { view: RepairView; page: number }) {
@@ -135,6 +112,7 @@ export async function RepairListRoute({ view, page }: { view: RepairView; page: 
   const base = repairPath(view);
   const pageHref = (number: number) => (number === 1 ? base : (`${base}?page=${number}` as const));
   const result = await loadPage(fetchRepairs(view, page, locale));
+  const intake = view === "tenant" ? await TenantRepairIntake({ locale }) : null;
   const date = repairDate(locale);
   return (
     <>
@@ -188,7 +166,7 @@ export async function RepairListRoute({ view, page }: { view: RepairView; page: 
               </nav>
             ) : null}
           </section>
-          {view === "tenant" ? <TenantRepairIntake locale={locale} /> : null}
+          {intake}
         </div>
       ) : (
         <ReadFailure error={result.error} locale={locale} href={pageHref(page)} />
@@ -240,24 +218,34 @@ export async function RepairDetailRoute({ view, id }: { view: RepairView; id: st
                 <dd className="wrap-break-word">{summary.room}</dd>
               </div>
             ) : null}
-            <div>
-              <dt className="font-medium">{t("fields.entryPermission")}</dt>
-              <dd>{t(entryPermission ? "yes" : "no")}</dd>
-            </div>
-            {availability ? (
-              <div>
-                <dt className="font-medium">{t("fields.availability")}</dt>
-                <dd className="wrap-break-word whitespace-pre-wrap">{availability}</dd>
-              </div>
+            {summary.unitId ? (
+              <>
+                <div>
+                  <dt className="font-medium">{t("fields.entryPermission")}</dt>
+                  <dd>{t(entryPermission ? "yes" : "no")}</dd>
+                </div>
+                {availability ? (
+                  <div>
+                    <dt className="font-medium">{t("fields.availability")}</dt>
+                    <dd className="wrap-break-word whitespace-pre-wrap">{availability}</dd>
+                  </div>
+                ) : null}
+              </>
             ) : null}
           </dl>
         </section>
-        {actions.length ? <RepairTransitions actions={actions} currentUrgency={summary.urgency} /> : null}
+        {actions.length ? (
+          <RepairTransitions
+            actions={actions}
+            currentUrgency={summary.urgency}
+            requiresEntryNotice={summary.unitId !== null && summary.unitId !== undefined}
+          />
+        ) : null}
         <section className="bg-card grid gap-3 rounded-lg border p-5" aria-labelledby="repair-timeline-title">
           <h2 id="repair-timeline-title">{t("timeline.title")}</h2>
           {timeline.length ? (
             <ol className="grid gap-3">
-              {timeline.map((event) => (
+              {timeline.map(({ visit, ...event }) => (
                 <li key={event.id} className="grid gap-1 border-s-2 ps-3">
                   <p className="font-medium">
                     {event.type === "STATE_CHANGED" && event.toState
@@ -276,6 +264,19 @@ export async function RepairDetailRoute({ view, id }: { view: RepairView; id: st
                     {t(`actor.${event.actorType}`)} ·{" "}
                     <time dateTime={event.createdAt}>{date.format(new Date(event.createdAt))}</time>
                   </p>
+                  {visit ? (
+                    <div className="grid gap-1 text-sm">
+                      <p>
+                        {t.rich("timeline.visitWindow", {
+                          startDate: date.format(new Date(visit.window.start)),
+                          endDate: date.format(new Date(visit.window.end)),
+                          start: (chunks) => <time dateTime={visit.window.start}>{chunks}</time>,
+                          end: (chunks) => <time dateTime={visit.window.end}>{chunks}</time>,
+                        })}
+                      </p>
+                      <p className="wrap-break-word">{t("timeline.visitor", { who: visit.who })}</p>
+                    </div>
+                  ) : null}
                   {event.note ? <p className="wrap-break-word whitespace-pre-wrap">{event.note}</p> : null}
                   {event.expectedDate ? (
                     <p className="text-sm">

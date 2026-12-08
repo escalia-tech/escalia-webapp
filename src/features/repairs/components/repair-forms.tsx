@@ -13,7 +13,9 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   type IntakeField,
   needsEmergencyGuidance,
+  REPAIR_VISITOR_MAX,
   type RepairAction,
+  type RepairLocation,
   type RepairUrgency,
   repairActions,
   repairCategory,
@@ -42,11 +44,13 @@ function Feedback({ state }: { state: RepairFormState }) {
   );
 }
 
-export function RepairIntakeForm({ units, submit }: { units: { id: string; label: string }[]; submit: Submit }) {
+export function RepairIntakeForm({ locations, submit }: { locations: RepairLocation[]; submit: Submit }) {
   const t = useTranslations("repairs");
   const [state, dispatch, pending] = useActionState(submit, idle);
+  const [location, setLocation] = useState(locations.length === 1 ? `${locations[0]?.kind}:${locations[0]?.id}` : "");
   const [category, setCategory] = useState("");
   const [urgency, setUrgency] = useState("");
+  const selectedLocation = locations.find((option) => `${option.kind}:${option.id}` === location);
   const form = useKeptForm(dispatch, state);
   function fieldError(field: IntakeField) {
     const invalid = state.status === "invalid" && state.field === field;
@@ -58,20 +62,21 @@ export function RepairIntakeForm({ units, submit }: { units: { id: string; label
       <p className="text-muted-foreground text-sm">{t("intake.hint")}</p>
       <fieldset disabled={pending} className="grid gap-4">
         <label className={labelClass}>
-          {t("fields.unitId")}
+          {t("fields.location")}
           <select
-            name="unitId"
+            name="location"
             className={selectClass}
-            defaultValue={units.length === 1 ? units[0]?.id : ""}
+            value={location}
+            onChange={(event) => setLocation(event.currentTarget.value)}
             required
-            {...fieldError("unitId")}
+            {...fieldError("location")}
           >
             <option value="" disabled>
-              {t("intake.chooseUnit")}
+              {t("intake.chooseLocation")}
             </option>
-            {units.map((unit) => (
-              <option key={unit.id} value={unit.id}>
-                {unit.label}
+            {locations.map((option) => (
+              <option key={`${option.kind}:${option.id}`} value={`${option.kind}:${option.id}`}>
+                {option.label}
               </option>
             ))}
           </select>
@@ -121,10 +126,12 @@ export function RepairIntakeForm({ units, submit }: { units: { id: string; label
         <div role="alert" className="empty:-mt-4">
           {needsEmergencyGuidance(category, urgency) ? <Callout tone="danger">{t("intake.emergency")}</Callout> : null}
         </div>
-        <label className={labelClass} htmlFor="repair-room">
-          {t("intake.optional", { field: t("fields.room") })}
-          <Input id="repair-room" name="room" {...fieldError("room")} />
-        </label>
+        {selectedLocation?.kind === "UNIT" ? (
+          <label className={labelClass} htmlFor="repair-room">
+            {t("intake.optional", { field: t("fields.room") })}
+            <Input id="repair-room" name="room" {...fieldError("room")} />
+          </label>
+        ) : null}
         <label className={labelClass} htmlFor="repair-description">
           {t("fields.description")}
           <Textarea
@@ -137,18 +144,27 @@ export function RepairIntakeForm({ units, submit }: { units: { id: string; label
           />
           <span className="text-muted-foreground font-normal">{t("intake.descriptionLength")}</span>
         </label>
-        <label className={labelClass}>
-          {t("fields.entryPermission")}
-          <select name="entryPermission" className={selectClass} defaultValue="no" {...fieldError("entryPermission")}>
-            <option value="no">{t("no")}</option>
-            <option value="yes">{t("yes")}</option>
-          </select>
-          <span className="text-muted-foreground font-normal">{t("intake.permissionHint")}</span>
-        </label>
-        <label className={labelClass} htmlFor="repair-availability">
-          {t("intake.optional", { field: t("fields.availability") })}
-          <Input id="repair-availability" name="availability" {...fieldError("availability")} />
-        </label>
+        {selectedLocation?.kind === "UNIT" ? (
+          <>
+            <label className={labelClass}>
+              {t("fields.entryPermission")}
+              <select
+                name="entryPermission"
+                className={selectClass}
+                defaultValue="no"
+                {...fieldError("entryPermission")}
+              >
+                <option value="no">{t("no")}</option>
+                <option value="yes">{t("yes")}</option>
+              </select>
+              <span className="text-muted-foreground font-normal">{t("intake.permissionHint")}</span>
+            </label>
+            <label className={labelClass} htmlFor="repair-availability">
+              {t("intake.optional", { field: t("fields.availability") })}
+              <Input id="repair-availability" name="availability" {...fieldError("availability")} />
+            </label>
+          </>
+        ) : null}
       </fieldset>
       <Feedback state={state} />
       <Button type="submit" className="min-h-11 justify-self-start" pending={pending}>
@@ -161,9 +177,11 @@ export function RepairIntakeForm({ units, submit }: { units: { id: string; label
 export function RepairTransitions({
   actions,
   currentUrgency,
+  requiresEntryNotice,
 }: {
   actions: { action: RepairAction; submit: Submit }[];
   currentUrgency: RepairUrgency;
+  requiresEntryNotice: boolean;
 }) {
   const t = useTranslations("repairs");
   const [selected, setSelected] = useState<RepairAction | "">("");
@@ -186,7 +204,14 @@ export function RepairTransitions({
           ))}
         </select>
       </label>
-      {chosen ? <TransitionForm key={chosen.action} {...chosen} currentUrgency={currentUrgency} /> : null}
+      {chosen ? (
+        <TransitionForm
+          key={chosen.action}
+          {...chosen}
+          currentUrgency={currentUrgency}
+          requiresEntryNotice={requiresEntryNotice}
+        />
+      ) : null}
     </section>
   );
 }
@@ -195,19 +220,29 @@ function TransitionForm({
   action,
   submit,
   currentUrgency,
+  requiresEntryNotice,
 }: {
   action: RepairAction;
   submit: Submit;
   currentUrgency: RepairUrgency;
+  requiresEntryNotice: boolean;
 }) {
   const t = useTranslations("repairs");
   const [state, dispatch, pending] = useActionState(submit, idle);
   const form = useKeptForm(dispatch, state, (value) => value.status === "done");
   const { field, required } = repairActions[action];
   const changesUrgency = action === "CHANGE_URGENCY";
+  const schedulesVisit = action === "SCHEDULE";
   const urgencyInvalid = state.status === "invalid" && state.field === "urgency";
-  const textInvalid = state.status === "invalid" && (!changesUrgency || state.field === "note");
+  const textInvalid = state.status === "invalid" && ((!changesUrgency && !schedulesVisit) || state.field === "note");
   const noteHint = changesUrgency ? "repair-urgency-note-hint" : undefined;
+  function scheduleFieldError(field: "visitStart" | "visitEnd" | "who" | "confirmEntryNotice", hint?: string) {
+    const invalid = state.status === "invalid" && state.field === field;
+    return {
+      "aria-invalid": invalid || undefined,
+      "aria-describedby": [hint, invalid ? "repair-form-error" : undefined].filter(Boolean).join(" ") || undefined,
+    };
+  }
   return (
     <form {...form} className="grid gap-3">
       {changesUrgency ? (
@@ -235,6 +270,39 @@ function TransitionForm({
           </select>
         </label>
       ) : null}
+      {schedulesVisit && requiresEntryNotice ? (
+        <>
+          <p id="repair-visit-time-hint" className="text-muted-foreground text-sm">
+            {t("schedule.timeHint")}
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(["visitStart", "visitEnd"] as const).map((field) => (
+              <label className={labelClass} key={field} htmlFor={`repair-${field}`}>
+                {t(`fields.${field}`)}
+                <Input
+                  id={`repair-${field}`}
+                  name={field}
+                  type="datetime-local"
+                  required
+                  disabled={pending}
+                  {...scheduleFieldError(field, "repair-visit-time-hint")}
+                />
+              </label>
+            ))}
+          </div>
+          <label className={labelClass} htmlFor="repair-visit-who">
+            {t("fields.who")}
+            <Input
+              id="repair-visit-who"
+              name="who"
+              maxLength={REPAIR_VISITOR_MAX}
+              required
+              disabled={pending}
+              {...scheduleFieldError("who")}
+            />
+          </label>
+        </>
+      ) : null}
       {field ? (
         <div className="grid gap-1">
           <label className={labelClass} htmlFor="repair-transition-text">
@@ -255,6 +323,26 @@ function TransitionForm({
               {t("changeUrgency.noteHint")}
             </p>
           ) : null}
+        </div>
+      ) : null}
+      {schedulesVisit && !requiresEntryNotice ? <input type="hidden" name="confirmEntryNotice" value="on" /> : null}
+      {schedulesVisit && requiresEntryNotice ? (
+        <div className="grid gap-1">
+          <p id="repair-entry-notice-hint" className="text-muted-foreground text-sm">
+            {t("schedule.noticeHint")}
+          </p>
+          <label htmlFor="repair-confirm-entry-notice" className="flex min-h-11 items-center gap-2 text-sm font-medium">
+            <input
+              id="repair-confirm-entry-notice"
+              type="checkbox"
+              name="confirmEntryNotice"
+              className="accent-primary size-4 shrink-0"
+              required
+              disabled={pending}
+              {...scheduleFieldError("confirmEntryNotice", "repair-entry-notice-hint")}
+            />
+            {t("schedule.confirmNotice")}
+          </label>
         </div>
       ) : null}
       <Feedback state={state} />

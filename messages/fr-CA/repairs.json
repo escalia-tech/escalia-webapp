@@ -1,6 +1,6 @@
 {
   "tenantTitle": "Mes réparations",
-  "tenantDescription": "Signalez un problème dans votre logement et suivez l’avancement de vos demandes.",
+  "tenantDescription": "Signalez un problème dans votre logement ou une partie commune et suivez l’avancement de vos demandes.",
   "landlordTitle": "Demandes de réparation",
   "landlordDescription": "Consultez les demandes pour les immeubles que vous gérez et mettez à jour leur état.",
   "listTitle": "Demandes",
@@ -14,7 +14,7 @@
   "intake": {
     "title": "Signaler un problème",
     "hint": "L’envoi de cette demande ne fixe pas de visite. En cas de danger immédiat, composez le 911.",
-    "chooseUnit": "Choisir un logement",
+    "chooseLocation": "Choisir un logement ou une partie commune",
     "chooseCategory": "Choisir une catégorie",
     "chooseUrgency": "Choisir un niveau d’urgence",
     "emergency": "En cas de danger immédiat, composez le 911. N’attendez pas de réponse à cette demande.",
@@ -22,12 +22,13 @@
     "descriptionLength": "De 10 à 2 000 caractères.",
     "permissionHint": "Cette permission vaut uniquement pour cette réparation. Les avis requis s’appliquent toujours. N’indiquez pas l’emplacement de clés ni de codes d’accès.",
     "submit": "Envoyer la demande",
-    "noUnits": "Aucun logement n’est disponible pour une nouvelle demande.",
-    "unitsUnavailable": "Impossible de charger les logements. Actualisez la page pour réessayer.",
+    "noLocations": "Aucun logement ou partie commune n’est disponible pour une nouvelle demande.",
+    "locationsUnavailable": "Impossible de charger les emplacements. Actualisez la page pour réessayer.",
     "unitFallback": "Votre logement"
   },
   "fields": {
     "unitId": "Logement",
+    "location": "Emplacement",
     "category": "Catégorie",
     "urgency": "Urgence",
     "room": "Pièce",
@@ -35,7 +36,11 @@
     "entryPermission": "Permission d’entrer en mon absence",
     "availability": "Disponibilités",
     "note": "Note partagée",
-    "reason": "Motif partagé"
+    "reason": "Motif partagé",
+    "visitStart": "Début de la visite",
+    "visitEnd": "Fin de la visite",
+    "who": "Personne ou entreprise qui fera la visite",
+    "confirmEntryNotice": "Confirmation de l’envoi de l’avis d’accès"
   },
   "category": {
     "PLUMBING": "Plomberie",
@@ -69,6 +74,7 @@
     "choose": "Action",
     "placeholder": "Choisir une action",
     "ACKNOWLEDGE": "Prendre en charge",
+    "SCHEDULE": "Planifier une visite",
     "START": "Commencer les travaux",
     "COMPLETE": "Marquer les travaux comme terminés",
     "CONFIRM": "Confirmer que le problème est réglé",
@@ -81,6 +87,11 @@
     "newUrgency": "Nouveau niveau d’urgence",
     "noteHint": "Expliquez pourquoi vous modifiez l’urgence. Les personnes qui ont accès à cette demande verront votre note."
   },
+  "schedule": {
+    "timeHint": "Utilisez l’heure locale du Québec. La visite doit se terminer après l’heure de début.",
+    "noticeHint": "Planifier une visite dans un logement envoie un avis d’accès, même si une permission d’entrer est déjà au dossier.",
+    "confirmNotice": "Je confirme l’envoi de l’avis d’accès si la visite a lieu dans un logement."
+  },
   "timeline": {
     "title": "Chronologie",
     "empty": "Aucun événement pour le moment.",
@@ -88,7 +99,9 @@
     "URGENCY_CHANGED": "Urgence modifiée",
     "NOTE_ADDED": "Note ajoutée",
     "urgencyChange": "De {from} à {to}",
-    "expectedDate": "Date prévue : {date}"
+    "expectedDate": "Date prévue : {date}",
+    "visitWindow": "Plage de visite : de <start>{startDate}</start> à <end>{endDate}</end>",
+    "visitor": "Visiteur : {who}"
   },
   "feedback": {
     "done": "Demande mise à jour.",

@@ -154,9 +154,11 @@
     "type": {
       "SHOWING_PROSPECTIVE_TENANT": "Visit by prospective tenants",
       "SHOWING_BUYER": "Visit by buyers",
-      "INSPECTION": "Inspection of the unit"
+      "INSPECTION": "Inspection of the unit",
+      "REPAIR": "Repair visit"
     },
     "who": "{present, select, yes {{who} will be present.} other {{who} will let the visitors in.}}",
+    "repairVisitor": "Visitor: {who}",
     "cancelled": "Cancelled",
     "acknowledge": "Received",
     "acknowledged": "You confirmed receipt.",
@@ -196,7 +198,8 @@
     "type": {
       "INSPECTION": "Inspection",
       "SHOWING_PROSPECTIVE_TENANT": "Visit by prospective tenants",
-      "SHOWING_BUYER": "Visit by buyers"
+      "SHOWING_BUYER": "Visit by buyers",
+      "REPAIR": "Repair visit"
     },
     "state": {
       "AWAITING_AGREEMENT": "Awaiting agreement",

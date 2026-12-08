@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { TenantLease } from "@/features/leases/schemas/leases.schema";
+import { checkedInstantOf } from "@/features/showings/schemas/entries.schema";
 
 export const repairCategory = z.enum([
   "PLUMBING",
@@ -35,11 +36,21 @@ const repairState = z.enum([
   "ON_HOLD",
 ]);
 export const repairId = z.guid();
+export const repairLocationSchema = z.object({
+  kind: z.enum(["UNIT", "COMMON_AREA"]),
+  id: repairId,
+  buildingId: repairId,
+  label: z.string().min(1),
+});
+export const repairLocationsSchema = z.object({ items: z.array(repairLocationSchema) });
+export type RepairLocation = z.infer<typeof repairLocationSchema>;
 const timestamp = z.iso.datetime({ offset: true });
 const repairSummary = z.object({
   id: repairId,
   reference: z.string().regex(/^RP-[0-9]{5,}$/),
   locationLabel: z.string(),
+  unitId: repairId.nullish(),
+  commonAreaId: repairId.nullish(),
   reporterPersonId: repairId,
   category: repairCategory,
   urgency: repairUrgency,
@@ -61,6 +72,12 @@ const repairMedia = z.object({
   kind: z.enum(["PHOTO", "VIDEO"]),
   sha256: z.string().regex(/^[0-9a-f]{64}$/i),
 });
+export const REPAIR_VISITOR_MAX = 200;
+const repairVisitor = z.string().trim().min(1).max(REPAIR_VISITOR_MAX);
+const repairVisit = z.object({
+  window: z.object({ start: timestamp, end: timestamp }),
+  who: repairVisitor,
+});
 const repairEvent = z.object({
   id: repairId,
   type: z.enum(["STATE_CHANGED", "URGENCY_CHANGED", "NOTE_ADDED"]),
@@ -71,6 +88,7 @@ const repairEvent = z.object({
   fromUrgency: repairUrgency.nullish(),
   toUrgency: repairUrgency.nullish(),
   note: z.string().nullish(),
+  visit: repairVisit.nullish(),
   expectedDate: z.iso.date().nullish(),
   media: z.array(repairMedia),
 });
@@ -89,6 +107,7 @@ export type RepairView = "tenant" | "landlord";
 
 export const repairActions = {
   ACKNOWLEDGE: { field: "note", required: false },
+  SCHEDULE: { field: "note", required: false },
   START: { field: "note", required: false },
   COMPLETE: { field: "note", required: true },
   CONFIRM: { field: null, required: false },
@@ -102,7 +121,8 @@ export type RepairAction = keyof typeof repairActions;
 export function supportedActions(allowed: readonly string[], view: RepairView): RepairAction[] {
   return [...new Set(allowed)].filter(
     (action): action is RepairAction =>
-      Object.hasOwn(repairActions, action) && (action !== "CHANGE_URGENCY" || view === "landlord"),
+      Object.hasOwn(repairActions, action) &&
+      (view === "landlord" || (action !== "CHANGE_URGENCY" && action !== "SCHEDULE")),
   );
 }
 
@@ -131,11 +151,16 @@ const optionalText = z
   .transform((value) => value || undefined)
   .optional();
 const intakeSchema = z.object({
-  unitId: repairId,
+  location: z
+    .string()
+    .regex(/^(UNIT|COMMON_AREA):[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i),
   category: repairCategory,
   urgency: repairUrgency,
   description: z.string().trim().min(10).max(2000),
-  entryPermission: z.enum(["yes", "no"]).transform((value) => value === "yes"),
+  entryPermission: z
+    .enum(["yes", "no"])
+    .optional()
+    .transform((value) => value === "yes"),
   room: optionalText,
   availability: optionalText,
 });
@@ -155,7 +180,33 @@ export function parseRepairUrgencyChange(form: FormData) {
   return { ok: true, body: { urgency: urgency.data, note: note.data } } as const;
 }
 
-export function parseRepairAction(action: Exclude<RepairAction, "CHANGE_URGENCY">, form: FormData) {
+function repairVisitInstant(value: FormDataEntryValue | null) {
+  if (typeof value !== "string") return undefined;
+  const [day, time, extra] = value.split("T");
+  return day && time && extra === undefined ? checkedInstantOf(day, time) : undefined;
+}
+
+export function parseRepairSchedule(form: FormData) {
+  const start = repairVisitInstant(form.get("visitStart"));
+  if (!start) return { ok: false, field: "visitStart" } as const;
+  const end = repairVisitInstant(form.get("visitEnd"));
+  if (!end || Date.parse(end) <= Date.parse(start)) return { ok: false, field: "visitEnd" } as const;
+  const who = repairVisitor.safeParse(form.get("who"));
+  if (!who.success) return { ok: false, field: "who" } as const;
+  const note = optionalText.safeParse(form.get("note") ?? undefined);
+  if (!note.success) return { ok: false, field: "note" } as const;
+  if (form.get("confirmEntryNotice") !== "on") return { ok: false, field: "confirmEntryNotice" } as const;
+  return {
+    ok: true,
+    body: {
+      visit: { window: { start, end }, who: who.data },
+      ...(note.data ? { note: note.data } : {}),
+      confirmEntryNotice: true,
+    },
+  } as const;
+}
+
+export function parseRepairAction(action: Exclude<RepairAction, "CHANGE_URGENCY" | "SCHEDULE">, form: FormData) {
   const { field, required } = repairActions[action];
   const text = field ? form.get(field) : null;
   if (text !== null && typeof text !== "string") return undefined;
