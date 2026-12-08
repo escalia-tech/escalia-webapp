@@ -1,5 +1,7 @@
 import "server-only";
 
+import { z } from "zod";
+
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import {
@@ -8,17 +10,23 @@ import {
   type ArrearsPreparation,
   type ArrearsSettings,
   arrearsCaseListSchema,
+  arrearsEscalationSchema,
   arrearsPreparationSchema,
   arrearsSettingsSchema,
   draftInstalmentsSchema,
   ID,
   type LeaseReminderSettings,
   leaseReminderSettingsSchema,
+  MAX_DELIVERY_PROOF_BYTES,
+  type NoticeText,
+  noticeTextSchema,
   outcomeOf,
   parseLeaseReminderSettings,
   parsePause,
   parseSettings,
+  proofFieldsSchema,
   reviewedRentSchema,
+  type SavedDraft,
 } from "../schemas/arrears.schema";
 
 /** The cases not resolved, the most days late first, or one lease's cases; null when the core cannot answer. */
@@ -121,17 +129,125 @@ export async function saveFormalDemandDraft(
   caseId: string,
   acknowledgeNoReminder: boolean,
   reviewedRent: { dueOn: string; amountCents: number }[],
+  text: NoticeText,
   language: string,
 ): Promise<ArrearsOutcome> {
   if (!ID.test(caseId)) return { status: "invalid", reason: "id" };
   const parsed = reviewedRentSchema.safeParse(reviewedRent);
-  if (!parsed.success) return { status: "refused", message: undefined };
+  const notes = noticeTextSchema.safeParse(text);
+  if (!parsed.success || !notes.success) return { status: "refused", message: undefined };
   return outcomeOf(
     await postBffAction(
       "arrears.demand-draft",
       `/actions/save-formal-demand-draft/${caseId}`,
-      { acknowledgeNoReminder, reviewedRent: parsed.data },
+      { acknowledgeNoReminder, reviewedRent: parsed.data, ...notes.data },
       language,
     ),
   );
+}
+
+export function fetchArrearsEscalation(caseId: string, language: string) {
+  return fetchBffPage("arrears.escalation", `/pages/arrears-escalation/${caseId}`, arrearsEscalationSchema, {
+    language,
+  });
+}
+
+export async function requestEscalationSigning(
+  caseId: string,
+  kind: "plan" | "demand",
+  draft: SavedDraft,
+  form: FormData,
+  language: string,
+): Promise<ArrearsOutcome> {
+  const rows = kind === "plan" ? draftInstalmentsSchema : reviewedRentSchema;
+  const reviewed = rows.safeParse(draft.lines);
+  const responseDays = kind === "demand" ? Number(form.get("responseDays")) : undefined;
+  if (
+    !ID.test(caseId) ||
+    !ID.test(draft.id) ||
+    !reviewed.success ||
+    form.get("acknowledge") !== "on" ||
+    (responseDays !== undefined &&
+      (!Number.isInteger(responseDays) || responseDays < 5 || responseDays > 2_147_483_647))
+  ) {
+    return { status: "refused", message: undefined };
+  }
+  return outcomeOf(
+    await postBffAction(
+      "arrears.request-signing",
+      `/actions/request-arrears-${kind}-signing/${caseId}`,
+      {
+        draftId: draft.id,
+        reviewedLines: reviewed.data,
+        acknowledgeDisclaimer: true,
+        language: language.startsWith("en") ? "EN" : "FR",
+        responseDays,
+        introduction: kind === "demand" ? (draft.introduction ?? "") : undefined,
+        closing: kind === "demand" ? (draft.closing ?? "") : undefined,
+      },
+      language,
+    ),
+  );
+}
+
+export async function recordEscalationDelivery(
+  caseId: string,
+  form: FormData,
+  language: string,
+): Promise<ArrearsOutcome> {
+  const fields = proofFieldsSchema.safeParse(Object.fromEntries(form));
+  const file = form.get("file");
+  if (
+    !ID.test(caseId) ||
+    !fields.success ||
+    !(file instanceof File) ||
+    file.size < 1 ||
+    file.size > MAX_DELIVERY_PROOF_BYTES ||
+    !file.name ||
+    file.name.length > 255
+  ) {
+    return { status: "refused", message: undefined };
+  }
+  return outcomeOf(
+    await postBffAction(
+      "arrears.record-delivery",
+      `/actions/record-arrears-demand-delivery/${caseId}`,
+      {
+        ...fields.data,
+        fileName: file.name,
+        contentBase64: Buffer.from(await file.arrayBuffer()).toString("base64"),
+      },
+      language,
+      undefined,
+      30_000,
+    ),
+  );
+}
+
+export async function emailArrearsDemand(caseId: string, form: FormData, language: string): Promise<ArrearsOutcome> {
+  const recipientId = form.get("recipientId");
+  if (!ID.test(caseId) || typeof recipientId !== "string" || !ID.test(recipientId)) {
+    return { status: "refused", message: undefined };
+  }
+  return outcomeOf(
+    await postBffAction("arrears.email-demand", `/actions/email-arrears-demand/${caseId}`, { recipientId }, language),
+  );
+}
+
+export async function openArrearsDemand(
+  leaseId: string,
+  caseId: string,
+  confirmReceipt: boolean,
+  language: string,
+): Promise<string | null> {
+  if (!ID.test(leaseId) || !ID.test(caseId)) return null;
+  const result = await postBffAction(
+    "arrears.open-demand",
+    `/actions/open-tenant-arrears-demand/${leaseId}/${caseId}?confirmReceipt=${confirmReceipt}`,
+    {},
+    language,
+  );
+  if (!result.ok) return null;
+  const link = z.object({ url: z.url({ protocol: /^https?$/ }) }).safeParse(result.body);
+  return link.success ? link.data.url : null;
 }

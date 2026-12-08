@@ -12,12 +12,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Day, Money } from "@/features/rent-payments/components/shared";
 import { Link, useRouter } from "@/i18n/navigation";
 
 import { type DraftInstalment, paymentPlanDraft } from "../lib/payment-plan-draft";
 import type { ArrearsOutcome, ArrearsPreparation as Preparation } from "../schemas/arrears.schema";
 import { saveFormalDemandDraftAction, savePaymentPlanDraftAction } from "../server/arrears.actions";
+import { StartEscalation } from "./arrears-workflow";
 
 export type PreparationKind = "plan" | "demand";
 
@@ -73,10 +75,10 @@ function SaveDraft({ disabled = false, save }: { disabled?: boolean; save: () =>
   );
 }
 
-function PlanDraft({ preparation }: { preparation: Preparation }) {
+function PlanDraft({ preparation, canStart }: { preparation: Preparation; canStart: boolean }) {
   const t = useTranslations("payments.arrears.preparation");
   const id = useId();
-  const maximum = preparation.arrears.amountDue.amountCents;
+  const maximum = preparation.rentCharges.reduce((sum, rent) => sum + rent.amountCents, 0);
   const saved = preparation.paymentPlan?.lines;
   const [amount, setAmount] = useState(
     ((saved?.reduce((sum, row) => sum + row.amountCents, 0) ?? maximum) / 100).toFixed(2),
@@ -140,15 +142,37 @@ function PlanDraft({ preparation }: { preparation: Preparation }) {
           {t("invalidPlan")}
         </Callout>
       )}
-      <SaveDraft disabled={!canSave} save={() => savePaymentPlanDraftAction(preparation.arrears.id, schedule)} />
+      <SaveDraft
+        disabled={!canSave}
+        save={async () => {
+          const outcome = await savePaymentPlanDraftAction(preparation.arrears.id, schedule);
+          if (outcome.status === "done") setEditing(false);
+          return outcome;
+        }}
+      />
+      {canStart && !editing && canSave && preparation.paymentPlan ? (
+        <StartEscalation caseId={preparation.arrears.id} kind="plan" draft={preparation.paymentPlan} />
+      ) : null}
     </div>
   );
 }
 
-function DemandDraft({ preparation }: { preparation: Preparation }) {
+function DemandDraft({ preparation, canStart }: { preparation: Preparation; canStart: boolean }) {
   const t = useTranslations("payments.arrears.preparation");
   const [acknowledged, setAcknowledged] = useState(preparation.formalDemand?.acknowledgedNoReminder ?? false);
   const total = preparation.rentCharges.reduce((sum, charge) => sum + charge.amountCents, 0);
+  const saved = preparation.formalDemand;
+  const notesId = useId();
+  const [introduction, setIntroduction] = useState(saved?.introduction ?? "");
+  const [closing, setClosing] = useState(saved?.closing ?? "");
+  const sameText = introduction.trim() === (saved?.introduction ?? "") && closing.trim() === (saved?.closing ?? "");
+  const matches =
+    saved?.lines.length === preparation.rentCharges.length &&
+    saved.lines.every(
+      (row, index) =>
+        row.dueOn === preparation.rentCharges[index].dueOn &&
+        row.amountCents === preparation.rentCharges[index].amountCents,
+    );
   if (!total) return <Callout tone="info">{t("noRent")}</Callout>;
   return (
     <div className="grid gap-4">
@@ -177,16 +201,52 @@ function DemandDraft({ preparation }: { preparation: Preparation }) {
             {t("rentTotal")} <Money cents={total} />
           </p>
           <Periods rows={preparation.rentCharges} />
+          <div className="grid gap-3">
+            <div className="grid gap-1">
+              <Label htmlFor={`${notesId}-introduction`}>{t("intro")}</Label>
+              <Textarea
+                id={`${notesId}-introduction`}
+                value={introduction}
+                maxLength={500}
+                onChange={(event) => setIntroduction(event.target.value)}
+              />
+            </div>
+            <div className="grid gap-1">
+              <Label htmlFor={`${notesId}-closing`}>{t("closing")}</Label>
+              <Textarea
+                id={`${notesId}-closing`}
+                value={closing}
+                maxLength={500}
+                onChange={(event) => setClosing(event.target.value)}
+              />
+            </div>
+          </div>
           <SaveDraft
-            save={() => saveFormalDemandDraftAction(preparation.arrears.id, acknowledged, preparation.rentCharges)}
+            save={() =>
+              saveFormalDemandDraftAction(preparation.arrears.id, acknowledged, preparation.rentCharges, {
+                introduction,
+                closing,
+              })
+            }
           />
+          {canStart && matches && sameText && saved ? (
+            <StartEscalation caseId={preparation.arrears.id} kind="demand" draft={saved} />
+          ) : null}
         </>
       ) : null}
     </div>
   );
 }
 
-export function ArrearsPreparation({ preparation, kind }: { preparation: Preparation; kind: PreparationKind }) {
+export function ArrearsPreparation({
+  preparation,
+  kind,
+  canStart,
+}: {
+  preparation: Preparation;
+  kind: PreparationKind;
+  canStart: boolean;
+}) {
   const t = useTranslations("payments.arrears.preparation");
   const { arrears } = preparation;
   return (
@@ -206,7 +266,11 @@ export function ArrearsPreparation({ preparation, kind }: { preparation: Prepara
               </span>
             ) : null}
           </p>
-          {kind === "plan" ? <PlanDraft preparation={preparation} /> : <DemandDraft preparation={preparation} />}
+          {kind === "plan" ? (
+            <PlanDraft preparation={preparation} canStart={canStart} />
+          ) : (
+            <DemandDraft preparation={preparation} canStart={canStart} />
+          )}
           <Link href={`/leases/${arrears.leaseId}#money`} className="text-sm underline">
             {t("openLedger")}
           </Link>

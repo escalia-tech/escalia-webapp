@@ -38,6 +38,8 @@ const savedDraftSchema = z.object({
   id: z.uuid(),
   lines: z.array(draftLineSchema),
   acknowledgedNoReminder: z.boolean(),
+  introduction: z.string().nullish(),
+  closing: z.string().nullish(),
 });
 export const draftInstalmentsSchema = z.array(draftLineSchema).min(1).max(12);
 export const reviewedRentSchema = z.array(draftLineSchema).min(1);
@@ -50,6 +52,79 @@ export const arrearsPreparationSchema = z.object({
   formalDemand: savedDraftSchema.nullish(),
 });
 export type ArrearsPreparation = z.infer<typeof arrearsPreparationSchema>;
+
+const workflowStatus = z.enum([
+  "AWAITING_SIGNATURES",
+  "DECLINED",
+  "EXPIRED",
+  "WITHDRAWN",
+  "REVIEW_REQUIRED",
+  "ACTIVE",
+  "SIGNED",
+  "DELIVERED",
+  "DEADLINE_PASSED",
+  "CLOSED",
+]);
+const deliveryMethod = z.enum(["REGISTERED_MAIL", "BAILIFF"]);
+const workflowDocument = z.object({
+  documentId: z.uuid(),
+  requestId: z.uuid(),
+  status: workflowStatus,
+  recipients: z.array(z.uuid()),
+  deliveredOn: z.iso.date().nullish(),
+  deadline: z.iso.date().nullish(),
+});
+export const arrearsEscalationSchema = z.object({
+  paymentPlan: workflowDocument.nullish(),
+  formalDemand: workflowDocument.nullish(),
+  emailDeliveries: z
+    .array(
+      z.object({
+        recipientId: z.uuid(),
+        status: z.string(),
+        queuedAt: z.iso.datetime({ offset: true }),
+        acceptedAt: z.iso.datetime({ offset: true }).nullish(),
+        confirmedAt: z.iso.datetime({ offset: true }).nullish(),
+      }),
+    )
+    .nullish(),
+  recipientNames: z.record(z.string(), z.string()).nullish(),
+  deliveries: z.array(
+    z.object({
+      recipientId: z.uuid(),
+      method: z.enum(["REGISTERED_MAIL", "BAILIFF", "ESCALIA_EMAIL"]),
+      reference: z.string(),
+      documentId: z.uuid(),
+      deliveredOn: z.iso.date(),
+    }),
+  ),
+});
+export type ArrearsEscalation = z.infer<typeof arrearsEscalationSchema>;
+export type SavedDraft = z.infer<typeof savedDraftSchema>;
+export const noticeTextSchema = z.object({
+  introduction: z.string().trim().max(500),
+  closing: z.string().trim().max(500),
+});
+export type NoticeText = z.infer<typeof noticeTextSchema>;
+
+export function canRequestArrearsSignature(status: z.infer<typeof workflowStatus> | undefined) {
+  return (
+    status === undefined ||
+    status === "DECLINED" ||
+    status === "EXPIRED" ||
+    status === "WITHDRAWN" ||
+    status === "REVIEW_REQUIRED"
+  );
+}
+
+export const proofFieldsSchema = z.object({
+  recipientId: z.uuid(),
+  method: deliveryMethod,
+  reference: z.string().trim().min(1).max(120),
+  deliveredOn: z.iso.date(),
+});
+
+export const MAX_DELIVERY_PROOF_BYTES = 5 * 1024 * 1024;
 
 export const REMINDER_TONES = ["CORDIAL", "NEUTRE", "FERME"] as const;
 const reminderToneSchema = z.enum(REMINDER_TONES);
