@@ -16,7 +16,7 @@ import { failureState } from "@/server/bff-pages/failure";
 import { settle } from "@/server/bff-pages/sections";
 
 import { type RepairSummary, type RepairView, repairPath, supportedActions } from "../schemas/repairs.schema";
-import { createRepairAction, updateRepairAction } from "../server/repairs.actions";
+import { createRepairAction, findRepairSuggestionAction, updateRepairAction } from "../server/repairs.actions";
 import { fetchRepair, fetchRepairLocations, fetchRepairs } from "../server/repairs.service";
 import { RepairIntakeForm, RepairTransitions } from "./repair-forms";
 
@@ -83,7 +83,13 @@ async function TenantRepairIntake({ locale }: { locale: string }) {
   if (new Set(locations.value.items.map(({ kind, id }) => `${kind}:${id}`)).size !== locations.value.items.length) {
     return <Callout tone="warning">{t("intake.locationsUnavailable")}</Callout>;
   }
-  return <RepairIntakeForm locations={locations.value.items} submit={createRepairAction} />;
+  return (
+    <RepairIntakeForm
+      locations={locations.value.items}
+      submit={createRepairAction}
+      suggestAction={findRepairSuggestionAction}
+    />
+  );
 }
 
 function RepairSummaryBadges({

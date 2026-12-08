@@ -3,8 +3,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { ChartCard } from "@/components/charts/chart-card";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { RowLink } from "@/components/ui/row-link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Link } from "@/i18n/navigation";
 import { formatCalendarDate } from "@/lib/dates";
 import { formatMoney, formatNumber } from "@/lib/format";
 
@@ -136,12 +136,13 @@ export async function RealMetrics({ real }: { real: RealFigures }) {
               </TableHeader>
               <TableBody>
                 {endingSoon.next.map((row) => (
-                  <TableRow key={row.leaseId ?? `${row.buildingName}-${row.unitLabel}-${row.endDate}`}>
+                  <TableRow
+                    key={row.leaseId ?? `${row.buildingName}-${row.unitLabel}-${row.endDate}`}
+                    className={row.leaseId ? "relative" : undefined}
+                  >
                     <TableCell>
                       {row.leaseId ? (
-                        <Link href={`/leases/${row.leaseId}`} className="underline">
-                          {`${row.buildingName}, ${row.unitLabel}`}
-                        </Link>
+                        <RowLink href={`/leases/${row.leaseId}`}>{`${row.buildingName}, ${row.unitLabel}`}</RowLink>
                       ) : (
                         `${row.buildingName}, ${row.unitLabel}`
                       )}
@@ -205,12 +206,13 @@ export async function RealMetrics({ real }: { real: RealFigures }) {
               </TableHeader>
               <TableBody>
                 {vacantUnits.slice(0, SHOWN).map((row) => (
-                  <TableRow key={row.unitId ?? `${row.buildingName}-${row.unitLabel}`}>
+                  <TableRow
+                    key={row.unitId ?? `${row.buildingName}-${row.unitLabel}`}
+                    className={row.unitId ? "relative" : undefined}
+                  >
                     <TableCell>
                       {row.unitId ? (
-                        <Link href={`/units/${row.unitId}`} className="underline">
-                          {`${row.buildingName}, ${row.unitLabel}`}
-                        </Link>
+                        <RowLink href={`/units/${row.unitId}`}>{`${row.buildingName}, ${row.unitLabel}`}</RowLink>
                       ) : (
                         `${row.buildingName}, ${row.unitLabel}`
                       )}

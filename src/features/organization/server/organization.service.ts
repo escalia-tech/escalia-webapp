@@ -46,6 +46,7 @@ export async function renameOrganization(name: string, language: string): Promis
 export type InviteCoOwnerOutcome =
   | { status: "sent"; email: string; expiresAt: string | undefined }
   | { status: "invalid" }
+  | { status: "rateLimited" }
   | { status: "refused"; message: string | undefined };
 
 /** The owner invites a co-owner by email (FR-PORT-01 BR-15); the core sends the link, valid 7 days. */
@@ -58,6 +59,7 @@ export async function inviteCoOwner(email: string, language: string): Promise<In
     { email: parsed.data },
     language,
   );
+  if (!result.ok && result.status === 429) return { status: "rateLimited" };
   if (!result.ok) return { status: "refused", message: result.message };
   const sent = invitationSentSchema.safeParse(result.body);
   return { status: "sent", email: parsed.data, expiresAt: sent.success ? sent.data.expiresAt : undefined };

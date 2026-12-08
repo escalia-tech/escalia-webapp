@@ -1,4 +1,4 @@
-import { createElement, useState } from "react";
+import { type ComponentProps, createElement, useEffect, useState } from "react";
 
 import { createTranslator, NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -18,6 +18,7 @@ import {
   repairLeases,
   repairLocationsSchema,
   repairPageSchema,
+  repairSuggestionsSchema,
   supportedActions,
 } from "@/features/repairs/schemas/repairs.schema";
 import {
@@ -25,6 +26,7 @@ import {
   fetchRepair,
   fetchRepairLocations,
   fetchRepairs,
+  findRepairSuggestion,
   updateRepair,
 } from "@/features/repairs/server/repairs.service";
 import { ApplicationError } from "@/lib/observability/errors/application-error";
@@ -38,7 +40,7 @@ const repairs = { "en-CA": enRepairs, "fr-CA": frRepairs };
 
 vi.mock("react", async (importOriginal) => {
   const react = await importOriginal<typeof import("react")>();
-  return { ...react, useState: vi.fn(react.useState) };
+  return { ...react, useEffect: vi.fn(react.useEffect), useState: vi.fn(react.useState) };
 });
 vi.mock("next-intl/server", () => ({
   getLocale: async () => locale.current,
@@ -51,14 +53,18 @@ vi.mock("@/components/layout/page-header", () => ({ PageHeader: () => null }));
 vi.mock("@/features/leases/server/leases.service", () => ({ fetchTenantHome: vi.fn(), fetchTenantLeases: vi.fn() }));
 vi.mock("@/features/repairs/server/repairs.actions", () => ({
   createRepairAction: vi.fn(),
+  findRepairSuggestionAction: vi.fn(),
   updateRepairAction: vi.fn(),
 }));
-vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children }: ComponentProps<"a">) => createElement("a", { href }, children),
+}));
 vi.mock("@/server/bff-pages/client", () => ({ fetchBffPage: vi.fn(), postBffAction: vi.fn() }));
 vi.mock("@/lib/observability/logger/logger.server", () => ({ getLogger: () => ({ warn: vi.fn() }) }));
 
 const id = "00000000-0000-4000-8000-000000000001";
 const unitId = "00000000-0000-4000-8000-000000000002";
+const suggestion = { id, reference: "RP-00001" };
 const createdAt = "2026-12-07T19:23:00.123456Z";
 const summary = {
   id,
@@ -152,6 +158,48 @@ describe("maintenance pages", () => {
     });
     expect(repairLocationsSchema.parse(locations)).toEqual(locations);
     expect(repairLocationsSchema.safeParse({ items: [{ ...locations.items[0], kind: "OTHER" }] }).success).toBe(false);
+  });
+
+  it.each([{ unitId }, { commonAreaId: unitId }])("looks up a suggestion with only %j", async (location) => {
+    const query = { category: "PLUMBING", ...location };
+    vi.mocked(fetchBffPage).mockResolvedValueOnce({ items: [suggestion] });
+
+    await expect(findRepairSuggestion(query, "fr-CA")).resolves.toEqual(suggestion);
+    expect(fetchBffPage).toHaveBeenCalledExactlyOnceWith(
+      "repairs.suggestions",
+      "/pages/my-repair-suggestions",
+      repairSuggestionsSchema,
+      { language: "fr-CA", query },
+    );
+  });
+
+  it.each([
+    { category: "PLUMBING" },
+    { category: "PLUMBING", unitId, commonAreaId: id },
+    { category: "PLUMBING", unitId: "not-an-id" },
+    { category: "", unitId },
+  ])("does not send an invalid suggestion query: %j", async (query) => {
+    await expect(findRepairSuggestion(query, "en-CA")).resolves.toBeNull();
+    expect(fetchBffPage).not.toHaveBeenCalled();
+  });
+
+  it("validates zero or one suggestion and treats empty results and BFF failures alike", async () => {
+    expect(repairSuggestionsSchema.parse({ items: [] })).toEqual({ items: [] });
+    expect(repairSuggestionsSchema.parse({ items: [suggestion] })).toEqual({ items: [suggestion] });
+    expect(repairSuggestionsSchema.safeParse({ items: [suggestion, { ...suggestion, id: unitId }] }).success).toBe(
+      false,
+    );
+    expect(repairSuggestionsSchema.safeParse({ items: [{ ...suggestion, reference: "unexpected" }] }).success).toBe(
+      false,
+    );
+    vi.mocked(fetchBffPage)
+      .mockResolvedValueOnce({ items: [] })
+      .mockRejectedValueOnce(new Error("unavailable"))
+      .mockRejectedValueOnce(new ApplicationError("auth.unauthenticated", "Sign in"));
+    const query = { category: "PLUMBING", unitId };
+    for (let i = 0; i < 3; i++) {
+      await expect(findRepairSuggestion(query, "en-CA")).resolves.toBeNull();
+    }
   });
 
   it("maps repair-location loading failures to safe form results", async () => {
@@ -423,7 +471,11 @@ async function renderDetail(view: RepairView, repair: RepairDetail, selected?: R
   );
 }
 
-function renderIntake(locations: RepairLocation[], lang: "en-CA" | "fr-CA" = "en-CA") {
+function renderIntake(
+  locations: RepairLocation[],
+  lang: "en-CA" | "fr-CA" = "en-CA",
+  suggestAction: ComponentProps<typeof RepairIntakeForm>["suggestAction"] = async () => null,
+) {
   locale.current = lang;
   return renderToStaticMarkup(
     createElement(NextIntlClientProvider, {
@@ -434,6 +486,7 @@ function renderIntake(locations: RepairLocation[], lang: "en-CA" | "fr-CA" = "en
       children: createElement(RepairIntakeForm, {
         locations,
         submit: async (): Promise<{ status: "idle" }> => ({ status: "idle" }),
+        suggestAction,
       }),
     }),
   );
@@ -521,6 +574,68 @@ describe("repair intake rendering", () => {
     expect(html).not.toContain('name="entryPermission"');
     expect(html).not.toContain('name="room"');
     expect(html).not.toContain('name="availability"');
+  });
+
+  it.each([
+    ["en-CA", "View request RP-00001"],
+    ["fr-CA", "Consulter la demande RP-00001"],
+  ] as const)("shows a localized optional link and keeps the form available in %s", (lang, link) => {
+    vi.mocked(useState)
+      .mockReturnValueOnce([`UNIT:${unitId}`, vi.fn()])
+      .mockReturnValueOnce(["PLUMBING", vi.fn()])
+      .mockReturnValueOnce(["", vi.fn()])
+      .mockReturnValueOnce([suggestion, vi.fn()]);
+    const html = renderIntake([unitLocation], lang);
+    expect(html).toContain('role="status"');
+    expect(html).toContain(repairs[lang].intake.suggestionHint);
+    expect(html).toContain(`<a href="/tenant/repairs/${id}">${link}</a>`);
+    expect(html).toContain('type="submit"');
+    expect(html).not.toContain('<fieldset disabled=""');
+  });
+
+  it("starts only with both selections and ignores a late result after changing selection", async () => {
+    let resolveOldResponse!: (value: typeof suggestion) => void;
+    const oldResponse = new Promise<typeof suggestion>((resolve) => {
+      resolveOldResponse = resolve;
+    });
+    const suggest = vi.fn().mockReturnValueOnce(oldResponse).mockResolvedValueOnce(suggestion);
+    const oldResult = vi.fn();
+    const currentResult = vi.fn();
+    const cleanups: (() => void)[] = [];
+    vi.mocked(useEffect).mockImplementation((effect, dependencies) => {
+      if (!dependencies?.includes(suggest)) return;
+      const cleanup = effect();
+      if (cleanup) cleanups.push(cleanup);
+    });
+
+    renderIntake([unitLocation], "en-CA", suggest);
+    expect(suggest).not.toHaveBeenCalled();
+    vi.mocked(useState).mockReturnValueOnce(["", vi.fn()]).mockReturnValueOnce(["PLUMBING", vi.fn()]);
+    renderIntake([unitLocation, commonAreaLocation], "en-CA", suggest);
+    expect(suggest).not.toHaveBeenCalled();
+
+    const select = (location: RepairLocation, category: string, setter: typeof oldResult) => {
+      vi.mocked(useState)
+        .mockReturnValueOnce([`${location.kind}:${location.id}`, vi.fn()])
+        .mockReturnValueOnce([category, vi.fn()])
+        .mockReturnValueOnce(["", vi.fn()])
+        .mockReturnValueOnce([null, setter]);
+      const html = renderIntake([location], "en-CA", suggest);
+      expect(html).not.toContain(suggestion.reference);
+      expect(html).toContain('type="submit"');
+      expect(html).not.toContain('<fieldset disabled=""');
+    };
+    select(unitLocation, "PLUMBING", oldResult);
+    expect(suggest).toHaveBeenNthCalledWith(1, { category: "PLUMBING", unitId });
+    expect(cleanups).toHaveLength(1);
+    cleanups[0]?.();
+    select(commonAreaLocation, "HEATING", currentResult);
+    expect(suggest).toHaveBeenNthCalledWith(2, { category: "HEATING", commonAreaId: unitId });
+    await Promise.resolve();
+    expect(currentResult).toHaveBeenCalledWith(suggestion);
+    resolveOldResponse({ ...suggestion, reference: "RP-00002" });
+    await oldResponse;
+    expect(oldResult).not.toHaveBeenCalled();
   });
 });
 

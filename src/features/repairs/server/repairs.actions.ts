@@ -8,9 +8,13 @@ import { redirect } from "@/i18n/navigation";
 import { isAppLocale, routing } from "@/i18n/routing";
 
 import { type RepairAction, type RepairView, repairPath } from "../schemas/repairs.schema";
-import { createRepair, type RepairFailure, updateRepair } from "./repairs.service";
+import { createRepair, findRepairSuggestion, type RepairFailure, updateRepair } from "./repairs.service";
 
 export type RepairFormState = RepairFailure | { status: "idle" | "done" };
+
+export async function findRepairSuggestionAction(input: unknown) {
+  return findRepairSuggestion(input, await getLocale());
+}
 
 export async function createRepairAction(_previous: RepairFormState, form: FormData): Promise<RepairFormState> {
   const language = await getLocale();

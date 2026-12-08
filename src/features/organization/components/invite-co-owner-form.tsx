@@ -39,6 +39,7 @@ export function InviteCoOwnerForm() {
           />
         ) : null}
         {state?.status === "invalid" ? <FormAlert of={state}>{t("invalid")}</FormAlert> : null}
+        {state?.status === "rateLimited" ? <FormAlert of={state}>{t("rateLimited")}</FormAlert> : null}
         {state?.status === "refused" ? <FormAlert of={state}>{state.message ?? t("refused")}</FormAlert> : null}
       </div>
       <div className="grid gap-2">
