@@ -244,9 +244,22 @@ describe("arrears escalation preparation (FR-ARR-01 BR-9, FR-ARR-02 BR-2)", () =
     expect(urlOf(fetcher).pathname).toBe(`/actions/save-payment-plan-draft/${CASE}`);
     expect(bodyOf(fetcher)).toEqual({ instalments });
 
-    expect(await service.saveFormalDemandDraft(CASE, true, instalments, "fr-CA")).toEqual({ status: "done" });
+    expect(
+      await service.saveFormalDemandDraft(
+        CASE,
+        true,
+        instalments,
+        { introduction: "Veuillez appeler.", closing: "" },
+        "fr-CA",
+      ),
+    ).toEqual({ status: "done" });
     expect(urlOf(fetcher, 1).pathname).toBe(`/actions/save-formal-demand-draft/${CASE}`);
-    expect(bodyOf(fetcher, 1)).toEqual({ acknowledgeNoReminder: true, reviewedRent: instalments });
+    expect(bodyOf(fetcher, 1)).toEqual({
+      acknowledgeNoReminder: true,
+      reviewedRent: instalments,
+      introduction: "Veuillez appeler.",
+      closing: "",
+    });
     vi.unstubAllGlobals();
   });
 });
