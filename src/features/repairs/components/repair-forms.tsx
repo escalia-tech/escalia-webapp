@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import { useTranslations } from "next-intl";
 
@@ -9,6 +9,7 @@ import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Link } from "@/i18n/navigation";
 
 import {
   type IntakeField,
@@ -16,6 +17,7 @@ import {
   REPAIR_VISITOR_MAX,
   type RepairAction,
   type RepairLocation,
+  type RepairSuggestion,
   type RepairUrgency,
   repairActions,
   repairCategory,
@@ -24,6 +26,7 @@ import {
 import type { RepairFormState } from "../server/repairs.actions";
 
 type Submit = (previous: RepairFormState, form: FormData) => Promise<RepairFormState>;
+type Suggest = (query: unknown) => Promise<RepairSuggestion | null>;
 const selectClass =
   "bg-background border-input focus-visible:ring-ring min-h-11 w-full rounded-md border px-3 text-sm focus-visible:ring-2";
 const labelClass = "grid gap-1 text-sm font-medium";
@@ -44,7 +47,56 @@ function Feedback({ state }: { state: RepairFormState }) {
   );
 }
 
-export function RepairIntakeForm({ locations, submit }: { locations: RepairLocation[]; submit: Submit }) {
+function IntakeSuggestion({
+  category,
+  location: { kind, id },
+  suggest,
+}: {
+  category: string;
+  location: RepairLocation;
+  suggest: Suggest;
+}) {
+  const t = useTranslations("repairs.intake");
+  const [suggestion, setSuggestion] = useState<RepairSuggestion | null>(null);
+  useEffect(() => {
+    let active = true;
+    const query = kind === "UNIT" ? { category, unitId: id } : { category, commonAreaId: id };
+    void suggest(query).then(
+      (result) => {
+        if (active) setSuggestion(result);
+      },
+      () => {
+        if (active) setSuggestion(null);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [category, id, kind, suggest]);
+
+  return (
+    <div role="status" className="empty:-mt-4">
+      {suggestion ? (
+        <Callout>
+          <p>{t("suggestionHint")}</p>
+          <Link href={`/tenant/repairs/${suggestion.id}`} className="underline">
+            {t("suggestionLink", { reference: suggestion.reference })}
+          </Link>
+        </Callout>
+      ) : null}
+    </div>
+  );
+}
+
+export function RepairIntakeForm({
+  locations,
+  submit,
+  suggestAction,
+}: {
+  locations: RepairLocation[];
+  submit: Submit;
+  suggestAction: Suggest;
+}) {
   const t = useTranslations("repairs");
   const [state, dispatch, pending] = useActionState(submit, idle);
   const [location, setLocation] = useState(locations.length === 1 ? `${locations[0]?.kind}:${locations[0]?.id}` : "");
@@ -126,6 +178,14 @@ export function RepairIntakeForm({ locations, submit }: { locations: RepairLocat
         <div role="alert" className="empty:-mt-4">
           {needsEmergencyGuidance(category, urgency) ? <Callout tone="danger">{t("intake.emergency")}</Callout> : null}
         </div>
+        {selectedLocation && category ? (
+          <IntakeSuggestion
+            key={`${location}:${category}`}
+            category={category}
+            location={selectedLocation}
+            suggest={suggestAction}
+          />
+        ) : null}
         {selectedLocation?.kind === "UNIT" ? (
           <label className={labelClass} htmlFor="repair-room">
             {t("intake.optional", { field: t("fields.room") })}

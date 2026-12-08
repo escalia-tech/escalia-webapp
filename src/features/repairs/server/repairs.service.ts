@@ -17,6 +17,8 @@ import {
   repairId,
   repairLocationsSchema,
   repairPageSchema,
+  repairSuggestionQuery,
+  repairSuggestionsSchema,
   supportedActions,
 } from "../schemas/repairs.schema";
 
@@ -28,6 +30,29 @@ export function fetchRepairs(view: RepairView, page: number, language: string) {
 
 export function fetchRepairLocations(language: string) {
   return fetchBffPage("repairs.locations", "/pages/my-repair-locations", repairLocationsSchema, { language });
+}
+
+export async function findRepairSuggestion(input: unknown, language: string) {
+  const query = repairSuggestionQuery.safeParse(input);
+  if (!query.success) return null;
+  try {
+    const { items } = await fetchBffPage(
+      "repairs.suggestions",
+      "/pages/my-repair-suggestions",
+      repairSuggestionsSchema,
+      {
+        language,
+        query: query.data,
+      },
+    );
+    return items[0] ?? null;
+  } catch (error) {
+    const state = failureState(error);
+    if (state === "unavailable" || state === "notConnected") {
+      getLogger("repairs").warn("repairs.suggestions.failed", { state });
+    }
+    return null;
+  }
 }
 
 export async function fetchRepair(view: RepairView, id: string, language: string) {

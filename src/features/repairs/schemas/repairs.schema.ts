@@ -44,10 +44,15 @@ export const repairLocationSchema = z.object({
 });
 export const repairLocationsSchema = z.object({ items: z.array(repairLocationSchema) });
 export type RepairLocation = z.infer<typeof repairLocationSchema>;
+const repairSuggestion = z.object({ id: repairId, reference: z.string().regex(/^RP-[0-9]{5,}$/) });
+export const repairSuggestionsSchema = z.object({ items: z.array(repairSuggestion).max(1) });
+export const repairSuggestionQuery = z.union([
+  z.strictObject({ category: repairCategory, unitId: repairId }),
+  z.strictObject({ category: repairCategory, commonAreaId: repairId }),
+]);
+export type RepairSuggestion = z.infer<typeof repairSuggestion>;
 const timestamp = z.iso.datetime({ offset: true });
-const repairSummary = z.object({
-  id: repairId,
-  reference: z.string().regex(/^RP-[0-9]{5,}$/),
+const repairSummary = repairSuggestion.extend({
   locationLabel: z.string(),
   unitId: repairId.nullish(),
   commonAreaId: repairId.nullish(),

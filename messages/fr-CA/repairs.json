@@ -17,6 +17,8 @@
     "chooseLocation": "Choisir un logement ou une partie commune",
     "chooseCategory": "Choisir une catégorie",
     "chooseUrgency": "Choisir un niveau d’urgence",
+    "suggestionHint": "Une demande existante pourrait être liée à ce problème. Vous pouvez la consulter ou poursuivre votre nouvelle demande.",
+    "suggestionLink": "Consulter la demande {reference}",
     "emergency": "En cas de danger immédiat, composez le 911. N’attendez pas de réponse à cette demande.",
     "optional": "{field} (facultatif)",
     "descriptionLength": "De 10 à 2 000 caractères.",

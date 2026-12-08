@@ -392,6 +392,24 @@
       "reminderTone": "Ton des rappels",
       "reminderSteps": "Jours de rappel",
       "reminderDay": "Jour {day}",
+      "preview": {
+        "title": "Exemples de rappels pour ce ton",
+        "CORDIAL": {
+          "1": "Bonjour! Nous n’avons pas encore reçu votre loyer. C’est peut-être un simple oubli.",
+          "5": "Bonjour! Votre loyer est toujours en attente. Si vous avez une difficulté, vous pouvez nous écrire.",
+          "10": "Votre loyer est en retard. Merci de faire le paiement ou de communiquer avec nous dès que possible."
+        },
+        "NEUTRE": {
+          "1": "Votre loyer est échu et le paiement n’a pas été reçu.",
+          "5": "Votre loyer demeure impayé. Vous pouvez communiquer avec nous au sujet du paiement.",
+          "10": "Votre loyer est toujours impayé. Veuillez payer ou communiquer avec nous."
+        },
+        "FERME": {
+          "1": "Votre loyer est en retard. Veuillez effectuer le paiement.",
+          "5": "Votre loyer demeure impayé. Veuillez faire le paiement ou communiquer avec nous rapidement.",
+          "10": "Votre loyer demeure impayé. Veuillez régler le montant dû ou communiquer avec nous dès que possible."
+        }
+      },
       "tones": {
         "CORDIAL": "Cordial",
         "NEUTRE": "Neutre",
@@ -427,6 +445,21 @@
       "responseDays": "Jours pour payer après la remise prouvée",
       "acknowledge": "J’ai vérifié les modalités enregistrées et lu l’avis juridique.",
       "progress": "État",
+      "planProgress": "Progression des versements",
+      "paidBeyondRent": "Versements au-delà du loyer courant",
+      "instalmentNumber": "Versement {number}",
+      "planStatus": {
+        "ACTIVE": "Entente en cours",
+        "AT_RISK": "Versement en retard — période de grâce",
+        "BROKEN": "Entente non respectée",
+        "COMPLETED": "Entente terminée"
+      },
+      "instalmentStatus": {
+        "PENDING": "À venir",
+        "MET": "Payé",
+        "AT_RISK": "En retard — période de grâce",
+        "MISSED": "Non payé après la période de grâce"
+      },
       "sign": "Ouvrir la demande de signature",
       "deadline": "Date limite de paiement",
       "record": "Consigner une remise prouvée",

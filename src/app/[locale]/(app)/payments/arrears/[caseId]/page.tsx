@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { notFound } from "next/navigation";
 
 import { getLocale, getTranslations } from "next-intl/server";
@@ -37,12 +39,14 @@ export default async function PreparationPage({
   const selected = kind === "plan" ? current?.paymentPlan : current?.formalDemand;
   const other = kind === "plan" ? current?.formalDemand : current?.paymentPlan;
   const canStart =
-    current !== null && canRequestArrearsSignature(selected?.status) && canRequestArrearsSignature(other?.status);
-  let content = <SectionError title={t(kind)} />;
+    current !== null &&
+    (canRequestArrearsSignature(selected?.status) || selected?.paymentPlanProgress?.status === "BROKEN") &&
+    (canRequestArrearsSignature(other?.status) || other?.paymentPlanProgress?.status === "BROKEN");
+  let content: ReactNode = <SectionError title={t(kind)} />;
   if (preparation.status === "fulfilled") {
-    content = canStart ? <ArrearsPreparation preparation={preparation.value} kind={kind} canStart /> : <></>;
+    content = canStart ? <ArrearsPreparation preparation={preparation.value} kind={kind} canStart /> : null;
   } else if (isApplicationError(preparation.reason) && preparation.reason.status === 422) {
-    content = selected ? <></> : <Callout tone="info">{t("ineligible")}</Callout>;
+    content = selected ? null : <Callout tone="info">{t("ineligible")}</Callout>;
   }
   return (
     <div className="grid gap-4">

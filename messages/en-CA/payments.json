@@ -392,6 +392,24 @@
       "reminderTone": "Reminder tone",
       "reminderSteps": "Reminder days",
       "reminderDay": "Day {day}",
+      "preview": {
+        "title": "Reminder examples for this tone",
+        "CORDIAL": {
+          "1": "Hello! We haven’t received your rent yet. It may have slipped your mind.",
+          "5": "Hello! Your rent is still outstanding. If you’re having trouble, please get in touch.",
+          "10": "Your rent is overdue. Thanks for making the payment or getting in touch as soon as possible."
+        },
+        "NEUTRE": {
+          "1": "Your rent is due and payment has not been received.",
+          "5": "Your rent remains unpaid. You can contact us about the payment.",
+          "10": "Your rent is still unpaid. Please pay or contact us."
+        },
+        "FERME": {
+          "1": "Your rent is overdue. Please make the payment.",
+          "5": "Your rent remains unpaid. Please make the payment or contact us promptly.",
+          "10": "Your rent remains unpaid. Please pay the amount due or contact us as soon as possible."
+        }
+      },
       "tones": {
         "CORDIAL": "Friendly",
         "NEUTRE": "Neutral",
@@ -427,6 +445,21 @@
       "responseDays": "Days to pay after proven delivery",
       "acknowledge": "I have reviewed the saved terms and read the legal disclaimer.",
       "progress": "Status",
+      "planProgress": "Payment-plan progress",
+      "paidBeyondRent": "Payments beyond current rent",
+      "instalmentNumber": "Instalment {number}",
+      "planStatus": {
+        "ACTIVE": "Plan active",
+        "AT_RISK": "Payment overdue — grace period",
+        "BROKEN": "Plan not met",
+        "COMPLETED": "Plan completed"
+      },
+      "instalmentStatus": {
+        "PENDING": "Upcoming",
+        "MET": "Paid",
+        "AT_RISK": "Overdue — grace period",
+        "MISSED": "Unpaid after the grace period"
+      },
       "sign": "Open signing request",
       "deadline": "Payment deadline",
       "record": "Record proven delivery",

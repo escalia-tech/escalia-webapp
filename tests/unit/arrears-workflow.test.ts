@@ -6,7 +6,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { ArrearsWorkflow } from "@/features/arrears/components/arrears-workflow";
-import { arrearsEscalationSchema } from "@/features/arrears/schemas/arrears.schema";
+import { ReminderTonePreview } from "@/features/arrears/components/reminder-tone-preview";
+import {
+  arrearsEscalationSchema,
+  canRequestArrearsSignature,
+  parseLeaseReminderSettings,
+  REMINDER_TONES,
+} from "@/features/arrears/schemas/arrears.schema";
 
 import commonEn from "../../messages/en-CA/common.json";
 import paymentsEn from "../../messages/en-CA/payments.json";
@@ -29,14 +35,43 @@ const document = {
 } as const;
 const timestamps = (html: string) => Array.from(html.matchAll(/<time datetime="([^"]+)">/gi), (match) => match[1]);
 
-function render(locale: "fr-CA" | "en-CA", mail: object, kind: "plan" | "demand" = "demand") {
+describe("reminder tone examples (FR-ARR-01)", () => {
+  it.each([
+    ["fr-CA", paymentsFr],
+    ["en-CA", paymentsEn],
+  ] as const)("shows three examples for each tone in %s", (locale, payments) => {
+    for (const tone of REMINDER_TONES) {
+      const html = renderToStaticMarkup(
+        jsx(IntlProvider, {
+          locale,
+          timeZone: "UTC",
+          messages: { payments },
+          children: jsx(ReminderTonePreview, { tone }),
+        }),
+      );
+      const preview = payments.arrears.threshold.preview;
+      expect(html).toContain(preview.title);
+      for (const message of Object.values(preview[tone])) expect(html).toContain(message);
+      expect(html.match(/<li>/g)).toHaveLength(3);
+    }
+  });
+});
+
+function render(
+  locale: "fr-CA" | "en-CA",
+  mail: object,
+  kind: "plan" | "demand" = "demand",
+  paymentPlanProgress?: object,
+) {
   const workflow = arrearsEscalationSchema.parse({
     deliveries: [],
-    formalDemand: document,
+    formalDemand: kind === "demand" ? document : undefined,
+    paymentPlan: kind === "plan" ? { ...document, paymentPlanProgress } : undefined,
     recipientNames: { [recipientId]: "Alex Roy" },
     emailDeliveries: [{ recipientId, queuedAt, ...mail }],
   });
-  if (!workflow.formalDemand) throw new Error("Expected a formal demand fixture");
+  const selected = kind === "plan" ? workflow.paymentPlan : workflow.formalDemand;
+  if (!selected) throw new Error("Expected an arrears workflow document fixture");
   const messages =
     locale === "fr-CA" ? { common: commonFr, payments: paymentsFr } : { common: commonEn, payments: paymentsEn };
   return renderToStaticMarkup(
@@ -48,7 +83,7 @@ function render(locale: "fr-CA" | "en-CA", mail: object, kind: "plan" | "demand"
         caseId: recipientId,
         kind,
         workflow,
-        document: workflow.formalDemand,
+        document: selected,
       }),
     } satisfies ComponentProps<typeof IntlProvider>),
   );
@@ -73,5 +108,83 @@ describe("electronic delivery evidence (FR-ARR-03)", () => {
 
   it("does not show demand evidence on a payment plan", () => {
     expect(render("en-CA", { status: "QUEUED" }, "plan")).not.toContain("<time");
+  });
+
+  it("shows translated payment-plan status, amounts, due dates, and instalment states", () => {
+    const progress = {
+      status: "AT_RISK",
+      paidBeyondRegularRentCents: 25_000,
+      instalments: [
+        {
+          dueOn: "2027-01-15",
+          amountCents: 50_000,
+          cumulativeDueCents: 50_000,
+          status: "AT_RISK",
+        },
+      ],
+    };
+
+    const french = render("fr-CA", { status: "QUEUED" }, "plan", progress);
+    const english = render("en-CA", { status: "QUEUED" }, "plan", progress);
+
+    expect(french).toContain("Progression des versements");
+    expect(french).toContain("Versements au-delà du loyer courant");
+    expect(french).toContain("Versement 1");
+    expect(french).toContain("En retard — période de grâce");
+    expect(english).toContain("Payment-plan progress");
+    expect(english).toContain("Instalment 1");
+    expect(english).toContain("Overdue — grace period");
+  });
+
+  it("parses optional progress and rejects invalid instalment states and amounts", () => {
+    const optionalProgress = arrearsEscalationSchema.safeParse({
+      deliveries: [],
+      paymentPlan: { ...document, paymentPlanProgress: null },
+    });
+    const invalidProgress = arrearsEscalationSchema.safeParse({
+      deliveries: [],
+      paymentPlan: {
+        ...document,
+        paymentPlanProgress: {
+          status: "ACTIVE",
+          paidBeyondRegularRentCents: -1,
+          instalments: [
+            {
+              dueOn: "2027-01-15",
+              amountCents: 0,
+              cumulativeDueCents: 0,
+              status: "UNKNOWN",
+            },
+          ],
+        },
+      },
+    });
+
+    expect(optionalProgress.success).toBe(true);
+    expect(invalidProgress.success).toBe(false);
+  });
+
+  it("allows retrying signature only for missing or retryable workflow states", () => {
+    expect(canRequestArrearsSignature(undefined)).toBe(true);
+    for (const status of ["DECLINED", "EXPIRED", "WITHDRAWN", "REVIEW_REQUIRED"] as const) {
+      expect(canRequestArrearsSignature(status)).toBe(true);
+    }
+    for (const status of [
+      "AWAITING_SIGNATURES",
+      "ACTIVE",
+      "SIGNED",
+      "DELIVERED",
+      "DEADLINE_PASSED",
+      "CLOSED",
+    ] as const) {
+      expect(canRequestArrearsSignature(status)).toBe(false);
+    }
+  });
+
+  it("rejects an invalid inherited reminder tone", () => {
+    const form = new FormData();
+    form.set("reminderTone", "invalid");
+
+    expect(parseLeaseReminderSettings(form)).toEqual({ ok: false, reason: "reminderTone" });
   });
 });

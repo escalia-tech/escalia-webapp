@@ -40,6 +40,7 @@
     "sent": "Invitation envoyée à {email}.",
     "sentUntil": "Invitation envoyée à {email}, valable jusqu'au {date}.",
     "invalid": "Entrez une adresse courriel valide.",
+    "rateLimited": "Trop d'invitations ont été envoyées. Réessayez plus tard.",
     "refused": "L'invitation n'a pas pu être envoyée."
   },
   "accept": {

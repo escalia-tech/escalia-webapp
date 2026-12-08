@@ -65,6 +65,18 @@ const workflowStatus = z.enum([
   "DEADLINE_PASSED",
   "CLOSED",
 ]);
+const paymentPlanProgress = z.object({
+  status: z.enum(["ACTIVE", "AT_RISK", "BROKEN", "COMPLETED"]),
+  paidBeyondRegularRentCents: z.number().int().nonnegative(),
+  instalments: z.array(
+    z.object({
+      dueOn: z.iso.date(),
+      amountCents: z.number().int().positive(),
+      cumulativeDueCents: z.number().int().positive(),
+      status: z.enum(["PENDING", "MET", "AT_RISK", "MISSED"]),
+    }),
+  ),
+});
 const deliveryMethod = z.enum(["REGISTERED_MAIL", "BAILIFF"]);
 const workflowDocument = z.object({
   documentId: z.uuid(),
@@ -73,6 +85,7 @@ const workflowDocument = z.object({
   recipients: z.array(z.uuid()),
   deliveredOn: z.iso.date().nullish(),
   deadline: z.iso.date().nullish(),
+  paymentPlanProgress: paymentPlanProgress.nullish(),
 });
 export const arrearsEscalationSchema = z.object({
   paymentPlan: workflowDocument.nullish(),

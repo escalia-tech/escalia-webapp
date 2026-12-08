@@ -42,7 +42,7 @@ function notificationHref(code: string, data: Record<string, string> | null | un
     case "LEASE_ENDING": {
       const lease = z.uuid().safeParse(data?.leaseId);
       if (!lease.success) return undefined;
-      return code === "LEASE_ENDING" ? `/leases/${lease.data}` : `/tenant/${lease.data}`;
+      return code === "LEASE_ENDING" ? `/leases/${lease.data}` : `/tenant/${lease.data}?tab=payments#tenant-rent-title`;
     }
     case "REPAIR_REQUESTED":
     case "REPAIR_REQUESTED_URGENT":
