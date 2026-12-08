@@ -1,5 +1,16 @@
-import { PlannedModule } from "@/components/shared/planned-module";
+import { getTranslations } from "next-intl/server";
 
-export default function Page() {
-  return <PlannedModule module="maintenance" />;
+import { PlannedModule } from "@/components/shared/planned-module";
+import { RepairListRoute } from "@/features/repairs/components/repair-routes";
+import { parseRepairPage } from "@/features/repairs/schemas/repairs.schema";
+import { getServerEnv } from "@/server/config/env";
+
+export async function generateMetadata() {
+  const t = await getTranslations("repairs");
+  return { title: t("landlordTitle") };
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
+  if (!getServerEnv().bffBaseUrl) return <PlannedModule module="maintenance" />;
+  return <RepairListRoute view="landlord" page={parseRepairPage((await searchParams).page)} />;
 }

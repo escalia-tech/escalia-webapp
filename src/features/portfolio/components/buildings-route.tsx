@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { LinkTabs } from "@/components/ui/link-tabs";
 import { ContractsSection } from "@/features/contracts/components/contracts-section";
 import { BylawsPanel } from "@/features/leases/components/bylaws-route";
@@ -14,6 +15,7 @@ import { LoyersSection } from "@/features/payments/components/loyers-section";
 import { OverviewSection } from "@/features/payments/components/overview-section";
 import { BuildingDepositEmail } from "@/features/rent-payments/components/building-deposit-email";
 import { UnitEntries } from "@/features/showings/components/unit-entries";
+import { Link } from "@/i18n/navigation";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
 import { settle } from "@/server/bff-pages/sections";
@@ -40,13 +42,22 @@ async function crumbs(title: string) {
 
 /** The buildings list, fed by the platform core through the BFF. */
 export async function BuildingsRoute({ rawQuery }: { rawQuery: RawQuery }) {
-  const [t, locale] = await Promise.all([getTranslations("portfolio"), getLocale()]);
+  const [t, tRepairs, locale] = await Promise.all([
+    getTranslations("portfolio"),
+    getTranslations("repairs"),
+    getLocale(),
+  ]);
   const query = parseBuildingsQuery(rawQuery);
   const header = (
     <PageHeader
       title={t("list.title")}
       description={t("list.description")}
       breadcrumbs={await crumbs(t("list.title"))}
+      actions={
+        <Button variant="outline" asChild>
+          <Link href="/maintenance">{tRepairs("landlordTitle")}</Link>
+        </Button>
+      }
     />
   );
   try {

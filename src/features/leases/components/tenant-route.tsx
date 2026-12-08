@@ -9,6 +9,7 @@ import { SectionError } from "@/components/feedback/section-error";
 import { PageHeader } from "@/components/layout/page-header";
 import { RightsLink } from "@/components/legal/rights-link";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { LinkTabs } from "@/components/ui/link-tabs";
 import { TenantNotices } from "@/features/notices/components/tenant-notices";
 import { fetchTenantNotices } from "@/features/notices/server/notices.service";
@@ -56,6 +57,18 @@ function part<T>(loaded: Loaded<T>, title: string, render: (value: T) => ReactNo
   return loaded.ok ? render(loaded.value) : <SectionError title={title} />;
 }
 
+async function TenantLeaseActions() {
+  const t = await getTranslations("repairs");
+  return (
+    <>
+      <Button variant="outline" asChild>
+        <Link href="/tenant/repairs">{t("tenantTitle")}</Link>
+      </Button>
+      <RightsLink />
+    </>
+  );
+}
+
 /** The leases the signed-in person joined (FR-TEN-01). */
 export async function TenantLeasesRoute({ all = false }: { all?: boolean } = {}) {
   const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
@@ -64,7 +77,7 @@ export async function TenantLeasesRoute({ all = false }: { all?: boolean } = {})
       title={t("tenant.title")}
       description={t("tenant.description")}
       breadcrumbs={await crumbs(t("tenant.title"))}
-      actions={<RightsLink />}
+      actions={<TenantLeaseActions />}
     />
   );
   let leases: Awaited<ReturnType<typeof fetchTenantLeases>>;
@@ -168,7 +181,7 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
           title={home.ok ? t("tenant.yourHome", { address: homeAddress(home.value) }) : t("one.title")}
           description={t(`status.${lease.status}`)}
           breadcrumbs={[{ label: t("tenant.title"), href: "/tenant?all=1" as const }, { label: t("one.title") }]}
-          actions={<RightsLink />}
+          actions={lease.role === "TENANT" || lease.role === "OCCUPANT" ? <TenantLeaseActions /> : <RightsLink />}
         />
         <section aria-label={t("tenant.todo")} className="grid gap-4">
           {part(rent, tRent("title"), (value) => (value ? <TenantRentCard rent={value} method={method} /> : null))}
