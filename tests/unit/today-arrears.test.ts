@@ -4,12 +4,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ArrearsPreparation } from "@/features/arrears/components/arrears-preparation";
+import { ArrearsWorkflow } from "@/features/arrears/components/arrears-workflow";
 import { TodayArrearsCard } from "@/features/arrears/components/today-arrears-card";
-import type { ArrearsCase } from "@/features/arrears/schemas/arrears.schema";
+import type { ArrearsCase, ArrearsEscalation } from "@/features/arrears/schemas/arrears.schema";
 
 const { fetchToday } = vi.hoisted(() => ({ fetchToday: vi.fn() }));
 vi.mock("@/features/arrears/server/arrears.service", () => ({ fetchArrearsToday: fetchToday }));
+vi.mock("@/features/portfolio/server/documents.actions", () => ({ downloadAction: vi.fn() }));
 vi.mock("@/features/arrears/server/arrears.actions", () => ({
+  requestEscalationSigningAction: vi.fn(),
+  recordEscalationDeliveryAction: vi.fn(),
   saveFormalDemandDraftAction: vi.fn(),
   savePaymentPlanDraftAction: vi.fn(),
 }));
@@ -56,6 +60,49 @@ describe("Today and private arrears preparation (FR-ARR-01 BR-9)", () => {
     expect(html).toContain(">pause</button>");
   });
 
+  it("returns an expired demand to Today with its proof workflow and no pause control", async () => {
+    fetchToday.mockResolvedValue([{ ...arrears, state: "ESCALATED" }]);
+    const html = renderToStaticMarkup(await TodayArrearsCard({ locale: "en-CA" }));
+    expect(html).toContain(`/payments/arrears/${arrears.id}?kind=demand`);
+    expect(html).toContain("DEADLINE_PASSED");
+    expect(html).not.toContain(">pause</button>");
+  });
+
+  it("shows a proof form to the landlord and the deadline only once there is proof", () => {
+    const document = {
+      documentId: arrears.id,
+      requestId: arrears.leaseId,
+      status: "SIGNED",
+      recipients: [arrears.leaseId],
+    } as const;
+    const signed = { ...document, recipients: [...document.recipients] };
+    const workflow: ArrearsEscalation = {
+      formalDemand: signed,
+      deliveries: [],
+      recipientNames: { [arrears.leaseId]: "Alex Roy" },
+    };
+    const before = renderToStaticMarkup(
+      createElement(ArrearsWorkflow, {
+        caseId: arrears.id,
+        kind: "demand",
+        workflow,
+        document: signed,
+      }),
+    );
+    expect(before).toContain("Alex Roy");
+    expect(before).toContain('name="file"');
+    expect(before).not.toContain(">deadline");
+    const after = renderToStaticMarkup(
+      createElement(ArrearsWorkflow, {
+        caseId: arrears.id,
+        kind: "demand",
+        workflow,
+        document: { ...signed, status: "DELIVERED", deadline: "2027-02-03" },
+      }),
+    );
+    expect(after).toContain("Feb 3, 2027");
+  });
+
   it("distinguishes an empty queue from an unavailable source", async () => {
     fetchToday.mockResolvedValueOnce([]).mockRejectedValueOnce(new Error("Unavailable"));
     expect(renderToStaticMarkup(await TodayArrearsCard({ locale: "en-CA" }))).toContain(">empty<");
@@ -69,12 +116,18 @@ describe("Today and private arrears preparation (FR-ARR-01 BR-9)", () => {
       rentCharges: [{ dueOn: "2027-01-05", amountCents: 40_000 }],
       reminderRecorded: false,
     };
-    const warning = renderToStaticMarkup(createElement(ArrearsPreparation, { preparation, kind: "demand" }));
+    const warning = renderToStaticMarkup(
+      createElement(ArrearsPreparation, { preparation, kind: "demand", canStart: true }),
+    );
     expect(warning).toContain("noReminder");
     expect(warning).toContain("legal-disclaimer");
     expect(warning).not.toContain("rentTotal");
     const draft = renderToStaticMarkup(
-      createElement(ArrearsPreparation, { preparation: { ...preparation, reminderRecorded: true }, kind: "demand" }),
+      createElement(ArrearsPreparation, {
+        preparation: { ...preparation, reminderRecorded: true },
+        kind: "demand",
+        canStart: true,
+      }),
     );
     expect(draft).toContain("rentTotal");
     expect(draft).not.toContain("noReminder");
@@ -91,7 +144,9 @@ describe("Today and private arrears preparation (FR-ARR-01 BR-9)", () => {
         acknowledgedNoReminder: true,
       },
     };
-    const html = renderToStaticMarkup(createElement(ArrearsPreparation, { preparation: saved, kind: "demand" }));
+    const html = renderToStaticMarkup(
+      createElement(ArrearsPreparation, { preparation: saved, kind: "demand", canStart: true }),
+    );
     expect(html).toContain("savedRent");
     expect(html).toContain("rentTotal");
     expect(html).toContain("1,500.00");

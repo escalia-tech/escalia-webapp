@@ -197,7 +197,7 @@ export function ArrearsCases({ cases, settings }: { cases: ArrearsCase[]; settin
                           {t("resume")}
                         </Button>
                       ) : null}
-                      {arrears.state === "OPEN" ? (
+                      {["OPEN", "PLAN", "ESCALATED", "RESOLVED"].includes(arrears.state) ? (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
@@ -219,7 +219,9 @@ export function ArrearsCases({ cases, settings }: { cases: ArrearsCase[]; settin
                             <DropdownMenuItem asChild>
                               <Link href={`/payments/arrears/${arrears.id}?kind=demand`}>{t("today.demand")}</Link>
                             </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => setPausing(arrears)}>{t("pause")}</DropdownMenuItem>
+                            {arrears.state === "OPEN" ? (
+                              <DropdownMenuItem onSelect={() => setPausing(arrears)}>{t("pause")}</DropdownMenuItem>
+                            ) : null}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       ) : null}

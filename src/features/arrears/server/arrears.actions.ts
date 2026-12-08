@@ -4,9 +4,13 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
-import type { ArrearsOutcome } from "../schemas/arrears.schema";
+import type { ArrearsOutcome, NoticeText, SavedDraft } from "../schemas/arrears.schema";
 import {
+  emailArrearsDemand,
+  openArrearsDemand,
   pauseCase,
+  recordEscalationDelivery,
+  requestEscalationSigning,
   resumeCase,
   saveFormalDemandDraft,
   savePaymentPlanDraft,
@@ -55,8 +59,34 @@ export async function saveFormalDemandDraftAction(
   caseId: string,
   acknowledgeNoReminder: boolean,
   reviewedRent: { dueOn: string; amountCents: number }[],
+  text: NoticeText,
 ): Promise<ArrearsOutcome> {
-  const outcome = await saveFormalDemandDraft(caseId, acknowledgeNoReminder, reviewedRent, await getLocale());
+  const outcome = await saveFormalDemandDraft(caseId, acknowledgeNoReminder, reviewedRent, text, await getLocale());
   if (outcome.status === "done") revalidatePath("/payments/arrears/[caseId]", "page");
   return outcome;
+}
+
+export async function requestEscalationSigningAction(
+  caseId: string,
+  kind: "plan" | "demand",
+  draft: SavedDraft,
+  form: FormData,
+): Promise<ArrearsOutcome> {
+  return refresh(await requestEscalationSigning(caseId, kind, draft, form, await getLocale()));
+}
+
+export async function recordEscalationDeliveryAction(caseId: string, form: FormData): Promise<ArrearsOutcome> {
+  return refresh(await recordEscalationDelivery(caseId, form, await getLocale()));
+}
+
+export async function emailArrearsDemandAction(caseId: string, form: FormData): Promise<ArrearsOutcome> {
+  return refresh(await emailArrearsDemand(caseId, form, await getLocale()));
+}
+
+export async function openArrearsDemandAction(
+  leaseId: string,
+  caseId: string,
+  confirmReceipt: boolean,
+): Promise<string | null> {
+  return openArrearsDemand(leaseId, caseId, confirmReceipt, await getLocale());
 }

@@ -51,13 +51,21 @@ export async function TodayArrearsCard({ locale }: { locale: string }) {
                   ) : null}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <Link className="text-sm underline" href={`/payments/arrears/${one.id}?kind=plan`}>
-                    {t("plan")}
-                  </Link>
-                  <Link className="text-sm underline" href={`/payments/arrears/${one.id}?kind=demand`}>
-                    {t("demand")}
-                  </Link>
-                  <TodayPauseButton arrears={one} />
+                  {one.state === "ESCALATED" ? (
+                    <Link className="text-sm underline" href={`/payments/arrears/${one.id}?kind=demand`}>
+                      {arrears("workflow.status.DEADLINE_PASSED")}
+                    </Link>
+                  ) : (
+                    <>
+                      <Link className="text-sm underline" href={`/payments/arrears/${one.id}?kind=plan`}>
+                        {t("plan")}
+                      </Link>
+                      <Link className="text-sm underline" href={`/payments/arrears/${one.id}?kind=demand`}>
+                        {t("demand")}
+                      </Link>
+                      <TodayPauseButton arrears={one} />
+                    </>
+                  )}
                 </div>
               </li>
             ))}
