@@ -17,6 +17,8 @@
     "chooseLocation": "Choose a unit or common area",
     "chooseCategory": "Choose a category",
     "chooseUrgency": "Choose an urgency level",
+    "suggestionHint": "An existing request may be related. You can view it or continue with a new request.",
+    "suggestionLink": "View request {reference}",
     "emergency": "If there is immediate danger, call 911. Do not wait for a response to this request.",
     "optional": "{field} (optional)",
     "descriptionLength": "10 to 2,000 characters.",

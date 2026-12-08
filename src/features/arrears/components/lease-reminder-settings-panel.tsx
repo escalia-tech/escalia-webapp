@@ -18,6 +18,7 @@ import {
   REMINDER_TONES,
 } from "../schemas/arrears.schema";
 import { updateLeaseReminderSettingsAction } from "../server/arrears.actions";
+import { ReminderTonePreview } from "./reminder-tone-preview";
 
 function selection(value: boolean | null | undefined) {
   if (value === true) return "enabled";
@@ -35,7 +36,8 @@ export function LeaseReminderSettingsPanel({
   const t = useTranslations("payments.arrears");
   const id = useId();
   const [pending, start] = useTransition();
-  const [outcome, setOutcome] = useState<ArrearsOutcome>();
+  const [outcome, setOutcome] = useState<ArrearsOutcome | null>(null);
+  const [tone, setTone] = useState<(typeof REMINDER_TONES)[number] | "inherit">(settings.reminderTone ?? "inherit");
   let error: string | undefined;
   if (outcome?.status === "invalid") error = t(`problems.${outcome.reason}`);
   if (outcome?.status === "refused") error = outcome.message ?? t("problems.refused");
@@ -60,7 +62,12 @@ export function LeaseReminderSettingsPanel({
           <fieldset disabled={pending} className="grid gap-4 sm:grid-cols-2">
             <div className="grid content-start gap-2">
               <Label htmlFor={`${id}-tone`}>{t("threshold.reminderTone")}</Label>
-              <NativeSelect id={`${id}-tone`} name="reminderTone" defaultValue={settings.reminderTone ?? "inherit"}>
+              <NativeSelect
+                id={`${id}-tone`}
+                name="reminderTone"
+                value={tone}
+                onChange={(event) => setTone(REMINDER_TONES.find((item) => item === event.target.value) ?? "inherit")}
+              >
                 <option value="inherit">{t("leaseSettings.inherit")}</option>
                 {REMINDER_TONES.map((tone) => (
                   <option key={tone} value={tone}>
@@ -68,6 +75,7 @@ export function LeaseReminderSettingsPanel({
                   </option>
                 ))}
               </NativeSelect>
+              {tone !== "inherit" ? <ReminderTonePreview tone={tone} /> : null}
             </div>
             {LEASE_REMINDER_DAYS.map((day) => (
               <div key={day} className="grid content-start gap-2">

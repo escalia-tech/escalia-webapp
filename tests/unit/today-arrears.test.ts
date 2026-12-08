@@ -23,7 +23,6 @@ vi.mock("@/i18n/navigation", () => ({
   Link: (props: AnchorHTMLAttributes<HTMLAnchorElement>) => createElement("a", props),
   useRouter: () => ({ refresh: vi.fn() }),
 }));
-vi.mock("@/components/legal/rule-chip", () => ({ RuleChip: () => createElement("span", {}, "legal-chip") }));
 vi.mock("@/components/feedback/section-error", () => ({
   SectionError: () => createElement("p", {}, "section-unavailable"),
 }));
@@ -53,17 +52,27 @@ describe("Today and private arrears preparation (FR-ARR-01 BR-9)", () => {
   it("opens both preparation routes for the same case and offers pause and legal context", async () => {
     fetchToday.mockResolvedValue([arrears]);
     const html = renderToStaticMarkup(await TodayArrearsCard({ locale: "en-CA" }));
-    expect(html).toContain(`/payments/arrears/${arrears.id}?kind=plan`);
-    expect(html).toContain(`/payments/arrears/${arrears.id}?kind=demand`);
-    expect(html).toContain(`/leases/${arrears.leaseId}`);
-    expect(html).toContain("legal-chip");
-    expect(html).toContain(">pause</button>");
+    expect(html).toMatch(/<li\b[^>]*class="[^"]*\brelative\b/);
+    const links = [...html.matchAll(/<a\b([^>]*)>(.*?)<\/a>/g)];
+    expect(links.map(([, attributes]) => attributes.match(/href="([^"]*)"/)?.[1])).toEqual([
+      `/leases/${arrears.leaseId}`,
+      `/payments/arrears/${arrears.id}?kind=plan`,
+      `/payments/arrears/${arrears.id}?kind=demand`,
+    ]);
+    expect(links[0]?.[1]).toContain("after:inset-0");
+    expect(links[0]?.[2]).toBe(arrears.unitLabel);
+    expect(links[1]?.[1]).toContain("relative z-10");
+    expect(links[2]?.[1]).toContain("relative z-10");
+    expect(html).toMatch(/gap-2[^>]*\[&amp;&gt;button\]:z-10[^>]*>.*?<button[^>]*aria-label="open"/);
+    expect(html).toMatch(/gap-y-2[^>]*\[&amp;&gt;button\]:z-10[^>]*>.*?<button type="button">pause<\/button>/);
   });
 
   it("returns an expired demand to Today with its proof workflow and no pause control", async () => {
     fetchToday.mockResolvedValue([{ ...arrears, state: "ESCALATED" }]);
     const html = renderToStaticMarkup(await TodayArrearsCard({ locale: "en-CA" }));
     expect(html).toContain(`/payments/arrears/${arrears.id}?kind=demand`);
+    expect(html).toContain(`/leases/${arrears.leaseId}`);
+    expect(html).not.toContain("?kind=plan");
     expect(html).toContain("DEADLINE_PASSED");
     expect(html).not.toContain(">pause</button>");
   });

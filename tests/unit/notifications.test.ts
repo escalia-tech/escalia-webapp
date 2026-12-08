@@ -59,7 +59,7 @@ describe("notification schemas (FR-COM-02)", () => {
         ...page,
         items: [
           { ...item, code: "LEASE_ENDING", data: { leaseId: ID } },
-          { ...item, code: "ARREARS_REMINDER_FERME", data: { leaseId: ID } },
+          { ...item, code: "ARREARS_REMINDER_FERME", data: { leaseId: ID, paymentLink: "https://example.test" } },
           { ...item, code: "PAYMENT_SIGNALLED" },
           { ...item, code: "LEASE_ENDING", data: { leaseId: "//example.test", link: "https://example.test" } },
           { ...item, data: { leaseId: ID, link: "https://example.test" } },
@@ -69,7 +69,7 @@ describe("notification schemas (FR-COM-02)", () => {
 
     expect(items.map((entry) => entry.href)).toEqual([
       `/leases/${ID}`,
-      `/tenant/${ID}`,
+      `/tenant/${ID}?tab=payments#tenant-rent-title`,
       "/payments",
       undefined,
       undefined,

@@ -45,6 +45,7 @@ import {
   resumeArrearsCaseAction,
   updateArrearsThresholdAction,
 } from "../server/arrears.actions";
+import { ReminderTonePreview } from "./reminder-tone-preview";
 
 const TONES: Record<ArrearsCase["state"], "default" | "secondary" | "outline" | "destructive"> = {
   OPEN: "default",
@@ -346,11 +347,13 @@ function ThresholdDialog({
   const id = useId();
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
+  const [previewTone, setPreviewTone] = useState<(typeof REMINDER_TONES)[number] | "saved">("saved");
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
         if (!next) {
+          setPreviewTone("saved");
           setError(undefined);
           onClose();
         }
@@ -389,7 +392,14 @@ function ThresholdDialog({
             <>
               <div className="grid gap-1.5">
                 <Label htmlFor={`${id}-tone`}>{t("reminderTone")}</Label>
-                <NativeSelect id={`${id}-tone`} name="reminderTone" defaultValue={settings.reminderTone}>
+                <NativeSelect
+                  id={`${id}-tone`}
+                  name="reminderTone"
+                  defaultValue={settings.reminderTone}
+                  onChange={(event) =>
+                    setPreviewTone(REMINDER_TONES.find((tone) => tone === event.target.value) ?? "saved")
+                  }
+                >
                   {REMINDER_TONES.map((tone) => (
                     <NativeSelectOption key={tone} value={tone}>
                       {t(`tones.${tone}`)}
@@ -397,6 +407,7 @@ function ThresholdDialog({
                   ))}
                 </NativeSelect>
               </div>
+              <ReminderTonePreview tone={previewTone === "saved" ? settings.reminderTone : previewTone} />
               <fieldset className="grid gap-2">
                 <legend className="mb-2 text-sm font-medium">{t("reminderSteps")}</legend>
                 {([1, 5, 10] as const).map((day) => (

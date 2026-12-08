@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   redirect: vi.fn(),
   revalidatePath: vi.fn(),
   createRepair: vi.fn(),
+  findRepairSuggestion: vi.fn(),
   updateRepair: vi.fn(),
 }));
 
@@ -13,16 +14,32 @@ vi.mock("next-intl/server", () => ({ getLocale: mocks.getLocale }));
 vi.mock("@/i18n/navigation", () => ({ redirect: mocks.redirect }));
 vi.mock("@/features/repairs/server/repairs.service", () => ({
   createRepair: mocks.createRepair,
+  findRepairSuggestion: mocks.findRepairSuggestion,
   updateRepair: mocks.updateRepair,
 }));
 
 import type { RepairFormState } from "@/features/repairs/server/repairs.actions";
-import { createRepairAction, updateRepairAction } from "@/features/repairs/server/repairs.actions";
+import {
+  createRepairAction,
+  findRepairSuggestionAction,
+  updateRepairAction,
+} from "@/features/repairs/server/repairs.actions";
 
 describe("repair server actions", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mocks.getLocale.mockResolvedValue("fr-CA");
+  });
+
+  it("passes the locale to the suggestion lookup without redirecting or revalidating", async () => {
+    const query = { category: "PLUMBING", unitId: "00000000-0000-4000-8000-000000000002" };
+    const suggestion = { id: "00000000-0000-4000-8000-000000000001", reference: "RP-00001" };
+    mocks.findRepairSuggestion.mockResolvedValue(suggestion);
+
+    await expect(findRepairSuggestionAction(query)).resolves.toEqual(suggestion);
+    expect(mocks.findRepairSuggestion).toHaveBeenCalledWith(query, "fr-CA");
+    expect(mocks.redirect).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
   it("returns create validation errors without revalidating or redirecting", async () => {

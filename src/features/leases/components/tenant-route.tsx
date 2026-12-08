@@ -207,7 +207,11 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
               <TenantHome home={value} />
             ))}
             {part(thread, tMessages("title"), (value) =>
-              value !== undefined ? <MessagesPanel leaseId={id} thread={value} tenant /> : null,
+              value !== undefined ? (
+                <div id="tenant-messages">
+                  <MessagesPanel leaseId={id} thread={value} tenant />
+                </div>
+              ) : null,
             )}
           </>
         ) : null}

@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { downloadAction } from "@/features/portfolio/server/documents.actions";
-import { Day } from "@/features/rent-payments/components/shared";
+import { Day, Money } from "@/features/rent-payments/components/shared";
 import { Link, useRouter } from "@/i18n/navigation";
 
 import type { ArrearsEscalation, ArrearsOutcome, SavedDraft } from "../schemas/arrears.schema";
@@ -197,7 +197,7 @@ function DeliveryForm({
           <select
             id={`${id}-recipient`}
             name="recipientId"
-            className="h-9 rounded-md border bg-background px-2"
+            className="bg-background h-9 rounded-md border px-2"
             required
           >
             {document.recipients.map((person, index) => (
@@ -209,7 +209,7 @@ function DeliveryForm({
         </div>
         <div className="grid gap-1">
           <Label htmlFor={`${id}-method`}>{t("method")}</Label>
-          <select id={`${id}-method`} name="method" className="h-9 rounded-md border bg-background px-2" required>
+          <select id={`${id}-method`} name="method" className="bg-background h-9 rounded-md border px-2" required>
             <option value="REGISTERED_MAIL">{t("REGISTERED_MAIL")}</option>
             <option value="BAILIFF">{t("BAILIFF")}</option>
           </select>
@@ -324,6 +324,7 @@ export function ArrearsWorkflow({
     ? "https://www.tal.gouv.qc.ca/fr/votre-demande-en-ligne/depot-d-une-demande-au-tribunal"
     : "https://www.tal.gouv.qc.ca/en/filing-an-application/procedures-for-filing-an-application";
   const names = workflow.recipientNames ?? {};
+  const planProgress = kind === "plan" ? document.paymentPlanProgress : undefined;
   const canDeliver = kind === "demand" && ["SIGNED", "DELIVERED", "DEADLINE_PASSED"].includes(document.status);
   const canDownload = canDeliver || document.status === "ACTIVE" || document.status === "CLOSED";
   return (
@@ -333,7 +334,24 @@ export function ArrearsWorkflow({
       </CardHeader>
       <CardContent className="grid gap-4">
         <LegalDisclaimer variant="draft" />
-        <p role="status">{t(`status.${document.status}`)}</p>
+        {planProgress ? null : <p role="status">{t(`status.${document.status}`)}</p>}
+        {planProgress ? (
+          <section className="grid gap-2 border-t pt-3" aria-label={t("planProgress")}>
+            <h3 className="font-medium">{t("planProgress")}</h3>
+            <p role="status">{t(`planStatus.${planProgress.status}`)}</p>
+            <p>
+              {t("paidBeyondRent")} · <Money cents={planProgress.paidBeyondRegularRentCents} />
+            </p>
+            <ol className="grid gap-2">
+              {planProgress.instalments.map((instalment, index) => (
+                <li key={instalment.dueOn} className="text-sm">
+                  {t("instalmentNumber", { number: index + 1 })} · <Day day={instalment.dueOn} /> ·{" "}
+                  <Money cents={instalment.amountCents} /> · {t(`instalmentStatus.${instalment.status}`)}
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
         {document.status === "AWAITING_SIGNATURES" ? (
           <Link href={`/sign/${document.requestId}`} className="text-sm underline">
             {t("sign")}
