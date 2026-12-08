@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { type Parse, TIME_ZONE } from "./showings.schema";
+import { entryNoticeType, type Parse, TIME_ZONE } from "./showings.schema";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -12,12 +12,11 @@ export const NATURE_MAX = 500;
 export const NOTE_MAX = 500;
 export const DAYS_MAX = 730;
 
-export const NOTICE_TYPES = ["INSPECTION", "SHOWING_PROSPECTIVE_TENANT", "SHOWING_BUYER"] as const;
+export const NOTICE_TYPES = entryNoticeType.exclude(["REPAIR"]).options;
 export type NoticeType = (typeof NOTICE_TYPES)[number];
 
 const windowSchema = z.object({ start: z.string(), end: z.string() });
 const stateSchema = z.enum(["AWAITING_AGREEMENT", "SENT", "CANCELLED"]);
-const typeSchema = z.enum(NOTICE_TYPES);
 const shortOf = z.enum(["NOTICE_DELAY", "HOURS"]);
 
 /** `LandlordEntryNoticeList` of the core (FR-MNT-04): what the landlord sent to a unit and how it was answered. */
@@ -25,7 +24,7 @@ export const landlordNoticesSchema = z.object({
   items: z.array(
     z.object({
       id: z.string(),
-      type: typeSchema,
+      type: entryNoticeType,
       reason: z.string(),
       who: z.string(),
       landlordPresent: z.boolean(),
@@ -117,6 +116,14 @@ export function instantOf(day: string, time: string): string {
   const wall = Date.parse(`${day}T${time}:00Z`);
   const first = wall - offsetAt(wall);
   return new Date(wall - offsetAt(first)).toISOString();
+}
+
+export function checkedInstantOf(day: string, time: string): string | undefined {
+  if (!z.iso.date().safeParse(day).success || !TIME.test(time)) return undefined;
+  const iso = instantOf(day, time);
+  const instant = Date.parse(iso);
+  const wall = Date.parse(`${day}T${time}:00Z`);
+  return instant + offsetAt(instant) === wall ? iso : undefined;
 }
 
 function validDay(day: string): boolean {

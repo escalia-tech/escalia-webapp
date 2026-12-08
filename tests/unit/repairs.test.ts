@@ -5,17 +5,29 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { TenantLease } from "@/features/leases/schemas/leases.schema";
-import { RepairDetailRoute } from "@/features/repairs/components/repair-routes";
+import { RepairIntakeForm } from "@/features/repairs/components/repair-forms";
+import { RepairDetailRoute, RepairListRoute } from "@/features/repairs/components/repair-routes";
 import {
   needsEmergencyGuidance,
   parseRepairPage,
+  type RepairAction,
+  type RepairDetail,
+  type RepairLocation,
   type RepairView,
   repairDetailSchema,
   repairLeases,
+  repairLocationsSchema,
   repairPageSchema,
   supportedActions,
 } from "@/features/repairs/schemas/repairs.schema";
-import { createRepair, fetchRepair, fetchRepairs, updateRepair } from "@/features/repairs/server/repairs.service";
+import {
+  createRepair,
+  fetchRepair,
+  fetchRepairLocations,
+  fetchRepairs,
+  updateRepair,
+} from "@/features/repairs/server/repairs.service";
+import { ApplicationError } from "@/lib/observability/errors/application-error";
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import enRepairs from "../../messages/en-CA/repairs.json";
@@ -52,6 +64,7 @@ const summary = {
   id,
   reference: "RP-00001",
   locationLabel: "Unit B",
+  unitId,
   reporterPersonId: id,
   category: "PLUMBING",
   urgency: "URGENT",
@@ -65,6 +78,24 @@ const detail = {
   media: [],
   allowedActions: ["CANCEL"],
   timeline: [{ id, type: "STATE_CHANGED", actorType: "OCCUPANT", createdAt, toState: "RECEIVED", media: [] }],
+};
+const schedule = {
+  visitStart: "2026-12-10T10:00",
+  visitEnd: "2026-12-10T11:30",
+  who: "  Plomberie ABC  ",
+  confirmEntryNotice: "on",
+};
+const visit = {
+  window: { start: "2026-12-10T15:00:00.000Z", end: "2026-12-10T16:30:00.000Z" },
+  who: "Plomberie ABC",
+};
+const scheduledRepair = {
+  ...detail,
+  summary: { ...summary, state: "SCHEDULED" },
+  timeline: [
+    ...detail.timeline,
+    { id: unitId, type: "STATE_CHANGED", actorType: "LANDLORD", createdAt, toState: "SCHEDULED", media: [], visit },
+  ],
 };
 
 function form(fields: Record<string, string>) {
@@ -89,7 +120,7 @@ describe("maintenance pages", () => {
 
   it("preserves only supported actions and keeps their server order", () => {
     const allowed = ["REOPEN", "SCHEDULE", "CHANGE_URGENCY", "CONFIRM", "constructor", "REOPEN", "CHANGE_URGENCY"];
-    expect(supportedActions(allowed, "landlord")).toEqual(["REOPEN", "CHANGE_URGENCY", "CONFIRM"]);
+    expect(supportedActions(allowed, "landlord")).toEqual(["REOPEN", "SCHEDULE", "CHANGE_URGENCY", "CONFIRM"]);
     expect(supportedActions(allowed, "tenant")).toEqual(["REOPEN", "CONFIRM"]);
     expect(supportedActions([], "landlord")).toEqual([]);
   });
@@ -109,6 +140,35 @@ describe("maintenance pages", () => {
     expect(fetchBffPage).toHaveBeenCalledTimes(4);
   });
 
+  it("loads validated resident repair locations from the BFF", async () => {
+    const locations = {
+      items: [{ kind: "COMMON_AREA", id: unitId, buildingId: id, label: "Laundry room · 123 Main" }],
+    } as const;
+    vi.mocked(fetchBffPage).mockResolvedValueOnce(locations);
+
+    expect(await fetchRepairLocations("fr-CA")).toEqual(locations);
+    expect(fetchBffPage).toHaveBeenCalledWith("repairs.locations", "/pages/my-repair-locations", expect.anything(), {
+      language: "fr-CA",
+    });
+    expect(repairLocationsSchema.parse(locations)).toEqual(locations);
+    expect(repairLocationsSchema.safeParse({ items: [{ ...locations.items[0], kind: "OTHER" }] }).success).toBe(false);
+  });
+
+  it("maps repair-location loading failures to safe form results", async () => {
+    vi.mocked(fetchBffPage).mockRejectedValueOnce(new ApplicationError("auth.unauthenticated", "Sign in"));
+    const validIntake = {
+      location: `UNIT:${unitId}`,
+      category: "PLUMBING",
+      urgency: "NORMAL",
+      description: "Water under the sink.",
+      entryPermission: "no",
+    };
+    expect(await createRepair(form(validIntake), "fr-CA")).toEqual({ status: "unauthenticated" });
+    vi.mocked(fetchBffPage).mockRejectedValueOnce(new Error("unavailable"));
+    expect(await createRepair(form(validIntake), "fr-CA")).toEqual({ status: "unavailable" });
+    expect(postBffAction).not.toHaveBeenCalled();
+  });
+
   it("defaults invalid page inputs", () => {
     expect([undefined, "0", "2.5", "2147483648", ["2", "3"], "3"].map(parseRepairPage)).toEqual([1, 1, 1, 1, 1, 3]);
   });
@@ -116,7 +176,7 @@ describe("maintenance pages", () => {
 
 describe("repair intake and transitions", () => {
   const intake = {
-    unitId,
+    location: `UNIT:${unitId}`,
     category: "PLUMBING",
     urgency: "URGENT",
     description: " Water under the sink ",
@@ -151,7 +211,10 @@ describe("repair intake and transitions", () => {
   });
 
   it("sends only the text intake fields and returns the confirmed ID", async () => {
-    expect(await createRepair(form({ ...intake, mediaDocumentIds: id }), "fr-CA", [unitId])).toEqual({
+    vi.mocked(fetchBffPage).mockResolvedValueOnce({
+      items: [{ kind: "UNIT", id: unitId, buildingId: id, label: "Unit B" }],
+    });
+    expect(await createRepair(form({ ...intake, mediaDocumentIds: id }), "fr-CA")).toEqual({
       status: "done",
       id,
     });
@@ -172,13 +235,44 @@ describe("repair intake and transitions", () => {
   });
 
   it("rejects an invalid description, unknown unit, and missing reason without posting", async () => {
-    expect(await createRepair(form({ ...intake, description: "  short  " }), "fr-CA", [unitId])).toEqual({
+    expect(await createRepair(form({ ...intake, description: "  short  " }), "fr-CA")).toEqual({
       status: "invalid",
       field: "description",
     });
-    expect(await createRepair(form(intake), "fr-CA", [])).toEqual({ status: "invalid", field: "unitId" });
+    vi.mocked(fetchBffPage).mockResolvedValueOnce({ items: [] });
+    expect(await createRepair(form(intake), "fr-CA")).toEqual({ status: "invalid", field: "location" });
     expect(await updateRepair("tenant", id, "REOPEN", form({ reason: " " }), "fr-CA")).toEqual({ status: "invalid" });
     expect(postBffAction).not.toHaveBeenCalled();
+  });
+
+  it("posts a common-area request only when that area is in the caller's current location list", async () => {
+    vi.mocked(fetchBffPage).mockResolvedValueOnce({
+      items: [{ kind: "COMMON_AREA", id: unitId, buildingId: id, label: "Laundry room · 123 Main" }],
+    });
+    const input = form({
+      location: `COMMON_AREA:${unitId}`,
+      category: "COMMON_AREAS",
+      urgency: "NORMAL",
+      description: "The laundry room door sticks.",
+    });
+
+    expect(await createRepair(input, "en-CA")).toEqual({ status: "done", id });
+    expect(postBffAction).toHaveBeenCalledWith(
+      "repairs.create",
+      "/actions/create-repair-request",
+      {
+        commonAreaId: unitId,
+        entryPermission: false,
+        category: "COMMON_AREAS",
+        urgency: "NORMAL",
+        description: "The laundry room door sticks.",
+      },
+      "en-CA",
+    );
+
+    vi.mocked(fetchBffPage).mockResolvedValueOnce({ items: [] });
+    expect(await createRepair(input, "en-CA")).toEqual({ status: "invalid", field: "location" });
+    expect(postBffAction).toHaveBeenCalledTimes(1);
   });
 
   it("uses the separate note and reason payloads and tenant cancellation view", async () => {
@@ -203,6 +297,26 @@ describe("repair intake and transitions", () => {
       body: { ...detail, summary: { ...summary, id: unitId } },
     });
     expect(await updateRepair("tenant", id, "CONFIRM", form({}), "en-CA")).toEqual({ status: "unconfirmed" });
+  });
+
+  it.each([
+    [404, "notFound"],
+    [409, "refused"],
+  ] as const)("maps a core %i refusal to %s", async (status, expected) => {
+    vi.mocked(postBffAction).mockResolvedValueOnce({
+      ok: false,
+      status,
+      code: undefined,
+      message: "private",
+    });
+    expect(await updateRepair("tenant", id, "CONFIRM", form({}), "en-CA")).toEqual({ status: expected });
+  });
+
+  it("maps an unauthenticated and an unavailable exception to safe mutation failures", async () => {
+    vi.mocked(postBffAction).mockRejectedValueOnce(new ApplicationError("auth.unauthenticated", "Sign in"));
+    expect(await updateRepair("tenant", id, "CONFIRM", form({}), "en-CA")).toEqual({ status: "unauthenticated" });
+    vi.mocked(postBffAction).mockRejectedValueOnce(new Error("private upstream detail"));
+    expect(await updateRepair("tenant", id, "CONFIRM", form({}), "en-CA")).toEqual({ status: "unavailable" });
   });
 
   it("posts only the new urgency and trimmed shared note to the urgency-specific endpoint", async () => {
@@ -240,6 +354,174 @@ describe("repair intake and transitions", () => {
     expect(await updateRepair("tenant", id, "CHANGE_URGENCY", input, "en-CA")).toEqual({ status: "invalid" });
     expect(postBffAction).not.toHaveBeenCalled();
   });
+
+  it("schedules a visit with Québec winter instants, explicit confirmation and an optional trimmed note", async () => {
+    vi.mocked(postBffAction).mockResolvedValueOnce({ ok: true, body: scheduledRepair });
+    const input = form({ ...schedule, note: "  Check the seal  ", entryPermission: "yes" });
+    expect(await updateRepair("landlord", id, "SCHEDULE", input, "fr-CA")).toEqual({ status: "done", id });
+    expect(postBffAction).toHaveBeenCalledWith(
+      "repairs.schedule",
+      `/actions/schedule-repair/${id}`,
+      { visit, note: "Check the seal", confirmEntryNotice: true },
+      "fr-CA",
+    );
+  });
+
+  it("converts Québec summer time and omits a blank note", async () => {
+    const input = form({ ...schedule, visitStart: "2026-07-10T10:00", visitEnd: "2026-07-10T11:30", note: " " });
+    expect(await updateRepair("landlord", id, "SCHEDULE", input, "en-CA")).toEqual({ status: "done", id });
+    expect(postBffAction).toHaveBeenCalledWith(
+      "repairs.schedule",
+      `/actions/schedule-repair/${id}`,
+      {
+        visit: { ...visit, window: { start: "2026-07-10T14:00:00.000Z", end: "2026-07-10T15:30:00.000Z" } },
+        confirmEntryNotice: true,
+      },
+      "en-CA",
+    );
+  });
+
+  it.each([
+    ["visitStart", "2026-02-30T10:00"],
+    ["visitStart", "2026-03-08T02:30"],
+    ["visitStart", "2026-12-10T10:00Z"],
+    ["visitEnd", "2026-12-10T10:00"],
+    ["visitEnd", "2026-12-10T09:59"],
+    ["who", " "],
+    ["who", "x".repeat(201)],
+    ["confirmEntryNotice", "false"],
+  ] as const)("rejects invalid schedule field %s without posting", async (field, value) => {
+    const input = form({ ...schedule, [field]: value });
+    expect(await updateRepair("landlord", id, "SCHEDULE", input, "en-CA")).toEqual({ status: "invalid", field });
+    expect(postBffAction).not.toHaveBeenCalled();
+  });
+
+  it("rejects an unchecked notice even with entry permission and does not schedule from the tenant view", async () => {
+    const noConfirmation = form({ ...schedule, entryPermission: "yes" });
+    noConfirmation.delete("confirmEntryNotice");
+    expect(await updateRepair("landlord", id, "SCHEDULE", noConfirmation, "en-CA")).toEqual({
+      status: "invalid",
+      field: "confirmEntryNotice",
+    });
+    expect(await updateRepair("tenant", id, "SCHEDULE", form(schedule), "en-CA")).toEqual({ status: "invalid" });
+    expect(postBffAction).not.toHaveBeenCalled();
+  });
+});
+
+async function renderDetail(view: RepairView, repair: RepairDetail, selected?: RepairAction) {
+  vi.mocked(fetchBffPage).mockResolvedValueOnce(repair);
+  const element = await RepairDetailRoute({ view, id });
+  if (selected) vi.mocked(useState).mockReturnValueOnce([selected, vi.fn()]);
+  return renderToStaticMarkup(
+    createElement(NextIntlClientProvider, {
+      locale: locale.current,
+      messages: { repairs: repairs[locale.current] },
+      timeZone: "America/Toronto",
+      // biome-ignore lint/correctness/noChildrenProp: The provider requires children in its typed props; this test uses no JSX.
+      children: element,
+    }),
+  );
+}
+
+function renderIntake(locations: RepairLocation[], lang: "en-CA" | "fr-CA" = "en-CA") {
+  locale.current = lang;
+  return renderToStaticMarkup(
+    createElement(NextIntlClientProvider, {
+      locale: lang,
+      messages: { repairs: repairs[lang] },
+      timeZone: "America/Toronto",
+      // biome-ignore lint/correctness/noChildrenProp: The provider requires children in its typed props; this test uses no JSX.
+      children: createElement(RepairIntakeForm, {
+        locations,
+        submit: async (): Promise<{ status: "idle" }> => ({ status: "idle" }),
+      }),
+    }),
+  );
+}
+
+async function renderList(view: RepairView, lang: "en-CA" | "fr-CA" = "en-CA") {
+  locale.current = lang;
+  const element = await RepairListRoute({ view, page: 1 });
+  return renderToStaticMarkup(
+    createElement(NextIntlClientProvider, {
+      locale: lang,
+      messages: { repairs: repairs[lang] },
+      timeZone: "America/Toronto",
+      // biome-ignore lint/correctness/noChildrenProp: The provider requires children in its typed props; this test uses no JSX.
+      children: element,
+    }),
+  );
+}
+
+const emptyRepairPage = { items: [], page: { page: 1, pageSize: 20, totalCount: 0 } };
+
+describe("repair list route", () => {
+  it("loads and renders a resident's common-area locations for intake", async () => {
+    vi.mocked(fetchBffPage)
+      .mockResolvedValueOnce(emptyRepairPage)
+      .mockResolvedValueOnce({
+        items: [{ kind: "COMMON_AREA", id: unitId, buildingId: id, label: "Buanderie · Bâtiment A" }],
+      });
+
+    const html = await renderList("tenant", "fr-CA");
+    expect(html).toContain("Buanderie · Bâtiment A");
+    expect(html).toContain("Choisir un logement ou une partie commune");
+  });
+
+  it("shows a quiet empty state when the resident has no eligible locations", async () => {
+    vi.mocked(fetchBffPage).mockResolvedValueOnce(emptyRepairPage).mockResolvedValueOnce({ items: [] });
+
+    expect(await renderList("tenant")).toContain("No unit or common area is available for a new request.");
+  });
+
+  it("shows a retryable warning for unavailable or duplicate locations", async () => {
+    vi.mocked(fetchBffPage).mockResolvedValueOnce(emptyRepairPage).mockRejectedValueOnce(new Error("unavailable"));
+    expect(await renderList("tenant")).toContain("The locations could not be loaded.");
+
+    vi.mocked(fetchBffPage)
+      .mockResolvedValueOnce(emptyRepairPage)
+      .mockResolvedValueOnce({
+        items: [
+          { kind: "UNIT", id: unitId, buildingId: id, label: "Unit 2" },
+          { kind: "UNIT", id: unitId, buildingId: id, label: "Unit 2" },
+        ],
+      });
+    expect(await renderList("tenant")).toContain("The locations could not be loaded.");
+  });
+
+  it("renders the landlord list without requesting tenant locations", async () => {
+    vi.mocked(fetchBffPage).mockResolvedValueOnce(emptyRepairPage);
+
+    expect(await renderList("landlord")).toContain("No requests on this page");
+    expect(fetchBffPage).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("repair intake rendering", () => {
+  const unitLocation: RepairLocation = { kind: "UNIT", id: unitId, buildingId: id, label: "Bâtiment A · 2" };
+  const commonAreaLocation: RepairLocation = {
+    kind: "COMMON_AREA",
+    id: unitId,
+    buildingId: id,
+    label: "Buanderie · Bâtiment A",
+  };
+
+  it("offers resident locations and unit-only entry fields", () => {
+    const html = renderIntake([unitLocation]);
+    expect(html).toContain('name="location"');
+    expect(html).toContain(`value="UNIT:${unitId}" selected=""`);
+    expect(html).toContain('name="entryPermission"');
+    expect(html).toContain('name="room"');
+  });
+
+  it("keeps common-area intake reporter-oriented and omits unit entry fields", () => {
+    const html = renderIntake([commonAreaLocation], "fr-CA");
+    expect(html).toContain(`value="COMMON_AREA:${unitId}" selected=""`);
+    expect(html).toContain("Buanderie · Bâtiment A");
+    expect(html).not.toContain('name="entryPermission"');
+    expect(html).not.toContain('name="room"');
+    expect(html).not.toContain('name="availability"');
+  });
 });
 
 describe("repair urgency rendering", () => {
@@ -261,21 +543,6 @@ describe("repair urgency rendering", () => {
     ],
   });
 
-  async function renderDetail(view: RepairView, repair = changingUrgency, chooseUrgency = false) {
-    vi.mocked(fetchBffPage).mockResolvedValueOnce(repair);
-    const element = await RepairDetailRoute({ view, id });
-    if (chooseUrgency) vi.mocked(useState).mockReturnValueOnce(["CHANGE_URGENCY", vi.fn()]);
-    return renderToStaticMarkup(
-      createElement(NextIntlClientProvider, {
-        locale: locale.current,
-        messages: { repairs: repairs[locale.current] },
-        timeZone: "America/Toronto",
-        // biome-ignore lint/correctness/noChildrenProp: The provider requires children in its typed props; this test uses no JSX.
-        children: element,
-      }),
-    );
-  }
-
   it.each([
     ["en-CA", "Change urgency", "New urgency", "Shared note", "Urgency changed", "From Normal to Urgent"],
     [
@@ -290,7 +557,7 @@ describe("repair urgency rendering", () => {
     "localizes the landlord form and shared timeline in %s",
     async (lang, action, label, note, event, change) => {
       locale.current = lang;
-      const landlord = await renderDetail("landlord", changingUrgency, true);
+      const landlord = await renderDetail("landlord", changingUrgency, "CHANGE_URGENCY");
       expect(landlord).toContain(`>${action}</button>`);
       expect(landlord).toContain(`>${label}<select`);
       expect(landlord).toMatch(/<select name="urgency"[^>]* required=""/);
@@ -301,7 +568,7 @@ describe("repair urgency rendering", () => {
       expect(landlord).toMatch(/<textarea[^>]*required=""[^>]*aria-describedby="repair-urgency-note-hint"/);
       expect(landlord).toContain(repairs[lang].changeUrgency.noteHint);
 
-      const tenant = await renderDetail("tenant");
+      const tenant = await renderDetail("tenant", changingUrgency);
       expect(tenant).not.toContain('value="CHANGE_URGENCY"');
       expect(tenant).not.toContain('name="urgency"');
       for (const html of [landlord, tenant]) {
@@ -321,5 +588,64 @@ describe("repair urgency rendering", () => {
     });
     expect(html).not.toContain('value="CHANGE_URGENCY"');
     expect(html).toContain("From Normal to Urgent");
+  });
+});
+
+describe("repair schedule rendering", () => {
+  it.each([
+    ["en-CA", "Schedule a visit", "Visit window:", "Visitor: Plomberie ABC"],
+    ["fr-CA", "Planifier une visite", "Plage de visite :", "Visiteur : Plomberie ABC"],
+  ] as const)(
+    "renders scheduling only for landlords and the visit for both views in %s",
+    async (lang, action, windowLabel, visitor) => {
+      locale.current = lang;
+      const schedulable = repairDetailSchema.parse({
+        ...detail,
+        entryPermission: true,
+        allowedActions: ["SCHEDULE"],
+      });
+      const html = await renderDetail("landlord", schedulable, "SCHEDULE");
+      expect(html).toContain(`>${action}</button>`);
+      expect(html).toContain(repairs[lang].fields.visitStart);
+      expect(html).toContain(repairs[lang].fields.visitEnd);
+      expect(html).toContain(repairs[lang].fields.who);
+      expect(html).toContain(repairs[lang].schedule.noticeHint);
+      expect(html).toContain(repairs[lang].schedule.confirmNotice);
+      const [confirmation] = html.match(/<input[^>]*name="confirmEntryNotice"[^>]*>/) ?? [];
+      expect(confirmation).toContain('type="checkbox"');
+      expect(confirmation).toContain('required=""');
+      expect(confirmation).not.toContain('checked=""');
+      expect(await renderDetail("tenant", schedulable)).not.toContain('value="SCHEDULE"');
+
+      const scheduled = repairDetailSchema.parse(scheduledRepair);
+      const formatter = new Intl.DateTimeFormat(lang, {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "America/Toronto",
+      });
+      for (const view of ["landlord", "tenant"] as const) {
+        const timeline = await renderDetail(view, scheduled);
+        expect(timeline).not.toContain('value="SCHEDULE"');
+        expect(timeline).toContain(windowLabel);
+        expect(timeline).toContain(visitor);
+        for (const instant of Object.values(visit.window)) {
+          expect(timeline).toContain(`<time dateTime="${instant}">${formatter.format(new Date(instant))}</time>`);
+        }
+      }
+    },
+  );
+
+  it("does not ask for unit-entry notice confirmation when scheduling a common area", async () => {
+    locale.current = "en-CA";
+    const commonArea = repairDetailSchema.parse({
+      ...detail,
+      summary: { ...summary, unitId: null, commonAreaId: unitId },
+      allowedActions: ["SCHEDULE"],
+    });
+    const html = await renderDetail("landlord", commonArea, "SCHEDULE");
+
+    expect(html).not.toContain(repairs["en-CA"].schedule.noticeHint);
+    expect(html).not.toMatch(/<input[^>]*name="confirmEntryNotice"[^>]*type="checkbox"/);
+    expect(html).toMatch(/<input[^>]*type="hidden"[^>]*name="confirmEntryNotice"[^>]*value="on"/);
   });
 });
