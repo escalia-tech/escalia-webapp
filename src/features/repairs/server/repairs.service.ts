@@ -9,11 +9,13 @@ import {
   type IntakeField,
   parseIntake,
   parseRepairAction,
+  parseRepairSchedule,
   parseRepairUrgencyChange,
   type RepairAction,
   type RepairView,
   repairDetailSchema,
   repairId,
+  repairLocationsSchema,
   repairPageSchema,
   supportedActions,
 } from "../schemas/repairs.schema";
@@ -24,6 +26,10 @@ export function fetchRepairs(view: RepairView, page: number, language: string) {
   return fetchBffPage("repairs.list", pagePath(view), repairPageSchema, { language, query: { page: String(page) } });
 }
 
+export function fetchRepairLocations(language: string) {
+  return fetchBffPage("repairs.locations", "/pages/my-repair-locations", repairLocationsSchema, { language });
+}
+
 export async function fetchRepair(view: RepairView, id: string, language: string) {
   if (!repairId.safeParse(id).success) throw new ApplicationError("resource.not_found", "Not found");
   return fetchBffPage("repairs.detail", `${pagePath(view)}/${id}`, repairDetailSchema, { language });
@@ -31,7 +37,7 @@ export async function fetchRepair(view: RepairView, id: string, language: string
 
 export type RepairFailure = {
   status: "invalid" | "unauthenticated" | "forbidden" | "notFound" | "refused" | "unavailable" | "unconfirmed";
-  field?: IntakeField | "note" | "reason";
+  field?: IntakeField | "reason" | Extract<ReturnType<typeof parseRepairSchedule>, { ok: false }>["field"];
 };
 
 async function send(
@@ -61,13 +67,30 @@ async function send(
   return { status: "unconfirmed" };
 }
 
-export async function createRepair(form: FormData, language: string, unitIds: readonly string[]) {
+export async function createRepair(form: FormData, language: string) {
   const parsed = parseIntake(form);
   if (!parsed.success) {
     return { status: "invalid", field: parsed.error.issues[0]?.path[0] as IntakeField } satisfies RepairFailure;
   }
-  if (!unitIds.includes(parsed.data.unitId)) return { status: "invalid", field: "unitId" } satisfies RepairFailure;
-  return send("repairs.create", "/actions/create-repair-request", parsed.data, language);
+  let locations: Awaited<ReturnType<typeof fetchRepairLocations>>;
+  try {
+    locations = await fetchRepairLocations(language);
+  } catch (error) {
+    if (failureState(error) === "unauthenticated") return { status: "unauthenticated" } satisfies RepairFailure;
+    return { status: "unavailable" } satisfies RepairFailure;
+  }
+  const location = locations.items.find((option) => `${option.kind}:${option.id}` === parsed.data.location);
+  if (!location) return { status: "invalid", field: "location" } satisfies RepairFailure;
+  const { location: _location, room, availability, ...intake } = parsed.data;
+  const body = {
+    ...(location.kind === "UNIT"
+      ? { unitId: location.id, room, availability, entryPermission: intake.entryPermission }
+      : { commonAreaId: location.id, entryPermission: false }),
+    category: intake.category,
+    urgency: intake.urgency,
+    description: intake.description,
+  };
+  return send("repairs.create", "/actions/create-repair-request", body, language);
 }
 
 export async function updateRepair(
@@ -84,6 +107,11 @@ export async function updateRepair(
     const parsed = parseRepairUrgencyChange(form);
     if (!parsed.ok) return { status: "invalid", field: parsed.field } satisfies RepairFailure;
     return send("repairs.changeUrgency", `/actions/change-repair-urgency/${id}`, parsed.body, language, id);
+  }
+  if (action === "SCHEDULE") {
+    const parsed = parseRepairSchedule(form);
+    if (!parsed.ok) return { status: "invalid", field: parsed.field } satisfies RepairFailure;
+    return send("repairs.schedule", `/actions/schedule-repair/${id}`, parsed.body, language, id);
   }
   const body = parseRepairAction(action, form);
   if (!body) return { status: "invalid" } satisfies RepairFailure;

@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { landlordNoticesSchema, parseNotice } from "@/features/showings/schemas/entries.schema";
 import {
   drafts,
+  entryNoticeListSchema,
   groupByDay,
   isCode,
   isId,
@@ -256,6 +258,31 @@ describe("showings (FR-APP-07, FR-MNT-04)", () => {
     expect(await actions.cancelBookingAction(BOOKING, TOKEN)).toEqual({ status: "done" });
     expect(await actions.cancelBookingAction("x", TOKEN)).toEqual({ status: "invalid", reason: "id" });
     expect(await actions.cancelBookingAction(BOOKING, "short")).toEqual({ status: "invalid", reason: "id" });
+  });
+
+  it("reads generated repair entry notices without allowing manual repair notice creation", () => {
+    const notice = {
+      id: NOTICE,
+      type: "REPAIR",
+      reason: "Repair visit",
+      who: "Plomberie ABC",
+      landlordPresent: false,
+      windows: [{ start: "2027-01-20T15:00:00Z", end: "2027-01-20T17:00:00Z" }],
+      state: "SENT",
+      sentAt: "2027-01-12T15:00:00Z",
+    };
+    expect(
+      entryNoticeListSchema.parse({ items: [{ ...notice, unitLabel: "2", acknowledged: false }] }).items[0]?.type,
+    ).toBe("REPAIR");
+    expect(
+      landlordNoticesSchema.parse({
+        items: [{ ...notice, recipients: 1, acknowledged: 0, agreementFor: [], tenants: 1, agreed: 0, proposals: [] }],
+      }).items[0]?.type,
+    ).toBe("REPAIR");
+    expect(parseNotice(form({ ...window, type: "REPAIR", reason: notice.reason, who: notice.who }))).toEqual({
+      ok: false,
+      reason: "type",
+    });
   });
 
   it("reads the notices of entry of a tenant and acknowledges one", async () => {

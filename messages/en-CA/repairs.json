@@ -1,6 +1,6 @@
 {
   "tenantTitle": "My repairs",
-  "tenantDescription": "Report a problem in your unit and follow the progress of your requests.",
+  "tenantDescription": "Report a problem in your unit or a common area and follow the progress of your requests.",
   "landlordTitle": "Repair requests",
   "landlordDescription": "Review requests for the properties you manage and update their progress.",
   "listTitle": "Requests",
@@ -14,7 +14,7 @@
   "intake": {
     "title": "Report a problem",
     "hint": "Submitting this request does not book a visit. In immediate danger, call 911.",
-    "chooseUnit": "Choose a unit",
+    "chooseLocation": "Choose a unit or common area",
     "chooseCategory": "Choose a category",
     "chooseUrgency": "Choose an urgency level",
     "emergency": "If there is immediate danger, call 911. Do not wait for a response to this request.",
@@ -22,12 +22,13 @@
     "descriptionLength": "10 to 2,000 characters.",
     "permissionHint": "This applies only to this repair. Any required notice still applies. Do not include keys or access codes.",
     "submit": "Send request",
-    "noUnits": "No unit is available for a new request.",
-    "unitsUnavailable": "The units could not be loaded. Refresh the page to try again.",
+    "noLocations": "No unit or common area is available for a new request.",
+    "locationsUnavailable": "The locations could not be loaded. Refresh the page to try again.",
     "unitFallback": "Your unit"
   },
   "fields": {
     "unitId": "Unit",
+    "location": "Location",
     "category": "Category",
     "urgency": "Urgency",
     "room": "Room",
@@ -35,7 +36,11 @@
     "entryPermission": "Permission to enter while I’m away",
     "availability": "Availability",
     "note": "Shared note",
-    "reason": "Shared reason"
+    "reason": "Shared reason",
+    "visitStart": "Visit starts",
+    "visitEnd": "Visit ends",
+    "who": "Person or company visiting",
+    "confirmEntryNotice": "Entry notice confirmation"
   },
   "category": {
     "PLUMBING": "Plumbing",
@@ -69,6 +74,7 @@
     "choose": "Action",
     "placeholder": "Choose an action",
     "ACKNOWLEDGE": "Acknowledge request",
+    "SCHEDULE": "Schedule a visit",
     "START": "Start work",
     "COMPLETE": "Mark work as completed",
     "CONFIRM": "Confirm the problem is fixed",
@@ -81,6 +87,11 @@
     "newUrgency": "New urgency",
     "noteHint": "Explain why you’re changing the urgency. People who can view this request will see your note."
   },
+  "schedule": {
+    "timeHint": "Use Québec local time. The visit must end after it starts.",
+    "noticeHint": "Scheduling a visit inside a unit sends an entry notice, even if permission to enter is already on file.",
+    "confirmNotice": "I confirm sending the entry notice if the visit is inside a unit."
+  },
   "timeline": {
     "title": "Timeline",
     "empty": "There are no events yet.",
@@ -88,7 +99,9 @@
     "URGENCY_CHANGED": "Urgency changed",
     "NOTE_ADDED": "Note added",
     "urgencyChange": "From {from} to {to}",
-    "expectedDate": "Expected date: {date}"
+    "expectedDate": "Expected date: {date}",
+    "visitWindow": "Visit window: <start>{startDate}</start> to <end>{endDate}</end>",
+    "visitor": "Visitor: {who}"
   },
   "feedback": {
     "done": "Request updated.",

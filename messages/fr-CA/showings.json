@@ -154,9 +154,11 @@
     "type": {
       "SHOWING_PROSPECTIVE_TENANT": "Visite par des locataires éventuels",
       "SHOWING_BUYER": "Visite par des acheteurs",
-      "INSPECTION": "Inspection du logement"
+      "INSPECTION": "Inspection du logement",
+      "REPAIR": "Visite de réparation"
     },
     "who": "{present, select, yes {{who} sera présent·e.} other {{who} fera entrer les visiteurs.}}",
+    "repairVisitor": "Visiteur : {who}",
     "cancelled": "Annulé",
     "acknowledge": "Bien reçu",
     "acknowledged": "Vous avez confirmé la réception.",
@@ -196,7 +198,8 @@
     "type": {
       "INSPECTION": "Inspection",
       "SHOWING_PROSPECTIVE_TENANT": "Visite par des locataires éventuels",
-      "SHOWING_BUYER": "Visite par des acheteurs"
+      "SHOWING_BUYER": "Visite par des acheteurs",
+      "REPAIR": "Visite de réparation"
     },
     "state": {
       "AWAITING_AGREEMENT": "En attente d'accord",

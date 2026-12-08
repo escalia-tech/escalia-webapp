@@ -103,7 +103,11 @@ function Notice({ notice }: { notice: EntryNotice }) {
         <Badge variant="outline">{t(`type.${notice.type}`)}</Badge>
         {cancelled ? <Badge variant="secondary">{t("cancelled")}</Badge> : null}
       </div>
-      <p>{t("who", { who: notice.who, present: notice.landlordPresent ? "yes" : "no" })}</p>
+      <p>
+        {notice.type === "REPAIR"
+          ? t("repairVisitor", { who: notice.who })
+          : t("who", { who: notice.who, present: notice.landlordPresent ? "yes" : "no" })}
+      </p>
       <ul className="grid gap-0.5">
         {notice.windows.map((window) => (
           <li key={window.start} className="tabular-nums">

@@ -60,6 +60,7 @@ export const publicSlotsSchema = z.object({
 export type PublicSlot = z.infer<typeof publicSlotsSchema>["slots"][number];
 
 const entryWindowSchema = z.object({ start: z.string(), end: z.string() });
+export const entryNoticeType = z.enum(["INSPECTION", "SHOWING_PROSPECTIVE_TENANT", "SHOWING_BUYER", "REPAIR"]);
 
 /** `EntryNoticeList` of the core (FR-MNT-04): the notices of entry a tenant or occupant received. */
 export const entryNoticeListSchema = z.object({
@@ -67,7 +68,7 @@ export const entryNoticeListSchema = z.object({
     z.object({
       id: z.string(),
       unitLabel: z.string(),
-      type: z.enum(["INSPECTION", "SHOWING_PROSPECTIVE_TENANT", "SHOWING_BUYER"]),
+      type: entryNoticeType,
       reason: z.string(),
       who: z.string(),
       landlordPresent: z.boolean(),

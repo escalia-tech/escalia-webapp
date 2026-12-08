@@ -12,13 +12,9 @@ import { createRepair, type RepairFailure, updateRepair } from "./repairs.servic
 
 export type RepairFormState = RepairFailure | { status: "idle" | "done" };
 
-export async function createRepairAction(
-  unitIds: readonly string[],
-  _previous: RepairFormState,
-  form: FormData,
-): Promise<RepairFormState> {
+export async function createRepairAction(_previous: RepairFormState, form: FormData): Promise<RepairFormState> {
   const language = await getLocale();
-  const result = await createRepair(form, language, unitIds);
+  const result = await createRepair(form, language);
   if (result.status !== "done") return result;
   revalidatePath("/[locale]/tenant/repairs", "page");
   redirect({
