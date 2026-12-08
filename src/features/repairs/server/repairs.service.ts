@@ -1,0 +1,93 @@
+import "server-only";
+
+import { ApplicationError } from "@/lib/observability/errors/application-error";
+import { getLogger } from "@/lib/observability/logger/logger.server";
+import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
+import { failureState } from "@/server/bff-pages/failure";
+
+import {
+  type IntakeField,
+  parseIntake,
+  parseRepairAction,
+  parseRepairUrgencyChange,
+  type RepairAction,
+  type RepairView,
+  repairDetailSchema,
+  repairId,
+  repairPageSchema,
+  supportedActions,
+} from "../schemas/repairs.schema";
+
+const pagePath = (view: RepairView) => (view === "tenant" ? "/pages/my-repairs" : "/pages/repairs");
+
+export function fetchRepairs(view: RepairView, page: number, language: string) {
+  return fetchBffPage("repairs.list", pagePath(view), repairPageSchema, { language, query: { page: String(page) } });
+}
+
+export async function fetchRepair(view: RepairView, id: string, language: string) {
+  if (!repairId.safeParse(id).success) throw new ApplicationError("resource.not_found", "Not found");
+  return fetchBffPage("repairs.detail", `${pagePath(view)}/${id}`, repairDetailSchema, { language });
+}
+
+export type RepairFailure = {
+  status: "invalid" | "unauthenticated" | "forbidden" | "notFound" | "refused" | "unavailable" | "unconfirmed";
+  field?: IntakeField | "note" | "reason";
+};
+
+async function send(
+  operation: string,
+  path: `/actions/${string}`,
+  body: unknown,
+  language: string,
+  expectedId?: string,
+): Promise<RepairFailure | { status: "done"; id: string }> {
+  try {
+    const result = await postBffAction(operation, path, body, language);
+    if (!result.ok) {
+      if (result.status === 403) return { status: "forbidden" };
+      if (result.status === 404) return { status: "notFound" };
+      return { status: "refused" };
+    }
+    const parsed = repairDetailSchema.safeParse(result.body);
+    if (parsed.success && (!expectedId || parsed.data.summary.id === expectedId)) {
+      return { status: "done", id: parsed.data.summary.id };
+    }
+  } catch (error) {
+    if (failureState(error) === "unauthenticated") return { status: "unauthenticated" };
+    getLogger("repairs").warn("repairs.mutation.upstream_failed", { operation });
+    return { status: "unavailable" };
+  }
+  getLogger("repairs").warn("repairs.mutation.unexpected_response", { operation });
+  return { status: "unconfirmed" };
+}
+
+export async function createRepair(form: FormData, language: string, unitIds: readonly string[]) {
+  const parsed = parseIntake(form);
+  if (!parsed.success) {
+    return { status: "invalid", field: parsed.error.issues[0]?.path[0] as IntakeField } satisfies RepairFailure;
+  }
+  if (!unitIds.includes(parsed.data.unitId)) return { status: "invalid", field: "unitId" } satisfies RepairFailure;
+  return send("repairs.create", "/actions/create-repair-request", parsed.data, language);
+}
+
+export async function updateRepair(
+  view: RepairView,
+  id: string,
+  action: RepairAction,
+  form: FormData,
+  language: string,
+) {
+  if (!repairId.safeParse(id).success || !supportedActions([action], view).length) {
+    return { status: "invalid" } satisfies RepairFailure;
+  }
+  if (action === "CHANGE_URGENCY") {
+    const parsed = parseRepairUrgencyChange(form);
+    if (!parsed.ok) return { status: "invalid", field: parsed.field } satisfies RepairFailure;
+    return send("repairs.changeUrgency", `/actions/change-repair-urgency/${id}`, parsed.body, language, id);
+  }
+  const body = parseRepairAction(action, form);
+  if (!body) return { status: "invalid" } satisfies RepairFailure;
+  const query = view === "tenant" && action === "CANCEL" ? "?view=tenant" : "";
+  const verb = action.toLowerCase();
+  return send(`repairs.${verb}`, `/actions/${verb}-repair/${id}${query}`, body, language, id);
+}

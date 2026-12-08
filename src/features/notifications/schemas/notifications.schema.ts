@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { repairPath } from "@/features/repairs/schemas/repairs.schema";
+
 import type { AppNotification } from "../types";
 
 /** The notification centre of escalia-bff (`NotificationsPage` in `pages.yaml`). */
@@ -41,6 +43,16 @@ function notificationHref(code: string, data: Record<string, string> | null | un
       const lease = z.uuid().safeParse(data?.leaseId);
       if (!lease.success) return undefined;
       return code === "LEASE_ENDING" ? `/leases/${lease.data}` : `/tenant/${lease.data}`;
+    }
+    case "REPAIR_REQUESTED":
+    case "REPAIR_REQUESTED_URGENT":
+    case "REPAIR_REOPENED":
+    case "REPAIR_REQUEST_CONFIRMATION":
+    case "REPAIR_STATE_CHANGED": {
+      const repair = z.uuid().safeParse(data?.repairId);
+      if (!repair.success) return undefined;
+      const view = code === "REPAIR_REQUEST_CONFIRMATION" || code === "REPAIR_STATE_CHANGED" ? "tenant" : "landlord";
+      return `${repairPath(view)}/${repair.data}`;
     }
     default:
       return undefined;
