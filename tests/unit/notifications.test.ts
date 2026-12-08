@@ -77,6 +77,31 @@ describe("notification schemas (FR-COM-02)", () => {
     expect(items[0]).not.toHaveProperty("data");
   });
 
+  it.each([
+    ["REPAIR_REQUESTED", "/maintenance"],
+    ["REPAIR_REQUESTED_URGENT", "/maintenance"],
+    ["REPAIR_REOPENED", "/maintenance"],
+    ["REPAIR_REQUEST_CONFIRMATION", "/tenant/repairs"],
+    ["REPAIR_STATE_CHANGED", "/tenant/repairs"],
+  ])("C1: routes %s to %s only with a valid repair UUID", (code, route) => {
+    const item = { ...page.items[0], code };
+    const link = "https://example.test/repair";
+    const items = toNotifications(
+      notificationsPageSchema.parse({
+        ...page,
+        items: [
+          { ...item, data: { repairId: ID, link } },
+          { ...item, data: { leaseId: ID, link } },
+          { ...item, data: { repairId: `${ID}/../payments`, link } },
+          { ...item },
+          { ...item, code: "REPAIR_UNKNOWN", data: { repairId: ID, link } },
+        ],
+      }),
+    );
+
+    expect(items.map((entry) => entry.href)).toEqual([`${route}/${ID}`, undefined, undefined, undefined, undefined]);
+  });
+
   it("reads the page and turns a missing read time into null", () => {
     const items = toNotifications(notificationsPageSchema.parse(page));
 

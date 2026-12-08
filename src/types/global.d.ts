@@ -19,6 +19,7 @@ import type notices from "../../messages/fr-CA/notices.json";
 import type organization from "../../messages/fr-CA/organization.json";
 import type payments from "../../messages/fr-CA/payments.json";
 import type portfolio from "../../messages/fr-CA/portfolio.json";
+import type repairs from "../../messages/fr-CA/repairs.json";
 import type rights from "../../messages/fr-CA/rights.json";
 import type rules from "../../messages/fr-CA/rules.json";
 import type settings from "../../messages/fr-CA/settings.json";
@@ -48,6 +49,7 @@ declare module "next-intl" {
       leases: typeof leases;
       listings: typeof listings;
       showings: typeof showings;
+      repairs: typeof repairs;
       notices: typeof notices;
       imports: typeof imports;
       signing: typeof signing;
