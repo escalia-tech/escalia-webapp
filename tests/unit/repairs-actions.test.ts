@@ -61,7 +61,7 @@ describe("repair server actions", () => {
     mocks.createRepair.mockResolvedValue({ status: "done", id: "repair-1" });
 
     await expect(createRepairAction({ status: "idle" }, new FormData())).resolves.toEqual({ status: "done" });
-    expect(mocks.revalidatePath).toHaveBeenCalledWith("/[locale]/tenant/repairs", "page");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/tenant/repairs", "page");
     expect(mocks.redirect).toHaveBeenCalledWith({ href: "/tenant/repairs/repair-1", locale: expectedLocale });
   });
 
@@ -73,8 +73,8 @@ describe("repair server actions", () => {
       status: "done",
     });
     expect(mocks.updateRepair).toHaveBeenCalledWith("tenant", "repair-1", "CONFIRM", form, "fr-CA");
-    expect(mocks.revalidatePath).toHaveBeenNthCalledWith(1, "/[locale]/tenant/repairs/[id]", "page");
-    expect(mocks.revalidatePath).toHaveBeenNthCalledWith(2, "/[locale]/tenant/repairs", "page");
+    expect(mocks.revalidatePath).toHaveBeenNthCalledWith(1, "/[locale]/(app)/tenant/repairs/[id]", "page");
+    expect(mocks.revalidatePath).toHaveBeenNthCalledWith(2, "/[locale]/(app)/tenant/repairs", "page");
   });
 
   it("does not revalidate after a refused update", async () => {

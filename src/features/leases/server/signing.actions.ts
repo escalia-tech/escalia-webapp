@@ -4,10 +4,12 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
+import { appPage } from "@/server/routes";
+
 import { recordHandDelivery, type SigningOutcome, sendForSignature, withdrawSigning } from "./signing.service";
 
 async function changed(outcome: SigningOutcome): Promise<SigningOutcome> {
-  if (outcome.status === "done") revalidatePath("/leases/[leaseId]", "page");
+  if (outcome.status === "done") revalidatePath(appPage("/leases/[leaseId]"), "page");
   return outcome;
 }
 

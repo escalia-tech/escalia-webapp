@@ -4,10 +4,12 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
+import { appPage } from "@/server/routes";
+
 import type { NoticeOutcome } from "../schemas/notices.schema";
 import { cancelNotice, correctNotice, pinNotice, publishNotice } from "./notices.service";
 
-const BUILDING_PAGE = "/buildings/[id]";
+const BUILDING_PAGE = appPage("/buildings/[id]");
 
 function refresh(outcome: NoticeOutcome): NoticeOutcome {
   if (outcome.status === "done") revalidatePath(BUILDING_PAGE, "page");

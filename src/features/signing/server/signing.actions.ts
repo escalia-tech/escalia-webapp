@@ -4,12 +4,14 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
+import { appPage, signPage } from "@/server/routes";
+
 import type { Who } from "../schemas/signing.schema";
 import * as service from "./signing.service";
 
 async function finish<T extends { status: string }>(who: Who, outcome: T): Promise<T> {
   if (outcome.status === "done" || outcome.status === "sent") {
-    revalidatePath(who.kind === "session" ? "/sign/[requestId]" : "/sign/link/[token]", "page");
+    revalidatePath(who.kind === "session" ? appPage("/sign/[requestId]") : signPage("/sign/link/[token]"), "page");
   }
   return outcome;
 }

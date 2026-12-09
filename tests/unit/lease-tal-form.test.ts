@@ -202,7 +202,7 @@ describe("the form through the BFF", () => {
     const outcome = await saveTalFormAction(ID, undefined, form({ lName: "Proprio" }));
 
     expect(outcome).toEqual({ status: "done", view: { form: {}, missing: [] } });
-    expect(revalidatePath).toHaveBeenCalledWith("/leases/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/leases/[leaseId]", "page");
   });
 
   it("keeps the page as it is when the core answers with something else", async () => {

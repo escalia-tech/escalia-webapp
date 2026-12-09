@@ -4,11 +4,13 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
+import { appPage } from "@/server/routes";
+
 import type { SplitOutcome } from "../schemas/rent-split.schema";
 import { acceptRentSplit, proposeRentSplit } from "./rent-split.service";
 
-const LANDLORD_PAGE = "/leases/[leaseId]";
-const TENANT_PAGE = "/tenant/[leaseId]";
+const LANDLORD_PAGE = appPage("/leases/[leaseId]");
+const TENANT_PAGE = appPage("/tenant/[leaseId]");
 
 export async function proposeRentSplitAction(leaseId: string, tenant: boolean, form: FormData): Promise<SplitOutcome> {
   const outcome = await proposeRentSplit(leaseId, form, await getLocale(), tenant);

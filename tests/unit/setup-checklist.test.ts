@@ -48,7 +48,7 @@ describe("the choices about the setup checklist (FR-PORT-05 BR-3, BR-4)", () => 
     const { chooseSetupAction } = await import("@/features/dashboard/server/setup.actions");
     vi.stubGlobal("fetch", answer(200));
     await chooseSetupAction("skip", "LEASE");
-    expect(revalidatePath).toHaveBeenCalledWith("/dashboard");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/dashboard", "page");
     revalidatePath.mockClear();
     await chooseSetupAction("skip", "NOPE");
     expect(revalidatePath).not.toHaveBeenCalled();
