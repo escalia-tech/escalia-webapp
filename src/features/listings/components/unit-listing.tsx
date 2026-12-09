@@ -1,5 +1,6 @@
 import { getLocale } from "next-intl/server";
 
+import { UnitApplications } from "@/features/applications/components/unit-applications";
 import { UnitShowings } from "@/features/showings/components/unit-showings";
 
 import { fetchUnitListing } from "../server/listings.service";
@@ -12,6 +13,7 @@ export async function UnitListing({ unitId }: { unitId: string }) {
     <>
       <ListingCard unitId={unitId} listing={listing} />
       {listing && listing.state !== "CLOSED" ? <UnitShowings listingId={listing.id} /> : null}
+      {listing && listing.state !== "DRAFT" ? <UnitApplications listingId={listing.id} /> : null}
     </>
   );
 }
