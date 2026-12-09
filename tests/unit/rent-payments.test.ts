@@ -11,6 +11,7 @@ import {
   parseReject,
   parseSignal,
   paymentSignalSchema,
+  tenantPaymentPlanProgressSchema,
   tenantRentSchema,
   toCents,
 } from "@/features/rent-payments/schemas/rent-payments.schema";
@@ -234,6 +235,14 @@ describe("what a person types about a rent payment (FR-TEN-02)", () => {
         ],
       }).buildings[0]?.buildingName,
     ).toBe("Les Érables");
+    expect(
+      tenantPaymentPlanProgressSchema.parse({
+        leaseId: LEASE,
+        status: "ACTIVE",
+        paidBeyondRegularRentCents: 5000,
+        instalments: [{ dueOn: "2027-01-15", amountCents: 5000, cumulativeDueCents: 5000, status: "PENDING" }],
+      }).instalments[0]?.amountCents,
+    ).toBe(5000);
   });
 });
 
@@ -260,6 +269,23 @@ describe("the rent payment calls to the BFF (FR-TEN-02)", () => {
     expect(await fetchTenantRent(LEASE, "fr-CA")).toBeNull();
     expect(await fetchPaymentsToConfirm("fr-CA")).toBeNull();
     expect(await fetchDepositEmail("fr-CA")).toBeNull();
+  });
+
+  it("reads tenant payment-plan progress through the independent page relay", async () => {
+    const { fetchTenantPaymentPlanProgress } = await import("@/features/rent-payments/server/rent-payments.service");
+    const response = {
+      leaseId: LEASE,
+      status: "ACTIVE",
+      paidBeyondRegularRentCents: 10_000,
+      instalments: [{ dueOn: "2027-01-15", amountCents: 5000, cumulativeDueCents: 5000, status: "PENDING" }],
+    };
+    const fetcher = answer(200, response);
+    vi.stubGlobal("fetch", fetcher);
+    expect(await fetchTenantPaymentPlanProgress(LEASE, "fr-CA")).toEqual(response);
+    expect(pathOf(fetcher)).toBe(`/pages/my-payment-plan/${LEASE}`);
+    expect(await fetchTenantPaymentPlanProgress("nope", "fr-CA")).toBeNull();
+    vi.stubGlobal("fetch", answer(500, {}));
+    expect(await fetchTenantPaymentPlanProgress(LEASE, "fr-CA")).toBeNull();
   });
 
   it("signals a payment once per key, and passes a warning back", async () => {

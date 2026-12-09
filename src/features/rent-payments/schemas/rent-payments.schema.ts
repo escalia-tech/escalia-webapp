@@ -85,6 +85,21 @@ export const tenantRentSchema = z.object({
 });
 export type TenantRent = z.infer<typeof tenantRentSchema>;
 
+export const tenantPaymentPlanProgressSchema = z.object({
+  leaseId: z.string().regex(ID),
+  status: z.enum(["NONE", "ACTIVE", "AT_RISK", "BROKEN", "COMPLETED"]),
+  paidBeyondRegularRentCents: z.number().int().nonnegative(),
+  instalments: z.array(
+    z.object({
+      dueOn: z.string().regex(DAY),
+      amountCents: z.number().int().positive(),
+      cumulativeDueCents: z.number().int().positive(),
+      status: z.enum(["PENDING", "MET", "AT_RISK", "MISSED"]),
+    }),
+  ),
+});
+export type TenantPaymentPlanProgress = z.infer<typeof tenantPaymentPlanProgressSchema>;
+
 /** `DepositEmail` of the core (FR-TEN-02 BR-2): the organization's, or a building's own when `buildingId` is set. */
 export const depositEmailSchema = z.object({
   buildingId: z.string().nullish(),

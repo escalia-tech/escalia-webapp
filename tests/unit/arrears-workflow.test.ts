@@ -11,6 +11,7 @@ import {
   arrearsEscalationSchema,
   canRequestArrearsSignature,
   parseLeaseReminderSettings,
+  parseSettings,
   REMINDER_TONES,
 } from "@/features/arrears/schemas/arrears.schema";
 
@@ -186,5 +187,32 @@ describe("electronic delivery evidence (FR-ARR-03)", () => {
     form.set("reminderTone", "invalid");
 
     expect(parseLeaseReminderSettings(form)).toEqual({ ok: false, reason: "reminderTone" });
+  });
+
+  it("normalizes personal reminder lines and rejects more than 300 characters", () => {
+    const orgSettings = new FormData();
+    orgSettings.set("threshold", "10");
+    orgSettings.set("reminderTone", "CORDIAL");
+    orgSettings.set("personalLine", "  Please use the portal.  ");
+    expect(parseSettings(orgSettings)).toEqual({
+      ok: true,
+      body: {
+        thresholdCents: 1000,
+        reminderTone: "CORDIAL",
+        personalLine: "Please use the portal.",
+        remindOnDay1: false,
+        remindOnDay5: false,
+        remindOnDay10: false,
+      },
+    });
+
+    const leaseSettings = new FormData();
+    leaseSettings.set("personalLine", "  ");
+    expect(parseLeaseReminderSettings(leaseSettings)).toEqual({ ok: true, body: { personalLine: null } });
+
+    orgSettings.set("personalLine", "x".repeat(301));
+    leaseSettings.set("personalLine", "x".repeat(301));
+    expect(parseSettings(orgSettings)).toEqual({ ok: false, reason: "personalLine" });
+    expect(parseLeaseReminderSettings(leaseSettings)).toEqual({ ok: false, reason: "personalLine" });
   });
 });
