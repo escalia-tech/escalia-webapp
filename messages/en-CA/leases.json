@@ -1271,5 +1271,77 @@
       "description": "Your record fills in as soon as a rent on one of your leases is paid in Escalia."
     },
     "private": "Your landlord does not see this record. You choose when and with whom to share it."
+  },
+  "moveOut": {
+    "tenant": {
+      "title": "Your move-out on {date}",
+      "description": "Your move-out is planned for {date}. Here are the steps.",
+      "address": "Address after you leave",
+      "addressHint": "Only your landlord will see it, to send you the final statement.",
+      "decline": "I prefer not to give it",
+      "addressDeclined": "You preferred not to give it.",
+      "saveAddress": "Save",
+      "change": "Change",
+      "keys": "Keys returned",
+      "keysWaiting": "Your landlord will record the keys returned here. You can then confirm it.",
+      "keysRecorded": "{count, plural, =0 {No key} one {# key or fob returned} other {# keys or fobs returned}} on {date}",
+      "keysConfirmed": "You confirmed it.",
+      "confirmKeys": "I confirm",
+      "balance": "Final balance",
+      "balanceNone": "No balance",
+      "balanceDue": "Balance due: {amount}",
+      "balanceCredit": "Credit of {amount} to refund",
+      "balanceUnknown": "The balance could not be read. See the Payments tab.",
+      "balanceHint": "From the payments recorded so far. The final balance is set on the move-out date.",
+      "documents": "Download my documents",
+      "documentsHint": "Keep a copy of your lease, receipts and notices. You have access until {date}.",
+      "documentsAction": "See my documents",
+      "meters": "Meter readings",
+      "metersHint": "Remember to transfer or close your Hydro-Québec account on the move-out date.",
+      "endedTitle": "This lease has ended",
+      "ended": "This lease has ended. You can read and download your documents until {date}."
+    },
+    "landlord": {
+      "title": "Move-out on {date}",
+      "opened": "the tenants see the steps of their move-out",
+      "opensOn": "the tenants will see the steps from {date}",
+      "people": "People leaving",
+      "address": "Address after the move: {address}",
+      "addressDeclined": "Preferred not to give an address",
+      "addressMissing": "Address after the move not given yet",
+      "keys": "Keys returned",
+      "confirmed": "Confirmed by the tenant",
+      "unconfirmed": "Waiting for confirmation",
+      "recorded": "{count, plural, =0 {No key} one {# key or fob} other {# keys or fobs}} on {date}",
+      "returnedOn": "Day returned",
+      "count": "Number of keys and fobs",
+      "note": "Note (optional)",
+      "notePlaceholder": "E.g. a mailbox key is missing",
+      "save": "Record the keys returned",
+      "change": "Change",
+      "readOnly": "After the move, the tenants keep read access until {date}."
+    },
+    "problems": {
+      "id": "This lease cannot be found.",
+      "address": "Give your address after you leave, or choose not to give it.",
+      "addressLong": "The address is 300 characters at most.",
+      "date": "Give a valid date.",
+      "count": "Give between 0 and 99 keys.",
+      "note": "The note is 500 characters at most.",
+      "refused": "The action could not be done. Try again."
+    },
+    "causes": {
+      "NON_RENEWAL_BY_TENANT": "Tenant's notice of non-renewal",
+      "MUTUAL_TERMINATION": "Termination by mutual agreement",
+      "STATUTORY_RESILIATION": "Resiliation provided by law",
+      "DEATH_OF_TENANT": "Death of the tenant",
+      "END_OF_LEASE": "End of the lease",
+      "ASSIGNMENT_REQUEST": "Assignment",
+      "SUBLET_REQUEST": "Sublet",
+      "NON_RENEWAL_BY_LANDLORD": "Non-renewal by the landlord",
+      "CO_TENANT_DEPARTURE": "A co-tenant leaves",
+      "TAL_DECISION": "TAL decision",
+      "RENEWAL": "Renewal"
+    }
   }
 }
