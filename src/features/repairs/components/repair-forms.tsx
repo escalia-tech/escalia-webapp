@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { useKeptForm } from "@/components/forms/kept-form";
+import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -332,6 +333,7 @@ function TransitionForm({
       ) : null}
       {schedulesVisit && requiresEntryNotice ? (
         <>
+          <LegalDisclaimer variant="draft" />
           <p id="repair-visit-time-hint" className="text-muted-foreground text-sm">
             {t("schedule.timeHint")}
           </p>
