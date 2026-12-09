@@ -8,6 +8,7 @@ import type { ApplicationDraft, ApplicationOutcome, ConsentPurpose } from "../sc
 import {
   addDocument,
   addNote,
+  attachRecord,
   type DetailOutcome,
   decide,
   declineRemaining,
@@ -54,6 +55,10 @@ export async function addDocumentAction(applicationId: string, form: FormData): 
 
 export async function removeDocumentAction(applicationId: string, documentId: string): Promise<FileOutcome> {
   return removeDocument(applicationId, documentId, await getLocale());
+}
+
+export async function attachRecordAction(applicationId: string, form: FormData): Promise<FileOutcome> {
+  return attachRecord(applicationId, form, await getLocale());
 }
 
 export async function submitApplicationAction(applicationId: string): Promise<FileOutcome> {

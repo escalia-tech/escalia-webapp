@@ -8,6 +8,7 @@ import { OpenApplication } from "@/features/applications/components/open-applica
 import { isId, isSlug, isToken } from "@/features/applications/schemas/applications.schema";
 import { fetchMyApplication } from "@/features/applications/server/applications.service";
 import { Link } from "@/i18n/navigation";
+import { hasBffSession } from "@/server/auth/bff-session";
 
 type PageProps = {
   params: Promise<{ slug: string; applicationId: string }>;
@@ -33,7 +34,8 @@ export default async function Page({ params, searchParams }: PageProps) {
       </article>
     );
   }
-  const file = await fetchMyApplication(applicationId, await getLocale());
+  const locale = await getLocale();
+  const file = await fetchMyApplication(applicationId, locale);
   if (!file) {
     const t = await getTranslations("applications.open");
     return (
@@ -46,5 +48,11 @@ export default async function Page({ params, searchParams }: PageProps) {
       </article>
     );
   }
-  return <ApplicantFileView initial={file} />;
+  // FR-TEN-05 BR-6: "Joindre mon historique Escalia" needs the applicant's own account in this browser.
+  const back = `/l/${slug}/apply/${applicationId}`;
+  const account = {
+    signedIn: await hasBffSession(locale),
+    loginHref: `/login?returnTo=${encodeURIComponent(back)}` as const,
+  };
+  return <ApplicantFileView initial={file} account={account} />;
 }

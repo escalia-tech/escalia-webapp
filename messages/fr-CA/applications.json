@@ -133,6 +133,33 @@
       "reason": "Motif indiqué par le locateur : {reason}",
       "waitlistAsk": "Le locateur aimerait garder votre candidature 6 mois pour un prochain logement. Répondez dans Consentements.",
       "waitlistUntil": "Gardée sur la liste d'attente jusqu'au {date}."
+    },
+    "record": {
+      "title": "Joindre mon historique Escalia",
+      "intro": "Vous louez déjà avec Escalia? Joignez votre historique de loyers à la place des relevés. Le locateur voit les mois payés, tels qu'Escalia les a enregistrés, sans votre adresse exacte.",
+      "signIn": "Connectez-vous à votre compte Escalia de locataire dans ce navigateur. Le courriel du compte doit être celui de cette candidature. Vous reviendrez ici ensuite.",
+      "signInAction": "Me connecter à mon compte Escalia",
+      "period": "Période à partager",
+      "periods": {
+        "LAST_12": "les 12 derniers mois",
+        "LAST_24": "les 24 derniers mois",
+        "ALL": "tout mon historique"
+      },
+      "includeRent": "Indiquer le montant du loyer",
+      "includeRentHint": "Sans cette case, le locateur ne voit aucun montant.",
+      "version": "Version {version}",
+      "agree": "J'ai lu et j'accepte",
+      "attach": "Joindre mon historique",
+      "attaching": "Envoi…",
+      "shared": "Joint le {date}",
+      "withdrawn": "Retiré le {date}",
+      "sharedWhat": "Vous avez joint {period}.",
+      "withRent": "Le montant du loyer est indiqué.",
+      "withoutRent": "Aucun montant n'est indiqué.",
+      "sharedHint": "Le locateur voit une copie faite à ce moment. Si vous la retirez, il ne la voit plus; il voit seulement qu'elle a été retirée.",
+      "withdraw": "Retirer mon historique",
+      "mismatch": "Le compte Escalia connecté n'a pas le même courriel que cette candidature. Connectez-vous avec le bon compte, ou joignez des relevés.",
+      "none": "Votre compte n'a encore aucun loyer payé dans Escalia pour cette période. Choisissez une autre période ou joignez des relevés."
     }
   },
   "reasons": {
@@ -219,7 +246,27 @@
       "askWaitlist": "Proposer la liste d'attente",
       "waitlistAsked": "Liste d'attente proposée le {date}.",
       "anonymizationOn": "Données anonymisées le {date} au plus tôt.",
-      "anonymized": "Données anonymisées le {date}."
+      "anonymized": "Données anonymisées le {date}.",
+      "record": {
+        "provided": "Historique fourni par le candidat",
+        "generated": "généré par Escalia le {date}",
+        "withdrawn": "Historique retiré par le candidat",
+        "withdrawnOn": "Historique retiré par le candidat le {date}",
+        "summary": "{within} loyers sur {tracked} payés à temps ou dans les 5 jours.",
+        "noneTracked": "Aucun mois suivi pour cette période.",
+        "noScore": "Escalia ne calcule aucune cote.",
+        "lease": "{city} ({prefix}) · de {from} à {to}",
+        "ongoing": "aujourd'hui",
+        "status": {
+          "ON_TIME": "Payé à temps",
+          "LATE_1_5": "1 à 5 jours de retard",
+          "LATE_6_PLUS": "Plus de 5 jours de retard",
+          "PARTIAL": "Paiement partiel",
+          "NOT_TRACKED": "Non suivi"
+        },
+        "note": "Note du locataire : {note}",
+        "audited": "Chaque consultation est journalisée. Le candidat peut retirer cet historique à tout moment."
+      }
     }
   },
   "problems": {
@@ -247,6 +294,7 @@
     "hold": "Indiquez une raison de 500 caractères au plus.",
     "days": "Choisissez entre 7 et 90 jours.",
     "session": "Ouvrez votre dossier avec le lien reçu par courriel.",
-    "refused": "L'action n'a pas pu être faite. Réessayez."
+    "refused": "L'action n'a pas pu être faite. Réessayez.",
+    "consent": "Cochez la case pour donner votre accord."
   }
 }

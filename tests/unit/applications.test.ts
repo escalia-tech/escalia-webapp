@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   applicantFileSchema,
+  applicationDetailSchema,
   applicationProblem,
   editable,
   isToken,
   missing,
   ordered,
+  parseAttach,
   parseDecision,
   parseDocument,
   parseDraft,
@@ -15,6 +17,8 @@ import {
   parseRetention,
   parseStart,
   refusalMessage,
+  shareActive,
+  withPeriod,
 } from "@/features/applications/schemas/applications.schema";
 
 const jar = new Map<string, string>();
@@ -352,4 +356,90 @@ describe("the landlord's section", () => {
 
 it("the file schema reads the core's ApplicantFile", () => {
   expect(applicantFileSchema.parse(FILE).retentionDays).toBe(30);
+});
+
+describe("FR-TEN-05 BR-6, option A: 'Joindre mon historique Escalia'", () => {
+  const TEXT = "0193f000-0000-7000-8000-000000000111";
+  const SHARE = { period: "LAST_24", includeRent: false, sharedAt: "2027-01-12T15:00:00Z" };
+
+  it("asks for a period, the text read and the box ticked; the rent only when chosen", () => {
+    expect(parseAttach(form({ period: "LAST_12", consentTextId: TEXT, agree: "on" }))).toEqual({
+      ok: true,
+      body: { period: "LAST_12", includeRent: false, consentTextId: TEXT },
+    });
+    expect(parseAttach(form({ period: "ALL", consentTextId: TEXT, agree: "on", includeRent: "on" }))).toEqual({
+      ok: true,
+      body: { period: "ALL", includeRent: true, consentTextId: TEXT },
+    });
+    expect(parseAttach(form({ period: "LAST_6", consentTextId: TEXT, agree: "on" }))).toEqual({
+      ok: false,
+      reason: "id",
+    });
+    expect(parseAttach(form({ period: "LAST_12", consentTextId: TEXT }))).toEqual({ ok: false, reason: "consent" });
+  });
+
+  it("the text names the period; an attached history is the rent payment proof until withdrawn", () => {
+    expect(withPeriod("Je partage {period} de mon historique.", "les 12 derniers mois")).toBe(
+      "Je partage les 12 derniers mois de mon historique.",
+    );
+    const chosen = {
+      draft: { ...empty, moveInDate: "2027-02-01", adultsCount: 1, proofKinds: ["RENT_PAYMENT" as const] },
+      documents: [],
+    };
+    expect(missing(chosen)).toBe("documents");
+    expect(missing({ ...chosen, rentalRecordShare: SHARE as never })).toBeUndefined();
+    expect(missing({ ...chosen, rentalRecordShare: { ...SHARE, withdrawnAt: "2027-01-13T10:00:00Z" } as never })).toBe(
+      "documents",
+    );
+    expect(shareActive(undefined)).toBe(false);
+  });
+
+  it("sends the link token with the signed-in session; refusals come back with their code", async () => {
+    const { openApplication, attachRecord } = await import("@/features/applications/server/applications.service");
+    vi.stubGlobal("fetch", answer(200, FILE));
+    await openApplication(ID, TOKEN, "fr-CA");
+
+    const attach = answer(200, { ...FILE, rentalRecordShare: SHARE });
+    vi.stubGlobal("fetch", attach);
+    const done = await attachRecord(ID, form({ period: "LAST_24", consentTextId: TEXT, agree: "on" }), "fr-CA");
+    expect(done.status).toBe("done");
+    expect(done.file?.rentalRecordShare?.period).toBe("LAST_24");
+    expect(String(attach.mock.calls[0]?.[0])).toBe(`http://bff.test/actions/attach-rental-record/${ID}`);
+    const init = attach.mock.calls[0]?.[1] as RequestInit;
+    expect((init.headers as Record<string, string>)["x-application-token"]).toBe(TOKEN);
+    expect(String(init.headers && (init.headers as Record<string, string>).cookie)).toContain("ESCALIA_SESSION");
+    expect(JSON.parse(String(init.body))).toEqual({ period: "LAST_24", includeRent: false, consentTextId: TEXT });
+
+    vi.stubGlobal(
+      "fetch",
+      answer(422, { code: "screening.rental_record.email_mismatch", detail: "Pas le même courriel." }),
+    );
+    expect(
+      await attachRecord(ID, form({ period: "LAST_24", consentTextId: TEXT, agree: "on" }), "fr-CA"),
+    ).toMatchObject({ status: "refused", code: "screening.rental_record.email_mismatch" });
+    expect(await attachRecord("nope", form({}), "fr-CA")).toEqual({ status: "invalid", reason: "id" });
+  });
+
+  it("the landlord reads the shared copy, or only that it was withdrawn", () => {
+    const detail = applicationDetailSchema.shape.rentalRecord;
+    expect(
+      detail.parse({
+        state: "SHARED",
+        period: "LAST_24",
+        includeRent: false,
+        generatedAt: "2027-01-12T15:00:00Z",
+        tracked: 1,
+        onTimeOrWithin5: 1,
+        leases: [
+          {
+            city: "Montréal",
+            postalPrefix: "H2S",
+            startMonth: "2026-07",
+            months: [{ month: "2027-01", status: "ON_TIME" }],
+          },
+        ],
+      })?.leases[0]?.months[0]?.status,
+    ).toBe("ON_TIME");
+    expect(detail.parse({ state: "WITHDRAWN", withdrawnAt: "2027-01-13T10:00:00Z" })?.leases).toEqual([]);
+  });
 });

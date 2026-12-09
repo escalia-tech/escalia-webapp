@@ -40,6 +40,7 @@ import {
   requestWaitlistAction,
   setHoldAction,
 } from "../server/applications.actions";
+import { SharedRecordView } from "./shared-record";
 
 type DetailOutcome = ApplicationOutcome & { detail?: ApplicationDetail };
 
@@ -431,6 +432,7 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
           <Reach label={t("guarantor")} value={detail.guarantor} locked={t("guarantorLocked")} />
         ) : null}
         <Documents detail={detail} />
+        {detail.rentalRecord ? <SharedRecordView record={detail.rentalRecord} /> : null}
       </Section>
 
       <Section title={t("consents")}>

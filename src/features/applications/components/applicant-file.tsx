@@ -57,6 +57,7 @@ import {
   withdrawApplicationAction,
   withdrawConsentAction,
 } from "../server/applications.actions";
+import { RecordShareCard } from "./record-share";
 
 const STEPS = ["you", "project", "proof", "consents"] as const;
 type Step = (typeof STEPS)[number];
@@ -377,11 +378,13 @@ function ProofStep({
   draft,
   set,
   onFile,
+  account,
 }: {
   file: ApplicantFile;
   draft: ApplicationDraft;
   set: (d: ApplicationDraft) => void;
   onFile: (outcome: FileOutcome) => void;
+  account: Account;
 }) {
   const t = useTranslations("applications.file.proof");
   const id = useId();
@@ -409,6 +412,15 @@ function ProofStep({
                 <span className="text-muted-foreground text-xs">{t(`hints.${kind}`)}</span>
               </label>
             </div>
+            {chosen && kind === "RENT_PAYMENT" ? (
+              <RecordShareCard
+                file={file}
+                signedIn={account.signedIn}
+                loginHref={account.loginHref}
+                canAttach
+                onFile={onFile}
+              />
+            ) : null}
             {chosen && kind === "LANDLORD_REFERENCE" ? (
               <ContactFields
                 prefix="reference"
@@ -549,11 +561,20 @@ function ConsentCard({
   );
 }
 
-function ConsentsStep({ file, onFile }: { file: ApplicantFile; onFile: (outcome: FileOutcome) => void }) {
+function ConsentsStep({
+  file,
+  onFile,
+  account,
+}: {
+  file: ApplicantFile;
+  onFile: (outcome: FileOutcome) => void;
+  account: Account;
+}) {
   const t = useTranslations("applications.file.consents");
+  // FR-TEN-05 BR-6: the history is shared only through its own card, signed in, never with a plain checkbox.
   const purposes = [
     ...new Set([...file.consentTexts.map((one) => one.purpose), ...file.consents.map((one) => one.purpose)]),
-  ];
+  ].filter((purpose) => purpose !== "ESCALIA_HISTORY_SHARE");
   return (
     <div className="grid gap-3">
       <p className="text-sm">{t("intro")}</p>
@@ -567,12 +588,24 @@ function ConsentsStep({ file, onFile }: { file: ApplicantFile; onFile: (outcome:
           onFile={onFile}
         />
       ))}
+      {file.rentalRecordShare ? (
+        <RecordShareCard
+          file={file}
+          signedIn={account.signedIn}
+          loginHref={account.loginHref}
+          canAttach={false}
+          onFile={onFile}
+        />
+      ) : null}
     </div>
   );
 }
 
+/** Whether this browser is signed in to an Escalia account, and where to sign in and come back (FR-TEN-05 BR-6). */
+export type Account = { signedIn: boolean; loginHref: `/${string}` };
+
 /** "Mon dossier" (FR-APP-02 section 6, FR-APP-03): the four steps, the consents, the state, and withdrawal. */
-export function ApplicantFileView({ initial }: { initial: ApplicantFile }) {
+export function ApplicantFileView({ initial, account }: { initial: ApplicantFile; account: Account }) {
   const t = useTranslations("applications.file");
   const whatMissing = useTranslations("applications.missing");
   const [file, setFile] = useState(initial);
@@ -602,7 +635,7 @@ export function ApplicantFileView({ initial }: { initial: ApplicantFile }) {
         then?.();
       }
     });
-  const gap = missing({ draft: file.draft, documents: file.documents });
+  const gap = missing({ draft: file.draft, documents: file.documents, rentalRecordShare: file.rentalRecordShare });
 
   return (
     <div className="grid gap-4">
@@ -637,8 +670,10 @@ export function ApplicantFileView({ initial }: { initial: ApplicantFile }) {
           <CardContent className="grid gap-4">
             {step === "you" ? <YouStep file={file} draft={draft} set={setDraft} /> : null}
             {step === "project" ? <ProjectStep draft={draft} set={setDraft} /> : null}
-            {step === "proof" ? <ProofStep file={file} draft={draft} set={setDraft} onFile={apply} /> : null}
-            {step === "consents" ? <ConsentsStep file={file} onFile={apply} /> : null}
+            {step === "proof" ? (
+              <ProofStep file={file} draft={draft} set={setDraft} onFile={apply} account={account} />
+            ) : null}
+            {step === "consents" ? <ConsentsStep file={file} onFile={apply} account={account} /> : null}
             {saved ? (
               <p role="status" className="text-muted-foreground text-xs">
                 {t("saved")}
@@ -682,7 +717,7 @@ export function ApplicantFileView({ initial }: { initial: ApplicantFile }) {
             <CardTitle>{t("steps.consents")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <ConsentsStep file={file} onFile={apply} />
+            <ConsentsStep file={file} onFile={apply} account={account} />
           </CardContent>
         </Card>
       )}

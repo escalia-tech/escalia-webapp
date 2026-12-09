@@ -16,6 +16,7 @@ import {
   isId,
   isSlug,
   isToken,
+  parseAttach,
   parseDecision,
   parseDocument,
   parseDraft,
@@ -185,6 +186,29 @@ export async function withdrawConsent(
     `/actions/public/withdraw-application-consent/${applicationId}/${purpose}`,
     {},
     language,
+  );
+}
+
+/**
+ * FR-TEN-05 BR-6, option A: "Joindre mon historique Escalia". The session is the applicant's own Escalia account in
+ * this browser; the token proves the application. The core checks that the account's email is the application's.
+ */
+export async function attachRecord(applicationId: string, form: FormData, language: string): Promise<FileOutcome> {
+  if (!isId(applicationId)) return { status: "invalid", reason: "id" };
+  const parsed = parseAttach(form);
+  if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
+  const token = await tokenOf(applicationId);
+  if (!token) return { status: "invalid", reason: "session" };
+  return fileOutcome(
+    await postBffAction(
+      "applications.rental-record.attach",
+      `/actions/attach-rental-record/${applicationId}`,
+      parsed.body,
+      language,
+      undefined,
+      60_000,
+      tokenHeader(token),
+    ),
   );
 }
 
