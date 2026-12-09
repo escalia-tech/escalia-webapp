@@ -141,7 +141,9 @@ describe("entries of a unit (FR-MNT-04)", () => {
       `/actions/agree-entry-notice/${NOTICE}`,
       `/actions/propose-other-time/${NOTICE}`,
     ]);
-    expect(revalidatePath).toHaveBeenCalledTimes(6);
+    // Landlord actions refresh the unit and building pages (3), tenant actions their lease page (1).
+    expect(revalidatePath).toHaveBeenCalledTimes(4 * 3 + 2);
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/units/[unitId]", "page");
   });
 
   it("refuses a bad id or form before calling the core, and relays a refusal of the core", async () => {
