@@ -4,15 +4,18 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
-import type { NoticeOutcome } from "../schemas/renewal-notices.schema";
+import type { BatchOutcome, NoticeOutcome } from "../schemas/renewal-notices.schema";
 import {
   answerNotice,
   confirmTenantReceipt,
   prepareNotice,
+  prepareNotices,
   recordDelivery,
   recordPaperAnswer,
   sendNotice,
+  sendNotices,
   signNotice,
+  signNoticesAtOnce,
   type TenantAnswerOutcome,
   withdrawNotice,
 } from "./renewal-notices.service";
@@ -60,4 +63,24 @@ export async function confirmNoticeReceiptAction(leaseId: string, noticeId: stri
   const confirmed = await confirmTenantReceipt(leaseId, noticeId, await getLocale());
   if (confirmed) revalidatePath("/tenant/[leaseId]/notices/[noticeId]", "page");
   return confirmed;
+}
+
+function refreshBatch(outcome: BatchOutcome): BatchOutcome {
+  if (outcome.status === "done") {
+    revalidatePath("/leases/[leaseId]", "page");
+    revalidatePath("/buildings/[buildingId]", "page");
+  }
+  return outcome;
+}
+
+export async function prepareNoticesAction(calculationId: string, form: FormData): Promise<BatchOutcome> {
+  return refreshBatch(await prepareNotices(calculationId, form, await getLocale()));
+}
+
+export async function signNoticesAtOnceAction(noticeIds: string[], form: FormData): Promise<BatchOutcome> {
+  return refreshBatch(await signNoticesAtOnce(noticeIds, form, await getLocale()));
+}
+
+export async function sendNoticesAction(noticeIds: string[]): Promise<BatchOutcome> {
+  return refreshBatch(await sendNotices(noticeIds, await getLocale()));
 }

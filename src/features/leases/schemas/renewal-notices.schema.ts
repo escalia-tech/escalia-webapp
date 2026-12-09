@@ -98,6 +98,11 @@ export type TenantNotice = z.infer<typeof tenantNoticeSchema>;
 export const INVALID_FIELDS = [
   "leaseId",
   "noticeId",
+  "calculationId",
+  "leases",
+  "name",
+  "drawing",
+  "consent",
   "targetSendDate",
   "newRent",
   "servicesPart",
@@ -111,6 +116,12 @@ export const INVALID_FIELDS = [
 ] as const;
 
 /** What the landlord's panel and actions report back to the screen. */
+/** What the building's batch reports back: the notices as they now stand. */
+export type BatchOutcome =
+  | { status: "done"; notices: ModificationNotice[] }
+  | { status: "invalid"; field: string }
+  | { status: "refused"; message: string | undefined; nameVariation?: boolean };
+
 export type NoticeOutcome =
   | { status: "done"; notice?: ModificationNotice; signHere?: string }
   | { status: "invalid"; field: string }
@@ -165,12 +176,49 @@ export interface PreparationBody {
     leaseId: string;
     newRentCents: number;
     servicesPartIncreaseCents?: number;
+    calculationId?: string;
     acknowledgeLate: boolean;
     acknowledgeAboveCalculation: boolean;
   }[];
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** How many signing requests one batch signature covers (FR-DOC-02 BR-12). */
+export const SIGN_BATCH_SIZE = 20;
+
+/** The ids in groups the core accepts in one call, in order. */
+export function inBatches<T>(items: T[], size = SIGN_BATCH_SIZE): T[][] {
+  const batches: T[][] = [];
+  for (let start = 0; start < items.length; start += size) batches.push(items.slice(start, start + size));
+  return batches;
+}
+
+/** A saved FR-REN-02 calculation as the lease's form offers it: its cycle, its date and the unit's new rent. */
+export interface CalculationChoice {
+  id: string;
+  cycle: string;
+  createdAt: string;
+  newRentCents: number;
+}
+
+/** The saved calculations that propose a new rent for the unit, newest first as the core lists them. */
+export function calculationChoices(
+  saved: {
+    id: string;
+    createdAt: string;
+    result: { cycle: string; units: { unitId: string; proposal?: { newRentCents: number } | null }[] };
+  }[],
+  unitId: string,
+): CalculationChoice[] {
+  return saved.flatMap((one) => {
+    const proposal = one.result.units.find((unit) => unit.unitId === unitId)?.proposal;
+    return proposal
+      ? [{ id: one.id, cycle: one.result.cycle, createdAt: one.createdAt, newRentCents: proposal.newRentCents }]
+      : [];
+  });
+}
 
 /** The landlord's form: one lease, its new rent, the date it will be sent and the disclaimer (BR-4). */
 export function parsePreparation(
@@ -188,6 +236,8 @@ export function parsePreparation(
   const services = text("servicesPart");
   const servicesPartIncreaseCents = services ? dollarsToCentsOrZero(services) : undefined;
   if (services && servicesPartIncreaseCents === undefined) return { ok: false, field: "servicesPart" };
+  const calculationId = text("calculationId");
+  if (calculationId && !UUID.test(calculationId)) return { ok: false, field: "calculationId" };
   if (form.get("acknowledgeDisclaimer") !== "on") return { ok: false, field: "acknowledgeDisclaimer" };
   return {
     ok: true,
@@ -199,12 +249,46 @@ export function parsePreparation(
           leaseId,
           newRentCents,
           ...(servicesPartIncreaseCents === undefined ? {} : { servicesPartIncreaseCents }),
+          ...(calculationId ? { calculationId } : {}),
           acknowledgeLate: form.get("acknowledgeLate") === "on",
           acknowledgeAboveCalculation: form.get("acknowledgeAboveCalculation") === "on",
         },
       ],
     },
   };
+}
+
+/**
+ * The building's batch (BR-4): the leases ticked in a saved calculation, each with its new rent, one send date and
+ * one set of acknowledgements for all. The core refuses leases of another building.
+ */
+export function parseBatchPreparation(
+  calculationId: string,
+  form: FormData,
+): { ok: true; body: PreparationBody } | { ok: false; field: string } {
+  if (!UUID.test(calculationId)) return { ok: false, field: "calculationId" };
+  const text = (name: string) => {
+    const value = form.get(name);
+    return typeof value === "string" ? value.trim() : "";
+  };
+  const targetSendDate = text("targetSendDate");
+  if (!DATE.test(targetSendDate)) return { ok: false, field: "targetSendDate" };
+  const leaseIds = form.getAll("lease").filter((value): value is string => typeof value === "string");
+  if (leaseIds.length === 0 || leaseIds.some((leaseId) => !UUID.test(leaseId))) return { ok: false, field: "leases" };
+  const items: PreparationBody["items"] = [];
+  for (const leaseId of leaseIds) {
+    const newRentCents = dollarsToCents(text(`newRent.${leaseId}`));
+    if (newRentCents === undefined) return { ok: false, field: "newRent" };
+    items.push({
+      leaseId,
+      newRentCents,
+      calculationId,
+      acknowledgeLate: form.get("acknowledgeLate") === "on",
+      acknowledgeAboveCalculation: form.get("acknowledgeAboveCalculation") === "on",
+    });
+  }
+  if (form.get("acknowledgeDisclaimer") !== "on") return { ok: false, field: "acknowledgeDisclaimer" };
+  return { ok: true, body: { targetSendDate, acknowledgeDisclaimer: true, items } };
 }
 
 export type ProofFields = { recipientId: string; reference: string; date: string; file: File; choice: string };

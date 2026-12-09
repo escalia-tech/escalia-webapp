@@ -21,6 +21,7 @@ export async function RentCalculatorSection({ buildingId }: { buildingId: string
   const leased = new Map(
     finances.ok ? finances.value.items.map((item) => [item.unitId, item.rent.amountCents] as const) : [],
   );
+  const leases = new Map(finances.ok ? finances.value.items.map((item) => [item.unitId, item.leaseId] as const) : []);
   const units: CalculatorUnit[] = building.value.units
     .filter((unit) => !unit.archived)
     .map((unit) => ({
@@ -28,6 +29,7 @@ export async function RentCalculatorSection({ buildingId }: { buildingId: string
       label: unit.label,
       leased: leased.has(unit.id),
       rentCents: leased.get(unit.id) ?? null,
+      leaseId: leases.get(unit.id) ?? null,
     }));
   if (units.length === 0) return null;
   return (
