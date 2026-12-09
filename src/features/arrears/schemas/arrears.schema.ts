@@ -144,6 +144,7 @@ const reminderToneSchema = z.enum(REMINDER_TONES);
 export const arrearsSettingsSchema = z.object({
   thresholdCents: z.number(),
   reminderTone: reminderToneSchema.optional(),
+  personalLine: z.string().optional(),
   remindOnDay1: z.boolean().optional(),
   remindOnDay5: z.boolean().optional(),
   remindOnDay10: z.boolean().optional(),
@@ -153,13 +154,41 @@ export type ArrearsSettings = z.infer<typeof arrearsSettingsSchema>;
 export const LEASE_REMINDER_DAYS = [1, 5, 10] as const;
 export const leaseReminderSettingsSchema = z.object({
   reminderTone: reminderToneSchema.nullish(),
+  personalLine: z.string().nullable().optional(),
   remindOnDay1: z.boolean().nullish(),
   remindOnDay5: z.boolean().nullish(),
   remindOnDay10: z.boolean().nullish(),
 });
 export type LeaseReminderSettings = z.infer<typeof leaseReminderSettingsSchema>;
 
-export type ArrearsProblem = "id" | "until" | "threshold" | "reminderTone" | "reminderSteps" | "instalments";
+export const renewalWindowSchema = z.object({
+  leaseId: z.uuid(),
+  unitId: z.uuid(),
+  buildingCode: z.string(),
+  unitLabel: z.string(),
+  termEnd: z.iso.date().nullable().optional(),
+  termKind: z.enum(["FIXED_12_MONTHS_OR_MORE", "FIXED_LESS_THAN_12_MONTHS", "INDETERMINATE"]),
+  landlordWindowStart: z.iso.date().nullable().optional(),
+  landlordWindowEnd: z.iso.date().nullable().optional(),
+  tenantWindowStart: z.iso.date().nullable().optional(),
+  tenantWindowEnd: z.iso.date().nullable().optional(),
+  dateRequired: z.boolean(),
+  packVersion: z.string(),
+  computation: z.array(z.object({ ruleKey: z.string(), months: z.number().int(), date: z.iso.date() })),
+});
+
+export const renewalCalendarSchema = z.object({ items: z.array(renewalWindowSchema) });
+export type RenewalWindow = z.infer<typeof renewalWindowSchema>;
+export type RenewalCalendar = z.infer<typeof renewalCalendarSchema>;
+
+export type ArrearsProblem =
+  | "id"
+  | "until"
+  | "threshold"
+  | "reminderTone"
+  | "reminderSteps"
+  | "personalLine"
+  | "instalments";
 
 export type ArrearsOutcome =
   | { status: "done" }
@@ -192,11 +221,16 @@ export function parseSettings(form: FormData): Parsed<ArrearsSettings> {
   if (!threshold.ok || !form.has("reminderTone")) return threshold;
   const tone = reminderToneSchema.safeParse(form.get("reminderTone"));
   if (!tone.success) return { ok: false, reason: "reminderTone" };
+  const personalLine = form.get("personalLine");
+  if (typeof personalLine !== "string" || Array.from(personalLine.trim()).length > 300) {
+    return { ok: false, reason: "personalLine" };
+  }
   return {
     ok: true,
     body: {
       ...threshold.body,
       reminderTone: tone.data,
+      personalLine: personalLine.trim(),
       remindOnDay1: form.get("remindOnDay1") === "on",
       remindOnDay5: form.get("remindOnDay5") === "on",
       remindOnDay10: form.get("remindOnDay10") === "on",
@@ -225,6 +259,12 @@ export function parseLeaseReminderSettings(form: FormData): Parsed<LeaseReminder
     if (value === null || value === "inherit") continue;
     if (value !== "enabled" && value !== "disabled") return { ok: false, reason: "reminderSteps" };
     body[field] = value === "enabled";
+  }
+  const personalLine = form.get("personalLine");
+  if (typeof personalLine === "string") {
+    const normalized = personalLine.trim();
+    if (Array.from(normalized).length > 300) return { ok: false, reason: "personalLine" };
+    body.personalLine = normalized === "" ? null : normalized;
   }
   return { ok: true, body };
 }

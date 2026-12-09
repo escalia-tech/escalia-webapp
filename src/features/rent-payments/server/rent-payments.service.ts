@@ -18,7 +18,9 @@ import {
   parseReject,
   parseSignal,
   paymentSignalListSchema,
+  type TenantPaymentPlanProgress,
   type TenantRent,
+  tenantPaymentPlanProgressSchema,
   tenantRentSchema,
 } from "../schemas/rent-payments.schema";
 
@@ -29,6 +31,24 @@ export async function fetchTenantRent(leaseId: string, language: string): Promis
   if (!ID.test(leaseId)) return null;
   try {
     return await fetchBffPage("tenant.rent", `/pages/my-rent/${leaseId}`, tenantRentSchema, { language });
+  } catch {
+    return null;
+  }
+}
+
+/** The signed plan progress is independent from the balance read so either tenant section can fail safely. */
+export async function fetchTenantPaymentPlanProgress(
+  leaseId: string,
+  language: string,
+): Promise<TenantPaymentPlanProgress | null> {
+  if (!ID.test(leaseId)) return null;
+  try {
+    return await fetchBffPage(
+      "arrears.tenantPaymentPlan",
+      `/pages/my-payment-plan/${leaseId}`,
+      tenantPaymentPlanProgressSchema,
+      { language },
+    );
   } catch {
     return null;
   }

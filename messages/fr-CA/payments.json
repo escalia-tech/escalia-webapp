@@ -157,6 +157,30 @@
   "rent": {
     "title": "Loyer",
     "description": "Votre solde et vos paiements signalés.",
+    "paymentPlan": {
+      "title": "Progression de l’entente de paiement",
+      "description": "Les versements prévus à l’entente sont distincts du loyer courant, qui reste dû.",
+      "paidBeyondRent": "Paiements consignés au-delà du loyer courant :",
+      "due": "Échéance :",
+      "amount": "Versement :",
+      "noInstalments": "Aucun versement n’est indiqué.",
+      "status": {
+        "ACTIVE": "Entente en cours",
+        "AT_RISK": "Versement en retard — période de grâce",
+        "BROKEN": "Entente non respectée",
+        "COMPLETED": "Entente terminée"
+      },
+      "attention": {
+        "AT_RISK": "Un versement prévu est en retard et demeure dans sa période de grâce.",
+        "BROKEN": "Le calendrier de versements n’a pas été respecté. Le loyer courant reste dû séparément."
+      },
+      "instalmentStatus": {
+        "PENDING": "À venir",
+        "MET": "Payé",
+        "AT_RISK": "En retard — période de grâce",
+        "MISSED": "Impayé après la période de grâce"
+      }
+    },
     "next": "Prochain loyer : <amount></amount> le <date></date>",
     "balance": "Solde dû",
     "unavailable": "Indisponible",
@@ -390,6 +414,8 @@
       "submit": "Enregistrer",
       "done": "Les paramètres des retards de loyer sont enregistrés.",
       "reminderTone": "Ton des rappels",
+      "personalLine": "Phrase personnalisée (facultative)",
+      "personalLineHelp": "Cette phrase sera ajoutée aux rappels après vérification des règles. Maximum 300 caractères.",
       "reminderSteps": "Jours de rappel",
       "reminderDay": "Jour {day}",
       "preview": {
@@ -516,6 +542,8 @@
       "inherit": "Réglage de l’organisation",
       "enabled": "Activé",
       "disabled": "Désactivé",
+      "personalLine": "Phrase personnalisée pour ce bail",
+      "personalLineHelp": "Laissez vide pour reprendre la phrase de l’organisation. Le texte est vérifié avant d’être enregistré.",
       "saved": "Réglages des rappels du bail enregistrés."
     },
     "problems": {
@@ -524,6 +552,7 @@
       "id": "Ce dossier n’existe plus. Rechargez la page.",
       "until": "Choisissez une date valide, ou laissez vide.",
       "reminderTone": "Choisissez un ton de rappel valide.",
+      "personalLine": "La phrase doit compter au plus 300 caractères.",
       "threshold": "Entrez un montant entre 0 et 100 $.",
       "refused": "L’action a été refusée. Réessayez."
     }

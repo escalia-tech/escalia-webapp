@@ -157,6 +157,30 @@
   "rent": {
     "title": "Rent",
     "description": "Your balance and the payments you signalled.",
+    "paymentPlan": {
+      "title": "Payment plan progress",
+      "description": "Plan instalments are separate from regular rent, which remains due.",
+      "paidBeyondRent": "Payments recorded beyond regular rent:",
+      "due": "Due:",
+      "amount": "Instalment:",
+      "noInstalments": "No instalments are listed.",
+      "status": {
+        "ACTIVE": "Plan active",
+        "AT_RISK": "Payment overdue — grace period",
+        "BROKEN": "Plan not met",
+        "COMPLETED": "Plan completed"
+      },
+      "attention": {
+        "AT_RISK": "A scheduled instalment is overdue and still within its grace period.",
+        "BROKEN": "The schedule was not met. Regular rent remains separately due."
+      },
+      "instalmentStatus": {
+        "PENDING": "Upcoming",
+        "MET": "Paid",
+        "AT_RISK": "Overdue — grace period",
+        "MISSED": "Unpaid after grace period"
+      }
+    },
     "next": "Next rent: <amount></amount> on <date></date>",
     "balance": "Balance due",
     "unavailable": "Unavailable",
@@ -390,6 +414,8 @@
       "submit": "Save",
       "done": "Late rent settings saved.",
       "reminderTone": "Reminder tone",
+      "personalLine": "Personal line (optional)",
+      "personalLineHelp": "This line will be added to reminders after a rules check. Maximum 300 characters.",
       "reminderSteps": "Reminder days",
       "reminderDay": "Day {day}",
       "preview": {
@@ -516,6 +542,8 @@
       "inherit": "Organization setting",
       "enabled": "Enabled",
       "disabled": "Disabled",
+      "personalLine": "Personal line for this lease",
+      "personalLineHelp": "Leave blank to use the organization line. The text is checked before it is saved.",
       "saved": "Lease reminder settings saved."
     },
     "problems": {
@@ -524,6 +552,7 @@
       "id": "This case no longer exists. Reload the page.",
       "until": "Choose a valid date, or leave it empty.",
       "reminderTone": "Choose a valid reminder tone.",
+      "personalLine": "The line must be at most 300 characters.",
       "threshold": "Enter an amount between $0 and $100.",
       "refused": "The action was refused. Try again."
     }
