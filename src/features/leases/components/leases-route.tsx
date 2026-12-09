@@ -14,6 +14,8 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { LeaseReminderSettingsPanel } from "@/features/arrears/components/lease-reminder-settings-panel";
 import { fetchLeaseReminderSettings } from "@/features/arrears/server/arrears.service";
 import { ImportedLeaseSignatures } from "@/features/imports/components/lease-batches-route";
+import { LeaseMoveOutPanel } from "@/features/move-out/components/lease-move-out";
+import { fetchLeaseMoveOut } from "@/features/move-out/server/move-out.service";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { LeasePaymentMethodsPanel } from "@/features/payment-methods/components/lease-payment-methods-panel";
 import { fetchLeasePaymentMethods } from "@/features/payment-methods/server/payment-methods.service";
@@ -282,6 +284,7 @@ export async function LeaseRoute({ id }: { id: string }) {
       tPayments,
       notices,
       calculations,
+      moveOut,
     ] = await Promise.all([
       settle(fetchLeaseLanguage(id, locale)),
       settle(fetchLeaseAnnexes(id, locale)),
@@ -300,6 +303,7 @@ export async function LeaseRoute({ id }: { id: string }) {
       getTranslations("payments.arrears.leaseSettings"),
       renewable(lease.status) ? settle(fetchLeaseNotices(id, locale)) : undefined,
       renewable(lease.status) ? settle(fetchLeaseCalculations(id, lease.unitId, locale)) : undefined,
+      settle(fetchLeaseMoveOut(id, locale)),
     ]);
     const title = t("one.title");
     const failed = (name: string) => <SectionError title={name} />;
@@ -320,6 +324,12 @@ export async function LeaseRoute({ id }: { id: string }) {
           balanceCents={ledger.ok ? ledger.value.balanceCents : undefined}
           locale={locale}
         />
+        {moveOut.ok && moveOut.value ? (
+          <LeaseMoveOutPanel
+            view={moveOut.value}
+            today={(signing.ok ? signing.value.businessDate : undefined) ?? new Date().toISOString().slice(0, 10)}
+          />
+        ) : null}
         <LeaseSectionsBar />
         <LeaseSectionBlock id="parties" open={leaseSectionOpen(lease.status, "parties")}>
           {lease.status === "RECORDED" ? <ImportedLeaseSignatures leaseId={lease.id} /> : null}
