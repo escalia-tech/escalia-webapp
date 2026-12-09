@@ -201,7 +201,8 @@ describe("showings (FR-APP-07, FR-MNT-04)", () => {
       `/actions/cancel-showing-window/${WINDOW}`,
       `/actions/mark-showing-attendance/${BOOKING}`,
     ]);
-    expect(revalidatePath).toHaveBeenCalledTimes(4);
+    expect(revalidatePath).toHaveBeenCalledTimes(4 * 3);
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/units/[unitId]", "page");
     expect(await actions.addWindowAction("x", form(window))).toEqual({ status: "invalid", reason: "id" });
     expect(await actions.addWindowAction(LISTING, new FormData())).toEqual({ status: "invalid", reason: "date" });
     expect(await actions.publishWindowsAction("x")).toEqual({ status: "invalid", reason: "id" });

@@ -255,7 +255,7 @@ describe("listings (FR-APP-01)", () => {
     await actions.pauseListingAction(LISTING);
     await actions.closeListingAction(LISTING, false);
     expect(revalidatePath).toHaveBeenCalledTimes(7);
-    expect(revalidatePath).toHaveBeenCalledWith("/units/[unitId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/units/[unitId]", "page");
     revalidatePath.mockClear();
     expect(await actions.pauseListingAction("x")).toEqual({ status: "invalid", reason: "id" });
     expect(revalidatePath).not.toHaveBeenCalled();

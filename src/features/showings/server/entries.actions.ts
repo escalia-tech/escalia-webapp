@@ -1,7 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-
 import { getLocale } from "next-intl/server";
 
 import type { ShowingOutcome } from "../schemas/showings.schema";
@@ -13,35 +11,28 @@ import {
   sendMajorWork,
   sendNotice,
 } from "./entries.service";
-
-const UNIT_PAGE = "/buildings/[id]";
-const TENANT_PAGE = "/tenant/[leaseId]";
-
-function refresh(outcome: ShowingOutcome, path: string): ShowingOutcome {
-  if (outcome.status === "done") revalidatePath(path, "page");
-  return outcome;
-}
+import { LANDLORD_PAGES, refresh, TENANT_PAGES } from "./refresh";
 
 export async function sendNoticeAction(unitId: string, form: FormData): Promise<ShowingOutcome> {
-  return refresh(await sendNotice(unitId, form, await getLocale()), UNIT_PAGE);
+  return refresh(await sendNotice(unitId, form, await getLocale()), LANDLORD_PAGES);
 }
 
 export async function cancelNoticeAction(noticeId: string): Promise<ShowingOutcome> {
-  return refresh(await cancelNotice(noticeId, await getLocale()), UNIT_PAGE);
+  return refresh(await cancelNotice(noticeId, await getLocale()), LANDLORD_PAGES);
 }
 
 export async function recordUrgentAction(unitId: string, form: FormData): Promise<ShowingOutcome> {
-  return refresh(await recordUrgent(unitId, form, await getLocale()), UNIT_PAGE);
+  return refresh(await recordUrgent(unitId, form, await getLocale()), LANDLORD_PAGES);
 }
 
 export async function sendMajorWorkAction(unitId: string, form: FormData): Promise<ShowingOutcome> {
-  return refresh(await sendMajorWork(unitId, form, await getLocale()), UNIT_PAGE);
+  return refresh(await sendMajorWork(unitId, form, await getLocale()), LANDLORD_PAGES);
 }
 
 export async function agreeNoticeAction(noticeId: string): Promise<ShowingOutcome> {
-  return refresh(await agreeNotice(noticeId, await getLocale()), TENANT_PAGE);
+  return refresh(await agreeNotice(noticeId, await getLocale()), TENANT_PAGES);
 }
 
 export async function proposeOtherTimeAction(noticeId: string, form: FormData): Promise<ShowingOutcome> {
-  return refresh(await proposeOtherTime(noticeId, form, await getLocale()), TENANT_PAGE);
+  return refresh(await proposeOtherTime(noticeId, form, await getLocale()), TENANT_PAGES);
 }
