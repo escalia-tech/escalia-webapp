@@ -661,5 +661,103 @@
     "buildings": "immeubles",
     "leases": "baux",
     "ledgers": "registres des loyers"
+  },
+  "rentCalculator": {
+    "title": "Calculer la hausse de loyer (méthode du TAL 2026)",
+    "badge": "Indicatif",
+    "hint": "Entrez les montants de l'immeuble une fois : la méthode du TAL est appliquée à chaque logement loué. Les montants sont en dollars.",
+    "notice": {
+      "legend": "Avis de renouvellement",
+      "date": "Date d'envoi prévue de l'avis",
+      "hint": "Elle détermine la méthode et si l'avis tombe dans le délai légal de chaque bail.",
+      "status": {
+        "VALID": "Avis dans le délai",
+        "TOO_EARLY": "Trop tôt pour l'avis",
+        "LATE_RENEWED_AS_IS": "Délai passé : bail reconduit aux mêmes conditions"
+      }
+    },
+    "expenses": {
+      "legend": "Dépenses de l'immeuble (montants annuels)",
+      "hint": "Laissez vide un montant que vous n'avez pas encore : le calcul vous dira lequel manque.",
+      "item": "Dépense",
+      "previous": "Année précédente",
+      "current": "Année en cours",
+      "municipalTax": "Taxes municipales",
+      "schoolTax": "Taxes scolaires",
+      "insurance": "Assurances"
+    },
+    "more": {
+      "summary": "Revenus non résidentiels et travaux majeurs (facultatif)",
+      "nonResidential": "Revenus non résidentiels par mois",
+      "otherRevenue": "Autres revenus par année",
+      "work": "Travaux majeurs de l'immeuble",
+      "workHint": "Coût total, moins les subventions; le paiement annuel d'emprunt est facultatif.",
+      "description": "Description",
+      "gross": "Coût total",
+      "subsidies": "Subventions",
+      "loan": "Paiement annuel d'emprunt",
+      "addWork": "Ajouter des travaux"
+    },
+    "units": {
+      "legend": "Logements",
+      "hint": "Le loyer des logements loués vient du bail. Une date d'effet est requise pour un logement sans bail à terme fixe.",
+      "occupancy": "Occupation",
+      "rent": "Loyer mensuel",
+      "services": "Services à la personne par mois",
+      "proposedDate": "Date d'effet proposée",
+      "more": "Travaux et nouveaux services du logement",
+      "workDescription": "Travaux du logement",
+      "work": "Coût des travaux",
+      "workSubsidies": "Subventions",
+      "newService": "Nouveau service par année",
+      "rentChanged": "Le loyer a changé dans les 12 derniers mois"
+    },
+    "occupancy": {
+      "RENTED": "Loué",
+      "VACANT": "Vacant",
+      "OWNER_OCCUPIED": "Occupé par le propriétaire"
+    },
+    "compute": "Calculer",
+    "save": "Enregistrer le calcul",
+    "saved": "Calcul enregistré. Vous pouvez le partager avec les locataires.",
+    "share": {
+      "open": "Partager avec les locataires",
+      "title": "Partager le calcul avec les locataires ?",
+      "description": "Un résumé PDF est déposé dans les documents de chaque bail concerné. Les locataires pourront le consulter; le partage ne peut pas être retiré.",
+      "confirm": "Partager le calcul",
+      "done": "Résumé partagé dans les documents des baux."
+    },
+    "result": {
+      "title": "Résultat pour {cycle}",
+      "summary": "Hausse de {increase} par mois, nouveau loyer {rent} ({percent} %)",
+      "from": "à partir du {date}",
+      "caption": "Détail du calcul pour {unit}",
+      "line": "Ligne",
+      "amount": "Par mois",
+      "rounding": "Chaque ligne est arrondie au cent pour l'affichage; le total est calculé sur les montants exacts.",
+      "missingCurrent": "Il manque le montant de l'année en cours pour : {lines}. Ajoutez-le pour obtenir un résultat.",
+      "missingBaseline": "Sans montant de l'année précédente pour {lines}, cette ligne compte pour zéro.",
+      "rentChanged": "Le loyer a changé dans les 12 derniers mois : vérifiez la période de référence avec le TAL.",
+      "sectionF": "Logement de moins de 5 ans (section F du bail) : le TAL ne fixe pas le loyer, mais le calcul reste un repère.",
+      "source": "Paramètres du TAL : version {version} des règles"
+    },
+    "lines": {
+      "BASE": "Indexation de base",
+      "MUNICIPAL_TAX": "Taxes municipales",
+      "SCHOOL_TAX": "Taxes scolaires",
+      "INSURANCE": "Assurances",
+      "BUILDING_CAPEX": "Travaux de l'immeuble",
+      "UNIT_CAPEX": "Travaux du logement",
+      "NEW_SERVICE": "Nouveau service"
+    },
+    "disclaimer": "Calcul indicatif basé sur les montants fournis par le locateur et la méthode du TAL en vigueur. Le TAL fixe le loyer en cas de désaccord.",
+    "problems": {
+      "date": "Entrez une date valide.",
+      "amount": "Entrez un montant en dollars, par exemple 1250,00.",
+      "rent": "Entrez le loyer mensuel de chaque logement loué.",
+      "work": "Pour des travaux, entrez une description et un coût total.",
+      "noRented": "Au moins un logement doit être loué pour calculer une hausse.",
+      "refused": "Le calcul n'a pas pu être fait. Réessayez dans un moment."
+    }
   }
 }
