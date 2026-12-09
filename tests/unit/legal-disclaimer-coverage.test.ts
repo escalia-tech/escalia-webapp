@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/**
+ * FR-ARR-05 AC-4: every screen of BR-3 that drafts a legal document or explains a rule shows the disclaimer.
+ * Keep this list in step with BR-3 as screens are added (renewal notice FR-REN-04 and calculator FR-REN-02 to come).
+ */
+const SCREENS: Record<string, string> = {
+  "FR-ARR-02 payment plan and FR-ARR-03 formal demand (drafts)":
+    "src/features/arrears/components/arrears-preparation.tsx",
+  "FR-ARR-02/03 signing, delivery and email": "src/features/arrears/components/arrears-workflow.tsx",
+  "FR-MNT-04 entry notice (showings)": "src/features/showings/components/entry-forms.tsx",
+  "FR-MNT-04 entry notice (repair visit)": "src/features/repairs/components/repair-forms.tsx",
+  "FR-COM-03 building notice about works": "src/features/notices/components/notices-panel.tsx",
+  "FR-DOC-03 letters": "src/features/leases/components/lease-letters-panel.tsx",
+  "FR-TEN-06 rights guide": "src/features/rights/components/rights-article.tsx",
+};
+
+describe("FR-ARR-05: the legal disclaimer on every BR-3 screen", () => {
+  for (const [screen, file] of Object.entries(SCREENS)) {
+    it(screen, () => {
+      expect(readFileSync(join(process.cwd(), file), "utf8")).toMatch(
+        /<LegalDisclaimer variant="(draft|information|long)"/,
+      );
+    });
+  }
+
+  it("FR-JUR-02 BR-7: the legal chip's panel carries the disclaimer and the referral page", () => {
+    const chip = readFileSync(join(process.cwd(), "src/components/legal/legal-chip.tsx"), "utf8");
+    expect(chip).toContain('useTranslations("common.legalDisclaimer")');
+    expect(chip).toContain('href="/legal-help"');
+  });
+});

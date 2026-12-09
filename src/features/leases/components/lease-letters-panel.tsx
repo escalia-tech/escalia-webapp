@@ -5,6 +5,7 @@ import { useId, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -73,6 +74,7 @@ function Composer({
       }
     >
       <h3 className="font-medium">{t("compose.title")}</h3>
+      <LegalDisclaimer variant="draft" />
       <fieldset className="grid gap-1 text-sm">
         <legend className="mb-1">{t("compose.recipients")}</legend>
         {recipients.map((one) => (

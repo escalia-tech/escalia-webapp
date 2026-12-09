@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Callout } from "@/components/feedback/callout";
 import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SelfHelpBlocked } from "@/components/feedback/self-help-blocked";
+import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -157,6 +158,7 @@ function PublishForm({
   const id = useId();
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<string[]>([]);
+  const [type, setType] = useState("GENERAL");
   const [pending, start] = useTransition();
   if (!open) {
     return (
@@ -177,6 +179,7 @@ function PublishForm({
           if (outcome.status === "done") {
             setOpen(false);
             setChosen([]);
+            setType("GENERAL");
           }
         })
       }
@@ -184,13 +187,14 @@ function PublishForm({
       <label htmlFor={`${id}-type`} className="text-sm">
         {t("form.type")}
       </label>
-      <NativeSelect id={`${id}-type`} name="type" defaultValue="GENERAL">
+      <NativeSelect id={`${id}-type`} name="type" value={type} onChange={(event) => setType(event.target.value)}>
         {NOTICE_TYPES.map((type) => (
           <option key={type} value={type}>
             {t(`types.${type}`)}
           </option>
         ))}
       </NativeSelect>
+      {type === "WORKS" ? <LegalDisclaimer variant="draft" /> : null}
       <label htmlFor={`${id}-title`} className="text-sm">
         {t("form.title")}
       </label>
