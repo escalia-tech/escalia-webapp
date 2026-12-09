@@ -50,7 +50,7 @@ export function VerifyForm() {
           {error ? <Callout tone="danger">{t("error")}</Callout> : null}
           {result?.found ? (
             <Callout tone="success">
-              {t("found", {
+              {t(result.kind === "ISSUED" ? "issued" : "found", {
                 title: result.title ?? "",
                 date: result.completedAt ? format.dateTime(new Date(result.completedAt), { dateStyle: "long" }) : "",
                 signers: result.signers ?? 0,

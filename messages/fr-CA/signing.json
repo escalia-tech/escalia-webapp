@@ -81,6 +81,7 @@
     "description": "Choisissez un fichier PDF : son empreinte est calculée dans votre navigateur et le fichier n'est pas envoyé. Nous disons seulement s'il s'agit d'un document scellé par Escalia.",
     "choose": "Choisir un fichier PDF",
     "found": "Document scellé par Escalia : « {title} », terminé le {date}, signé par {signers} personne(s).",
+    "issued": "Document authentique généré par Escalia : « {title} », le {date}. Personne ne l'a signé.",
     "notFound": "Ce fichier n'est pas un document scellé par Escalia, ou il a été modifié.",
     "error": "La vérification n'a pas pu être faite. Réessayez plus tard."
   },

@@ -33,6 +33,8 @@ export const verifyPageSchema = z.object({
     title: z.string().nullish(),
     completedAt: z.string().nullish(),
     signers: z.number().int().nullish(),
+    /** ISSUED: a document Escalia generated itself, such as a rent payment history (FR-TEN-05 BR-5); no signer. */
+    kind: z.enum(["SIGNED", "ISSUED"]).nullish(),
   }),
 });
 export type SealedCheck = z.infer<typeof verifyPageSchema>["result"];
