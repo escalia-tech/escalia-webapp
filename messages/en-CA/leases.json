@@ -1213,5 +1213,63 @@
     "sendHint": "Sending through Escalia counts as receipt for tenants with an Escalia account: their month to answer starts today. For tenants without an account, record a proof of receipt on the lease page.",
     "sendAll": "{count, plural, one {Send the notice} other {Send the # notices}}",
     "sent": "{count, plural, one {The notice is sent.} other {The # notices are sent.}} Follow the answers on each lease page."
+  },
+  "record": {
+    "crumb": "My leases",
+    "title": "My rental record",
+    "description": "Your rent month by month, from the payments confirmed in Escalia. Only you can see it.",
+    "open": "My rental record",
+    "periodLabel": "Period",
+    "period": {
+      "LAST_12": "Last 12 months",
+      "LAST_24": "Last 24 months",
+      "ALL": "Full history"
+    },
+    "span": "From {from} to {to}",
+    "ongoing": "today",
+    "due": "Due on {date}",
+    "received": "received on {date}",
+    "status": {
+      "ON_TIME": "Paid on time",
+      "LATE_1_5": "Paid 1 to 5 days late",
+      "LATE_6_PLUS": "Paid more than 5 days late",
+      "PARTIAL": "Partial payment",
+      "NOT_TRACKED": "Not tracked"
+    },
+    "summary": {
+      "title": "Summary",
+      "description": "Months that are not tracked do not count.",
+      "line": "{within} of {tracked} rents paid on time or within 5 days.",
+      "none": "No tracked month for this period.",
+      "noScore": "Escalia computes no score and labels no one."
+    },
+    "download": {
+      "title": "Rent payment history",
+      "description": "A PDF of the chosen period with a certificate page. Anyone can check it was not changed.",
+      "includeRent": "Show the rent amount",
+      "includeRentHelp": "Without this box, the PDF shows no amount.",
+      "submit": "Download the PDF",
+      "verify": "Check it at escalia.ca/verifier"
+    },
+    "note": {
+      "add": "Add a note",
+      "edit": "Edit the note",
+      "label": "Note on this month",
+      "placeholder": "E.g. the bank's deposit delay",
+      "count": "{used} / {max} characters",
+      "save": "Save",
+      "cancel": "Cancel",
+      "refused": "The note could not be saved.",
+      "invalid": {
+        "id": "This lease was not found.",
+        "month": "This month is not valid.",
+        "long": "A note is 200 characters at most."
+      }
+    },
+    "empty": {
+      "title": "No rent to show",
+      "description": "Your record fills in as soon as a rent on one of your leases is paid in Escalia."
+    },
+    "private": "Your landlord does not see this record. You choose when and with whom to share it."
   }
 }

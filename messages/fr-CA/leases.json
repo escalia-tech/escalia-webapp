@@ -1213,5 +1213,63 @@
     "sendHint": "L'envoi par Escalia vaut réception pour les locataires qui ont un compte Escalia : leur délai d'un mois pour répondre commence aujourd'hui. Pour les locataires sans compte, consignez une preuve de réception sur la page du bail.",
     "sendAll": "{count, plural, one {Envoyer l'avis} other {Envoyer les # avis}}",
     "sent": "{count, plural, one {L'avis est envoyé.} other {Les # avis sont envoyés.}} Suivez les réponses sur la page de chaque bail."
+  },
+  "record": {
+    "crumb": "Mes baux",
+    "title": "Mon dossier de locataire",
+    "description": "Vos loyers mois par mois, d'après les paiements confirmés dans Escalia. Vous seul y avez accès.",
+    "open": "Mon dossier de locataire",
+    "periodLabel": "Période",
+    "period": {
+      "LAST_12": "12 derniers mois",
+      "LAST_24": "24 derniers mois",
+      "ALL": "Tout l'historique"
+    },
+    "span": "De {from} à {to}",
+    "ongoing": "aujourd'hui",
+    "due": "Échéance le {date}",
+    "received": "reçu le {date}",
+    "status": {
+      "ON_TIME": "Payé à temps",
+      "LATE_1_5": "Payé avec 1 à 5 jours de retard",
+      "LATE_6_PLUS": "Payé avec plus de 5 jours de retard",
+      "PARTIAL": "Paiement partiel",
+      "NOT_TRACKED": "Non suivi"
+    },
+    "summary": {
+      "title": "Résumé",
+      "description": "Les mois non suivis ne comptent pas.",
+      "line": "{within} loyers sur {tracked} payés à temps ou dans les 5 jours.",
+      "none": "Aucun mois suivi pour cette période.",
+      "noScore": "Escalia ne calcule aucune cote et ne qualifie personne."
+    },
+    "download": {
+      "title": "Historique de paiement du loyer",
+      "description": "Un PDF de la période choisie, avec une page de certificat. Toute personne peut vérifier qu'il n'a pas été modifié.",
+      "includeRent": "Indiquer le montant du loyer",
+      "includeRentHelp": "Sans cette case, le PDF ne montre aucun montant.",
+      "submit": "Télécharger le PDF",
+      "verify": "Vérification : escalia.ca/verifier"
+    },
+    "note": {
+      "add": "Ajouter une note",
+      "edit": "Modifier la note",
+      "label": "Note sur ce mois",
+      "placeholder": "Ex. : délai de dépôt de la banque",
+      "count": "{used} / {max} caractères",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "refused": "La note n'a pas pu être enregistrée.",
+      "invalid": {
+        "id": "Ce bail est introuvable.",
+        "month": "Ce mois n'est pas valide.",
+        "long": "La note fait 200 caractères au plus."
+      }
+    },
+    "empty": {
+      "title": "Aucun loyer à afficher",
+      "description": "Votre dossier se remplit dès qu'un loyer d'un de vos baux est payé dans Escalia."
+    },
+    "private": "Votre propriétaire ne voit pas ce dossier. Vous choisissez quand et à qui le donner."
   }
 }

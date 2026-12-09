@@ -51,6 +51,8 @@ describe("signing schemas (FR-DOC-02)", () => {
   it("reads the signer's page and the public check", () => {
     expect(signerViewSchema.parse(view).authLevel).toBe("SESSION_OTP");
     expect(verifyPageSchema.parse({ result: { found: false } }).result.found).toBe(false);
+    // FR-TEN-05 BR-5: a document Escalia issued itself is found with no signer.
+    expect(verifyPageSchema.parse({ result: { found: true, kind: "ISSUED", signers: 0 } }).result.kind).toBe("ISSUED");
   });
 
   it("maps core codes to screen keys", () => {

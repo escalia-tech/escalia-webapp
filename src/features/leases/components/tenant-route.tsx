@@ -59,11 +59,14 @@ function part<T>(loaded: Loaded<T>, title: string, render: (value: T) => ReactNo
 }
 
 async function TenantLeaseActions() {
-  const t = await getTranslations("repairs");
+  const [t, tRecord] = await Promise.all([getTranslations("repairs"), getTranslations("leases.record")]);
   return (
     <>
       <Button variant="outline" asChild>
         <Link href="/tenant/repairs">{t("tenantTitle")}</Link>
+      </Button>
+      <Button variant="outline" asChild>
+        <Link href="/tenant/record">{tRecord("open")}</Link>
       </Button>
       <RightsLink />
     </>
