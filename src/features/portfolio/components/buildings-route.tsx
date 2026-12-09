@@ -14,6 +14,7 @@ import { NoticesSection } from "@/features/notices/components/notices-section";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { LoyersSection } from "@/features/payments/components/loyers-section";
 import { OverviewSection } from "@/features/payments/components/overview-section";
+import { PreventiveSection } from "@/features/preventive/components/preventive-section";
 import { BuildingDepositEmail } from "@/features/rent-payments/components/building-deposit-email";
 import { UnitEntries } from "@/features/showings/components/unit-entries";
 import { Link } from "@/i18n/navigation";
@@ -152,6 +153,12 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
           <div className="grid gap-6">
             <OverviewSection buildingId={building.id} />
             <NoticesSection
+              buildingId={building.id}
+              units={building.units
+                .filter((unit) => !unit.archived)
+                .map(({ id: unitId, label }) => ({ id: unitId, label }))}
+            />
+            <PreventiveSection
               buildingId={building.id}
               units={building.units
                 .filter((unit) => !unit.archived)

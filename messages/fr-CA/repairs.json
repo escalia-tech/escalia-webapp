@@ -10,7 +10,12 @@
   "submitted": "Envoyée le",
   "yes": "Oui",
   "no": "Non",
-  "pagination": { "title": "Pages de demandes", "previous": "Précédente", "next": "Suivante", "page": "Page {page}" },
+  "pagination": {
+    "title": "Pages de demandes",
+    "previous": "Précédente",
+    "next": "Suivante",
+    "page": "Page {page}"
+  },
   "intake": {
     "title": "Signaler un problème",
     "hint": "L’envoi de cette demande ne fixe pas de visite. En cas de danger immédiat, composez le 911.",
@@ -58,7 +63,11 @@
     "COMMON_AREAS": "Parties communes",
     "OTHER": "Autre"
   },
-  "urgency": { "URGENT": "Urgente", "IMPORTANT": "Importante", "NORMAL": "Normale" },
+  "urgency": {
+    "URGENT": "Urgente",
+    "IMPORTANT": "Importante",
+    "NORMAL": "Normale"
+  },
   "state": {
     "RECEIVED": "Reçue",
     "ACKNOWLEDGED": "Prise en charge",
@@ -70,7 +79,12 @@
     "CANCELLED": "Annulée",
     "ON_HOLD": "En attente"
   },
-  "actor": { "LANDLORD": "Locateur", "TENANT": "Locataire", "OCCUPANT": "Occupant", "SYSTEM": "Système" },
+  "actor": {
+    "LANDLORD": "Locateur",
+    "TENANT": "Locataire",
+    "OCCUPANT": "Occupant",
+    "SYSTEM": "Système"
+  },
   "actions": {
     "title": "Actions disponibles",
     "choose": "Action",
@@ -115,5 +129,144 @@
     "refused": "La demande a été refusée. Vérifiez son état ou les renseignements saisis.",
     "unavailable": "Le service n’a pas pu confirmer l’envoi. Vérifiez vos demandes avant de réessayer.",
     "unconfirmed": "Impossible de confirmer la réponse. Vérifiez vos demandes avant de réessayer."
+  },
+  "preventive": {
+    "title": "Entretien préventif",
+    "description": "Les équipements de l'immeuble et les tâches qui reviennent, avec un rappel 14 jours avant et le jour même.",
+    "bylawNote": "Ces tâches sont des suggestions. Vérifiez le règlement de votre municipalité (avertisseurs de fumée, notamment).",
+    "today": "Aujourd'hui · À faire",
+    "todo": "À faire",
+    "scheduled": "Planifiée",
+    "due": "Prévu le {date}",
+    "upcoming": "À venir",
+    "empty": "Aucune tâche pour l'instant. Ajoutez les tâches recommandées pour un plex québécois en quelques clics.",
+    "calendarEmpty": "Aucun entretien prévu dans les 12 prochains mois.",
+    "openBuilding": "Ouvrir l'immeuble",
+    "inUnits": "Entre dans les logements",
+    "recommended": {
+      "summary": "Ajouter les tâches recommandées",
+      "hint": "Cochez les tâches qui s'appliquent et ajustez la première date. Les suivantes sont planifiées 12 mois à l'avance.",
+      "pick": "Ajouter : {task}",
+      "firstDue": "Première date pour : {task}",
+      "submit": "Ajouter les tâches cochées",
+      "allAdded": "Toutes les tâches recommandées sont déjà ajoutées."
+    },
+    "recurrence": {
+      "EVERY_MONTHS": "{months, plural, one {Chaque mois} =12 {Chaque année} other {Tous les # mois}}",
+      "YEARLY_IN_MONTH": "Chaque année en {month}",
+      "ONCE": "Une seule fois"
+    },
+    "condition": {
+      "FUEL_APPLIANCE": "S'il y a un appareil à combustible",
+      "WOOD_OR_OIL": "Si chauffage au bois ou au mazout"
+    },
+    "templates": {
+      "SMOKE_ALARM_TEST": "Vérification des avertisseurs de fumée",
+      "SMOKE_ALARM_REPLACEMENT": "Remplacement des avertisseurs de fumée",
+      "CO_ALARM_TEST": "Vérification des détecteurs de monoxyde de carbone",
+      "FURNACE_SERVICE": "Entretien de la fournaise ou de la thermopompe",
+      "WATER_HEATER_CHECK": "Vérification du chauffe-eau",
+      "GUTTER_CLEANING": "Nettoyage des gouttières",
+      "CHIMNEY_SWEEP": "Ramonage de la cheminée",
+      "ROOF_INSPECTION": "Inspection de la toiture",
+      "DRYER_VENT_CLEANING": "Nettoyage des conduits de sécheuse",
+      "EXTINGUISHER_CHECK": "Vérification des extincteurs"
+    },
+    "custom": {
+      "summary": "Ajouter une autre tâche",
+      "title": "Tâche",
+      "firstDue": "Première date",
+      "kind": "Fréquence",
+      "interval": "Tous les (mois)",
+      "requiresUnitEntry": "Il faut entrer dans les logements (un avis d'entrée sera envoyé)",
+      "affectsServices": "Coupe un service (eau, chauffage)",
+      "submit": "Ajouter la tâche",
+      "kinds": {
+        "EVERY_MONTHS": "Tous les X mois",
+        "YEARLY_IN_MONTH": "Chaque année, le même mois",
+        "ONCE": "Une seule fois"
+      }
+    },
+    "schedule": {
+      "summary": "Planifier",
+      "date": "Date de la visite",
+      "start": "Début",
+      "end": "Fin",
+      "who": "Qui viendra",
+      "landlordPresent": "Je serai présent",
+      "notices": "Un avis d'entrée partira à chaque logement occupé, au moins 24 heures avant, entre 9 h et 21 h.",
+      "submit": "Planifier la visite",
+      "sent": "{count, plural, =0 {Visite planifiée.} one {Visite planifiée. Un avis d'entrée a été envoyé.} other {Visite planifiée. # avis d'entrée ont été envoyés.}}",
+      "buildingNotice": "Cette tâche coupe un service : prévenez les locataires par un avis à l'immeuble.",
+      "buildingNoticeLink": "Écrire un avis à l'immeuble"
+    },
+    "complete": {
+      "summary": "Marquer comme fait",
+      "doneOn": "Fait le",
+      "doneBy": "Fait par",
+      "note": "Note",
+      "submit": "Marquer comme fait",
+      "next": "C'est noté. Prochaine fois : {date}.",
+      "last": "C'est noté. Cette tâche est terminée."
+    },
+    "skip": {
+      "submit": "Sauter cette fois",
+      "done": "Échéance sautée."
+    },
+    "history": {
+      "title": "Historique",
+      "DONE": "Fait le {date}",
+      "SKIPPED": "Sautée (prévue le {date})",
+      "by": "par {name}"
+    },
+    "equipment": {
+      "title": "Équipements",
+      "empty": "Aucun équipement inscrit.",
+      "summary": "Ajouter un équipement",
+      "type": "Type",
+      "unit": "Logement",
+      "building": "Tout l'immeuble",
+      "brand": "Marque",
+      "model": "Modèle",
+      "installedOn": "Date d'installation",
+      "life": "Durée de vie prévue (années)",
+      "lifeHint": "Laissez vide pour la valeur par défaut, quand il y en a une.",
+      "notes": "Notes",
+      "submit": "Ajouter l'équipement",
+      "installed": "installé en {year}",
+      "endOfLife": "fin de vie prévue {year}",
+      "types": {
+        "FURNACE": "Fournaise",
+        "HEAT_PUMP": "Thermopompe",
+        "BOILER": "Chaudière",
+        "WATER_HEATER": "Chauffe-eau",
+        "ROOF": "Toiture",
+        "GUTTERS": "Gouttières",
+        "CHIMNEY": "Cheminée",
+        "SMOKE_ALARM": "Avertisseur de fumée",
+        "CO_ALARM": "Détecteur de monoxyde de carbone",
+        "SPRINKLERS": "Gicleurs",
+        "EXTINGUISHER": "Extincteur",
+        "ELEVATOR": "Ascenseur",
+        "OTHER": "Autre"
+      }
+    },
+    "saved": "Enregistré.",
+    "refused": "Cela n'a pas fonctionné. Réessayez dans un instant.",
+    "unavailable": "L'entretien préventif n'est pas disponible pour le moment.",
+    "invalid": {
+      "id": "Cet élément n'est plus disponible.",
+      "templates": "Cochez au moins une tâche.",
+      "date": "Indiquez une date valide.",
+      "title": "Donnez un nom à la tâche.",
+      "interval": "Indiquez un intervalle de 1 à 240 mois.",
+      "month": "Indiquez le mois.",
+      "type": "Choisissez le type d'équipement.",
+      "installedOn": "La date d'installation ne peut pas être dans le futur.",
+      "life": "La durée de vie va de 1 à 100 ans.",
+      "doneOn": "La date ne peut pas être dans le futur.",
+      "visit": "Indiquez une date, une heure de début et une heure de fin après le début.",
+      "who": "Indiquez qui viendra."
+    }
   }
 }
