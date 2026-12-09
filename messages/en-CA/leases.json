@@ -1021,5 +1021,20 @@
     "balance": "Balance {amount}",
     "late": "{days, plural, one {# day} other {# days}} late"
   },
-  "lateLink": "{count} late"
+  "lateLink": "{count} late",
+  "renewals": {
+    "title": "Upcoming renewals",
+    "count": "{open, plural, =0 {No notice to send now} one {# notice to send now} other {# notices to send now}} · {total, plural, one {# lease} other {# leases}}",
+    "hint": "The period in which you can send the notice of lease modification (art. 1942 C.C.Q.). A notice sent after this period does not let you change the lease.",
+    "termEnd": "lease ends {date}",
+    "window": "Landlord notice: from {start} to {end}",
+    "dateRequiredHint": "Lease of indeterminate term or with no end date: enter the planned date of the change to compute the notice period.",
+    "status": {
+      "open": "Notice period open",
+      "upcoming": "Coming",
+      "dateRequired": "Date needed"
+    },
+    "source": "Dates computed from the Québec rules (version {version}). General information, not legal advice.",
+    "unavailable": "The renewal calendar is unavailable right now."
+  }
 }

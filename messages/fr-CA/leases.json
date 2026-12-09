@@ -1021,5 +1021,20 @@
     "balance": "Solde {amount}",
     "late": "{days, plural, one {# jour} other {# jours}} de retard"
   },
-  "lateLink": "{count, plural, one {# en retard} other {# en retard}}"
+  "lateLink": "{count, plural, one {# en retard} other {# en retard}}",
+  "renewals": {
+    "title": "Renouvellements à venir",
+    "count": "{open, plural, =0 {Aucun avis à envoyer maintenant} one {# avis à envoyer maintenant} other {# avis à envoyer maintenant}} · {total, plural, one {# bail} other {# baux}}",
+    "hint": "Période pendant laquelle vous pouvez envoyer l'avis de modification du bail (art. 1942 C.c.Q.). Un avis envoyé après cette période ne permet pas de modifier le bail.",
+    "termEnd": "fin du bail le {date}",
+    "window": "Avis du locateur : du {start} au {end}",
+    "dateRequiredHint": "Bail à durée indéterminée ou sans date de fin : indiquez la date prévue du changement pour calculer la période d'avis.",
+    "status": {
+      "open": "Période d'avis ouverte",
+      "upcoming": "À venir",
+      "dateRequired": "Date à préciser"
+    },
+    "source": "Dates calculées selon les règles du Québec (version {version}). Information générale, pas un avis juridique.",
+    "unavailable": "Le calendrier des renouvellements est indisponible pour le moment."
+  }
 }
