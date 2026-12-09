@@ -7,6 +7,7 @@ import { LinkTabs } from "@/components/ui/link-tabs";
 import { ContractsSection } from "@/features/contracts/components/contracts-section";
 import { BylawsPanel } from "@/features/leases/components/bylaws-route";
 import { BuildingLeases, UnitLeases, UnitOccupants } from "@/features/leases/components/leases-route";
+import { RentCalculatorSection } from "@/features/leases/components/rent-calculator-section";
 import { fetchLeasesByBuilding } from "@/features/leases/server/leases.service";
 import { UnitListing } from "@/features/listings/components/unit-listing";
 import { NoticesSection } from "@/features/notices/components/notices-section";
@@ -162,7 +163,12 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
         {current === "leases" ? <BuildingLeases buildingId={building.id} /> : null}
         {current === "contracts" ? <ContractsSection buildingId={building.id} /> : null}
         {current === "bylaws" ? <BylawsPanel buildingId={building.id} /> : null}
-        {current === "loyers" ? <LoyersSection buildingId={building.id} /> : null}
+        {current === "loyers" ? (
+          <div className="grid gap-6">
+            <LoyersSection buildingId={building.id} />
+            <RentCalculatorSection buildingId={building.id} />
+          </div>
+        ) : null}
         {current === "documents" ? <DocumentsSection subjectType="BUILDING" subjectId={building.id} /> : null}
         {current === "units" ? <BuildingView building={building} occupancy={occupancy} finances={finances} /> : null}
       </>
