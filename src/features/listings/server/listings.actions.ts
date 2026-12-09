@@ -15,7 +15,7 @@ import {
   updateListing,
 } from "./listings.service";
 
-const UNIT_PAGE = "/units/[unitId]";
+const UNIT_PAGE = "/[locale]/(app)/units/[unitId]";
 
 function refresh(outcome: ListingOutcome): ListingOutcome {
   if (outcome.status === "done") revalidatePath(UNIT_PAGE, "page");
