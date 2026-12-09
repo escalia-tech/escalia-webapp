@@ -102,11 +102,10 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
       tab === "units" ? settle(fetchUnitFinances(id, locale)) : undefined,
     ]);
     const finances = unitFinances?.ok ? unitFinances.value.items : undefined;
+    const fromLeases = leases?.ok ? unitOccupancy(building.id, leases.value) : undefined;
     const occupancy = finances
       ? new Map(finances.map((unit) => [unit.unitId, { occupied: true, tenants: unit.tenants, leaseId: unit.leaseId }]))
-      : leases?.ok
-        ? unitOccupancy(building.id, leases.value)
-        : undefined;
+      : fromLeases;
     const active = building.units.filter((unit) => !unit.archived);
     const occupied = active.filter((unit) => occupancy?.get(unit.id)).length;
     const { address } = building;

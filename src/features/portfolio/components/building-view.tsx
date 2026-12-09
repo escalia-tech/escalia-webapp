@@ -35,6 +35,10 @@ export function BuildingView({
   const format = useFormatter();
   const byUnit = new Map(finances?.map((unit) => [unit.unitId, unit]));
   const money = (amount: number) => format.number(amount / 100, { style: "currency", currency: "CAD" });
+  const balanceLine = (cents: number | null, status: UnitFinance["leaseStatus"]) => {
+    if (cents === null) return t(status === "RECORDED" ? "balanceUnconfirmed" : "balanceUnavailable");
+    return cents < 0 ? t("unitCredit", { amount: money(-cents) }) : t("unitBalance", { amount: money(cents) });
+  };
   const { address } = building;
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -73,13 +77,7 @@ export function BuildingView({
                               ? t("rentUnavailable")
                               : t("unitRent", { amount: money(finance.rent.amountCents) })}
                           </span>
-                          <span>
-                            {finance.balance.amountCents === null
-                              ? t(finance.leaseStatus === "RECORDED" ? "balanceUnconfirmed" : "balanceUnavailable")
-                              : finance.balance.amountCents < 0
-                                ? t("unitCredit", { amount: money(-finance.balance.amountCents) })
-                                : t("unitBalance", { amount: money(finance.balance.amountCents) })}
-                          </span>
+                          <span>{balanceLine(finance.balance.amountCents, finance.leaseStatus)}</span>
                         </span>
                       ) : null}
                       {lives && lives.tenants.length > 0 ? (

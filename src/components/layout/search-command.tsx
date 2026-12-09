@@ -154,10 +154,10 @@ export function SearchCommand() {
               const hits = results.filter((hit) => hit.kind === kind);
               return hits.length > 0 ? (
                 <CommandGroup key={kind} heading={t(`header.search.${label}`)}>
-                  {hits.map((hit, index) => (
+                  {hits.map((hit) => (
                     <CommandItem
-                      key={`${kind}:${hit.id}:${index}`}
-                      value={`${kind}:${hit.id}:${index}`}
+                      key={`${kind}:${hit.id}:${hit.label}:${hit.context}`}
+                      value={`${kind}:${hit.id}:${hit.label}:${hit.context}`}
                       onSelect={() =>
                         go(
                           hit.kind === "UNIT"
