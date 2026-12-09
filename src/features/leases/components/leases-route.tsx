@@ -53,6 +53,7 @@ import { LedgerPanel } from "./ledger-panel";
 import { MessagesPanel } from "./messages-panel";
 import { PartiesEditor } from "./parties-editor";
 import { ReceiptsPanel } from "./receipts-panel";
+import { RenewalsSection } from "./renewals-section";
 import { RentSplitPanel } from "./rent-split-panel";
 import { SchedulePanel } from "./schedule-panel";
 import { SigningPanel } from "./signing-panel";
@@ -197,6 +198,7 @@ export async function LeasesRoute({ rawQuery = {} }: { rawQuery?: Record<string,
                 </>
               ) : null}
             </p>
+            <RenewalsSection />
             <form method="get" className="flex flex-wrap items-end gap-3">
               <div className="grid gap-1 text-sm">
                 <label htmlFor="leases-status">{t("filters.status")}</label>
