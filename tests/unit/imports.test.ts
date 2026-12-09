@@ -138,7 +138,7 @@ describe("imports through the BFF", () => {
     form.append("map:Adresse", "address");
 
     expect((await saveMappingAction(ID, undefined, form)).status).toBe("done");
-    expect(revalidatePath).toHaveBeenCalledWith("/imports/[jobId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/imports/[jobId]", "page");
     expect(await saveMappingAction("x", undefined, form)).toEqual({ status: "invalid", reason: "id" });
     expect(await runImportAction("x", undefined)).toEqual({ status: "invalid", reason: "id" });
     expect((await runImportAction(ID, undefined)).status).toBe("done");

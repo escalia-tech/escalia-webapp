@@ -76,7 +76,7 @@ describe("organization (FR-PORT-01)", () => {
 
     expect(await renameOrganizationAction(undefined, form({ name: "Nouveau" }))).toEqual({ status: "saved" });
     expect(sentBody(fetcher)).toEqual({ name: "Nouveau" });
-    expect(revalidatePath).toHaveBeenCalledWith("/settings/organization", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/settings/organization", "page");
     expect(await renameOrganizationAction(undefined, form({ name: " " }))).toEqual({ status: "invalid" });
     expect(await renameOrganizationAction(undefined, new FormData())).toEqual({ status: "invalid" });
 

@@ -216,16 +216,16 @@ describe("the payment method calls to the BFF (FR-TEN-03)", () => {
     expect((await actions.answerPaymentMethodRequestAction(LEASE, REQUEST, form({ accept: "true" }))).status).toBe(
       "done",
     );
-    expect(revalidatePath).toHaveBeenCalledWith("/tenant/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/tenant/[leaseId]", "page");
     vi.stubGlobal("fetch", answer(200, lease));
     expect((await actions.setAcceptedPaymentMethodsAction(LEASE, form({ methods: "INTERAC" }))).status).toBe("done");
     expect((await actions.decidePaymentMethodRequestAction(LEASE, REQUEST, form({ accept: "true" }))).status).toBe(
       "done",
     );
-    expect(revalidatePath).toHaveBeenCalledWith("/leases/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/leases/[leaseId]", "page");
     vi.stubGlobal("fetch", answer(200, { items: [] }));
     expect((await actions.setPaymentInstructionsAction(form({ method: "CASH" }))).status).toBe("done");
-    expect(revalidatePath).toHaveBeenCalledWith("/settings/organization", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/settings/organization", "page");
     revalidatePath.mockClear();
     vi.stubGlobal("fetch", answer(422, { code: "text.self_help_blocked", detail: "Bloqué" }));
     expect(await actions.setPaymentInstructionsAction(form({ method: "CASH", textFr: "On coupe l'eau" }))).toEqual({

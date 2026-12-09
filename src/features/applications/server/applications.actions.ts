@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
+import { appPage } from "@/server/routes";
+
 import type { ApplicationDraft, ApplicationOutcome, ConsentPurpose } from "../schemas/applications.schema";
 import {
   addDocument,
@@ -30,7 +32,7 @@ import {
 } from "./applications.service";
 
 /** The listing tab of a unit, where the applications section lives. */
-const UNIT_PAGE = "/[locale]/(app)/units/[unitId]";
+const UNIT_PAGE = appPage("/units/[unitId]");
 
 function refresh<T extends ApplicationOutcome>(outcome: T): T {
   if (outcome.status === "done") revalidatePath(UNIT_PAGE, "page");

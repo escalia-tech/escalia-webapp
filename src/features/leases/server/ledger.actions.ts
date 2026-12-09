@@ -4,11 +4,13 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
+import { appPage } from "@/server/routes";
+
 import { addEntry, type LedgerOutcome, postPayment, reverseEntry } from "./ledger.service";
 import { openPaymentAttempt, preparePaymentAttempt } from "./payment-attempt";
 
 async function changed(outcome: LedgerOutcome): Promise<LedgerOutcome> {
-  if (outcome.status === "done") revalidatePath("/leases/[leaseId]", "page");
+  if (outcome.status === "done") revalidatePath(appPage("/leases/[leaseId]"), "page");
   return outcome;
 }
 

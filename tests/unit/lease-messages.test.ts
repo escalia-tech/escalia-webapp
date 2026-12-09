@@ -138,9 +138,9 @@ describe("the messages of a lease (FR-COM-01)", () => {
     const actions = await import("@/features/leases/server/messages.actions");
     vi.stubGlobal("fetch", answer(200, {}));
     await actions.sendMessageAction(LEASE, false, form("Bonjour"));
-    expect(revalidatePath).toHaveBeenLastCalledWith("/leases/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenLastCalledWith("/[locale]/(app)/leases/[leaseId]", "page");
     await actions.markMessagesReadAction(LEASE, true);
-    expect(revalidatePath).toHaveBeenLastCalledWith("/tenant/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenLastCalledWith("/[locale]/(app)/tenant/[leaseId]", "page");
     await actions.editMessageAction(LEASE, MESSAGE, true, form("Corrigé"));
     await actions.withdrawMessageAction(LEASE, MESSAGE, false);
     expect(revalidatePath).toHaveBeenCalledTimes(4);

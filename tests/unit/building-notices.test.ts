@@ -200,7 +200,7 @@ describe("building notices (FR-COM-03)", () => {
     const actions = await import("@/features/notices/server/notices.actions");
     vi.stubGlobal("fetch", answer(200, {}));
     await actions.publishNoticeAction(BUILDING, [], form(valid));
-    expect(revalidatePath).toHaveBeenLastCalledWith("/buildings/[id]", "page");
+    expect(revalidatePath).toHaveBeenLastCalledWith("/[locale]/(app)/buildings/[id]", "page");
     await actions.correctNoticeAction(NOTICE, form({ title: "a", body: "b" }));
     await actions.cancelNoticeAction(NOTICE);
     await actions.pinNoticeAction(NOTICE, false);

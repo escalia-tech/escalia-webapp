@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
+import { appPage } from "@/server/routes";
+
 import type { BatchOutcome, NoticeOutcome } from "../schemas/renewal-notices.schema";
 import {
   answerNotice,
@@ -21,7 +23,7 @@ import {
 } from "./renewal-notices.service";
 
 function refresh(outcome: NoticeOutcome): NoticeOutcome {
-  if (outcome.status === "done") revalidatePath("/leases/[leaseId]", "page");
+  if (outcome.status === "done") revalidatePath(appPage("/leases/[leaseId]"), "page");
   return outcome;
 }
 
@@ -55,20 +57,20 @@ export async function answerNoticeAction(
   answer: string,
 ): Promise<TenantAnswerOutcome> {
   const outcome = await answerNotice(leaseId, noticeId, answer, await getLocale());
-  if (outcome.status === "done") revalidatePath("/tenant/[leaseId]/notices/[noticeId]", "page");
+  if (outcome.status === "done") revalidatePath(appPage("/tenant/[leaseId]/notices/[noticeId]"), "page");
   return outcome;
 }
 
 export async function confirmNoticeReceiptAction(leaseId: string, noticeId: string): Promise<boolean> {
   const confirmed = await confirmTenantReceipt(leaseId, noticeId, await getLocale());
-  if (confirmed) revalidatePath("/tenant/[leaseId]/notices/[noticeId]", "page");
+  if (confirmed) revalidatePath(appPage("/tenant/[leaseId]/notices/[noticeId]"), "page");
   return confirmed;
 }
 
 function refreshBatch(outcome: BatchOutcome): BatchOutcome {
   if (outcome.status === "done") {
-    revalidatePath("/leases/[leaseId]", "page");
-    revalidatePath("/buildings/[buildingId]", "page");
+    revalidatePath(appPage("/leases/[leaseId]"), "page");
+    revalidatePath(appPage("/buildings/[id]"), "page");
   }
   return outcome;
 }

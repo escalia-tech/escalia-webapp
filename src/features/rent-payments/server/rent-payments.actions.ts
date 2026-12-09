@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
+import { appPage } from "@/server/routes";
+
 import type { Outcome, PaymentSignal } from "../schemas/rent-payments.schema";
 import {
   cancelSignal,
@@ -18,10 +20,10 @@ import {
   verifyDepositEmail,
 } from "./rent-payments.service";
 
-const TENANT_PAGE = "/tenant/[leaseId]";
-const PAYMENTS_PAGE = "/payments";
-const SETTINGS_PAGE = "/settings/organization";
-const BUILDING_PAGE = "/buildings/[id]";
+const TENANT_PAGE = appPage("/tenant/[leaseId]");
+const PAYMENTS_PAGE = appPage("/payments");
+const SETTINGS_PAGE = appPage("/settings/organization");
+const BUILDING_PAGE = appPage("/buildings/[id]");
 
 /** The deposit email shows in the organization settings and on a building: both are refreshed. */
 function refreshDeposit(outcome: Outcome): Outcome {
@@ -29,17 +31,17 @@ function refreshDeposit(outcome: Outcome): Outcome {
   return refresh(outcome, SETTINGS_PAGE);
 }
 
-function refresh(outcome: Outcome, page: string, kind?: "page"): Outcome {
-  if (outcome.status === "done") revalidatePath(page, kind);
+function refresh(outcome: Outcome, page: string): Outcome {
+  if (outcome.status === "done") revalidatePath(page, "page");
   return outcome;
 }
 
 export async function signalPaymentAction(leaseId: string, key: string, form: FormData): Promise<Outcome> {
-  return refresh(await signalPayment(leaseId, key, form, await getLocale()), TENANT_PAGE, "page");
+  return refresh(await signalPayment(leaseId, key, form, await getLocale()), TENANT_PAGE);
 }
 
 export async function cancelSignalAction(leaseId: string, signalId: string, form: FormData): Promise<Outcome> {
-  return refresh(await cancelSignal(leaseId, signalId, form, await getLocale()), TENANT_PAGE, "page");
+  return refresh(await cancelSignal(leaseId, signalId, form, await getLocale()), TENANT_PAGE);
 }
 
 export async function confirmSignalsAction(key: string, form: FormData): Promise<Outcome> {

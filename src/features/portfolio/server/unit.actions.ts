@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
+import { appPage } from "@/server/routes";
+
 import { copyUnitAttributes, saveUnitAttributes } from "./unit.service";
 
 export type UnitFormState =
@@ -29,7 +31,7 @@ export async function saveUnitAttributesAction(
 ): Promise<UnitFormState> {
   const outcome = await saveUnitAttributes(unitId, formRecord(form), await getLocale());
   if (outcome.status === "saved") {
-    revalidatePath("/units/[unitId]", "page");
+    revalidatePath(appPage("/units/[unitId]"), "page");
     return { status: "saved", version: outcome.version };
   }
   return outcome.status === "invalid" ? { status: "invalid" } : { status: "refused", message: outcome.message };
@@ -44,7 +46,7 @@ export async function copyUnitAttributesAction(
 ): Promise<UnitFormState> {
   const outcome = await copyUnitAttributes(buildingId, unitId, formRecord(form), await getLocale());
   if (outcome.status === "copied") {
-    revalidatePath("/units/[unitId]", "page");
+    revalidatePath(appPage("/units/[unitId]"), "page");
     return { status: "saved", count: outcome.count };
   }
   return outcome.status === "invalid" ? { status: "invalid" } : { status: "refused", message: outcome.message };

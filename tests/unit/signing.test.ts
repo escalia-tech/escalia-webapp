@@ -180,9 +180,9 @@ describe("signing service and actions", () => {
     const link = { kind: "link", token: TOKEN } as const;
 
     await actions.consentAction(session);
-    expect(revalidatePath).toHaveBeenLastCalledWith("/sign/[requestId]", "page");
+    expect(revalidatePath).toHaveBeenLastCalledWith("/[locale]/(app)/sign/[requestId]", "page");
     await actions.preferPaperAction(link);
-    expect(revalidatePath).toHaveBeenLastCalledWith("/sign/link/[token]", "page");
+    expect(revalidatePath).toHaveBeenLastCalledWith("/[locale]/(sign)/sign/link/[token]", "page");
     await actions.verifyCodeAction(session, form({ code: "123456" }));
     await actions.declineAction(link, form({ reason: "No" }));
     await actions.signAction(session, form({ typedName: "Alex Roy" }));

@@ -105,7 +105,7 @@ describe("receipts and yearly statements (FR-LEDG-03)", () => {
     expect(await generateStatementsAction(LEASE, year(last))).toEqual({ status: "done" });
     const [, init] = fetcher.mock.calls[0] as unknown as [URL, RequestInit];
     expect(JSON.parse(init.body as string)).toEqual({ year: Number(last) });
-    expect(revalidatePath).toHaveBeenCalledWith("/leases/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/leases/[leaseId]", "page");
     revalidatePath.mockClear();
     vi.stubGlobal("fetch", answer(422, { code: "ledger.statement.year", detail: "Année non terminée" }));
     expect(await generateStatementsAction(LEASE, year(last))).toEqual({

@@ -163,7 +163,7 @@ describe("unit server code (FR-PORT-02)", () => {
       status: "saved",
       version: 1,
     });
-    expect(revalidatePath).toHaveBeenCalledWith("/units/[unitId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/units/[unitId]", "page");
     expect(await saveUnitAttributesAction(UNIT, undefined, data({}))).toEqual({ status: "invalid" });
     vi.stubGlobal("fetch", answer(422, { detail: "Non." }));
     expect(await saveUnitAttributesAction(UNIT, undefined, data({ type: "STUDIO" }))).toEqual({

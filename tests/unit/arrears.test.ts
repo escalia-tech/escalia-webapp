@@ -186,8 +186,8 @@ describe("the arrears calls to the BFF (FR-ARR-01)", () => {
     expect((await actions.pauseArrearsCaseAction(CASE, form({}))).status).toBe("done");
     expect((await actions.resumeArrearsCaseAction(CASE)).status).toBe("done");
     expect((await actions.updateArrearsThresholdAction(form({ threshold: "10" }))).status).toBe("done");
-    expect(revalidatePath).toHaveBeenCalledWith("/payments");
-    expect(revalidatePath).toHaveBeenCalledWith("/leases/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/payments", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/leases/[leaseId]", "page");
     revalidatePath.mockClear();
     vi.stubGlobal("fetch", answer(403, { code: "arrears.settings.owner_only", detail: "Propriétaire seulement" }));
     expect(await actions.updateArrearsThresholdAction(form({ threshold: "10" }))).toEqual({

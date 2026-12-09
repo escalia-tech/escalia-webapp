@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
+import { appPage } from "@/server/routes";
+
 import {
   addCustomTask,
   addEquipment,
@@ -18,8 +20,8 @@ export type PreventiveFormState = PreventiveOutcome | undefined;
 
 function refreshed(outcome: PreventiveOutcome): PreventiveOutcome {
   if (outcome.status === "saved") {
-    revalidatePath("/buildings/[id]", "page");
-    revalidatePath("/maintenance");
+    revalidatePath(appPage("/buildings/[id]"), "page");
+    revalidatePath(appPage("/maintenance"), "page");
   }
   return outcome;
 }

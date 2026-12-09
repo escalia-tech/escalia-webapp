@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
+import { appPage } from "@/server/routes";
+
 import {
   type AcknowledgeOutcome,
   type AddAnnexOutcome,
@@ -23,13 +25,13 @@ export async function saveBylawsAction(
   form: FormData,
 ): Promise<BylawsFormState> {
   const outcome = await saveBylaws(buildingId, form, await getLocale());
-  if (outcome.status === "saved") revalidatePath("/buildings/[id]/bylaws", "page");
+  if (outcome.status === "saved") revalidatePath(appPage("/buildings/[id]/bylaws"), "page");
   return outcome;
 }
 
 export async function acknowledgeAnnexAction(leaseId: string, annexId: string): Promise<AcknowledgeOutcome> {
   const outcome = await acknowledgeAnnex(leaseId, annexId, await getLocale());
-  if (outcome.status === "acknowledged") revalidatePath("/tenant/[leaseId]", "page");
+  if (outcome.status === "acknowledged") revalidatePath(appPage("/tenant/[leaseId]"), "page");
   return outcome;
 }
 
@@ -41,7 +43,7 @@ export async function addAnnexAction(
   form: FormData,
 ): Promise<AddAnnexState> {
   const outcome = await addAnnex(leaseId, form, await getLocale());
-  if (outcome.status === "added") revalidatePath("/leases/[leaseId]", "page");
+  if (outcome.status === "added") revalidatePath(appPage("/leases/[leaseId]"), "page");
   return outcome;
 }
 

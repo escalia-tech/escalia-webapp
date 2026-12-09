@@ -330,7 +330,7 @@ describe("annexes the landlord adds and documents a party reads (FR-LEASE-03 AC-
     const actions = await import("@/features/leases/server/bylaws.actions");
     vi.stubGlobal("fetch", sequence([201, { document: { id: DOC } }], [201, { items: [] }]));
     await actions.addAnnexAction(ID, undefined, annexForm(pdf(), "A"));
-    expect(revalidatePath).toHaveBeenCalledWith("/leases/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/leases/[leaseId]", "page");
     revalidatePath.mockClear();
     await actions.addAnnexAction(ID, undefined, annexForm(undefined, "A"));
     expect(revalidatePath).not.toHaveBeenCalled();

@@ -179,11 +179,11 @@ describe("the rent split of a lease (FR-LEDG-05)", () => {
     );
     vi.stubGlobal("fetch", answer(201, {}));
     await proposeRentSplitAction(LEASE, false, form(good));
-    expect(revalidatePath).toHaveBeenLastCalledWith("/leases/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenLastCalledWith("/[locale]/(app)/leases/[leaseId]", "page");
     await proposeRentSplitAction(LEASE, true, form(good));
-    expect(revalidatePath).toHaveBeenLastCalledWith("/tenant/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenLastCalledWith("/[locale]/(app)/tenant/[leaseId]", "page");
     await acceptRentSplitAction(LEASE, PROPOSAL);
-    expect(revalidatePath).toHaveBeenLastCalledWith("/tenant/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenLastCalledWith("/[locale]/(app)/tenant/[leaseId]", "page");
     revalidatePath.mockClear();
     await proposeRentSplitAction(LEASE, false, form({ mode: "X" }));
     await acceptRentSplitAction("nope", PROPOSAL);

@@ -267,7 +267,7 @@ describe("ledger service and actions (FR-LEDG-01)", () => {
     await actions.addEntryAction(ID, KEY, form({ type: "CREDIT", date: "2027-01-12", amount: "5", reason: "Rabais" }));
     await actions.reverseEntryAction(ID, ENTRY, KEY, form({ reason: "Erreur" }));
     expect(revalidatePath).toHaveBeenCalledTimes(3);
-    expect(revalidatePath).toHaveBeenCalledWith("/leases/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/leases/[leaseId]", "page");
 
     revalidatePath.mockClear();
     vi.stubGlobal("fetch", answer(422, { code: "ledger.blocked" }));

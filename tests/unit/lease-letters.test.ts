@@ -107,7 +107,7 @@ describe("the letters of a lease (FR-DOC-03 BR-8)", () => {
     const { sendLetterAction } = await import("@/features/leases/server/lease-letters.actions");
     vi.stubGlobal("fetch", answer(201, {}));
     await sendLetterAction(LEASE, form(good));
-    expect(revalidatePath).toHaveBeenCalledWith("/leases/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/leases/[leaseId]", "page");
     revalidatePath.mockClear();
     await sendLetterAction(LEASE, form({ ...good, body: "" }));
     expect(revalidatePath).not.toHaveBeenCalled();
