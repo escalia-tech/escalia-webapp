@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { ApplyStart } from "@/features/applications/components/apply-start";
 import { PublicListingView } from "@/features/listings/components/public-listing";
 import { fetchPublicListing } from "@/features/listings/server/listings.service";
 import { PublicShowings } from "@/features/showings/components/public-showings";
@@ -59,6 +60,7 @@ export default async function Page({ params, searchParams }: PageProps) {
       ) : null}
       <PublicListingView listing={listing} slug={slug} />
       <PublicShowings slug={slug} slots={slots} />
+      {listing.available ? <ApplyStart slug={slug} /> : null}
     </>
   );
 }
