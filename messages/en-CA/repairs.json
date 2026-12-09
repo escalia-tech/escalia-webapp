@@ -10,7 +10,12 @@
   "submitted": "Submitted on",
   "yes": "Yes",
   "no": "No",
-  "pagination": { "title": "Request pages", "previous": "Previous", "next": "Next", "page": "Page {page}" },
+  "pagination": {
+    "title": "Request pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page}"
+  },
   "intake": {
     "title": "Report a problem",
     "hint": "Submitting this request does not book a visit. In immediate danger, call 911.",
@@ -58,7 +63,11 @@
     "COMMON_AREAS": "Common areas",
     "OTHER": "Other"
   },
-  "urgency": { "URGENT": "Urgent", "IMPORTANT": "Important", "NORMAL": "Normal" },
+  "urgency": {
+    "URGENT": "Urgent",
+    "IMPORTANT": "Important",
+    "NORMAL": "Normal"
+  },
   "state": {
     "RECEIVED": "Received",
     "ACKNOWLEDGED": "Acknowledged",
@@ -70,7 +79,12 @@
     "CANCELLED": "Cancelled",
     "ON_HOLD": "On hold"
   },
-  "actor": { "LANDLORD": "Landlord", "TENANT": "Tenant", "OCCUPANT": "Occupant", "SYSTEM": "System" },
+  "actor": {
+    "LANDLORD": "Landlord",
+    "TENANT": "Tenant",
+    "OCCUPANT": "Occupant",
+    "SYSTEM": "System"
+  },
   "actions": {
     "title": "Available actions",
     "choose": "Action",
@@ -115,5 +129,144 @@
     "refused": "The request was refused. Check its current status or the information you entered.",
     "unavailable": "The service could not confirm the send. Check your requests before trying again.",
     "unconfirmed": "The response could not be confirmed. Check your requests before trying again."
+  },
+  "preventive": {
+    "title": "Preventive maintenance",
+    "description": "The building's equipment and recurring tasks, with a reminder 14 days ahead and on the day.",
+    "bylawNote": "These tasks are suggestions. Check your municipality's by-law (smoke alarms in particular).",
+    "today": "Today · To do",
+    "todo": "To do",
+    "scheduled": "Scheduled",
+    "due": "Due {date}",
+    "upcoming": "Coming up",
+    "empty": "No tasks yet. Add the recommended tasks for a Quebec plex in a few clicks.",
+    "calendarEmpty": "No maintenance due in the next 12 months.",
+    "openBuilding": "Open the building",
+    "inUnits": "Enters the units",
+    "recommended": {
+      "summary": "Add the recommended tasks",
+      "hint": "Tick the tasks that apply and adjust the first date. The next ones are planned 12 months ahead.",
+      "pick": "Add: {task}",
+      "firstDue": "First date for: {task}",
+      "submit": "Add the ticked tasks",
+      "allAdded": "All the recommended tasks are already added."
+    },
+    "recurrence": {
+      "EVERY_MONTHS": "{months, plural, one {Every month} =12 {Every year} other {Every # months}}",
+      "YEARLY_IN_MONTH": "Every year in {month}",
+      "ONCE": "Once"
+    },
+    "condition": {
+      "FUEL_APPLIANCE": "If there is a fuel-burning appliance",
+      "WOOD_OR_OIL": "If heated with wood or oil"
+    },
+    "templates": {
+      "SMOKE_ALARM_TEST": "Smoke alarm test",
+      "SMOKE_ALARM_REPLACEMENT": "Smoke alarm replacement",
+      "CO_ALARM_TEST": "Carbon monoxide alarm test",
+      "FURNACE_SERVICE": "Furnace or heat pump service",
+      "WATER_HEATER_CHECK": "Water heater check",
+      "GUTTER_CLEANING": "Gutter cleaning",
+      "CHIMNEY_SWEEP": "Chimney sweep",
+      "ROOF_INSPECTION": "Roof inspection",
+      "DRYER_VENT_CLEANING": "Dryer vent cleaning",
+      "EXTINGUISHER_CHECK": "Extinguisher check"
+    },
+    "custom": {
+      "summary": "Add another task",
+      "title": "Task",
+      "firstDue": "First date",
+      "kind": "Recurrence",
+      "interval": "Every (months)",
+      "requiresUnitEntry": "Units must be entered (an entry notice will be sent)",
+      "affectsServices": "Cuts a service (water, heating)",
+      "submit": "Add the task",
+      "kinds": {
+        "EVERY_MONTHS": "Every X months",
+        "YEARLY_IN_MONTH": "Every year, same month",
+        "ONCE": "Once"
+      }
+    },
+    "schedule": {
+      "summary": "Schedule",
+      "date": "Visit date",
+      "start": "Start",
+      "end": "End",
+      "who": "Who will come",
+      "landlordPresent": "I will be there",
+      "notices": "An entry notice will go to each occupied unit, at least 24 hours ahead, between 9 a.m. and 9 p.m.",
+      "submit": "Schedule the visit",
+      "sent": "{count, plural, =0 {Visit scheduled.} one {Visit scheduled. One entry notice was sent.} other {Visit scheduled. # entry notices were sent.}}",
+      "buildingNotice": "This task cuts a service: tell the tenants with a building notice.",
+      "buildingNoticeLink": "Write a building notice"
+    },
+    "complete": {
+      "summary": "Mark as done",
+      "doneOn": "Done on",
+      "doneBy": "Done by",
+      "note": "Note",
+      "submit": "Mark as done",
+      "next": "Noted. Next time: {date}.",
+      "last": "Noted. This task is finished."
+    },
+    "skip": {
+      "submit": "Skip this time",
+      "done": "Occurrence skipped."
+    },
+    "history": {
+      "title": "History",
+      "DONE": "Done on {date}",
+      "SKIPPED": "Skipped (due {date})",
+      "by": "by {name}"
+    },
+    "equipment": {
+      "title": "Equipment",
+      "empty": "No equipment recorded.",
+      "summary": "Add equipment",
+      "type": "Type",
+      "unit": "Unit",
+      "building": "Whole building",
+      "brand": "Brand",
+      "model": "Model",
+      "installedOn": "Installed on",
+      "life": "Expected life (years)",
+      "lifeHint": "Leave empty for the default, when there is one.",
+      "notes": "Notes",
+      "submit": "Add the equipment",
+      "installed": "installed in {year}",
+      "endOfLife": "end of life expected {year}",
+      "types": {
+        "FURNACE": "Furnace",
+        "HEAT_PUMP": "Heat pump",
+        "BOILER": "Boiler",
+        "WATER_HEATER": "Water heater",
+        "ROOF": "Roof",
+        "GUTTERS": "Gutters",
+        "CHIMNEY": "Chimney",
+        "SMOKE_ALARM": "Smoke alarm",
+        "CO_ALARM": "Carbon monoxide alarm",
+        "SPRINKLERS": "Sprinklers",
+        "EXTINGUISHER": "Extinguisher",
+        "ELEVATOR": "Elevator",
+        "OTHER": "Other"
+      }
+    },
+    "saved": "Saved.",
+    "refused": "That did not work. Try again in a moment.",
+    "unavailable": "Preventive maintenance is not available right now.",
+    "invalid": {
+      "id": "This item is no longer available.",
+      "templates": "Tick at least one task.",
+      "date": "Enter a valid date.",
+      "title": "Name the task.",
+      "interval": "Enter an interval of 1 to 240 months.",
+      "month": "Enter the month.",
+      "type": "Choose the equipment type.",
+      "installedOn": "The install date cannot be in the future.",
+      "life": "The expected life is 1 to 100 years.",
+      "doneOn": "The date cannot be in the future.",
+      "visit": "Enter a date, a start time and an end time after the start.",
+      "who": "Say who will come."
+    }
   }
 }
