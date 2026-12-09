@@ -14,8 +14,9 @@ import { LinkTabs } from "@/components/ui/link-tabs";
 import { TenantNotices } from "@/features/notices/components/tenant-notices";
 import { fetchTenantNotices } from "@/features/notices/server/notices.service";
 import { fetchTenantPaymentMethod } from "@/features/payment-methods/server/payment-methods.service";
+import { TenantPaymentPlanCard } from "@/features/rent-payments/components/tenant-payment-plan-card";
 import { TenantRentCard } from "@/features/rent-payments/components/tenant-rent-card";
-import { fetchTenantRent } from "@/features/rent-payments/server/rent-payments.service";
+import { fetchTenantPaymentPlanProgress, fetchTenantRent } from "@/features/rent-payments/server/rent-payments.service";
 import { TenantEntryNotices } from "@/features/showings/components/tenant-entry-notices";
 import { fetchEntryNotices } from "@/features/showings/server/showings.service";
 import { Link, redirect } from "@/i18n/navigation";
@@ -145,6 +146,7 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
       thread,
       notices,
       rent,
+      paymentPlan,
       entryNotices,
       method,
     ] = await Promise.all([
@@ -161,6 +163,7 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
       settle(lease.role === "TENANT" ? fetchMessageThread(id, locale, true) : undefined),
       settle(fetchTenantNotices(locale)),
       settle(lease.role === "TENANT" ? fetchTenantRent(id, locale) : null),
+      settle(lease.role === "TENANT" ? fetchTenantPaymentPlanProgress(id, locale) : undefined),
       settle(fetchEntryNotices(locale)),
       lease.role === "TENANT" ? fetchTenantPaymentMethod(id, locale).catch(() => null) : null,
     ]);
@@ -185,6 +188,11 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
         />
         <section aria-label={t("tenant.todo")} className="grid gap-4">
           {part(rent, tRent("title"), (value) => (value ? <TenantRentCard rent={value} method={method} /> : null))}
+          {lease.role === "TENANT"
+            ? part(paymentPlan, tRent("paymentPlan.title"), (value) =>
+                value ? <TenantPaymentPlanCard plan={value} /> : <SectionError title={tRent("paymentPlan.title")} />,
+              )
+            : null}
           {part(entryNotices, tEntries("title"), (value) => (value ? <TenantEntryNotices notices={value} /> : null))}
           {part(notices, tNotices("title"), (value) => (value ? <TenantNotices notices={value} /> : null))}
           {lease.status === "OUT_FOR_SIGNATURE"

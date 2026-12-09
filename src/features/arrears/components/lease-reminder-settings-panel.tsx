@@ -91,6 +91,20 @@ export function LeaseReminderSettingsPanel({
                 </NativeSelect>
               </div>
             ))}
+            <div className="grid content-start gap-2 sm:col-span-2">
+              <Label htmlFor={`${id}-personal-line`}>{t("leaseSettings.personalLine")}</Label>
+              <textarea
+                id={`${id}-personal-line`}
+                name="personalLine"
+                maxLength={300}
+                defaultValue={settings.personalLine ?? ""}
+                aria-describedby={`${id}-personal-line-help`}
+                className="border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 min-h-20 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs outline-none focus-visible:ring-[3px] md:text-sm"
+              />
+              <p id={`${id}-personal-line-help`} className="text-muted-foreground text-xs">
+                {t("leaseSettings.personalLineHelp")}
+              </p>
+            </div>
           </fieldset>
           {error ? (
             <Callout id={`${id}-error`} tone="danger" role="alert">

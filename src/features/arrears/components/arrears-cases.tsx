@@ -417,6 +417,20 @@ function ThresholdDialog({
                   </Label>
                 ))}
               </fieldset>
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${id}-personal-line`}>{t("personalLine")}</Label>
+                <textarea
+                  id={`${id}-personal-line`}
+                  name="personalLine"
+                  maxLength={300}
+                  defaultValue={settings.personalLine ?? ""}
+                  aria-describedby={`${id}-personal-line-help`}
+                  className="border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 min-h-20 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs outline-none focus-visible:ring-[3px] md:text-sm"
+                />
+                <p id={`${id}-personal-line-help`} className="text-muted-foreground text-xs">
+                  {t("personalLineHelp")}
+                </p>
+              </div>
             </>
           ) : null}
           {error ? (
