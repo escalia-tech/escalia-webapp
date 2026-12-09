@@ -129,6 +129,51 @@ const person = z.object({
 });
 export type ApplicantPerson = z.infer<typeof person>;
 
+/** FR-TEN-05 BR-4: the whole months of the period shared; never single months. */
+export const SHARE_PERIODS = ["LAST_12", "LAST_24", "ALL"] as const;
+export type SharePeriod = (typeof SHARE_PERIODS)[number];
+
+/** FR-TEN-05 BR-6: what the applicant attached of their Escalia history. */
+const recordShare = z.object({
+  period: z.enum(SHARE_PERIODS),
+  includeRent: z.boolean(),
+  sharedAt: z.string(),
+  withdrawnAt: z.string().nullish(),
+});
+export type RecordShare = z.infer<typeof recordShare>;
+
+const sharedMonth = z.object({
+  month: z.string(),
+  status: z.enum(["ON_TIME", "LATE_1_5", "LATE_6_PLUS", "PARTIAL", "NOT_TRACKED"]),
+  dueOn: z.string().nullish(),
+  dueCents: z.number().nullish(),
+  receivedOn: z.string().nullish(),
+  note: z.string().nullish(),
+});
+
+/** FR-TEN-05 BR-6, BR-7: the landlord's view; WITHDRAWN carries no month. */
+const sharedRecord = z.object({
+  state: z.enum(["SHARED", "WITHDRAWN"]),
+  period: z.enum(SHARE_PERIODS).nullish(),
+  includeRent: z.boolean().nullish(),
+  generatedAt: z.string().nullish(),
+  withdrawnAt: z.string().nullish(),
+  tracked: z.number().nullish(),
+  onTimeOrWithin5: z.number().nullish(),
+  leases: z
+    .array(
+      z.object({
+        city: z.string(),
+        postalPrefix: z.string(),
+        startMonth: z.string(),
+        endMonth: z.string().nullish(),
+        months: z.array(sharedMonth),
+      }),
+    )
+    .default([]),
+});
+export type SharedRecord = z.infer<typeof sharedRecord>;
+
 /** `ApplicantFile` of the core: what the applicant sees on "Mon dossier". */
 export const applicantFileSchema = z.object({
   id: z.string(),
@@ -148,6 +193,7 @@ export const applicantFileSchema = z.object({
   waitlistRequested: z.boolean().default(false),
   waitlistKeptUntil: z.string().nullish(),
   retentionDays: z.number(),
+  rentalRecordShare: recordShare.nullish(),
 });
 export type ApplicantFile = z.infer<typeof applicantFileSchema>;
 
@@ -213,6 +259,7 @@ export const applicationDetailSchema = z.object({
   declineReason: declineReason.nullish(),
   decidedAt: z.string().nullish(),
   leaseId: z.string().nullish(),
+  rentalRecord: sharedRecord.nullish(),
   legalHoldReason: z.string().nullish(),
   legalHoldSince: z.string().nullish(),
   waitlistRequestedAt: z.string().nullish(),
@@ -248,7 +295,8 @@ export type ApplicationProblem =
   | "note"
   | "hold"
   | "days"
-  | "session";
+  | "session"
+  | "consent";
 
 export type ApplicationOutcome =
   | { status: "done" }
@@ -388,7 +436,7 @@ export function parseDocument(form: FormData): Parse<FormData> {
 
 /** What is missing before sending (section 6), in the order the form asks; the core checks it again. */
 export function missing(
-  file: Pick<ApplicantFile, "draft" | "documents">,
+  file: Pick<ApplicantFile, "draft" | "documents"> & Partial<Pick<ApplicantFile, "rentalRecordShare">>,
 ): ApplicationProblem | "documents" | undefined {
   const { draft: form, documents } = file;
   if (!form.moveInDate) return "moveInDate";
@@ -397,8 +445,31 @@ export function missing(
   if (form.proofKinds.includes("LANDLORD_REFERENCE") && !form.reference) return "reference";
   if (form.proofKinds.includes("GUARANTOR") && !form.guarantor) return "guarantor";
   const withFiles = new Set(documents.map((one) => one.proofKind));
+  // FR-TEN-05 BR-6: the attached Escalia history is a proof of rent payment.
+  if (shareActive(file.rentalRecordShare)) withFiles.add("RENT_PAYMENT");
   if (DOCUMENT_KINDS.some((kind) => form.proofKinds.includes(kind) && !withFiles.has(kind))) return "documents";
   return undefined;
+}
+
+/** FR-TEN-05 BR-6: an attached history still under its consent. */
+export function shareActive(share: RecordShare | null | undefined): boolean {
+  return share !== null && share !== undefined && !share.withdrawnAt;
+}
+
+/** The consent text names the period the applicant chose (text version 2, "{period}"). */
+export function withPeriod(text: string, period: string): string {
+  return text.replaceAll("{period}", period);
+}
+
+/** "Joindre mon historique Escalia": the period, the rent or not, and the text read. */
+export function parseAttach(
+  form: FormData,
+): Parse<{ period: SharePeriod; includeRent: boolean; consentTextId: string }> {
+  const period = SHARE_PERIODS.find((one) => one === text(form, "period"));
+  const consentTextId = text(form, "consentTextId");
+  if (!period || !ID.test(consentTextId)) return { ok: false, reason: "id" };
+  if (form.get("agree") !== "on") return { ok: false, reason: "consent" };
+  return { ok: true, body: { period, includeRent: form.get("includeRent") === "on", consentTextId } };
 }
 
 /** Whether the applicant may still change the form (section 9). */
