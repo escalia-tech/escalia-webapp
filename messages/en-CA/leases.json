@@ -1036,5 +1036,141 @@
     },
     "source": "Dates computed from the Québec rules (version {version}). General information, not legal advice.",
     "unavailable": "The renewal calendar is unavailable right now."
+  },
+  "renewalNotice": {
+    "title": "Notice of modification of the lease",
+    "description": "Change the rent at renewal: prepare the notice, sign it, send it, and follow the tenants' answers (art. 1942–1945 C.C.Q.).",
+    "currentRent": "Current rent:",
+    "targetSendDate": "Date you will send it",
+    "newRent": "New monthly rent",
+    "servicesPart": "Of which, increase for services (optional)",
+    "servicesPartHint": "Only if the rent includes personal services (meals, care). Leave empty otherwise.",
+    "calculatorHint": "Not sure of the amount? The rent calculator on the building page gives an indicative figure.",
+    "calculatorLink": "Open my buildings",
+    "acknowledgeLate": "If the date is after the notice period, I understand the lease is renewed with no change to the rent.",
+    "acknowledgeAbove": "If the new rent is above the calculated one, I understand the tenant may refuse and the TAL will decide.",
+    "acknowledgeDisclaimer": "I have read the disclaimer: Escalia prepares the notice; I check it and I remain responsible for it.",
+    "prepare": "Prepare the notice",
+    "increase": "increase",
+    "effective": "In effect from",
+    "replyDeadline": "Answers due by",
+    "late": "This notice is sent after the notice period: the lease is renewed with no change to the rent.",
+    "above": "The new rent is above the calculated amount.",
+    "talDeadline": "Apply to the TAL by",
+    "sign": "Sign the notice",
+    "signNow": "Continue signing",
+    "send": "Send to the tenants",
+    "download": "Download the notice",
+    "downloadAnswer": "Download the answer",
+    "withdraw": "Withdraw the notice",
+    "tenant": "Tenant",
+    "receivedOn": "Received on",
+    "replyBy": "answer by",
+    "notReceived": "Receipt not proven yet",
+    "source": "Periods from rule pack {version}.",
+    "error": "This did not work. Try again in a moment.",
+    "state": {
+      "DRAFT": "Draft",
+      "SIGNING": "To sign",
+      "SIGNED": "Signed",
+      "SENT": "Sent",
+      "DELIVERED": "Received",
+      "ANSWERED": "Answered",
+      "DEEMED_ACCEPTED": "Deemed accepted",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "next": {
+      "DRAFT": "Next step: check the PDF, then sign it.",
+      "SIGNING": "Next step: finish your signature.",
+      "SIGNED": "Next step: send it. The tenants get it in Escalia and by email.",
+      "SENT": "Waiting for each tenant to open it, or record a proof of receipt below.",
+      "DELIVERED": "Each tenant has one month from receipt to answer.",
+      "ANSWERED": "The answers are recorded.",
+      "DEEMED_ACCEPTED": "No answer within the month: the change is deemed accepted.",
+      "WITHDRAWN": "This notice was withdrawn."
+    },
+    "outcome": {
+      "ACCEPTED": "The tenants accepted the new conditions.",
+      "DEEMED_ACCEPTED": "No answer within one month: the new conditions are deemed accepted.",
+      "REFUSED": "A tenant refused. You may apply to the TAL to fix the rent, within one month of the refusal.",
+      "LEAVING": "The tenants will leave at the end of the lease.",
+      "CONFLICTING_ANSWERS": "The tenants gave different answers. Get advice before acting.",
+      "NO_RENT_CHANGE_LATE_NOTICE": "Sent late: the lease is renewed with no change to the rent."
+    },
+    "answer": {
+      "ACCEPT": "Accepts",
+      "REFUSE": "Refuses",
+      "LEAVE": "Will leave"
+    },
+    "method": {
+      "ESCALIA": "Opened in Escalia",
+      "REGISTERED_MAIL": "Registered mail",
+      "BAILIFF": "Bailiff",
+      "HAND_DELIVERY": "Hand delivery"
+    },
+    "delivery": {
+      "title": "Record a proof of receipt",
+      "hint": "For a tenant who received the notice outside Escalia. The month to answer starts on the date they received it.",
+      "record": "Record the receipt",
+      "method": "How it was delivered",
+      "reference": "Reference (tracking number, bailiff's report)",
+      "receivedOn": "Received on",
+      "proof": "Proof (PDF or photo, 5 MB max)"
+    },
+    "paper": {
+      "title": "Record an answer received on paper",
+      "record": "Record the answer",
+      "answer": "Answer",
+      "answeredOn": "Answered on",
+      "scan": "Scan of the answer (PDF or photo, 5 MB max)"
+    },
+    "invalid": {
+      "generic": "Check the form.",
+      "leaseId": "This lease is not valid.",
+      "noticeId": "This notice is not valid.",
+      "targetSendDate": "Enter the date you will send the notice.",
+      "newRent": "Enter the new rent in dollars, for example 1031 or 1031.50.",
+      "servicesPart": "The services increase must be in dollars.",
+      "acknowledgeDisclaimer": "Confirm you have read the disclaimer.",
+      "recipientId": "Choose the tenant.",
+      "method": "Choose how it was delivered.",
+      "answer": "Choose the answer.",
+      "reference": "Enter a reference of at most 120 characters.",
+      "date": "Enter the date.",
+      "file": "Add a PDF or photo of at most 5 MB."
+    }
+  },
+  "tenantRenewalNotice": {
+    "pageTitle": "Notice of modification of the lease",
+    "title": "Notice {number}",
+    "back": "My lease",
+    "waiting": "{landlord} sent you a notice of modification of your lease.",
+    "openHint": "Opening it here counts as receiving it: you then have one month to answer.",
+    "open": "Open the notice",
+    "withdrawn": "Your landlord withdrew this notice. You have nothing to do.",
+    "from": "From",
+    "effective": "In effect from",
+    "currentRent": "Current rent",
+    "newRent": "Proposed rent",
+    "servicesPart": "Of which, for services",
+    "replyBy": "Answer by",
+    "download": "Download the notice",
+    "answered": "You answered: {answer}",
+    "pending": "Your answer ({answer}) is waiting for your signature.",
+    "signAnswer": "Sign my answer",
+    "answerTitle": "Your answer",
+    "answer": {
+      "ACCEPT": "I accept",
+      "REFUSE": "I refuse",
+      "LEAVE": "I will leave"
+    },
+    "answerHint": {
+      "ACCEPT": "The lease is renewed with the new rent.",
+      "REFUSE": "You stay, and your landlord may ask the TAL to fix the rent.",
+      "LEAVE": "You leave at the end of the lease."
+    },
+    "silence": "If you do not answer within the month, you are deemed to accept the change.",
+    "answerSubmit": "Continue to sign",
+    "error": "This did not work. Try again in a moment."
   }
 }

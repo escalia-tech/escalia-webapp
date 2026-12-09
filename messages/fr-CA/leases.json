@@ -1036,5 +1036,141 @@
     },
     "source": "Dates calculées selon les règles du Québec (version {version}). Information générale, pas un avis juridique.",
     "unavailable": "Le calendrier des renouvellements est indisponible pour le moment."
+  },
+  "renewalNotice": {
+    "title": "Avis de modification du bail",
+    "description": "Modifier le loyer au renouvellement : préparer l'avis, le signer, l'envoyer et suivre les réponses des locataires (art. 1942 à 1945 C.c.Q.).",
+    "currentRent": "Loyer actuel :",
+    "targetSendDate": "Date d'envoi prévue",
+    "newRent": "Nouveau loyer mensuel",
+    "servicesPart": "Dont hausse pour les services (facultatif)",
+    "servicesPartHint": "Seulement si le loyer comprend des services à la personne (repas, soins). Sinon, laisser vide.",
+    "calculatorHint": "Pas sûr du montant ? Le calculateur de loyer de la page de l'immeuble donne un montant indicatif.",
+    "calculatorLink": "Ouvrir mes immeubles",
+    "acknowledgeLate": "Si la date est après le délai d'avis, je comprends que le bail est reconduit sans changement de loyer.",
+    "acknowledgeAbove": "Si le nouveau loyer dépasse le montant calculé, je comprends que le locataire peut refuser et que le TAL tranchera.",
+    "acknowledgeDisclaimer": "J'ai lu l'avertissement : Escalia prépare l'avis; je le vérifie et j'en reste responsable.",
+    "prepare": "Préparer l'avis",
+    "increase": "hausse",
+    "effective": "En vigueur le",
+    "replyDeadline": "Réponses attendues au plus tard le",
+    "late": "Cet avis est envoyé après le délai : le bail est reconduit sans changement de loyer.",
+    "above": "Le nouveau loyer dépasse le montant calculé.",
+    "talDeadline": "Demande au TAL au plus tard le",
+    "sign": "Signer l'avis",
+    "signNow": "Continuer la signature",
+    "send": "Envoyer aux locataires",
+    "download": "Télécharger l'avis",
+    "downloadAnswer": "Télécharger la réponse",
+    "withdraw": "Retirer l'avis",
+    "tenant": "Locataire",
+    "receivedOn": "Reçu le",
+    "replyBy": "réponse au plus tard le",
+    "notReceived": "Réception pas encore prouvée",
+    "source": "Délais tirés du paquet de règles {version}.",
+    "error": "Cela n'a pas fonctionné. Réessayez dans un instant.",
+    "state": {
+      "DRAFT": "Brouillon",
+      "SIGNING": "À signer",
+      "SIGNED": "Signé",
+      "SENT": "Envoyé",
+      "DELIVERED": "Reçu",
+      "ANSWERED": "Répondu",
+      "DEEMED_ACCEPTED": "Réputé accepté",
+      "WITHDRAWN": "Retiré"
+    },
+    "next": {
+      "DRAFT": "Prochaine étape : vérifier le PDF, puis le signer.",
+      "SIGNING": "Prochaine étape : terminer votre signature.",
+      "SIGNED": "Prochaine étape : l'envoyer. Les locataires le reçoivent dans Escalia et par courriel.",
+      "SENT": "En attente que chaque locataire l'ouvre, ou consignez une preuve de réception ci-dessous.",
+      "DELIVERED": "Chaque locataire a un mois à compter de la réception pour répondre.",
+      "ANSWERED": "Les réponses sont consignées.",
+      "DEEMED_ACCEPTED": "Aucune réponse dans le mois : la modification est réputée acceptée.",
+      "WITHDRAWN": "Cet avis a été retiré."
+    },
+    "outcome": {
+      "ACCEPTED": "Les locataires ont accepté les nouvelles conditions.",
+      "DEEMED_ACCEPTED": "Aucune réponse dans le mois : les nouvelles conditions sont réputées acceptées.",
+      "REFUSED": "Un locataire a refusé. Vous pouvez demander au TAL de fixer le loyer, dans le mois suivant le refus.",
+      "LEAVING": "Les locataires quitteront à la fin du bail.",
+      "CONFLICTING_ANSWERS": "Les locataires ont donné des réponses différentes. Obtenez un avis avant d'agir.",
+      "NO_RENT_CHANGE_LATE_NOTICE": "Envoyé en retard : le bail est reconduit sans changement de loyer."
+    },
+    "answer": {
+      "ACCEPT": "Accepte",
+      "REFUSE": "Refuse",
+      "LEAVE": "Quittera"
+    },
+    "method": {
+      "ESCALIA": "Ouvert dans Escalia",
+      "REGISTERED_MAIL": "Courrier recommandé",
+      "BAILIFF": "Huissier",
+      "HAND_DELIVERY": "Remise en main propre"
+    },
+    "delivery": {
+      "title": "Consigner une preuve de réception",
+      "hint": "Pour un locataire qui a reçu l'avis hors d'Escalia. Le mois pour répondre commence à la date de réception.",
+      "record": "Consigner la réception",
+      "method": "Mode de remise",
+      "reference": "Référence (numéro de suivi, procès-verbal)",
+      "receivedOn": "Reçu le",
+      "proof": "Preuve (PDF ou photo, 5 Mo max.)"
+    },
+    "paper": {
+      "title": "Consigner une réponse reçue sur papier",
+      "record": "Consigner la réponse",
+      "answer": "Réponse",
+      "answeredOn": "Répondu le",
+      "scan": "Copie de la réponse (PDF ou photo, 5 Mo max.)"
+    },
+    "invalid": {
+      "generic": "Vérifiez le formulaire.",
+      "leaseId": "Ce bail n'est pas valide.",
+      "noticeId": "Cet avis n'est pas valide.",
+      "targetSendDate": "Indiquez la date d'envoi de l'avis.",
+      "newRent": "Indiquez le nouveau loyer en dollars, par exemple 1031 ou 1031,50.",
+      "servicesPart": "La hausse pour les services doit être en dollars.",
+      "acknowledgeDisclaimer": "Confirmez avoir lu l'avertissement.",
+      "recipientId": "Choisissez le locataire.",
+      "method": "Choisissez le mode de remise.",
+      "answer": "Choisissez la réponse.",
+      "reference": "Indiquez une référence de 120 caractères au plus.",
+      "date": "Indiquez la date.",
+      "file": "Ajoutez un PDF ou une photo de 5 Mo au plus."
+    }
+  },
+  "tenantRenewalNotice": {
+    "pageTitle": "Avis de modification du bail",
+    "title": "Avis {number}",
+    "back": "Mon bail",
+    "waiting": "{landlord} vous a envoyé un avis de modification de votre bail.",
+    "openHint": "L'ouvrir ici vaut réception : vous aurez alors un mois pour répondre.",
+    "open": "Ouvrir l'avis",
+    "withdrawn": "Votre locateur a retiré cet avis. Vous n'avez rien à faire.",
+    "from": "De",
+    "effective": "En vigueur le",
+    "currentRent": "Loyer actuel",
+    "newRent": "Loyer proposé",
+    "servicesPart": "Dont, pour les services",
+    "replyBy": "Répondre au plus tard le",
+    "download": "Télécharger l'avis",
+    "answered": "Vous avez répondu : {answer}",
+    "pending": "Votre réponse ({answer}) attend votre signature.",
+    "signAnswer": "Signer ma réponse",
+    "answerTitle": "Votre réponse",
+    "answer": {
+      "ACCEPT": "J'accepte",
+      "REFUSE": "Je refuse",
+      "LEAVE": "Je quitterai"
+    },
+    "answerHint": {
+      "ACCEPT": "Le bail est reconduit avec le nouveau loyer.",
+      "REFUSE": "Vous restez, et votre locateur peut demander au TAL de fixer le loyer.",
+      "LEAVE": "Vous quittez à la fin du bail."
+    },
+    "silence": "Si vous ne répondez pas dans le mois, vous êtes réputé accepter la modification.",
+    "answerSubmit": "Continuer vers la signature",
+    "error": "Cela n'a pas fonctionné. Réessayez dans un instant."
   }
 }
