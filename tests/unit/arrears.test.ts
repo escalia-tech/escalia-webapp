@@ -68,11 +68,14 @@ describe("what a landlord types about an arrears case (FR-ARR-01)", () => {
 
   it("preserves threshold-only submissions and sends all selected reminder steps", () => {
     expect(parseSettings(form({ threshold: "10" }))).toEqual({ ok: true, body: { thresholdCents: 1000 } });
-    expect(parseSettings(form({ threshold: "10", reminderTone: "FERME", remindOnDay5: "on" }))).toEqual({
+    expect(
+      parseSettings(form({ threshold: "10", reminderTone: "FERME", personalLine: " Merci. ", remindOnDay5: "on" })),
+    ).toEqual({
       ok: true,
       body: {
         thresholdCents: 1000,
         reminderTone: "FERME",
+        personalLine: "Merci.",
         remindOnDay1: false,
         remindOnDay5: true,
         remindOnDay10: false,
@@ -81,6 +84,10 @@ describe("what a landlord types about an arrears case (FR-ARR-01)", () => {
     expect(parseSettings(form({ threshold: "10", reminderTone: "UNKNOWN" }))).toEqual({
       ok: false,
       reason: "reminderTone",
+    });
+    expect(parseSettings(form({ threshold: "10", reminderTone: "FERME" }))).toEqual({
+      ok: false,
+      reason: "personalLine",
     });
   });
 
