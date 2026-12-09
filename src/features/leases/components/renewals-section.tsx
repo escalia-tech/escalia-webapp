@@ -1,8 +1,9 @@
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
 import { fetchRenewalCalendar } from "@/features/arrears/server/renewals.service";
 import { Link } from "@/i18n/navigation";
+import { formatCalendarDate } from "@/lib/dates";
 
 import { quebecToday, type RenewalStatus, upcomingRenewals } from "../schemas/renewals";
 
@@ -17,14 +18,14 @@ const BADGE: Record<Exclude<RenewalStatus, "passed">, "default" | "secondary" | 
  * windows come from the core's rule pack; the section stays out of the way when the calendar is empty or fails.
  */
 export async function RenewalsSection() {
-  const [t, locale, format] = await Promise.all([getTranslations("leases.renewals"), getLocale(), getFormatter()]);
+  const [t, locale] = await Promise.all([getTranslations("leases.renewals"), getLocale()]);
   const calendar = await fetchRenewalCalendar(locale).catch(() => undefined);
   if (!calendar) {
     return <p className="text-muted-foreground text-sm">{t("unavailable")}</p>;
   }
   const rows = upcomingRenewals(calendar.items, quebecToday());
   if (rows.length === 0) return null;
-  const day = (iso: string) => format.dateTime(new Date(`${iso}T12:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
+  const day = (iso: string) => formatCalendarDate(iso, locale);
   const openCount = rows.filter((row) => row.status === "open").length;
   return (
     <details className="rounded-lg border" open={openCount > 0}>
