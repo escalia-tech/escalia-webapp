@@ -30,6 +30,8 @@ export interface BffCall<T> {
   language: string;
   schema: ZodType<T>;
   signal: AbortSignal;
+  /** Extra request headers, such as the applicant's link token (FR-APP-02 BR-11). */
+  headers?: Record<string, string>;
   fetcher?: typeof fetch;
 }
 
@@ -43,7 +45,7 @@ export async function callBffPage<T>(call: BffCall<T>): Promise<T> {
   }
   const fetcher = call.fetcher ?? fetch;
   const response = await fetcher(url, {
-    headers: { accept: "application/json", "accept-language": call.language, cookie: call.cookie },
+    headers: { ...call.headers, accept: "application/json", "accept-language": call.language, cookie: call.cookie },
     cache: "no-store",
     signal: call.signal,
   });
@@ -80,6 +82,8 @@ export interface BffAction {
   language: string;
   /** Makes a repeated call do its work once, for the actions that move money (the core keeps the key). */
   idempotencyKey?: string;
+  /** Extra request headers, such as the applicant's link token (FR-APP-02 BR-11). */
+  headers?: Record<string, string>;
   signal: AbortSignal;
   fetcher?: typeof fetch;
 }
@@ -95,6 +99,7 @@ export async function callBffAction(call: BffAction): Promise<BffActionResult> {
   }
   const isForm = call.body instanceof FormData;
   const headers: Record<string, string> = {
+    ...call.headers,
     accept: "application/json, application/problem+json",
     "accept-language": call.language,
     cookie: call.cookie,

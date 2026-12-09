@@ -1,5 +1,6 @@
 import type { AppLocale } from "@/i18n/routing";
 
+import type applications from "../../messages/fr-CA/applications.json";
 import type assist from "../../messages/fr-CA/assist.json";
 import type auth from "../../messages/fr-CA/auth.json";
 import type buildings from "../../messages/fr-CA/buildings.json";
@@ -48,6 +49,7 @@ declare module "next-intl" {
       documents: typeof documents;
       leases: typeof leases;
       listings: typeof listings;
+      applications: typeof applications;
       showings: typeof showings;
       repairs: typeof repairs;
       notices: typeof notices;

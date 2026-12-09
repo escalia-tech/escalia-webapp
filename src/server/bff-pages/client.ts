@@ -13,12 +13,21 @@ export async function fetchBffPage<T>(
   operation: string,
   path: `/pages/${string}`,
   schema: ZodType<T>,
-  options: { language: string; query?: Record<string, string | undefined> },
+  options: { language: string; query?: Record<string, string | undefined>; headers?: Record<string, string> },
 ): Promise<T> {
   const cookie = (await cookies()).toString();
   const baseUrl = getServerEnv().bffBaseUrl;
   return withTimeout(operation, (signal) =>
-    callBffPage({ baseUrl, path, query: options.query, cookie, language: options.language, schema, signal }),
+    callBffPage({
+      baseUrl,
+      path,
+      query: options.query,
+      cookie,
+      language: options.language,
+      schema,
+      signal,
+      headers: options.headers,
+    }),
   );
 }
 
@@ -30,6 +39,7 @@ export async function postBffAction(
   language: string,
   idempotencyKey?: string,
   timeoutMs?: number,
+  headers?: Record<string, string>,
 ): Promise<BffActionResult> {
   const store = await cookies();
   const baseUrl = getServerEnv().bffBaseUrl;
@@ -44,6 +54,7 @@ export async function postBffAction(
         xsrfToken: store.get("XSRF-TOKEN")?.value,
         language,
         idempotencyKey,
+        headers,
         signal,
       }),
     timeoutMs,
