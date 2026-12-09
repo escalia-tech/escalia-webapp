@@ -27,6 +27,7 @@ import { settle } from "@/server/bff-pages/sections";
 
 import { leaseSectionOpen } from "../schemas/lease-sections";
 import { filterLeaseGroups, LEASE_STATUSES, type LeasesByBuilding, parseLeasesQuery } from "../schemas/leases.schema";
+import { renewable } from "../schemas/renewal-notices.schema";
 import { fetchAnonymizedTotals } from "../server/anonymized-totals.service";
 import { fetchLeaseAnnexes } from "../server/bylaws.service";
 import { fetchLeaseEvents } from "../server/lease-events.service";
@@ -36,6 +37,7 @@ import { fetchLeaseLanguage, fetchLeases, fetchLeasesByBuilding } from "../serve
 import { fetchLeaseLedger } from "../server/ledger.service";
 import { fetchMessageThread } from "../server/messages.service";
 import { fetchLeaseReceipts, fetchLeaseStatements } from "../server/receipts.service";
+import { fetchLeaseNotices } from "../server/renewal-notices.service";
 import { fetchRentSplit } from "../server/rent-split.service";
 import { fetchLeaseSchedule } from "../server/schedule.service";
 import { fetchLeaseSigning } from "../server/signing.service";
@@ -53,6 +55,7 @@ import { LedgerPanel } from "./ledger-panel";
 import { MessagesPanel } from "./messages-panel";
 import { PartiesEditor } from "./parties-editor";
 import { ReceiptsPanel } from "./receipts-panel";
+import { RenewalNoticePanel } from "./renewal-notice-panel";
 import { RenewalsSection } from "./renewals-section";
 import { RentSplitPanel } from "./rent-split-panel";
 import { SchedulePanel } from "./schedule-panel";
@@ -277,6 +280,7 @@ export async function LeaseRoute({ id }: { id: string }) {
       paymentMethods,
       reminderSettings,
       tPayments,
+      notices,
     ] = await Promise.all([
       settle(fetchLeaseLanguage(id, locale)),
       settle(fetchLeaseAnnexes(id, locale)),
@@ -293,6 +297,7 @@ export async function LeaseRoute({ id }: { id: string }) {
       fetchLeasePaymentMethods(id, locale),
       settle(fetchLeaseReminderSettings(id, locale)),
       getTranslations("payments.arrears.leaseSettings"),
+      renewable(lease.status) ? settle(fetchLeaseNotices(id, locale)) : undefined,
     ]);
     const title = t("one.title");
     const failed = (name: string) => <SectionError title={name} />;
@@ -326,6 +331,9 @@ export async function LeaseRoute({ id }: { id: string }) {
           {letters.ok ? <LeaseLettersPanel lease={lease} letters={letters.value} /> : failed(t("letters.title"))}
         </LeaseSectionBlock>
         <LeaseSectionBlock id="money" open={leaseSectionOpen(lease.status, "money")}>
+          {notices?.ok && lease.terms ? (
+            <RenewalNoticePanel leaseId={lease.id} currentRentCents={lease.terms.rentCents} notices={notices.value} />
+          ) : null}
           {ledger.ok ? (
             <LedgerPanel
               leaseId={lease.id}
