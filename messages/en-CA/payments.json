@@ -661,5 +661,103 @@
     "buildings": "buildings",
     "leases": "leases",
     "ledgers": "rent ledgers"
+  },
+  "rentCalculator": {
+    "title": "Calculate the rent increase (TAL 2026 method)",
+    "badge": "Indicative",
+    "hint": "Enter the building's amounts once: the TAL method is applied to every rented unit. Amounts are in dollars.",
+    "notice": {
+      "legend": "Renewal notice",
+      "date": "Planned notice send date",
+      "hint": "It decides the method and whether the notice falls within each lease's legal window.",
+      "status": {
+        "VALID": "Notice within the window",
+        "TOO_EARLY": "Too early for the notice",
+        "LATE_RENEWED_AS_IS": "Window passed: lease renewed on the same terms"
+      }
+    },
+    "expenses": {
+      "legend": "Building expenses (annual amounts)",
+      "hint": "Leave an amount empty if you do not have it yet: the calculation will say which one is missing.",
+      "item": "Expense",
+      "previous": "Previous year",
+      "current": "Current year",
+      "municipalTax": "Municipal taxes",
+      "schoolTax": "School taxes",
+      "insurance": "Insurance"
+    },
+    "more": {
+      "summary": "Non-residential revenue and major work (optional)",
+      "nonResidential": "Non-residential revenue per month",
+      "otherRevenue": "Other revenue per year",
+      "work": "Major work on the building",
+      "workHint": "Total cost, less subsidies; the annual loan payment is optional.",
+      "description": "Description",
+      "gross": "Total cost",
+      "subsidies": "Subsidies",
+      "loan": "Annual loan payment",
+      "addWork": "Add work"
+    },
+    "units": {
+      "legend": "Units",
+      "hint": "The rent of rented units comes from the lease. An effective date is required for a unit without a fixed-term lease.",
+      "occupancy": "Occupancy",
+      "rent": "Monthly rent",
+      "services": "Personal services per month",
+      "proposedDate": "Proposed effective date",
+      "more": "Work and new services for the unit",
+      "workDescription": "Work on the unit",
+      "work": "Cost of the work",
+      "workSubsidies": "Subsidies",
+      "newService": "New service per year",
+      "rentChanged": "The rent changed in the last 12 months"
+    },
+    "occupancy": {
+      "RENTED": "Rented",
+      "VACANT": "Vacant",
+      "OWNER_OCCUPIED": "Owner-occupied"
+    },
+    "compute": "Calculate",
+    "save": "Save the calculation",
+    "saved": "Calculation saved. You can share it with the tenants.",
+    "share": {
+      "open": "Share with the tenants",
+      "title": "Share the calculation with the tenants?",
+      "description": "A PDF summary is filed in the documents of each lease concerned. The tenants can read it; sharing cannot be undone.",
+      "confirm": "Share the calculation",
+      "done": "Summary shared in the lease documents."
+    },
+    "result": {
+      "title": "Result for {cycle}",
+      "summary": "Increase of {increase} per month, new rent {rent} ({percent} %)",
+      "from": "from {date}",
+      "caption": "Calculation detail for {unit}",
+      "line": "Line",
+      "amount": "Per month",
+      "rounding": "Each line is rounded to the cent for display; the total is computed on the exact amounts.",
+      "missingCurrent": "The current-year amount is missing for: {lines}. Add it to get a result.",
+      "missingBaseline": "Without a previous-year amount for {lines}, that line counts as zero.",
+      "rentChanged": "The rent changed in the last 12 months: check the reference period with the TAL.",
+      "sectionF": "Unit less than 5 years old (section F of the lease): the TAL does not set the rent, but the calculation is still a guide.",
+      "source": "TAL parameters: rules version {version}"
+    },
+    "lines": {
+      "BASE": "Base indexation",
+      "MUNICIPAL_TAX": "Municipal taxes",
+      "SCHOOL_TAX": "School taxes",
+      "INSURANCE": "Insurance",
+      "BUILDING_CAPEX": "Work on the building",
+      "UNIT_CAPEX": "Work on the unit",
+      "NEW_SERVICE": "New service"
+    },
+    "disclaimer": "Indicative calculation based on the amounts provided by the landlord and the TAL method in force. The TAL sets the rent in case of disagreement.",
+    "problems": {
+      "date": "Enter a valid date.",
+      "amount": "Enter an amount in dollars, for example 1250.00.",
+      "rent": "Enter the monthly rent of each rented unit.",
+      "work": "For work, enter a description and a total cost.",
+      "noRented": "At least one unit must be rented to calculate an increase.",
+      "refused": "The calculation could not be done. Try again in a moment."
+    }
   }
 }
