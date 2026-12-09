@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
+import { appPage } from "@/server/routes";
+
 import type { ArrearsOutcome, NoticeText, SavedDraft } from "../schemas/arrears.schema";
 import {
   emailArrearsDemand,
@@ -18,13 +20,13 @@ import {
   updateThreshold,
 } from "./arrears.service";
 
-const PAYMENTS_PAGE = "/payments";
-const LEASE_PAGE = "/leases/[leaseId]";
+const PAYMENTS_PAGE = appPage("/payments");
+const LEASE_PAGE = appPage("/leases/[leaseId]");
 
 function refresh(outcome: ArrearsOutcome): ArrearsOutcome {
   if (outcome.status === "done") {
-    revalidatePath(PAYMENTS_PAGE);
-    revalidatePath("/dashboard");
+    revalidatePath(PAYMENTS_PAGE, "page");
+    revalidatePath(appPage("/dashboard"), "page");
     revalidatePath(LEASE_PAGE, "page");
   }
   return outcome;
@@ -51,7 +53,7 @@ export async function savePaymentPlanDraftAction(
   instalments: { dueOn: string; amountCents: number }[],
 ): Promise<ArrearsOutcome> {
   const outcome = await savePaymentPlanDraft(caseId, instalments, await getLocale());
-  if (outcome.status === "done") revalidatePath("/payments/arrears/[caseId]", "page");
+  if (outcome.status === "done") revalidatePath(appPage("/payments/arrears/[caseId]"), "page");
   return outcome;
 }
 
@@ -62,7 +64,7 @@ export async function saveFormalDemandDraftAction(
   text: NoticeText,
 ): Promise<ArrearsOutcome> {
   const outcome = await saveFormalDemandDraft(caseId, acknowledgeNoReminder, reviewedRent, text, await getLocale());
-  if (outcome.status === "done") revalidatePath("/payments/arrears/[caseId]", "page");
+  if (outcome.status === "done") revalidatePath(appPage("/payments/arrears/[caseId]"), "page");
   return outcome;
 }
 

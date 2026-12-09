@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 
 import { redirect } from "@/i18n/navigation";
+import { appPage } from "@/server/routes";
 
 import {
   type AcceptCoOwnerOutcome,
@@ -33,7 +34,7 @@ export async function renameOrganizationAction(
   form: FormData,
 ): Promise<OrganizationFormState> {
   const outcome = await renameOrganization(String(form.get("name") ?? ""), await getLocale());
-  if (outcome.status === "saved") revalidatePath("/settings/organization", "page");
+  if (outcome.status === "saved") revalidatePath(appPage("/settings/organization"), "page");
   return outcome;
 }
 

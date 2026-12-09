@@ -187,7 +187,7 @@ describe("FR-REN-04 BR-4: the building's batch through the BFF", () => {
     });
     expect(urlOf(prepared).pathname).toBe("/actions/prepare-renewal-notices");
     expect(bodyOf(prepared).items).toHaveLength(2);
-    expect(revalidatePath).toHaveBeenCalledWith("/buildings/[buildingId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/buildings/[id]", "page");
 
     const detail = "Préparez les avis d'un seul immeuble à la fois.";
     vi.stubGlobal("fetch", answer(422, { code: "renewals.notice.mixed_buildings", detail }));

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 
 import { redirect } from "@/i18n/navigation";
+import { appPage } from "@/server/routes";
 
 import {
   type AcceptOutcome,
@@ -32,8 +33,8 @@ export type LeaseFormState = LeaseOutcome | undefined;
 
 async function finish(outcome: LeaseOutcome): Promise<LeaseOutcome> {
   if (outcome.status === "done") {
-    revalidatePath("/leases", "page");
-    revalidatePath("/leases/[leaseId]", "page");
+    revalidatePath(appPage("/leases"), "page");
+    revalidatePath(appPage("/leases/[leaseId]"), "page");
   }
   return outcome;
 }
@@ -71,13 +72,13 @@ export async function removeOccupantAction(leaseId: string, personId: string): P
 /** Invites everyone pending on the lease, or one person when named (occupants are invited only by name). */
 export async function inviteAction(leaseId: string, personId?: string): Promise<InviteOutcome> {
   const outcome = await inviteParties(leaseId, await getLocale(), personId);
-  if (outcome.status === "sent") revalidatePath("/leases/[leaseId]", "page");
+  if (outcome.status === "sent") revalidatePath(appPage("/leases/[leaseId]"), "page");
   return outcome;
 }
 
 export async function inviteTenantsWithoutAccountAction(): Promise<InviteOutcome> {
   const outcome = await inviteTenantsWithoutAccount(await getLocale());
-  if (outcome.status === "sent") revalidatePath("/leases", "page");
+  if (outcome.status === "sent") revalidatePath(appPage("/leases"), "page");
   return outcome;
 }
 
@@ -92,7 +93,7 @@ export async function acceptInvitationAction(
   const locale = await getLocale();
   const outcome = await acceptInvitation(token, form, locale);
   if (outcome.status === "joined") {
-    revalidatePath("/tenant", "page");
+    revalidatePath(appPage("/tenant"), "page");
     redirect({ href: `/tenant/${outcome.leaseId}` as `/${string}`, locale: locale as "fr-CA" | "en-CA" });
   }
   return outcome;
@@ -120,12 +121,12 @@ export async function clauseGProposalAction(leaseId: string): Promise<ProposalOu
 
 export async function requestEnglishAction(leaseId: string): Promise<LeaseOutcome> {
   const outcome = await requestEnglish(leaseId, await getLocale());
-  if (outcome.status === "done") revalidatePath("/leases/[leaseId]", "page");
+  if (outcome.status === "done") revalidatePath(appPage("/leases/[leaseId]"), "page");
   return outcome;
 }
 
 export async function chooseLanguageAction(leaseId: string, choice: string): Promise<ChoiceOutcome> {
   const outcome = await chooseLanguage(leaseId, choice, await getLocale());
-  if (outcome.status === "chosen") revalidatePath("/tenant/[leaseId]", "page");
+  if (outcome.status === "chosen") revalidatePath(appPage("/tenant/[leaseId]"), "page");
   return outcome;
 }

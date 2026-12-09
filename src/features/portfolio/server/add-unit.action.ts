@@ -6,6 +6,7 @@ import { getLocale } from "next-intl/server";
 import { z } from "zod";
 
 import { postBffAction } from "@/server/bff-pages/client";
+import { appPage } from "@/server/routes";
 
 export type AddUnitState =
   | { status: "created" | "invalid" | "unavailable" }
@@ -25,7 +26,7 @@ export async function addUnit(buildingId: string, _previous: AddUnitState, form:
       await getLocale(),
     );
     if (!result.ok) return { status: "refused", message: result.message };
-    revalidatePath("/[locale]/(app)/buildings/[id]", "page");
+    revalidatePath(appPage("/buildings/[id]"), "page");
     return { status: "created" };
   } catch {
     return { status: "unavailable" };

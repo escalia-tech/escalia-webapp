@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { getLocale } from "next-intl/server";
 
+import { appPage } from "@/server/routes";
+
 import type { PanelSubject } from "../schemas/documents.schema";
 import {
   changeSharing,
@@ -18,8 +20,8 @@ export type DocumentFormState = DocumentOutcome | undefined;
 
 async function finish(outcome: DocumentOutcome): Promise<DocumentOutcome> {
   if (outcome.status === "done") {
-    revalidatePath("/buildings/[id]", "page");
-    revalidatePath("/units/[unitId]", "page");
+    revalidatePath(appPage("/buildings/[id]"), "page");
+    revalidatePath(appPage("/units/[unitId]"), "page");
   }
   return outcome;
 }

@@ -248,7 +248,7 @@ describe("FR-REN-04: BFF calls", () => {
     expect(await actions.prepareNoticeAction(LEASE, preparation)).toEqual({ status: "done", notice });
     expect(urlOf(prepared).pathname).toBe("/actions/prepare-renewal-notices");
     expect(bodyOf(prepared).items[0].leaseId).toBe(LEASE);
-    expect(revalidatePath).toHaveBeenCalledWith("/leases/[leaseId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/leases/[leaseId]", "page");
 
     const signing = answer(200, { items: [{ ...notice, state: "SIGNING", signingRequestId: REQUEST }] });
     vi.stubGlobal("fetch", signing);
@@ -330,7 +330,7 @@ describe("FR-REN-04: BFF calls", () => {
     vi.stubGlobal("fetch", confirm);
     expect(await actions.confirmNoticeReceiptAction(LEASE, NOTICE)).toBe(true);
     expect(urlOf(confirm).searchParams.get("confirmReceipt")).toBe("true");
-    expect(revalidatePath).toHaveBeenCalledWith("/tenant/[leaseId]/notices/[noticeId]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/tenant/[leaseId]/notices/[noticeId]", "page");
     revalidatePath.mockClear();
     vi.stubGlobal("fetch", answer(200, { ...tenantNotice, receiptConfirmed: false }));
     expect(await actions.confirmNoticeReceiptAction(LEASE, NOTICE)).toBe(false);

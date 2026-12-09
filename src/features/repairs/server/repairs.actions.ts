@@ -6,6 +6,7 @@ import { getLocale } from "next-intl/server";
 
 import { redirect } from "@/i18n/navigation";
 import { isAppLocale, routing } from "@/i18n/routing";
+import { appPage } from "@/server/routes";
 
 import { type RepairAction, type RepairView, repairPath } from "../schemas/repairs.schema";
 import { createRepair, findRepairSuggestion, type RepairFailure, updateRepair } from "./repairs.service";
@@ -20,7 +21,7 @@ export async function createRepairAction(_previous: RepairFormState, form: FormD
   const language = await getLocale();
   const result = await createRepair(form, language);
   if (result.status !== "done") return result;
-  revalidatePath("/[locale]/tenant/repairs", "page");
+  revalidatePath(appPage("/tenant/repairs"), "page");
   redirect({
     href: `/tenant/repairs/${result.id}`,
     locale: isAppLocale(language) ? language : routing.defaultLocale,
@@ -37,7 +38,7 @@ export async function updateRepairAction(
 ): Promise<RepairFormState> {
   const result = await updateRepair(view, id, action, form, await getLocale());
   if (result.status !== "done") return result;
-  revalidatePath(`/[locale]${repairPath(view)}/[id]`, "page");
-  revalidatePath(`/[locale]${repairPath(view)}`, "page");
+  revalidatePath(appPage(`${repairPath(view)}/[id]`), "page");
+  revalidatePath(appPage(repairPath(view)), "page");
   return { status: "done" };
 }
