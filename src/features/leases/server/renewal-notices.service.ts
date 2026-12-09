@@ -1,18 +1,28 @@
 import "server-only";
 
+import { z } from "zod";
+
+import { parseSignatureForm } from "@/features/signing/schemas/signing.schema";
 import type { BffActionResult } from "@/server/bff-pages/call";
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import {
+  type BatchOutcome,
+  type CalculationChoice,
+  calculationChoices,
+  inBatches,
   type ModificationNotice,
   modificationNoticeListSchema,
   modificationNoticeSchema,
   type NoticeOutcome,
+  parseBatchPreparation,
   parsePreparation,
   parseProof,
   type TenantNotice,
   tenantNoticeSchema,
 } from "../schemas/renewal-notices.schema";
+import { savedRentCalculationSchema } from "../schemas/rent-calculator.schema";
+import { fetchLeasesByBuilding } from "./leases.service";
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const UPLOAD_TIMEOUT_MS = 30_000;
@@ -172,4 +182,102 @@ export async function answerNotice(
   if (!parsed.success) return { status: "refused", message: undefined };
   const request = parsed.data.answerSigningRequestId;
   return { status: "done", signHere: request ? `/sign/${request}` : undefined };
+}
+
+const NOT_SIGNED_YET = "renewals.notice.not_signed";
+const SEND_ATTEMPTS = 3;
+const SEND_PAUSE_MS = 1_000;
+
+function batchOf(result: BffActionResult): BatchOutcome {
+  if (!result.ok) return { status: "refused", message: result.message };
+  const parsed = modificationNoticeListSchema.safeParse(result.body);
+  return parsed.success ? { status: "done", notices: parsed.data.items } : { status: "refused", message: undefined };
+}
+
+/** BR-4: one draft per lease ticked in a saved calculation of one building, all or none. */
+export async function prepareNotices(calculationId: string, form: FormData, language: string): Promise<BatchOutcome> {
+  const parsed = parseBatchPreparation(calculationId, form);
+  if (!parsed.ok) return { status: "invalid", field: parsed.field };
+  return batchOf(
+    await postBffAction("renewals.notice.prepare-batch", "/actions/prepare-renewal-notices", parsed.body, language),
+  );
+}
+
+/**
+ * BR-4 with FR-DOC-02 BR-12: one signing request per notice, then one signature over all of them: the landlord
+ * types their name (and may draw) once and confirms once. Each notice keeps its own signature evidence and hash.
+ */
+export async function signNoticesAtOnce(noticeIds: string[], form: FormData, language: string): Promise<BatchOutcome> {
+  if (noticeIds.length === 0 || noticeIds.some((one) => !ID.test(one))) return { status: "invalid", field: "noticeId" };
+  const signature = parseSignatureForm(form);
+  if (!signature.ok) return { status: "invalid", field: signature.reason };
+  if (form.get("consent") !== "on") return { status: "invalid", field: "consent" };
+  const asked = batchOf(
+    await postBffAction("renewals.notice.sign", "/actions/sign-renewal-notices", { noticeIds }, language),
+  );
+  if (asked.status !== "done") return asked;
+  const requestIds = asked.notices.flatMap((one) => (one.signingRequestId ? [one.signingRequestId] : []));
+  for (const requestIdBatch of inBatches(requestIds)) {
+    const signed = await postBffAction(
+      "signing.sign-batch",
+      "/actions/signing/sign-batch",
+      { requestIds: requestIdBatch, ...signature.body },
+      language,
+    );
+    if (!signed.ok) {
+      return { status: "refused", message: signed.message, nameVariation: signed.code === "signing.name_variation" };
+    }
+  }
+  return asked;
+}
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Sends every signed notice. A signature is recorded on the notice just after it is given, so a notice that is not
+ * signed yet is tried again a moment later before the batch reports it.
+ */
+export async function sendNotices(noticeIds: string[], language: string): Promise<BatchOutcome> {
+  if (noticeIds.length === 0 || noticeIds.some((one) => !ID.test(one))) return { status: "invalid", field: "noticeId" };
+  const sent: ModificationNotice[] = [];
+  for (const noticeId of noticeIds) {
+    let attempt = 0;
+    for (;;) {
+      attempt += 1;
+      const result = await postBffAction(
+        "renewals.notice.send",
+        `/actions/send-renewal-notice/${noticeId}`,
+        {},
+        language,
+      );
+      if (!result.ok && result.code === NOT_SIGNED_YET && attempt < SEND_ATTEMPTS) {
+        await pause(SEND_PAUSE_MS);
+        continue;
+      }
+      if (!result.ok) return { status: "refused", message: result.message };
+      const parsed = modificationNoticeSchema.safeParse(result.body);
+      if (!parsed.success) return { status: "refused", message: undefined };
+      sent.push(parsed.data);
+      break;
+    }
+  }
+  return { status: "done", notices: sent };
+}
+
+/** The saved calculations of the lease's building that propose a rent for its unit, for the lease's notice form. */
+export async function fetchLeaseCalculations(
+  leaseId: string,
+  unitId: string,
+  language: string,
+): Promise<CalculationChoice[]> {
+  const groups = await fetchLeasesByBuilding(language);
+  const building = groups.find((group) => group.leases.some((lease) => lease.id === leaseId));
+  if (!building) return [];
+  const list = await fetchBffPage(
+    "renewals.calculations",
+    "/pages/rent-calculations",
+    z.object({ items: z.array(savedRentCalculationSchema) }),
+    { language, query: { buildingId: building.buildingId, unitId } },
+  );
+  return calculationChoices(list.items, unitId);
 }

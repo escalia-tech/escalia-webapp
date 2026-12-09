@@ -1082,8 +1082,8 @@
     "next": {
       "DRAFT": "Next step: check the PDF, then sign it.",
       "SIGNING": "Next step: finish your signature.",
-      "SIGNED": "Next step: send it. The tenants get it in Escalia and by email.",
-      "SENT": "Waiting for each tenant to open it, or record a proof of receipt below.",
+      "SIGNED": "Next step: send it. Tenants with an Escalia account receive it at once, and that day counts as their receipt.",
+      "SENT": "Tenants without an Escalia account still need a proof of receipt: record it below.",
       "DELIVERED": "Each tenant has one month from receipt to answer.",
       "ANSWERED": "The answers are recorded.",
       "DEEMED_ACCEPTED": "No answer within the month: the change is deemed accepted.",
@@ -1137,7 +1137,18 @@
       "answer": "Choose the answer.",
       "reference": "Enter a reference of at most 120 characters.",
       "date": "Enter the date.",
-      "file": "Add a PDF or photo of at most 5 MB."
+      "file": "Add a PDF or photo of at most 5 MB.",
+      "leases": "Tick at least one lease.",
+      "name": "Enter your full name (2 to 120 characters).",
+      "drawing": "The drawing could not be read. Clear it and try again.",
+      "consent": "Confirm you have read the notices.",
+      "calculationId": "Save the calculation first."
+    },
+    "calculation": {
+      "label": "Saved calculation",
+      "option": "{cycle} · saved on {date} · {rent}",
+      "none": "None: I enter the rent myself",
+      "hint": "The new rent comes from the saved calculation of the building; you can lower it. A rent above the calculation needs your confirmation below."
     }
   },
   "tenantRenewalNotice": {
@@ -1145,7 +1156,7 @@
     "title": "Notice {number}",
     "back": "My lease",
     "waiting": "{landlord} sent you a notice of modification of your lease.",
-    "openHint": "Opening it here counts as receiving it: you then have one month to answer.",
+    "openHint": "A notice sent through Escalia counts as received on the day it is sent. You joined after it was sent: opening it here records today as your receipt, and you then have one month to answer.",
     "open": "Open the notice",
     "withdrawn": "Your landlord withdrew this notice. You have nothing to do.",
     "from": "From",
@@ -1171,6 +1182,36 @@
     },
     "silence": "If you do not answer within the month, you are deemed to accept the change.",
     "answerSubmit": "Continue to sign",
-    "error": "This did not work. Try again in a moment."
+    "error": "This did not work. Try again in a moment.",
+    "receivedOn": "Received on",
+    "receivedRule": "Your month to answer starts on the day you received the notice. A notice sent through Escalia counts as received on the day it was sent."
+  },
+  "renewalBatch": {
+    "title": "Prepare the notices of modification",
+    "steps": "Steps",
+    "step": {
+      "prepare": "Prepare",
+      "sign": "Sign once",
+      "send": "Send"
+    },
+    "none": "No leased unit of this calculation can take a notice of modification now.",
+    "prepareHint": "One notice per lease ticked below, all for this building. The new rents come from this saved calculation; you can lower or change any of them.",
+    "include": "Include",
+    "includeUnit": "Include unit {unit}",
+    "unit": "Unit",
+    "newRentOf": "New rent for unit {unit}",
+    "prepare": "Prepare the notices",
+    "notices": "Notices prepared",
+    "late": "Late: no rent change",
+    "openLease": "Open the lease",
+    "signHint": "{count, plural, one {Check the notice on its lease page if you wish, then sign it here.} other {Check the # notices on their lease pages if you wish, then sign them all here at once. Each notice keeps its own signature and its own fingerprint.}}",
+    "typedName": "Your full name",
+    "confirmVariation": "This is how I sign my name, even if it differs from my account.",
+    "drawing": "Your signature (optional)",
+    "consent": "{count, plural, one {I have read the notice and I sign it electronically.} other {I have read the # notices and I sign them all electronically.}}",
+    "signAll": "{count, plural, one {Sign the notice} other {Sign the # notices}}",
+    "sendHint": "Sending through Escalia counts as receipt for tenants with an Escalia account: their month to answer starts today. For tenants without an account, record a proof of receipt on the lease page.",
+    "sendAll": "{count, plural, one {Send the notice} other {Send the # notices}}",
+    "sent": "{count, plural, one {The notice is sent.} other {The # notices are sent.}} Follow the answers on each lease page."
   }
 }

@@ -59,6 +59,7 @@ export const savedRentCalculationSchema = z.object({
   createdAt: z.string(),
   sharedWithTenant: z.boolean(),
   sharedAt: z.string().nullish(),
+  input: z.object({ targetNoticeSendDate: z.string() }).nullish(),
   result: rentCalculationResultSchema,
 });
 export type SavedRentCalculation = z.infer<typeof savedRentCalculationSchema>;
@@ -68,6 +69,8 @@ export interface CalculatorUnit {
   label: string;
   leased: boolean;
   rentCents: number | null;
+  /** The lease in force on the unit, when it is leased: the notice of modification is for that lease. */
+  leaseId?: string | null;
 }
 
 interface ExpenseBody {

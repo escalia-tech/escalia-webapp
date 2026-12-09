@@ -196,6 +196,14 @@ export function TenantRenewalNotice({ notice }: { notice: TenantNotice }) {
                   </dd>
                 </div>
               ) : null}
+              {notice.receivedOn ? (
+                <div>
+                  <dt className="text-muted-foreground">{t("receivedOn")}</dt>
+                  <dd>
+                    <Day day={notice.receivedOn} />
+                  </dd>
+                </div>
+              ) : null}
               {notice.replyDeadline ? (
                 <div>
                   <dt className="text-muted-foreground">{t("replyBy")}</dt>
@@ -205,6 +213,7 @@ export function TenantRenewalNotice({ notice }: { notice: TenantNotice }) {
                 </div>
               ) : null}
             </dl>
+            {notice.receivedOn ? <p className="text-muted-foreground text-sm">{t("receivedRule")}</p> : null}
             <DownloadNotice documentId={notice.documentId} />
             {notice.answer ? (
               <p role="status">

@@ -2,7 +2,7 @@
 
 import { type ReactNode, useId, useState, useTransition } from "react";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
@@ -14,11 +14,13 @@ import { Label } from "@/components/ui/label";
 import { downloadAction } from "@/features/portfolio/server/documents.actions";
 import { Day, Money } from "@/features/rent-payments/components/shared";
 import { Link, useRouter } from "@/i18n/navigation";
+import { formatCalendarDate } from "@/lib/dates";
 
 import {
   ANSWERS,
   awaitingAnswer,
   awaitingReceipt,
+  type CalculationChoice,
   canPrepare,
   canWithdraw,
   currentNotice,
@@ -40,7 +42,9 @@ import {
 
 const SELECT = "bg-background h-11 rounded-md border px-2";
 
-function invalidKey(field: string): `invalid.${(typeof INVALID_FIELDS)[number] | "generic"}` {
+const dollars = (cents: number) => (cents / 100).toFixed(2);
+
+export function invalidKey(field: string): `invalid.${(typeof INVALID_FIELDS)[number] | "generic"}` {
   const known = INVALID_FIELDS.find((one) => one === field);
   return known ? `invalid.${known}` : "invalid.generic";
 }
@@ -158,14 +162,55 @@ function Download({ documentId, label }: { documentId: string; label: string }) 
   );
 }
 
-function PrepareForm({ leaseId, currentRentCents }: { leaseId: string; currentRentCents: number }) {
+function PrepareForm({
+  leaseId,
+  currentRentCents,
+  calculations,
+}: {
+  leaseId: string;
+  currentRentCents: number;
+  calculations: CalculationChoice[];
+}) {
   const t = useTranslations("leases.renewalNotice");
+  const format = useFormatter();
+  const locale = useLocale();
   const id = useId();
+  const [rent, setRent] = useState(() => (calculations[0] ? dollars(calculations[0].newRentCents) : ""));
   return (
     <NoticeForm label={t("prepare")} action={(form) => prepareNoticeAction(leaseId, form)}>
       <p className="text-muted-foreground text-sm">
         {t("currentRent")} <Money cents={currentRentCents} />
       </p>
+      {calculations.length > 0 ? (
+        <div className="grid max-w-xl gap-1">
+          <Label htmlFor={`${id}-calc`}>{t("calculation.label")}</Label>
+          <select
+            id={`${id}-calc`}
+            name="calculationId"
+            className={SELECT}
+            defaultValue={calculations[0]?.id}
+            aria-describedby={`${id}-ch`}
+            onChange={(event) => {
+              const chosen = calculations.find((one) => one.id === event.target.value);
+              if (chosen) setRent(dollars(chosen.newRentCents));
+            }}
+          >
+            {calculations.map((one) => (
+              <option key={one.id} value={one.id}>
+                {t("calculation.option", {
+                  cycle: one.cycle,
+                  date: formatCalendarDate(one.createdAt.slice(0, 10), locale),
+                  rent: format.number(one.newRentCents / 100, { style: "currency", currency: "CAD" }),
+                })}
+              </option>
+            ))}
+            <option value="">{t("calculation.none")}</option>
+          </select>
+          <p id={`${id}-ch`} className="text-muted-foreground text-xs">
+            {t("calculation.hint")}
+          </p>
+        </div>
+      ) : null}
       <div className="grid items-start gap-3 sm:grid-cols-3">
         <div className="grid gap-1">
           <Label htmlFor={`${id}-date`}>{t("targetSendDate")}</Label>
@@ -173,7 +218,15 @@ function PrepareForm({ leaseId, currentRentCents }: { leaseId: string; currentRe
         </div>
         <div className="grid gap-1">
           <Label htmlFor={`${id}-rent`}>{t("newRent")}</Label>
-          <Input id={`${id}-rent`} name="newRent" inputMode="decimal" placeholder="1 031,00" required />
+          <Input
+            id={`${id}-rent`}
+            name="newRent"
+            inputMode="decimal"
+            placeholder="1 031,00"
+            required
+            value={rent}
+            onChange={(event) => setRent(event.target.value)}
+          />
         </div>
         <div className="grid gap-1">
           <Label htmlFor={`${id}-services`}>{t("servicesPart")}</Label>
@@ -432,10 +485,12 @@ export function RenewalNoticePanel({
   leaseId,
   currentRentCents,
   notices,
+  calculations = [],
 }: {
   leaseId: string;
   currentRentCents: number;
   notices: ModificationNotice[];
+  calculations?: CalculationChoice[];
 }) {
   const t = useTranslations("leases.renewalNotice");
   const notice = currentNotice(notices);
@@ -448,7 +503,9 @@ export function RenewalNoticePanel({
       <CardContent className="grid gap-4">
         <LegalDisclaimer variant="draft" />
         {notice ? <NoticeView notice={notice} /> : null}
-        {canPrepare(notices) ? <PrepareForm leaseId={leaseId} currentRentCents={currentRentCents} /> : null}
+        {canPrepare(notices) ? (
+          <PrepareForm leaseId={leaseId} currentRentCents={currentRentCents} calculations={calculations} />
+        ) : null}
       </CardContent>
     </Card>
   );

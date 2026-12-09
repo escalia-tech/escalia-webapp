@@ -1082,8 +1082,8 @@
     "next": {
       "DRAFT": "Prochaine étape : vérifier le PDF, puis le signer.",
       "SIGNING": "Prochaine étape : terminer votre signature.",
-      "SIGNED": "Prochaine étape : l'envoyer. Les locataires le reçoivent dans Escalia et par courriel.",
-      "SENT": "En attente que chaque locataire l'ouvre, ou consignez une preuve de réception ci-dessous.",
+      "SIGNED": "Prochaine étape : l'envoyer. Les locataires qui ont un compte Escalia le reçoivent aussitôt, et ce jour compte comme la date de réception.",
+      "SENT": "Les locataires sans compte Escalia ont encore besoin d'une preuve de réception : consignez-la ci-dessous.",
       "DELIVERED": "Chaque locataire a un mois à compter de la réception pour répondre.",
       "ANSWERED": "Les réponses sont consignées.",
       "DEEMED_ACCEPTED": "Aucune réponse dans le mois : la modification est réputée acceptée.",
@@ -1137,7 +1137,18 @@
       "answer": "Choisissez la réponse.",
       "reference": "Indiquez une référence de 120 caractères au plus.",
       "date": "Indiquez la date.",
-      "file": "Ajoutez un PDF ou une photo de 5 Mo au plus."
+      "file": "Ajoutez un PDF ou une photo de 5 Mo au plus.",
+      "leases": "Cochez au moins un bail.",
+      "name": "Entrez votre nom complet (2 à 120 caractères).",
+      "drawing": "Le dessin n'a pas pu être lu. Effacez-le et réessayez.",
+      "consent": "Confirmez avoir lu les avis.",
+      "calculationId": "Enregistrez d'abord le calcul."
+    },
+    "calculation": {
+      "label": "Calcul enregistré",
+      "option": "{cycle} · enregistré le {date} · {rent}",
+      "none": "Aucun : j'entre le loyer moi-même",
+      "hint": "Le nouveau loyer vient du calcul enregistré de l'immeuble; vous pouvez le baisser. Un loyer au-dessus du calcul demande votre confirmation ci-dessous."
     }
   },
   "tenantRenewalNotice": {
@@ -1145,7 +1156,7 @@
     "title": "Avis {number}",
     "back": "Mon bail",
     "waiting": "{landlord} vous a envoyé un avis de modification de votre bail.",
-    "openHint": "L'ouvrir ici vaut réception : vous aurez alors un mois pour répondre.",
+    "openHint": "Un avis transmis par Escalia est réputé reçu le jour de son envoi. Vous avez rejoint Escalia après l'envoi : l'ouvrir ici enregistre sa réception aujourd'hui, et vous avez ensuite un mois pour répondre.",
     "open": "Ouvrir l'avis",
     "withdrawn": "Votre locateur a retiré cet avis. Vous n'avez rien à faire.",
     "from": "De",
@@ -1171,6 +1182,36 @@
     },
     "silence": "Si vous ne répondez pas dans le mois, vous êtes réputé accepter la modification.",
     "answerSubmit": "Continuer vers la signature",
-    "error": "Cela n'a pas fonctionné. Réessayez dans un instant."
+    "error": "Cela n'a pas fonctionné. Réessayez dans un instant.",
+    "receivedOn": "Reçu le",
+    "receivedRule": "Votre délai d'un mois pour répondre commence le jour où vous avez reçu l'avis. Un avis transmis par Escalia est réputé reçu le jour de son envoi."
+  },
+  "renewalBatch": {
+    "title": "Préparer les avis de modification",
+    "steps": "Étapes",
+    "step": {
+      "prepare": "Préparer",
+      "sign": "Signer une fois",
+      "send": "Envoyer"
+    },
+    "none": "Aucun logement loué de ce calcul ne peut recevoir un avis de modification pour l'instant.",
+    "prepareHint": "Un avis par bail coché ci-dessous, tous pour cet immeuble. Les nouveaux loyers viennent de ce calcul enregistré; vous pouvez en baisser ou en modifier un.",
+    "include": "Inclure",
+    "includeUnit": "Inclure le logement {unit}",
+    "unit": "Logement",
+    "newRentOf": "Nouveau loyer du logement {unit}",
+    "prepare": "Préparer les avis",
+    "notices": "Avis préparés",
+    "late": "En retard : loyer inchangé",
+    "openLease": "Ouvrir le bail",
+    "signHint": "{count, plural, one {Vérifiez l'avis sur la page du bail si vous le souhaitez, puis signez-le ici.} other {Vérifiez les # avis sur la page de leur bail si vous le souhaitez, puis signez-les tous ici en une fois. Chaque avis garde sa propre signature et sa propre empreinte.}}",
+    "typedName": "Votre nom complet",
+    "confirmVariation": "C'est ainsi que je signe mon nom, même s'il diffère de mon compte.",
+    "drawing": "Votre signature (facultatif)",
+    "consent": "{count, plural, one {J'ai lu l'avis et je le signe électroniquement.} other {J'ai lu les # avis et je les signe tous électroniquement.}}",
+    "signAll": "{count, plural, one {Signer l'avis} other {Signer les # avis}}",
+    "sendHint": "L'envoi par Escalia vaut réception pour les locataires qui ont un compte Escalia : leur délai d'un mois pour répondre commence aujourd'hui. Pour les locataires sans compte, consignez une preuve de réception sur la page du bail.",
+    "sendAll": "{count, plural, one {Envoyer l'avis} other {Envoyer les # avis}}",
+    "sent": "{count, plural, one {L'avis est envoyé.} other {Les # avis sont envoyés.}} Suivez les réponses sur la page de chaque bail."
   }
 }
