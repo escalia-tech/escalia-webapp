@@ -1271,5 +1271,77 @@
       "description": "Votre dossier se remplit dès qu'un loyer d'un de vos baux est payé dans Escalia."
     },
     "private": "Votre propriétaire ne voit pas ce dossier. Vous choisissez quand et à qui le donner."
+  },
+  "moveOut": {
+    "tenant": {
+      "title": "Votre départ le {date}",
+      "description": "Votre départ est prévu le {date}. Voici les étapes.",
+      "address": "Adresse après le départ",
+      "addressHint": "Seul votre locateur la verra, pour vous envoyer le relevé final.",
+      "decline": "Je préfère ne pas la donner",
+      "addressDeclined": "Vous avez préféré ne pas la donner.",
+      "saveAddress": "Enregistrer",
+      "change": "Modifier",
+      "keys": "Remise des clés",
+      "keysWaiting": "Votre locateur indiquera ici les clés remises. Vous pourrez ensuite le confirmer.",
+      "keysRecorded": "{count, plural, =0 {Aucune clé} one {# clé ou puce remise} other {# clés ou puces remises}} le {date}",
+      "keysConfirmed": "Vous l'avez confirmé.",
+      "confirmKeys": "Je confirme",
+      "balance": "Solde final",
+      "balanceNone": "Aucun solde",
+      "balanceDue": "Solde dû : {amount}",
+      "balanceCredit": "Crédit de {amount} à rembourser",
+      "balanceUnknown": "Le solde n'a pas pu être lu. Consultez l'onglet Paiements.",
+      "balanceHint": "D'après les paiements enregistrés à ce jour. Le solde final est arrêté à la date du départ.",
+      "documents": "Télécharger mes documents",
+      "documentsHint": "Gardez une copie de votre bail, de vos reçus et de vos avis. Vous y aurez accès jusqu'au {date}.",
+      "documentsAction": "Voir mes documents",
+      "meters": "Relevés des compteurs",
+      "metersHint": "Pensez à transférer ou fermer votre abonnement Hydro-Québec à la date du départ.",
+      "endedTitle": "Ce bail est terminé",
+      "ended": "Ce bail est terminé. Vous pouvez consulter et télécharger vos documents jusqu'au {date}."
+    },
+    "landlord": {
+      "title": "Départ le {date}",
+      "opened": "les locataires voient les étapes de leur départ",
+      "opensOn": "les locataires verront les étapes à partir du {date}",
+      "people": "Personnes qui partent",
+      "address": "Adresse après le départ : {address}",
+      "addressDeclined": "A préféré ne pas donner d'adresse",
+      "addressMissing": "Adresse après le départ pas encore indiquée",
+      "keys": "Remise des clés",
+      "confirmed": "Confirmée par le locataire",
+      "unconfirmed": "En attente de confirmation",
+      "recorded": "{count, plural, =0 {Aucune clé} one {# clé ou puce} other {# clés ou puces}} le {date}",
+      "returnedOn": "Date de remise",
+      "count": "Nombre de clés et de puces",
+      "note": "Note (facultatif)",
+      "notePlaceholder": "Ex. : une clé de boîte aux lettres manquante",
+      "save": "Enregistrer la remise des clés",
+      "change": "Modifier",
+      "readOnly": "Après le départ, les locataires gardent un accès en lecture jusqu'au {date}."
+    },
+    "problems": {
+      "id": "Ce bail est introuvable.",
+      "address": "Indiquez votre adresse après le départ, ou choisissez de ne pas la donner.",
+      "addressLong": "L'adresse fait 300 caractères au plus.",
+      "date": "Indiquez une date valide.",
+      "count": "Indiquez entre 0 et 99 clés.",
+      "note": "La note fait 500 caractères au plus.",
+      "refused": "L'action n'a pas pu être faite. Réessayez."
+    },
+    "causes": {
+      "NON_RENEWAL_BY_TENANT": "Avis de non-reconduction du locataire",
+      "MUTUAL_TERMINATION": "Résiliation d'un commun accord",
+      "STATUTORY_RESILIATION": "Résiliation prévue par la loi",
+      "DEATH_OF_TENANT": "Décès du locataire",
+      "END_OF_LEASE": "Fin du bail",
+      "ASSIGNMENT_REQUEST": "Cession",
+      "SUBLET_REQUEST": "Sous-location",
+      "NON_RENEWAL_BY_LANDLORD": "Non-reconduction par le locateur",
+      "CO_TENANT_DEPARTURE": "Départ d'un colocataire",
+      "TAL_DECISION": "Décision du TAL",
+      "RENEWAL": "Reconduction"
+    }
   }
 }

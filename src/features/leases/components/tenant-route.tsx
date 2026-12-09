@@ -11,6 +11,9 @@ import { RightsLink } from "@/components/legal/rights-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LinkTabs } from "@/components/ui/link-tabs";
+import { TenantMoveOutCard } from "@/features/move-out/components/tenant-move-out";
+import { finalBalance } from "@/features/move-out/schemas/move-out.schema";
+import { fetchTenantMoveOut } from "@/features/move-out/server/move-out.service";
 import { TenantNotices } from "@/features/notices/components/tenant-notices";
 import { fetchTenantNotices } from "@/features/notices/server/notices.service";
 import { fetchTenantPaymentMethod } from "@/features/payment-methods/server/payment-methods.service";
@@ -152,6 +155,7 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
       paymentPlan,
       entryNotices,
       method,
+      moveOut,
     ] = await Promise.all([
       settle(fetchTenantHome(id, locale)),
       settle(lease.role === "OCCUPANT" ? undefined : fetchTenantLanguage(id, locale)),
@@ -169,6 +173,7 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
       settle(lease.role === "TENANT" ? fetchTenantPaymentPlanProgress(id, locale) : undefined),
       settle(fetchEntryNotices(locale)),
       lease.role === "TENANT" ? fetchTenantPaymentMethod(id, locale).catch(() => null) : null,
+      lease.role === "GUARANTOR" ? undefined : fetchTenantMoveOut(id, locale).catch(() => undefined),
     ]);
     const [tRent, tHome, tEntries, tNotices, tSchedule, tLedger, tReceipts, tSplit, tMessages] = await Promise.all([
       getTranslations("payments.rent"),
@@ -190,6 +195,17 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
           actions={lease.role === "TENANT" || lease.role === "OCCUPANT" ? <TenantLeaseActions /> : <RightsLink />}
         />
         <section aria-label={t("tenant.todo")} className="grid gap-4">
+          {moveOut ? (
+            <TenantMoveOutCard
+              view={moveOut}
+              leaseId={id}
+              balance={
+                ledger.ok && ledger.value
+                  ? finalBalance(ledger.value.balanceCents, ledger.value.creditCents)
+                  : undefined
+              }
+            />
+          ) : null}
           {part(rent, tRent("title"), (value) => (value ? <TenantRentCard rent={value} method={method} /> : null))}
           {lease.role === "TENANT"
             ? part(paymentPlan, tRent("paymentPlan.title"), (value) =>
