@@ -443,3 +443,44 @@ describe("FR-TEN-05 BR-6, option A: 'Joindre mon historique Escalia'", () => {
     expect(detail.parse({ state: "WITHDRAWN", withdrawnAt: "2027-01-13T10:00:00Z" })?.leases).toEqual([]);
   });
 });
+
+describe("FR-APP-03 BR-3: the applicant's file as the core sends it (screening.yaml)", () => {
+  it("reads each consent text with its integer version", () => {
+    const parsed = applicantFileSchema.safeParse({
+      id: "01a25e93-6c58-7537-937b-88f3b3bfbca5",
+      listingSlug: "h5n4cv528m",
+      listingTitle: "4 ½ fictif",
+      state: "DRAFT",
+      emailVerified: true,
+      applicant: {
+        name: "Candidate Fictive",
+        language: "fr",
+        primary: true,
+        email: "candidat@example.test",
+        phone: null,
+      },
+      draft: {
+        adultsCount: 2,
+        coApplicants: [],
+        language: "fr",
+        proofKinds: ["RENT_PAYMENT"],
+        pets: false,
+        smoker: false,
+      },
+      documents: [],
+      consents: [],
+      consentTexts: [
+        {
+          id: "0193f000-0000-7000-8000-000000000103",
+          purpose: "PROOF_REVIEW",
+          version: 1,
+          language: "fr",
+          text: "Texte.",
+        },
+      ],
+      waitlistRequested: false,
+      retentionDays: 30,
+    });
+    expect(parsed.success).toBe(true);
+  });
+});
