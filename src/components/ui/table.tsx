@@ -3,11 +3,34 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+/**
+ * A table wider than its container scrolls sideways; the container then takes keyboard focus so a keyboard user can
+ * scroll it (WCAG 2.1.1, axe scrollable-region-focusable). `scrollLabel` also names it as a region.
+ */
+function Table({
+  className,
+  scrollLabel,
+  ...props
+}: React.ComponentProps<"table"> & { scrollLabel?: string }) {
+  const container = React.useRef<HTMLDivElement>(null)
+  const [scrolls, setScrolls] = React.useState(false)
+  React.useEffect(() => {
+    const element = container.current
+    if (!element) return
+    const measure = () => setScrolls(element.scrollWidth > element.clientWidth)
+    measure()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
   return (
     <div
+      ref={container}
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      className="relative w-full overflow-x-auto focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-[3px]"
+      tabIndex={scrolls || scrollLabel ? 0 : undefined}
+      {...(scrollLabel ? { role: "region", "aria-label": scrollLabel } : {})}
     >
       <table
         data-slot="table"

@@ -50,7 +50,7 @@ export default async function PrivacyPage() {
           <CardTitle>{t("inventoryTitle")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
+          <Table scrollLabel={t("inventoryTitle")}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t("columns.name")}</TableHead>
