@@ -190,7 +190,10 @@ export function RenewalNoticeBatch({
       {stage === "sign" ? (
         <form
           className="grid gap-3"
-          action={(form) => {
+          onSubmit={(event) => {
+            // Not a form action: React would clear the typed name when the core asks to confirm a variation.
+            event.preventDefault();
+            const form = new FormData(event.currentTarget);
             form.set("drawing", drawing);
             perform(() => signNoticesAtOnceAction(ids, form), "send");
           }}

@@ -124,7 +124,12 @@ export function RentCalculatorForm({
         ref={form}
         className="grid gap-4"
         onChange={reset}
-        action={(data) => start(async () => settle(await computeRentIncreaseAction(buildingId, units, workRows, data)))}
+        onSubmit={(event) => {
+          // Not a form action: React would clear the amounts after "Calculer", and "Enregistrer" would then save blanks.
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          start(async () => settle(await computeRentIncreaseAction(buildingId, units, workRows, data)));
+        }}
       >
         <p className="text-muted-foreground text-sm">{t("hint")}</p>
 
