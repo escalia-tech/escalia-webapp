@@ -30,7 +30,7 @@ export const PUT = bffHandler(
     store.set(COOKIE_NAMES.preferences, serializePreferences(preferences), {
       httpOnly: true,
       sameSite: "lax",
-      secure: getServerEnv().nodeEnv === "production",
+      secure: getServerEnv().secureCookies,
       path: "/",
       maxAge: ONE_YEAR_SECONDS,
     });
