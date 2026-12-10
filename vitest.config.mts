@@ -25,6 +25,7 @@ export default defineConfig({
       include: ["src/**/*.ts"],
       exclude: [
         "src/**/*.d.ts", // types only
+        "src/**/*.tsx", // UI components: Playwright covers them; a server test that renders one must not count it
         "src/instrumentation.ts", // Next.js hook, runs only inside the Next server
         "src/instrumentation-client.ts", // Next.js hook, runs only in the browser bundle
       ],
@@ -32,7 +33,7 @@ export default defineConfig({
       reportsDirectory: "reports/coverage",
       // Ratchet: these floors only go up, never down (escalia-tech/.github standards/testing.md).
       // Target 100 %. A file you add or change must reach 100 % line and branch coverage.
-      thresholds: { lines: 89, branches: 89, functions: 90, statements: 89 },
+      thresholds: { lines: 94, branches: 93, functions: 95, statements: 94 },
     },
   },
 });
