@@ -62,7 +62,7 @@ describe("notification schemas (FR-COM-02)", () => {
           { ...item, code: "ARREARS_REMINDER_FERME", data: { leaseId: ID, paymentLink: "https://example.test" } },
           { ...item, code: "PAYMENT_SIGNALLED" },
           { ...item, code: "LEASE_ENDING", data: { leaseId: "//example.test", link: "https://example.test" } },
-          { ...item, data: { leaseId: ID, link: "https://example.test" } },
+          { ...item, code: "ORG_INVITATION", data: { leaseId: ID, link: "https://example.test" } },
         ],
       }),
     );
@@ -75,6 +75,45 @@ describe("notification schemas (FR-COM-02)", () => {
       undefined,
     ]);
     expect(items[0]).not.toHaveProperty("data");
+  });
+
+  it.each([
+    ["RENT_DUE_SOON", { leaseId: ID }, `/tenant/${ID}?tab=payments`],
+    ["LETTER_RECEIVED", { leaseId: ID }, `/tenant/${ID}?tab=documents`],
+    ["LEASE_LANGUAGE_CHOICE", { leaseId: ID }, `/tenant/${ID}`],
+    ["TENANT_JOINED", { leaseId: ID }, `/leases/${ID}`],
+    ["SIGNATURE_REQUESTED", { requestId: ID, link: "https://example.test/sign/x" }, `/sign/${ID}`],
+    ["SIGNING_COMPLETED", {}, "/documents"],
+    ["MESSAGE_RECEIVED", { leaseId: ID, side: "TENANT" }, `/tenant/${ID}#tenant-messages`],
+    ["MESSAGE_RECEIVED", { leaseId: ID, side: "LANDLORD" }, `/leases/${ID}`],
+    ["PAYMENT_METHOD_REQUEST_DECIDED", { leaseId: ID, side: "TENANT" }, `/tenant/${ID}?tab=payments`],
+    ["MODIFICATION_NOTICE_RECEIVED", { leaseId: ID, noticeId: ID }, `/tenant/${ID}/notices/${ID}`],
+    ["MODIFICATION_DEEMED_ACCEPTED", { leaseId: ID, noticeId: ID, side: "LANDLORD" }, `/leases/${ID}`],
+    ["PLAN_AT_RISK", { caseId: ID, side: "LANDLORD" }, `/payments/arrears/${ID}`],
+    ["PLAN_AT_RISK", { caseId: ID, side: "TENANT" }, "/tenant"],
+    ["MOVE_OUT_STARTED", { leaseId: ID, forTenant: "yes" }, `/tenant/${ID}`],
+    ["MOVE_OUT_STARTED", { leaseId: ID, forLandlord: "yes" }, `/leases/${ID}`],
+    ["IMPORT_COMPLETED", { batchId: ID }, `/imports/leases/${ID}`],
+    ["IMPORTED_LEASE_TO_CONFIRM", { fileId: ID }, `/imports/leases/files/${ID}`],
+    ["MAINTENANCE_DUE_SOON", { buildingId: ID }, `/buildings/${ID}`],
+    ["ENTRY_OTHER_TIME_PROPOSED", { unitId: ID }, `/units/${ID}`],
+    ["ENTRY_NOTICE", {}, "/tenant"],
+    ["FORMAL_NOTICE_DELIVERED", { leaseId: ID, caseId: ID }, `/tenant/${ID}/demands/${ID}`],
+  ])("C1: links %s with %o to %s", (code, data, href) => {
+    const [linked] = toNotifications(
+      notificationsPageSchema.parse({ ...page, items: [{ ...page.items[0], code, data }] }),
+    );
+    expect(linked?.href).toBe(href);
+  });
+
+  it("C1: an id that is not a UUID links nowhere", () => {
+    const [linked] = toNotifications(
+      notificationsPageSchema.parse({
+        ...page,
+        items: [{ ...page.items[0], code: "RENT_DUE_SOON", data: { leaseId: "../settings" } }],
+      }),
+    );
+    expect(linked?.href).toBeUndefined();
   });
 
   it.each([
