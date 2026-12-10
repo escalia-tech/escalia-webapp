@@ -36,7 +36,7 @@ export const POST = publicBffHandler(
     store.set(COOKIE_NAMES.demoSession, issueDemoSessionToken(), {
       httpOnly: true,
       sameSite: "lax",
-      secure: getServerEnv().nodeEnv === "production",
+      secure: getServerEnv().secureCookies,
       path: "/",
       maxAge: DEMO_SESSION_TTL_SECONDS,
     });

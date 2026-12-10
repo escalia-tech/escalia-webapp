@@ -22,7 +22,7 @@ export async function keepToken(applicationId: string, token: string): Promise<v
   (await cookies()).set(name(applicationId), token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: getServerEnv().nodeEnv === "production",
+    secure: getServerEnv().secureCookies,
     path: "/",
     maxAge: MAX_AGE_SECONDS,
   });

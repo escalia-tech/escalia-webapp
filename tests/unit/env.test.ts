@@ -48,6 +48,13 @@ describe("parseServerEnv", () => {
     expect(env.logFormat).toBe("json");
   });
 
+  it("sets Secure cookies on production builds, except the e2e build served over http (APP_ENV=test)", () => {
+    expect(parseServerEnv({ NODE_ENV: "production" }).secureCookies).toBe(true);
+    expect(parseServerEnv({ NODE_ENV: "production", APP_ENV: "staging" }).secureCookies).toBe(true);
+    expect(parseServerEnv({ NODE_ENV: "production", APP_ENV: "test" }).secureCookies).toBe(false);
+    expect(parseServerEnv({ NODE_ENV: "development" }).secureCookies).toBe(false);
+  });
+
   it("rejects APP_ENV=local with NODE_ENV=production", () => {
     expect(() => parseServerEnv({ NODE_ENV: "production", APP_ENV: "local" })).toThrow(EnvironmentConfigError);
   });
