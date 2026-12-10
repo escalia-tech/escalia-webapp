@@ -384,6 +384,7 @@ export function parseDraft(input: ApplicationDraft): Parse<ApplicationDraft> {
       (co) =>
         co.name === "" ||
         co.name.length > NAME_MAX ||
+        (co.email === null && co.phone === null) ||
         (co.email !== null && !EMAIL.test(co.email)) ||
         (co.phone !== null && co.phone.length > PHONE_MAX),
     )
