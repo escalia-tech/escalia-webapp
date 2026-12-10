@@ -128,6 +128,46 @@
         "FAILED": "Échec",
         "EXPIRED": "Expiré"
       }
+    },
+    "dataErasure": {
+      "title": "Effacer mes données",
+      "explanation": "Nous rendrons anonymes vos données qui ne sont plus nécessaires : votre nom et vos coordonnées seront retirés. La loi nous oblige à conserver certains documents (bail, avis, reçus, paiements) pendant 7 ans après la fin du bail. Ils ne seront visibles que par votre ancien locateur, ne serviront à rien d'autre, puis seront anonymisés à leur tour.",
+      "activeLease": "Vous avez un bail en cours. Vous pourrez fermer votre compte après la fin du bail. Vous pouvez dès maintenant effacer vos données facultatives.",
+      "organizationMember": "Vous gérez une organisation dans Escalia. Transférez-la ou retirez-vous-en avant de fermer votre compte. Vous pouvez dès maintenant effacer vos données facultatives.",
+      "keptTitle": "Ce que nous devons conserver",
+      "keptUntil": "conservé jusqu'au {when}, puis anonymisé",
+      "keptUntilLeaseEnds": "conservé 7 ans après la fin du bail, puis anonymisé",
+      "eraseAll": "Effacer mes données et fermer mon compte",
+      "eraseOptional": "Effacer les données facultatives",
+      "optionalHint": "Les données facultatives sont vos préférences d'avis, vos appareils pour les notifications et vos notes sur votre dossier de locataire. Votre compte reste ouvert.",
+      "confirmAllTitle": "Effacer vos données et fermer votre compte ?",
+      "confirmAllBody": "Votre nom et vos coordonnées seront retirés et votre compte sera fermé. Cette action est définitive. Les documents que la loi oblige à conserver le seront jusqu'à la date indiquée.",
+      "confirmOptionalTitle": "Effacer vos données facultatives ?",
+      "confirmOptionalBody": "Vos préférences d'avis, vos appareils pour les notifications et vos notes sur votre dossier seront effacés. Votre compte et vos baux ne changent pas.",
+      "typeWord": "Pour confirmer, tapez {word}",
+      "cancel": "Annuler",
+      "confirmAll": "Effacer et fermer mon compte",
+      "confirmOptional": "Effacer",
+      "reauthenticate": "Pour votre sécurité, reconnectez-vous avant d'effacer vos données.",
+      "reauthenticateAction": "Me reconnecter",
+      "refused": "L'effacement n'a pas pu être fait. Réessayez dans un moment.",
+      "unavailable": "L'effacement de vos données est momentanément indisponible. Réessayez plus tard.",
+      "reportTitle": "Rapport d'effacement de vos données",
+      "reportAll": "Effacement complet fait le {when}. Données rendues anonymes :",
+      "reportOptional": "Effacement des données facultatives fait le {when}. Données effacées :",
+      "reportNothing": "Il n'y avait rien à effacer.",
+      "reportKept": "Conservé pour une obligation légale :",
+      "accountClosed": "Votre compte est fermé. Vous êtes maintenant déconnecté.",
+      "leave": "Quitter",
+      "categories": {
+        "PROFILE": "Votre profil (nom et courriel)",
+        "CONTACT_POINTS": "Vos coordonnées pour les avis",
+        "PUSH_SUBSCRIPTIONS": "Vos appareils pour les notifications",
+        "PREFERENCES": "Vos préférences d'avis",
+        "RENTAL_RECORD_NOTES": "Vos notes sur votre dossier de locataire",
+        "LEASE_RECORDS": "Vos baux, avis, reçus, paiements, signatures et messages liés au bail",
+        "AUDIT": "Le journal de sécurité de vos actions"
+      }
     }
   },
   "notifications": {
