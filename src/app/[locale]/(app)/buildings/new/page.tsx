@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function NewBuildingPage() {
-  // Adding a building needs the real platform; the demo data has no such action.
+  // Adding a building needs the platform core.
   if (!getServerEnv().bffBaseUrl) notFound();
   return <NewBuildingRoute />;
 }

@@ -1,7 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-import { APP_ROUTES, enterDemo, LOCALES, PUBLIC_ROUTES, setTheme, settle, type Theme } from "./helpers";
+import {
+  APP_ROUTES,
+  BFF_URL,
+  enterDemo,
+  LOCALES,
+  NEEDS_BFF,
+  PUBLIC_ROUTES,
+  setTheme,
+  settle,
+  type Theme,
+} from "./helpers";
 
 const THEMES: Theme[] = ["light", "dark"];
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
@@ -39,6 +49,7 @@ for (const locale of LOCALES) {
 
       for (const route of APP_ROUTES) {
         test(`app: ${route}`, async ({ page }) => {
+          test.skip(!BFF_URL, NEEDS_BFF);
           const findings: Findings = {};
           await setTheme(page, theme);
           await enterDemo(page, locale);

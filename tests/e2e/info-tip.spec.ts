@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-import { enterDemo, settle } from "./helpers";
+import { BFF_URL, enterDemo, NEEDS_BFF, settle } from "./helpers";
 
 /** FR-UI-01 AC-1, AC-2 and BR-1 on the component gallery; axe covers AC-3 there (a11y project). */
 test.describe("InfoTip", () => {
+  test.skip(!BFF_URL, NEEDS_BFF);
   test.beforeEach(async ({ page }) => {
     await enterDemo(page);
     await page.goto("/dev/components");

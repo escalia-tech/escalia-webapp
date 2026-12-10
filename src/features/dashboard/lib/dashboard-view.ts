@@ -1,13 +1,12 @@
-import type { BuildingType, DashboardSummary, MonthlyAmount } from "@/features/buildings/schemas/building.schema";
+import type { MonthlyAmount } from "@/components/charts/monthly-amount";
 
 import type { DashboardPage } from "../schemas/dashboard.schema";
 
 /**
- * What the dashboard shows, whether the numbers are the demo's or the real organization's. A figure the source
- * could not give is `null` and is shown as unavailable, never as zero.
+ * What the dashboard shows of the organization. A figure the source could not give is `null` and is shown as
+ * unavailable, never as zero.
  */
 export interface DashboardView {
-  demo: boolean;
   /** Reference month of the monetary figures (YYYY-MM). */
   period: string;
   kpis: {
@@ -19,11 +18,9 @@ export interface DashboardView {
   };
   monthly: MonthlyAmount[];
   unitsByBuilding: { id: string; name: string; unitCount: number }[];
-  /** Only the demo has a building type; the real domain has none, so the chart is left out. */
-  buildingsByType: { buildingType: BuildingType; count: number }[] | null;
-  /** The figures below exist only for the real organization (FR-DASH-01); the demo has none of them. */
-  real: RealFigures | null;
-  /** The setup checklist of a new landlord (FR-PORT-05); the demo has none. */
+  /** The figures of FR-DASH-01. */
+  real: RealFigures;
+  /** The setup checklist of a new landlord (FR-PORT-05). */
   setup: DashboardPage["setup"] | null;
 }
 
@@ -38,24 +35,10 @@ export interface RealFigures {
   rent: DashboardPage["rent"];
 }
 
-export function fromDemo(summary: DashboardSummary): DashboardView {
-  return {
-    demo: true,
-    period: summary.meta.period,
-    kpis: summary.kpis,
-    monthly: summary.monthly,
-    unitsByBuilding: summary.unitsByBuilding,
-    buildingsByType: summary.buildingsByType,
-    real: null,
-    setup: null,
-  };
-}
-
 /** Rent due and received are the figures of the latest month the BFF gave; without ledgers they stay unavailable. */
 export function fromBff(page: DashboardPage, currentMonth: string): DashboardView {
   const latest = page.monthly.at(-1);
   return {
-    demo: false,
     period: latest?.month ?? currentMonth,
     kpis: {
       buildingCount: page.buildingCount ?? null,
@@ -66,7 +49,6 @@ export function fromBff(page: DashboardPage, currentMonth: string): DashboardVie
     },
     monthly: page.monthly,
     unitsByBuilding: page.unitsByBuilding,
-    buildingsByType: null,
     real: {
       occupancy: occupancy(page),
       collectionPercent:

@@ -21,7 +21,8 @@ cp .env.example .env.local        # APP_ENV=local, DEMO_MODE_ENABLED=true (aucun
 npm run dev                       # http://localhost:3000 → /login (langue via cookie / navigateur)
 ```
 Sur l'écran de connexion, « Entrer en mode démonstration » ouvre une **session de démonstration** (cookie HttpOnly signé,
-8 h). Le mode démo n'est honoré que si `APP_ENV` est `local`, `development` ou `test` : **en production il est refusé
+8 h) dans l'organisation fictive que `escalia-e2e/stack/seed-demo.sh` crée sur la pile : la démo est le vrai produit, sur
+un vrai BFF (`ESCALIA_BFF_URL`, mode d'authentification dev). Sans BFF, l'entrée n'est pas proposée. Le mode démo n'est honoré que si `APP_ENV` est `local`, `development` ou `test` : **en production il est refusé
 même si `DEMO_MODE_ENABLED=true`**. Les formulaires de connexion/inscription ne simulent jamais un succès.
 
 ## Commandes

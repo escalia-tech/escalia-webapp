@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { useQuery } from "@tanstack/react-query";
-import { Building2, DoorOpen, FileText, Search, UserRound } from "lucide-react";
+import { DoorOpen, FileText, Search, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useNavAudience } from "@/components/layout/nav-audience";
@@ -18,7 +18,6 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { ALL_NAV, navFor } from "@/config/navigation";
-import type { BuildingListResult } from "@/features/buildings/schemas/building.schema";
 import { useRouter } from "@/i18n/navigation";
 import { bffFetch } from "@/lib/bff-client";
 
@@ -45,7 +44,7 @@ function useDebounced(value: string, delayMs: number) {
   return debounced;
 }
 
-/** Global search combines local navigation, demo buildings, and the landlord’s portfolio. */
+/** Global search combines local navigation and the landlord’s portfolio. */
 export function SearchCommand() {
   const audience = useNavAudience();
   const t = useTranslations("shell");
@@ -69,13 +68,6 @@ export function SearchCommand() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
-
-  const buildings = useQuery({
-    queryKey: ["buildings", "search", debounced],
-    queryFn: ({ signal }) =>
-      bffFetch<BuildingListResult>(`/api/bff/buildings?q=${encodeURIComponent(debounced)}&pageSize=10`, { signal }),
-    enabled: open && audience.landlord && debounced.length >= 2,
-  });
 
   const matchesQuery = open && audience.landlord && debounced.length >= 1 && query.trim() === debounced;
   const portfolio = useQuery({
@@ -130,10 +122,8 @@ export function SearchCommand() {
             placeholder={t("header.search.placeholder")}
           />
           <CommandList>
-            <CommandEmpty>
-              {portfolio.isFetching || buildings.isFetching ? t("header.search.loading") : t("header.search.empty")}
-            </CommandEmpty>
-            {portfolio.isError || portfolio.data?.partial || buildings.isError ? (
+            <CommandEmpty>{portfolio.isFetching ? t("header.search.loading") : t("header.search.empty")}</CommandEmpty>
+            {portfolio.isError || portfolio.data?.partial ? (
               <p role="status" className="px-2 py-1 text-sm">
                 {t("header.search.unavailable")}
               </p>
@@ -174,21 +164,6 @@ export function SearchCommand() {
                 </CommandGroup>
               ) : null;
             })}
-            {open && query.trim() === debounced && buildings.data && buildings.data.items.length > 0 ? (
-              <CommandGroup heading={t("header.search.groupBuildings")}>
-                {buildings.data.items.map((building) => (
-                  <CommandItem
-                    key={building.id}
-                    value={`${building.name} ${building.address.city}`}
-                    onSelect={() => go(`/buildings/${building.id}`)}
-                  >
-                    <Building2 aria-hidden />
-                    <span>{building.name}</span>
-                    <span className="text-muted-foreground ml-auto text-xs">{building.address.city}</span>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            ) : null}
           </CommandList>
         </Command>
       </CommandDialog>

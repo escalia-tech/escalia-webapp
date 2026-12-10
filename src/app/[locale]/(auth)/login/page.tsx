@@ -45,7 +45,8 @@ export default async function LoginPage({
       {reauthenticate ? <Callout tone="info">{t("reauthenticate")}</Callout> : null}
       {/* UX audit PR-13: the way in that works comes first; the email form says up front that it is not live yet. */}
       {devSignInAvailable ? <DevSignIn returnTo={returnTo} /> : null}
-      {demoAvailable && !devSignInAvailable ? <DemoEntry returnTo={returnTo} /> : null}
+      {/* UX audit C4: the demo is the seeded organization on the real stack, offered wherever it can open. */}
+      {demoAvailable ? <DemoEntry returnTo={returnTo} /> : null}
       {providerConfigured ? null : <Callout tone="info">{t("notAvailable")}</Callout>}
       <LoginForm />
     </>

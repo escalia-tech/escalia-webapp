@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import type { MonthlyAmount } from "@/components/charts/monthly-amount";
 import { RentTrendChart } from "@/components/charts/rent-trend-chart";
 import { Callout } from "@/components/feedback/callout";
 import { PageHeader } from "@/components/layout/page-header";
@@ -10,10 +11,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getBuilding } from "@/features/buildings/server/buildings.service";
 import { GalleryInteractive } from "@/features/gallery/components/gallery-interactive";
 import { formatMoney } from "@/lib/format";
 import { isDemoModeEnabled } from "@/server/config/env";
+
+/** Fictional sample rows for the table and chart specimens: the gallery reads no data. */
+const SAMPLE = { name: "Résidence Exemple (fictif)", unitCount: 24, rentDueCents: 3_072_000 };
+const SAMPLE_HISTORY: MonthlyAmount[] = Array.from({ length: 12 }, (_, index) => ({
+  month: `2026-${String(index + 1).padStart(2, "0")}`,
+  dueCents: 3_072_000,
+  receivedCents: index === 11 ? null : 3_072_000 - (index % 4) * 128_000,
+}));
 
 export const metadata: Metadata = { title: "Components", robots: { index: false, follow: false } };
 
@@ -21,15 +29,11 @@ export const metadata: Metadata = { title: "Components", robots: { index: false,
 export default async function ComponentGalleryPage() {
   if (!isDemoModeEnabled()) notFound();
 
-  const [t, locale, { building }] = await Promise.all([
-    getTranslations("gallery"),
-    getLocale(),
-    getBuilding("demo-cedre"),
-  ]);
+  const [t, locale] = await Promise.all([getTranslations("gallery"), getLocale()]);
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("description")} demoData />
+      <PageHeader title={t("title")} description={t("description")} />
       <div className="space-y-8">
         <Callout tone="info">{t("devOnly")}</Callout>
 
@@ -102,10 +106,10 @@ export default async function ComponentGalleryPage() {
             </TableHeader>
             <TableBody>
               <TableRow className="h-(--row-height)">
-                <TableCell>{building.name}</TableCell>
-                <TableCell className="text-right tabular-nums">{building.unitCount}</TableCell>
+                <TableCell>{SAMPLE.name}</TableCell>
+                <TableCell className="text-right tabular-nums">{SAMPLE.unitCount}</TableCell>
                 <TableCell className="text-right tabular-nums">
-                  {formatMoney(building.monthlyRentDue.amountCents, locale) ?? t("table.unavailable")}
+                  {formatMoney(SAMPLE.rentDueCents, locale) ?? t("table.unavailable")}
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -130,7 +134,7 @@ export default async function ComponentGalleryPage() {
           <h2 id="g-charts" className="text-lg font-semibold">
             {t("sections.charts")}
           </h2>
-          <RentTrendChart data={building.rentHistory} />
+          <RentTrendChart data={SAMPLE_HISTORY} />
         </section>
       </div>
     </>
