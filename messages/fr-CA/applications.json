@@ -54,12 +54,12 @@
       "phone": "Téléphone",
       "language": "Langue des courriels",
       "together": "Personnes qui postulent avec vous",
-      "togetherHint": "Jusqu'à 3 autres adultes. Seuls leur nom, leur courriel, leur téléphone et leur langue sont demandés.",
+      "togetherHint": "Jusqu'à 3 autres adultes. Pour chacun, son nom, sa langue et un courriel ou un téléphone, pour préparer le bail avec lui. Rien d'autre n'est demandé.",
       "add": "Ajouter une personne",
       "remove": "Retirer",
       "coName": "Nom",
-      "coEmail": "Courriel (facultatif)",
-      "coPhone": "Téléphone (facultatif)"
+      "coEmail": "Courriel",
+      "coPhone": "Téléphone"
     },
     "project": {
       "moveIn": "Date d'emménagement souhaitée",
@@ -280,7 +280,7 @@
     "petType": "Décrivez l'animal en 60 caractères au plus.",
     "address": "L'adresse fait 300 caractères au plus.",
     "currentSince": "Indiquez une date valide.",
-    "coApplicants": "Chaque personne a un nom; au plus 3 personnes avec vous.",
+    "coApplicants": "Chaque personne a un nom et un courriel ou un téléphone; au plus 3 personnes avec vous.",
     "proofKinds": "Choisissez une preuve.",
     "reference": "Indiquez le nom et les coordonnées de la référence.",
     "guarantor": "Indiquez le nom et les coordonnées de la caution.",

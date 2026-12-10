@@ -270,3 +270,104 @@ describe("arrears escalation preparation (FR-ARR-01 BR-9, FR-ARR-02 BR-2)", () =
     vi.unstubAllGlobals();
   });
 });
+
+describe("FR-ARR-03/04: signing, delivery proof and the tenant's copy of a demand", () => {
+  const DRAFT = { id: CASE, lines: [{ dueOn: "2027-01-05", amountCents: 150_000 }], acknowledgedNoReminder: true };
+  const fields = (entries: Record<string, string | File>) => {
+    const data = new FormData();
+    for (const [key, value] of Object.entries(entries)) data.append(key, value);
+    return data;
+  };
+
+  it("sends a plan or a demand for signing only when acknowledged, with a valid response period", async () => {
+    const service = await import("@/features/arrears/server/arrears.service");
+    const fetcher = answer(200, {});
+    vi.stubGlobal("fetch", fetcher);
+    expect(await service.requestEscalationSigning(CASE, "plan", DRAFT, fields({ acknowledge: "on" }), "en-CA")).toEqual(
+      expect.objectContaining({ status: "done" }),
+    );
+    expect(bodyOf(fetcher)).toEqual(expect.objectContaining({ language: "EN", draftId: CASE }));
+    expect(
+      (
+        await service.requestEscalationSigning(
+          CASE,
+          "demand",
+          { ...DRAFT, introduction: "Bonjour" },
+          fields({ acknowledge: "on", responseDays: "10" }),
+          "fr-CA",
+        )
+      ).status,
+    ).toBe("done");
+    expect(bodyOf(fetcher, 1)).toEqual(expect.objectContaining({ language: "FR", responseDays: 10, closing: "" }));
+    for (const refused of [
+      service.requestEscalationSigning("nope", "plan", DRAFT, fields({ acknowledge: "on" }), "fr-CA"),
+      service.requestEscalationSigning(CASE, "plan", { ...DRAFT, id: "x" }, fields({ acknowledge: "on" }), "fr-CA"),
+      service.requestEscalationSigning(CASE, "plan", { ...DRAFT, lines: [] }, fields({ acknowledge: "on" }), "fr-CA"),
+      service.requestEscalationSigning(CASE, "plan", DRAFT, fields({}), "fr-CA"),
+      service.requestEscalationSigning(
+        CASE,
+        "demand",
+        DRAFT,
+        fields({ acknowledge: "on", responseDays: "4" }),
+        "fr-CA",
+      ),
+      service.requestEscalationSigning(
+        CASE,
+        "demand",
+        DRAFT,
+        fields({ acknowledge: "on", responseDays: "x" }),
+        "fr-CA",
+      ),
+    ]) {
+      expect((await refused).status).toBe("refused");
+    }
+  });
+
+  it("records a delivery proof file and refuses a missing, empty or too large one", async () => {
+    const service = await import("@/features/arrears/server/arrears.service");
+    const fetcher = answer(200, {});
+    vi.stubGlobal("fetch", fetcher);
+    const proof = { recipientId: LEASE, method: "REGISTERED_MAIL", reference: "QA-291", deliveredOn: "2027-01-16" };
+    const pdf = new File([new Uint8Array([37, 80, 68, 70])], "preuve.pdf", { type: "application/pdf" });
+    expect((await service.recordEscalationDelivery(CASE, fields({ ...proof, file: pdf }), "fr-CA")).status).toBe(
+      "done",
+    );
+    expect(bodyOf(fetcher)).toEqual(expect.objectContaining({ fileName: "preuve.pdf", contentBase64: "JVBERg==" }));
+    const empty = new File([], "vide.pdf");
+    const large = new File([new Uint8Array(5 * 1024 * 1024 + 1)], "gros.pdf");
+    const unnamed = new File([new Uint8Array([1])], "");
+    const long = new File([new Uint8Array([1])], `${"a".repeat(256)}.pdf`);
+    for (const form of [
+      fields({ ...proof }),
+      fields({ ...proof, file: empty }),
+      fields({ ...proof, file: large }),
+      fields({ ...proof, file: unnamed }),
+      fields({ ...proof, file: long }),
+      fields({ recipientId: "x", file: pdf }),
+    ]) {
+      expect((await service.recordEscalationDelivery(CASE, form, "fr-CA")).status).toBe("refused");
+    }
+    expect((await service.recordEscalationDelivery("nope", fields({ ...proof, file: pdf }), "fr-CA")).status).toBe(
+      "refused",
+    );
+  });
+
+  it("emails the demand to a recipient, and opens the tenant's copy through a link", async () => {
+    const service = await import("@/features/arrears/server/arrears.service");
+    vi.stubGlobal("fetch", answer(200, {}));
+    expect((await service.emailArrearsDemand(CASE, fields({ recipientId: LEASE }), "fr-CA")).status).toBe("done");
+    expect((await service.emailArrearsDemand(CASE, fields({}), "fr-CA")).status).toBe("refused");
+    expect((await service.emailArrearsDemand("nope", fields({ recipientId: LEASE }), "fr-CA")).status).toBe("refused");
+
+    vi.stubGlobal("fetch", answer(200, { url: "https://files.test/demande.pdf" }));
+    expect(await service.openArrearsDemand(LEASE, CASE, true, "fr-CA")).toBe("https://files.test/demande.pdf");
+    vi.stubGlobal("fetch", answer(200, { url: "javascript:alert(1)" }));
+    expect(await service.openArrearsDemand(LEASE, CASE, false, "fr-CA")).toBeNull();
+    vi.stubGlobal("fetch", answer(404, {}));
+    expect(await service.openArrearsDemand(LEASE, CASE, false, "fr-CA")).toBeNull();
+    expect(await service.openArrearsDemand("nope", CASE, false, "fr-CA")).toBeNull();
+
+    vi.stubGlobal("fetch", answer(500, {}));
+    await expect(service.fetchArrearsEscalation(CASE, "fr-CA")).rejects.toBeDefined();
+  });
+});

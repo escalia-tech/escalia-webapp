@@ -104,7 +104,7 @@ describe("FR-APP-02 BR-1, BR-2: the form carries its own fields only", () => {
       proofKinds: ["RENT_PAYMENT", "RENT_PAYMENT"],
       reference: { name: "Jeanne", contact: "514-555-0199" },
       coApplicants: [
-        { name: " Sam ", email: "", phone: "", language: "fr" },
+        { name: " Sam ", email: "", phone: " 514-555-0101 ", language: "fr" },
         { name: "", language: "en" },
       ],
     });
@@ -114,7 +114,7 @@ describe("FR-APP-02 BR-1, BR-2: the form carries its own fields only", () => {
         petType: null,
         proofKinds: ["RENT_PAYMENT"],
         reference: null,
-        coApplicants: [{ name: "Sam", email: null, phone: null, language: "fr" }],
+        coApplicants: [{ name: "Sam", email: null, phone: "514-555-0101", language: "fr" }],
       }),
     });
   });
@@ -129,6 +129,8 @@ describe("FR-APP-02 BR-1, BR-2: the form carries its own fields only", () => {
     expect(parseDraft({ ...empty, phone: "1".repeat(31) })).toEqual({ ok: false, reason: "phone" });
     const four = Array.from({ length: 4 }, (_, i) => ({ name: `P${i}`, language: "fr" as const }));
     expect(parseDraft({ ...empty, coApplicants: four })).toEqual({ ok: false, reason: "coApplicants" });
+    const unreachable = [{ name: "Sam", email: " ", phone: "", language: "fr" as const }];
+    expect(parseDraft({ ...empty, coApplicants: unreachable })).toEqual({ ok: false, reason: "coApplicants" });
     expect(
       parseDraft({ ...empty, proofKinds: ["LANDLORD_REFERENCE"], reference: { name: "Jeanne", contact: "" } }),
     ).toEqual({ ok: false, reason: "reference" });
@@ -327,6 +329,72 @@ describe("the landlord's section", () => {
       status: "invalid",
       reason: "reason",
     });
+  });
+
+  it("relays every landlord action, and reads a refusal or an unreadable answer", async () => {
+    const service = await import("@/features/applications/server/applications.service");
+    const detail = { id: ID, listingId: LISTING, listingTitle: "Beau 4½", state: "ACCEPTED", applicants: [] };
+    vi.stubGlobal("fetch", answer(200, detail));
+    expect((await service.fetchApplication(ID, "fr-CA"))?.state).toBe("ACCEPTED");
+    expect((await service.addNote(ID, form({ text: "Dossier complet" }), "fr-CA")).status).toBe("done");
+    expect((await service.setHold(ID, form({ reason: "Litige en cours" }), "fr-CA")).status).toBeDefined();
+    expect((await service.releaseHold(ID, "fr-CA")).detail?.id).toBe(ID);
+    expect((await service.requestWaitlist(ID, "fr-CA")).status).toBe("done");
+    expect((await service.declineRemaining(LISTING, "fr-CA")).status).toBe("done");
+    vi.stubGlobal("fetch", answer(200, { unexpected: true }));
+    expect(await service.releaseHold(ID, "fr-CA")).toEqual({ status: "done" });
+    expect(await service.prepareLease(ID, "fr-CA")).toEqual({ status: "done" });
+    vi.stubGlobal("fetch", answer(200, { retentionDays: 45 }));
+    expect(await service.fetchRetentionDays("fr-CA")).toBe(45);
+    expect((await service.saveRetentionDays(form({ retentionDays: "45" }), "fr-CA")).status).toBeDefined();
+    vi.stubGlobal("fetch", answer(500, {}));
+    expect(await service.fetchApplication(ID, "fr-CA")).toBeUndefined();
+    expect(await service.fetchRetentionDays("fr-CA")).toBeUndefined();
+    vi.stubGlobal("fetch", answer(422, { code: "screening.application.state", detail: "Non." }));
+    expect((await service.requestWaitlist(ID, "fr-CA")).status).toBe("refused");
+    expect((await service.prepareLease(ID, "fr-CA")).status).toBe("refused");
+    for (const call of [
+      () => service.fetchApplication("nope", "fr-CA"),
+      () => service.fetchApplications("nope", "fr-CA"),
+      () => service.decide("nope", form({}), "fr-CA"),
+      () => service.addNote("nope", form({}), "fr-CA"),
+      () => service.setHold("nope", form({}), "fr-CA"),
+      () => service.releaseHold("nope", "fr-CA"),
+      () => service.requestWaitlist("nope", "fr-CA"),
+      () => service.declineRemaining("nope", "fr-CA"),
+      () => service.prepareLease("nope", "fr-CA"),
+    ]) {
+      const result = await call();
+      expect(result === undefined || (result as { status: string }).status === "invalid").toBe(true);
+    }
+    expect((await service.addNote(ID, form({ text: "" }), "fr-CA")).status).toBe("invalid");
+    expect((await service.setHold(ID, form({}), "fr-CA")).status).toBe("invalid");
+    expect((await service.saveRetentionDays(form({ retentionDays: "x" }), "fr-CA")).status).toBe("invalid");
+  });
+
+  it("relays the applicant's documents, consents and withdrawal with the link token", async () => {
+    const service = await import("@/features/applications/server/applications.service");
+    vi.stubGlobal("fetch", answer(200, FILE));
+    expect((await service.openApplication(ID, TOKEN, "fr-CA")).status).toBe("done");
+    const file = new File([new Uint8Array([37, 80, 68, 70])], "bail.pdf", { type: "application/pdf" });
+    const upload = new FormData();
+    upload.append("proofKind", "RENT_PAYMENT");
+    upload.append("file", file);
+    expect((await service.addDocument(ID, upload, "fr-CA")).status).toBeDefined();
+    expect((await service.addDocument(ID, new FormData(), "fr-CA")).status).toBe("invalid");
+    expect((await service.removeDocument(ID, DOC, "fr-CA")).status).toBe("done");
+    expect(await service.removeDocument(ID, "nope", "fr-CA")).toEqual({ status: "invalid", reason: "id" });
+    expect((await service.grantConsent(ID, "PROOF_REVIEW", DOC, "fr-CA")).status).toBe("done");
+    expect(await service.grantConsent(ID, "PROOF_REVIEW", "nope", "fr-CA")).toEqual({
+      status: "invalid",
+      reason: "id",
+    });
+    expect((await service.withdrawConsent(ID, "PROOF_REVIEW", "fr-CA")).status).toBe("done");
+    expect(await service.withdrawConsent(ID, "NOPE" as "PROOF_REVIEW", "fr-CA")).toEqual({
+      status: "invalid",
+      reason: "id",
+    });
+    expect((await service.withdrawApplication(ID, "fr-CA")).status).toBe("done");
   });
 
   it("prepares the lease and returns its id", async () => {
