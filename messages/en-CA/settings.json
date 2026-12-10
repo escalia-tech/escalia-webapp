@@ -128,6 +128,46 @@
         "FAILED": "Failed",
         "EXPIRED": "Expired"
       }
+    },
+    "dataErasure": {
+      "title": "Erase my data",
+      "explanation": "We will anonymize your data that is no longer needed: your name and contact details will be removed. The law requires us to keep some documents (lease, notices, receipts, payments) for 7 years after the lease ends. Only your former landlord will see them, they will serve no other purpose, and then they will be anonymized too.",
+      "activeLease": "You have a lease in force. You can close your account after the lease ends. You can erase your optional data now.",
+      "organizationMember": "You manage an organization in Escalia. Transfer it or leave it before closing your account. You can erase your optional data now.",
+      "keptTitle": "What we must keep",
+      "keptUntil": "kept until {when}, then anonymized",
+      "keptUntilLeaseEnds": "kept 7 years after the lease ends, then anonymized",
+      "eraseAll": "Erase my data and close my account",
+      "eraseOptional": "Erase optional data",
+      "optionalHint": "Optional data is your notification preferences, your devices for notifications and your notes on your tenant record. Your account stays open.",
+      "confirmAllTitle": "Erase your data and close your account?",
+      "confirmAllBody": "Your name and contact details will be removed and your account closed. This cannot be undone. Documents the law requires us to keep are kept until the date shown.",
+      "confirmOptionalTitle": "Erase your optional data?",
+      "confirmOptionalBody": "Your notification preferences, your devices for notifications and your notes on your record will be erased. Your account and leases don't change.",
+      "typeWord": "To confirm, type {word}",
+      "cancel": "Cancel",
+      "confirmAll": "Erase and close my account",
+      "confirmOptional": "Erase",
+      "reauthenticate": "For your security, sign in again before erasing your data.",
+      "reauthenticateAction": "Sign in again",
+      "refused": "The erasure could not be done. Try again in a moment.",
+      "unavailable": "Erasing your data is temporarily unavailable. Try again later.",
+      "reportTitle": "Your data erasure report",
+      "reportAll": "Full erasure done on {when}. Data anonymized:",
+      "reportOptional": "Optional data erased on {when}. Data erased:",
+      "reportNothing": "There was nothing to erase.",
+      "reportKept": "Kept for a legal obligation:",
+      "accountClosed": "Your account is closed. You are now signed out.",
+      "leave": "Leave",
+      "categories": {
+        "PROFILE": "Your profile (name and email)",
+        "CONTACT_POINTS": "Your contact details for notices",
+        "PUSH_SUBSCRIPTIONS": "Your devices for notifications",
+        "PREFERENCES": "Your notification preferences",
+        "RENTAL_RECORD_NOTES": "Your notes on your tenant record",
+        "LEASE_RECORDS": "Your leases, notices, receipts, payments, signatures and lease messages",
+        "AUDIT": "The security log of your actions"
+      }
     }
   },
   "notifications": {
