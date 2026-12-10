@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { devSignInAvailable, parseSetCookies, signInDevUser } from "@/server/auth/dev-sign-in-core";
+import {
+  DEMO_USER,
+  demoEntryAvailable,
+  devSignInAvailable,
+  parseSetCookies,
+  signInDevUser,
+} from "@/server/auth/dev-sign-in-core";
 
 const signal = new AbortController().signal;
 const login = (status = 204) =>
@@ -27,6 +33,18 @@ describe("devSignInAvailable", () => {
     expect(devSignInAvailable({ ...base, bffBaseUrl: undefined })).toBe(false);
     expect(devSignInAvailable({ ...base, demoModeEnabled: false })).toBe(false);
     expect(devSignInAvailable({ ...base, appEnv: "production" })).toBe(false);
+  });
+});
+
+describe("demoEntryAvailable (UX audit C4)", () => {
+  it("needs demo mode and a BFF: the demo is the seeded organization on the real stack", () => {
+    expect(demoEntryAvailable({ bffBaseUrl: "http://bff.test", demoModeEnabled: true })).toBe(true);
+    expect(demoEntryAvailable({ bffBaseUrl: undefined, demoModeEnabled: true })).toBe(false);
+    expect(demoEntryAvailable({ bffBaseUrl: "http://bff.test", demoModeEnabled: false })).toBe(false);
+  });
+
+  it("signs in as the owner of the seeded demo organization", () => {
+    expect(DEMO_USER).toBe("landlord-1");
   });
 });
 

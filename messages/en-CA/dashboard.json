@@ -1,11 +1,10 @@
 {
   "title": "Dashboard",
-  "description": "Demo overview of your building portfolio.",
   "period": "Reference period: {period}",
   "kpi": {
     "buildings": {
       "label": "Buildings",
-      "info": "Number of buildings provided by the demo data source."
+      "info": "Number of buildings in your organization."
     },
     "units": {
       "label": "Units",

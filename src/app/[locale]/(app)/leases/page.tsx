@@ -16,7 +16,7 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  // Leases live in the platform core; the demo data has none.
+  // Leases live in the platform core.
   if (!getServerEnv().bffBaseUrl) notFound();
   return <LeasesRoute rawQuery={await searchParams} />;
 }

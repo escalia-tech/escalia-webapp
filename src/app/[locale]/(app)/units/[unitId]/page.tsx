@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function UnitPage({ params, searchParams }: PageProps) {
-  // Unit attributes live in the platform core; the demo data has no units.
+  // Unit attributes live in the platform core.
   if (!getServerEnv().bffBaseUrl) notFound();
   const [{ unitId }, raw] = await Promise.all([params, searchParams]);
   const tab = Array.isArray(raw.tab) ? raw.tab[0] : raw.tab;

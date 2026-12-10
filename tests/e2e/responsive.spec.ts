@@ -2,9 +2,11 @@ import { expect, test } from "@playwright/test";
 
 import {
   APP_ROUTES,
+  BFF_URL,
   enterDemo,
   expectNoHorizontalOverflow,
   LOCALES,
+  NEEDS_BFF,
   PUBLIC_ROUTES,
   setTheme,
   settle,
@@ -28,7 +30,7 @@ const CAPTURE = process.env.CAPTURE_SCREENSHOTS === "true";
 /** Which combinations are captured as images (the overflow check covers the whole matrix). */
 function shouldCapture(width: number, locale: string, theme: Theme, route: string): boolean {
   if (!CAPTURE) return false;
-  const key = ["login", "dashboard", "buildings", "buildings/demo-cedre", "settings/preferences"].includes(route);
+  const key = ["login", "dashboard", "buildings", "leases", "settings/preferences"].includes(route);
   if (!key) return false;
   if (width === 1440) return locale === "fr-CA";
   if (width === 768) return locale === "fr-CA" && theme === "light";
@@ -60,6 +62,7 @@ for (const viewport of WIDTHS) {
         });
 
         test("application screens fit the viewport", async ({ page }) => {
+          test.skip(!BFF_URL, NEEDS_BFF);
           await setTheme(page, theme);
           await enterDemo(page, locale);
           for (const route of APP_ROUTES) {

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { APP_ROUTES, enterDemo, PUBLIC_ROUTES, settle } from "./helpers";
+import { APP_ROUTES, BFF_URL, enterDemo, NEEDS_BFF, PUBLIC_ROUTES, settle } from "./helpers";
 
 test.describe("access control", () => {
   test("redirects an anonymous visitor from the app to the sign-in screen", async ({ page }) => {
@@ -21,7 +21,7 @@ test.describe("access control", () => {
   });
 
   test("BFF refuses anonymous reads with 401 and no data", async ({ request }) => {
-    const response = await request.get("/api/bff/buildings");
+    const response = await request.get("/api/bff/search?q=ab");
     expect(response.status()).toBe(401);
     const body = await response.json();
     expect(body.error.code).toBe("auth.unauthenticated");
@@ -133,13 +133,47 @@ test.describe("public authentication screens", () => {
   });
 });
 
-test.describe("demo session and application shell", () => {
-  test("demo entry from the login screen opens the dashboard", async ({ page }) => {
+test.describe("demo entry without a BFF (UX audit C4)", () => {
+  test.skip(Boolean(BFF_URL), "checks the webapp alone");
+
+  test("there is no demo data in the webapp: the entry is not offered and the endpoint refuses", async ({
+    page,
+    request,
+  }) => {
     await page.goto("/login");
+    await expect(page.getByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Entrer en mode démonstration" })).toHaveCount(0);
+    const origin = `http://127.0.0.1:${process.env.E2E_PORT ?? 3100}`;
+    const response = await request.post("/api/bff/demo/session", {
+      data: { locale: "fr-CA" },
+      headers: { origin, "content-type": "application/json" },
+    });
+    expect(response.status()).toBe(404);
+    expect((await response.json()).error.code).toBe("demo.disabled");
+  });
+});
+
+test.describe("demo session and application shell", () => {
+  test.skip(!BFF_URL, NEEDS_BFF);
+
+  test("demo entry from the login screen opens the demo organization's dashboard", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.getByText("visible par les autres visiteurs")).toBeVisible();
     await page.getByRole("button", { name: "Entrer en mode démonstration" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole("heading", { level: 1, name: "Tableau de bord" })).toBeVisible();
-    await expect(page.getByText("Données fictives").first()).toBeVisible();
+    await expect(page.getByText("Données fictives")).toHaveCount(0);
+  });
+
+  test("leaving the demo closes the webapp and BFF sessions", async ({ page }) => {
+    await enterDemo(page);
+    await page.goto("/dashboard");
+    await page.getByRole("button", { name: /Menu du compte/ }).click();
+    await page.getByRole("menuitem", { name: "Quitter le mode démo" }).click();
+    await expect(page).toHaveURL(/\/login/);
+    const names = (await page.context().cookies()).map((cookie) => cookie.name);
+    expect(names).not.toContain("escalia_demo_session");
+    expect(names).not.toContain("ESCALIA_SESSION");
   });
 
   test("dashboard shows KPIs, charts with a table alternative and keyboard-reachable tooltips", async ({ page }) => {
@@ -170,10 +204,10 @@ test.describe("demo session and application shell", () => {
 
   test("language switch keeps the route and query string", async ({ page }) => {
     await enterDemo(page);
-    await page.goto("/buildings?q=lac&type=condominium");
+    await page.goto("/buildings?q=lac");
     await page.getByRole("button", { name: /Changer de langue/ }).click();
     await page.getByRole("menuitemradio", { name: "English" }).click();
-    await expect(page).toHaveURL(/\/buildings\?q=lac&type=condominium/);
+    await expect(page).toHaveURL(/\/buildings\?q=lac/);
     await expect(page.getByRole("heading", { level: 1, name: "Buildings" })).toBeVisible();
   });
 
@@ -198,8 +232,8 @@ test.describe("demo session and application shell", () => {
 
   test("planned modules state their status and offer no fake action", async ({ page }) => {
     await enterDemo(page);
-    await page.goto("/payments");
-    await expect(page.getByRole("heading", { level: 1, name: "Paiements" })).toBeVisible();
+    await page.goto("/reports");
+    await expect(page.getByRole("heading", { level: 1, name: "Rapports" })).toBeVisible();
     await expect(page.getByText("Cette section n’est pas encore disponible")).toBeVisible();
   });
 
@@ -215,82 +249,13 @@ test.describe("demo session and application shell", () => {
     await enterDemo(page);
     await page.goto("/nope");
     await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
-    await page.goto("/en-CA/buildings/does-not-exist");
+    await page.goto("/en-CA/does-not-exist");
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   });
 });
 
-test.describe("buildings reference module", () => {
-  test.beforeEach(async ({ page }) => enterDemo(page));
-
-  test("search, filter, sort and paginate are reflected in the URL", async ({ page }) => {
-    await page.goto("/buildings");
-    await settle(page);
-    await expect(page.getByRole("link", { name: "Centre Démo Frêne" })).toBeVisible();
-
-    await page.getByRole("searchbox", { name: "Rechercher un immeuble" }).fill("lac");
-    await expect(page).toHaveURL(/q=lac/);
-    await expect(page.getByRole("link", { name: "Condos du Lac (fictif)" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Centre Démo Frêne" })).toHaveCount(0);
-
-    await page.getByRole("button", { name: "Effacer les filtres" }).click();
-    await expect(page).not.toHaveURL(/q=/);
-
-    await page.getByRole("button", { name: /Trier par Logements/ }).click();
-    await expect(page).toHaveURL(/sort=unitCount/);
-    await expect(page.getByRole("columnheader", { name: /Logements/ })).toHaveAttribute("aria-sort", "ascending");
-
-    await page.getByRole("button", { name: "Aller à la page suivante" }).click();
-    await expect(page).toHaveURL(/page=2/);
-  });
-
-  test("no result state offers to clear filters", async ({ page }) => {
-    await page.goto("/buildings?q=zzzzzz");
-    await expect(page.getByText("Aucun résultat").first()).toBeVisible();
-    await page.getByRole("button", { name: "Effacer les filtres" }).last().click();
-    await expect(page.getByRole("link", { name: "Centre Démo Frêne" })).toBeVisible();
-  });
-
-  test("failure scenario shows a recoverable error with a support reference", async ({ page }) => {
-    await page.goto("/buildings?scenario=error");
-    await expect(page.getByRole("alert").filter({ hasText: "Impossible de charger les immeubles" })).toBeVisible({
-      timeout: 20_000,
-    });
-    await expect(page.getByText(/Référence de support/)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Réessayer" })).toBeVisible();
-  });
-
-  test("detail page links back to the filtered list through a validated returnTo", async ({ page }) => {
-    await page.goto("/buildings?q=cedre");
-    await page.getByRole("link", { name: "Résidence Démo Cèdre" }).click();
-    await expect(page).toHaveURL(/\/buildings\/demo-cedre/);
-    await expect(page.getByRole("heading", { level: 1, name: "Résidence Démo Cèdre" })).toBeVisible();
-    await page.getByRole("link", { name: "Retour à la liste des immeubles" }).click();
-    await expect(page).toHaveURL(/\/buildings\?q=cedre/);
-  });
-
-  test("a hostile returnTo falls back to the list", async ({ page }) => {
-    await page.goto("/buildings/demo-cedre?returnTo=https%3A%2F%2Fevil.example");
-    const back = page.getByRole("link", { name: "Retour à la liste des immeubles" });
-    await expect(back).toHaveAttribute("href", /\/buildings$/);
-  });
-
-  test("demo note form validates and sends nothing", async ({ page }) => {
-    const requests: string[] = [];
-    page.on("request", (request) => requests.push(request.url()));
-    await page.goto("/buildings/demo-cedre");
-    await settle(page);
-    const before = requests.length;
-    await page.getByRole("button", { name: "Valider la note" }).click();
-    await expect(page.getByText("La note doit contenir au moins 3 caractères.")).toBeVisible();
-    await page.getByLabel("Note", { exact: true }).fill("Une note de test");
-    await page.getByRole("button", { name: "Valider la note" }).click();
-    await expect(page.getByText("Démonstration : aucune donnée n’a été enregistrée.").first()).toBeVisible();
-    expect(requests.slice(before).filter((url) => url.includes("/api/"))).toEqual([]);
-  });
-});
-
 test.describe("settings", () => {
+  test.skip(!BFF_URL, NEEDS_BFF);
   test.beforeEach(async ({ page }) => enterDemo(page));
 
   test("saving the language preference switches locale and is announced as a demo adapter", async ({ page }) => {
@@ -316,11 +281,9 @@ test.describe("settings", () => {
     }
   });
 
-  test("security and notifications state that nothing is configured", async ({ page }) => {
+  test("security states that no identity provider is configured", async ({ page }) => {
     await page.goto("/settings/security");
     await expect(page.getByText("Fournisseur d’identité non configuré")).toBeVisible();
-    await page.goto("/settings/notifications");
-    await expect(page.getByText("Non disponible pour le moment")).toBeVisible();
   });
 });
 
@@ -335,8 +298,8 @@ test.describe("production safety", () => {
       await page.goto(`/${route}`);
       await settle(page);
     }
-    await enterDemo(page);
-    for (const route of APP_ROUTES) {
+    if (BFF_URL) await enterDemo(page);
+    for (const route of BFF_URL ? APP_ROUTES : []) {
       await page.goto(`/${route}`);
       await settle(page);
     }

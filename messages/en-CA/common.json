@@ -50,8 +50,7 @@
     "backToHome": "Back to home"
   },
   "demo": {
-    "badge": "Fictional data",
-    "description": "Fictional demonstration data, available outside production only.",
+    "description": "Fictional demo organization, shared by visitors. Do not enter any real data.",
     "environmentLabel": "Demo mode"
   },
   "status": {

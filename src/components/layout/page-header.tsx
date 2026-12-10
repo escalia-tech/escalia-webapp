@@ -2,7 +2,6 @@ import { Fragment, type ReactNode } from "react";
 
 import { useTranslations } from "next-intl";
 
-import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -25,14 +24,11 @@ interface PageHeaderProps {
   breadcrumbs?: BreadcrumbEntry[];
   /** Primary and secondary actions, right aligned on wide screens. */
   actions?: ReactNode;
-  /** Show the "fictional data" label (the page is fed by demo fixtures). */
-  demoData?: boolean;
 }
 
-/** Page title block shared by every screen: breadcrumb, h1, description, actions and demo label. */
-export function PageHeader({ title, description, breadcrumbs, actions, demoData = false }: PageHeaderProps) {
+/** Page title block shared by every screen: breadcrumb, h1, description, actions and actions. */
+export function PageHeader({ title, description, breadcrumbs, actions }: PageHeaderProps) {
   const tShell = useTranslations("shell.breadcrumb");
-  const tCommon = useTranslations("common.demo");
 
   return (
     <div className="mb-5 flex flex-col gap-3">
@@ -64,11 +60,6 @@ export function PageHeader({ title, description, breadcrumbs, actions, demoData 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h1>{title}</h1>
-            {demoData ? (
-              <Badge variant="secondary" title={tCommon("description")}>
-                {tCommon("badge")}
-              </Badge>
-            ) : null}
           </div>
           {description ? <p className="text-muted-foreground mt-1 max-w-3xl text-sm">{description}</p> : null}
         </div>

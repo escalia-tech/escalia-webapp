@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { DashboardSummary } from "@/features/buildings/schemas/building.schema";
-import { fromBff, fromDemo } from "@/features/dashboard/lib/dashboard-view";
+import { fromBff } from "@/features/dashboard/lib/dashboard-view";
 import { dashboardPageSchema } from "@/features/dashboard/schemas/dashboard.schema";
 
 const ageing = { currentCents: 0, days1to7Cents: 0, days8to21Cents: 0, days22PlusCents: 0 };
@@ -52,14 +51,12 @@ describe("the setup checklist (FR-PORT-05)", () => {
 });
 
 describe("fromBff", () => {
-  it("shows the latest month as the rent due and received, and has no building types", () => {
+  it("shows the latest month as the rent due and received", () => {
     const view = fromBff(page, "2026-11");
 
     expect(view).toMatchObject({
-      demo: false,
       period: "2026-11",
       kpis: { buildingCount: 2, unitCount: 8, rentDueCents: 200, rentReceivedCents: 150 },
-      buildingsByType: null,
     });
   });
 
@@ -81,12 +78,12 @@ describe("fromBff, the added metrics", () => {
   it("computes the occupancy and collection rates and passes the rest through", () => {
     const real = fromBff(page, "2026-11").real;
 
-    expect(real?.occupancy).toEqual({ occupied: 6, total: 8, ratePercent: 75 });
-    expect(real?.collectionPercent).toBe(75);
-    expect(real?.waiting).toEqual({ outForSignature: 1, invitationsPending: 2, neverInvited: 3 });
-    expect(real?.rent?.actualCents).toBe(250000);
-    expect(real?.vacantUnits).toHaveLength(1);
-    expect(real?.arrears.ledgersMissing).toBe(false);
+    expect(real.occupancy).toEqual({ occupied: 6, total: 8, ratePercent: 75 });
+    expect(real.collectionPercent).toBe(75);
+    expect(real.waiting).toEqual({ outForSignature: 1, invitationsPending: 2, neverInvited: 3 });
+    expect(real.rent?.actualCents).toBe(250000);
+    expect(real.vacantUnits).toHaveLength(1);
+    expect(real.arrears.ledgersMissing).toBe(false);
   });
 
   it("shows no rate when nothing was charged or there are no units, and no occupancy when a source is missing", () => {
@@ -106,8 +103,8 @@ describe("fromBff, the added metrics", () => {
       "2026-11",
     ).real;
 
-    expect(empty?.occupancy).toEqual({ occupied: 0, total: 0, ratePercent: null });
-    expect(empty?.collectionPercent).toBeNull();
+    expect(empty.occupancy).toEqual({ occupied: 0, total: 0, ratePercent: null });
+    expect(empty.collectionPercent).toBeNull();
     expect(missing).toMatchObject({
       occupancy: null,
       endingSoon: null,
@@ -118,26 +115,6 @@ describe("fromBff, the added metrics", () => {
   });
 
   it("flags missing ledgers", () => {
-    expect(fromBff({ ...page, unavailable: ["ledgers"] }, "2026-11").real?.arrears.ledgersMissing).toBe(true);
-  });
-});
-
-describe("fromDemo", () => {
-  it("carries the demo figures and keeps the building types", () => {
-    const summary: DashboardSummary = {
-      meta: { source: "demo-fixtures", period: "2026-10" },
-      kpis: { buildingCount: 1, unitCount: 6, rentDueCents: 10, rentReceivedCents: 9, receivedMissingCount: 1 },
-      monthly: [],
-      unitsByBuilding: [],
-      buildingsByType: [],
-    };
-
-    expect(fromDemo(summary)).toMatchObject({
-      demo: true,
-      period: "2026-10",
-      buildingsByType: [],
-      real: null,
-      setup: null,
-    });
+    expect(fromBff({ ...page, unavailable: ["ledgers"] }, "2026-11").real.arrears.ledgersMissing).toBe(true);
   });
 });

@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  // The organization lives in the platform core; demo data has none.
+  // The organization lives in the platform core.
   if (!getServerEnv().bffBaseUrl) notFound();
   return <OrganizationRoute />;
 }

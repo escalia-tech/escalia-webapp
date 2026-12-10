@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  // Imports live in the platform core; the demo data has none.
+  // Imports live in the platform core.
   if (!getServerEnv().bffBaseUrl) notFound();
   return <ImportsRoute />;
 }

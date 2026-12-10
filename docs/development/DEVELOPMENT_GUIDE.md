@@ -27,7 +27,8 @@ messages/{fr-CA,en-CA}/<domaine>.json        Traductions par domaine (clés iden
 1. Vérifier qu'une spécification approuvée existe (sinon la demander, ne pas la déduire).
 2. Créer `src/features/<feature>/` avec `schemas/` (Zod = contrat), `server/` (repository + service),
    `components/`, `lib/`.
-3. Le **repository** est une interface ; l'adaptateur de démonstration vit dans `src/server/adapters/demo/`.
+3. Les données viennent du BFF (`src/server/bff-pages/`) : la webapp n'a pas de données de démonstration à elle
+   (audit UX C4, la démo est l'organisation fictive semée sur la pile).
    Aucune logique métier, calcul fiscal ou règle de statut côté interface : la source fait foi, « non disponible »
    n'est jamais `0`.
 4. Le **service** (`server-only`) valide, applique `withTimeout`, journalise (`<domaine>.<opération>.<résultat>`)
