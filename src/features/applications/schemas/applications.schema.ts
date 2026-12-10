@@ -104,7 +104,7 @@ export type ApplicationDocument = z.infer<typeof documentSchema>;
 const consentText = z.object({
   id: z.string(),
   purpose: consentPurpose,
-  version: z.string(),
+  version: z.number().int(),
   language,
   text: z.string(),
 });
