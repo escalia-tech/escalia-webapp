@@ -6,6 +6,7 @@ import { Callout } from "@/components/feedback/callout";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DataExportSection } from "@/features/data-export/components/data-export-section";
 import { COOKIE_INVENTORY } from "@/lib/cookies";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,6 +39,8 @@ export default async function PrivacyPage() {
           </div>
         </CardContent>
       </Card>
+
+      <DataExportSection />
 
       <Card>
         <CardHeader>

@@ -105,6 +105,29 @@
       "preferences": "Adaptateur de démonstration des préférences (langue, fuseau horaire).",
       "demoSession": "Session de démonstration signée. Existe uniquement hors production.",
       "theme": "Mémorise le thème clair, sombre ou système."
+    },
+    "dataExport": {
+      "title": "Télécharger mes données",
+      "description": "Obtenez une copie de tous les renseignements personnels qu'Escalia détient sur vous, dans un fichier ZIP.",
+      "contents": "Votre profil, vos baux, vos relevés de compte, votre dossier de locataire, vos messages, vos demandes de réparation et le journal de vos actions, en JSON et CSV.",
+      "howItWorks": "Nous préparons le fichier en arrière-plan, habituellement en quelques minutes. Il reste disponible 7 jours. Vous pouvez faire une demande par 24 heures.",
+      "onlyYou": "Vous seul pouvez le télécharger, une fois connecté.",
+      "request": "Demander mon export",
+      "working": "Préparation en cours… Cette page se met à jour toute seule.",
+      "nextAllowed": "Prochaine demande possible le {when}.",
+      "refused": "La demande n'a pas pu être envoyée. Réessayez dans un moment.",
+      "unavailable": "L'export de vos données est momentanément indisponible. Réessayez plus tard.",
+      "history": "Mes exports",
+      "requestedOn": "Demandé le {when}",
+      "availableUntil": "Disponible jusqu'au {when}",
+      "failedHint": "La préparation a échoué. Vous pouvez faire une nouvelle demande.",
+      "download": "Télécharger",
+      "states": {
+        "WORKING": "En préparation",
+        "DONE": "Prêt",
+        "FAILED": "Échec",
+        "EXPIRED": "Expiré"
+      }
     }
   },
   "notifications": {
