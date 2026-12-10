@@ -105,6 +105,29 @@
       "preferences": "Demo adapter for preferences (language, time zone).",
       "demoSession": "Signed demo session. Exists outside production only.",
       "theme": "Remembers the light, dark or system theme."
+    },
+    "dataExport": {
+      "title": "Download my data",
+      "description": "Get a copy of all the personal information Escalia holds about you, in a ZIP file.",
+      "contents": "Your profile, leases, account statements, tenant record, messages, repair requests and the log of your actions, as JSON and CSV.",
+      "howItWorks": "We prepare the file in the background, usually within a few minutes. It stays available for 7 days. You can ask once every 24 hours.",
+      "onlyYou": "Only you can download it, once signed in.",
+      "request": "Request my export",
+      "working": "Preparing… This page updates on its own.",
+      "nextAllowed": "You can ask again on {when}.",
+      "refused": "The request could not be sent. Try again in a moment.",
+      "unavailable": "Exporting your data is unavailable right now. Try again later.",
+      "history": "My exports",
+      "requestedOn": "Requested on {when}",
+      "availableUntil": "Available until {when}",
+      "failedHint": "Preparing it failed. You can ask again.",
+      "download": "Download",
+      "states": {
+        "WORKING": "Preparing",
+        "DONE": "Ready",
+        "FAILED": "Failed",
+        "EXPIRED": "Expired"
+      }
     }
   },
   "notifications": {
