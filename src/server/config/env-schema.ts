@@ -47,6 +47,11 @@ export interface ServerEnv {
   nodeEnv: "development" | "production" | "test";
   appEnv: AppEnvironment;
   isProduction: boolean;
+  /**
+   * Cookies set by the webapp carry `Secure`: every production build except APP_ENV=test, which serves a production
+   * build over plain http://localhost (e2e stack), where WebKit drops `Secure` cookies.
+   */
+  secureCookies: boolean;
   /** Demo fixtures and entry: on by default except real production; opt out with DEMO_MODE_ENABLED=false. */
   demoModeEnabled: boolean;
   demoSessionSecret: string | undefined;
@@ -115,6 +120,7 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
     nodeEnv: data.NODE_ENV,
     appEnv,
     isProduction,
+    secureCookies: data.NODE_ENV === "production" && appEnv !== "test",
     demoModeEnabled: resolveDemoModeEnabled(appEnv, source),
     demoSessionSecret: data.DEMO_SESSION_SECRET,
     logLevel: data.LOG_LEVEL ?? (isLocal ? "debug" : "info"),
