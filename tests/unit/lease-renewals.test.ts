@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { RenewalWindow } from "@/features/arrears/schemas/arrears.schema";
+import { type RenewalWindow, renewalCalendarSchema } from "@/features/arrears/schemas/arrears.schema";
 import { quebecToday, renewalStatus, upcomingRenewals } from "@/features/leases/schemas/renewals";
 
 function lease(
@@ -65,5 +65,27 @@ describe("FR-REN-01: renewal windows on the leases page", () => {
   it("uses the Québec calendar day", () => {
     expect(quebecToday(new Date("2026-01-01T03:00:00Z"))).toBe("2025-12-31");
     expect(quebecToday(new Date("2026-01-01T06:00:00Z"))).toBe("2026-01-01");
+  });
+});
+
+describe("FR-REN-01: the calendar as the core sends it (renewals.yaml)", () => {
+  it("reads each computation step with its operation and amount", () => {
+    const parsed = renewalCalendarSchema.safeParse({
+      items: [
+        {
+          ...lease("4", "2026-12-29", "2027-03-28"),
+          computation: [
+            { ruleKey: "renewal.effective_date", operation: "ADD_DAYS", amount: 1, date: "2027-06-29" },
+            {
+              ruleKey: "renewal.notice_window.12_months_or_more",
+              operation: "SUBTRACT_MONTHS",
+              amount: 6,
+              date: "2026-12-29",
+            },
+          ],
+        },
+      ],
+    });
+    expect(parsed.success).toBe(true);
   });
 });

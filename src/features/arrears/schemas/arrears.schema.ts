@@ -174,7 +174,14 @@ export const renewalWindowSchema = z.object({
   tenantWindowEnd: z.iso.date().nullable().optional(),
   dateRequired: z.boolean(),
   packVersion: z.string(),
-  computation: z.array(z.object({ ruleKey: z.string(), months: z.number().int(), date: z.iso.date() })),
+  computation: z.array(
+    z.object({
+      ruleKey: z.string(),
+      operation: z.enum(["ADD_DAYS", "SUBTRACT_MONTHS", "SUBTRACT_DAYS", "USE_DATE"]),
+      amount: z.number().int().min(0),
+      date: z.iso.date(),
+    }),
+  ),
 });
 
 export const renewalCalendarSchema = z.object({ items: z.array(renewalWindowSchema) });
