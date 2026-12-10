@@ -54,12 +54,12 @@
       "phone": "Phone",
       "language": "Language of emails",
       "together": "People applying with you",
-      "togetherHint": "Up to 3 other adults. Only their name, email, phone and language are asked.",
+      "togetherHint": "Up to 3 other adults. For each one, their name, language and an email or a phone, so the lease can be prepared with them. Nothing else is asked.",
       "add": "Add a person",
       "remove": "Remove",
       "coName": "Name",
-      "coEmail": "Email (optional)",
-      "coPhone": "Phone (optional)"
+      "coEmail": "Email",
+      "coPhone": "Phone"
     },
     "project": {
       "moveIn": "Preferred move-in date",
@@ -280,7 +280,7 @@
     "petType": "Describe the pet in 60 characters at most.",
     "address": "The address is 300 characters at most.",
     "currentSince": "Enter a valid date.",
-    "coApplicants": "Each person has a name; at most 3 people with you.",
+    "coApplicants": "Each person has a name and an email or a phone; at most 3 people with you.",
     "proofKinds": "Choose a proof.",
     "reference": "Enter the reference's name and contact details.",
     "guarantor": "Enter the guarantor's name and contact details.",
