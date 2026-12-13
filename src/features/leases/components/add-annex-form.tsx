@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { useTranslations } from "next-intl";
 
@@ -14,14 +14,51 @@ import { Button } from "@/components/ui/button";
 import { addAnnexAction } from "../server/bylaws.actions";
 
 /** FR-LEASE-03 BR-6, AC-5: the landlord adds a PDF annex with a title; the core refuses the 11th. */
-export function AddAnnexForm({ leaseId }: { leaseId: string }) {
+export function AddAnnexForm({
+  leaseId,
+  guarantors,
+}: {
+  leaseId: string;
+  guarantors: { personId: string; legalName: string }[];
+}) {
   const t = useTranslations("leases");
   const [state, action, pending] = useActionState(addAnnexAction.bind(null, leaseId), undefined);
   const kept = useKeptForm(action, state, (value) => value?.status === "added");
   const invalid = state?.status === "invalid" ? state.reason : undefined;
+  const [kind, setKind] = useState<"OTHER" | "GUARANTEE">("OTHER");
   return (
     <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3 border-t pt-4" aria-label={t("annexes.add")}>
       <h3 className="text-sm font-medium">{t("annexes.add")}</h3>
+      <FormField label={t("annexes.kind")}>
+        <select
+          name="kind"
+          value={kind}
+          onChange={(event) => setKind(event.target.value as "OTHER" | "GUARANTEE")}
+          className={CONTROL}
+        >
+          <option value="OTHER">{t("annexes.otherKind")}</option>
+          <option value="GUARANTEE" disabled={guarantors.length === 0}>
+            {t("annexes.guaranteeKind")}
+          </option>
+        </select>
+      </FormField>
+      {kind === "GUARANTEE" ? (
+        <FormField
+          label={t("annexes.guarantor")}
+          error={invalid === "annexGuarantor" ? t("invalid.annexGuarantor") : undefined}
+        >
+          <select name="guarantorPersonId" required className={CONTROL} defaultValue="">
+            <option value="" disabled>
+              {t("annexes.selectGuarantor")}
+            </option>
+            {guarantors.map((guarantor) => (
+              <option key={guarantor.personId} value={guarantor.personId}>
+                {guarantor.legalName}
+              </option>
+            ))}
+          </select>
+        </FormField>
+      ) : null}
       <FormField label={t("annexes.annexTitle")} error={invalid === "annexTitle" ? t("invalid.annexTitle") : undefined}>
         <input name="title" required maxLength={120} className={CONTROL} />
       </FormField>

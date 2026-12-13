@@ -6,6 +6,12 @@ import type { LeaseAnnex } from "../schemas/bylaws.schema";
 import type { Lease } from "../schemas/leases.schema";
 import { AddAnnexForm } from "./add-annex-form";
 
+const KIND_LABELS = {
+  BYLAWS: "annexes.bylawsKind",
+  GUARANTEE: "annexes.guaranteeKind",
+  OTHER: "annexes.otherKind",
+} as const;
+
 /** What the lease carries and who acknowledged it, for the landlord (FR-LEASE-03 BR-6, BR-8). */
 export async function AnnexesPanel({ lease, annexes }: { lease: Lease; annexes: LeaseAnnex[] }) {
   const [t, format] = await Promise.all([getTranslations("leases"), getFormatter()]);
@@ -22,6 +28,10 @@ export async function AnnexesPanel({ lease, annexes }: { lease: Lease; annexes: 
           {annexes.map((annex) => (
             <li key={annex.id}>
               <div className="font-medium">{annex.title}</div>
+              <div className="text-muted-foreground">
+                {t(KIND_LABELS[annex.kind])}
+                {annex.guarantorPersonId ? ` · ${names.get(annex.guarantorPersonId) ?? "?"}` : ""}
+              </div>
               {annex.versionDate ? (
                 <div className="text-muted-foreground">
                   {t("annexes.attached", {
@@ -39,7 +49,12 @@ export async function AnnexesPanel({ lease, annexes }: { lease: Lease; annexes: 
             </li>
           ))}
         </ul>
-        <AddAnnexForm leaseId={lease.id} />
+        <AddAnnexForm
+          leaseId={lease.id}
+          guarantors={lease.parties
+            .filter((party) => party.role === "GUARANTOR")
+            .map(({ personId, legalName }) => ({ personId, legalName }))}
+        />
       </CardContent>
     </Card>
   );

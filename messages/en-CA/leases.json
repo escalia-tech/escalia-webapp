@@ -36,7 +36,9 @@
     "clauseF": "The clause F maximum rent must be in dollars.",
     "annexFile": "Choose a PDF file.",
     "annexTooLarge": "The PDF is over 10 MB.",
-    "annexTitle": "Give a title of at most 120 characters."
+    "annexTitle": "Give a title of at most 120 characters.",
+    "annexKind": "Choose an annex type.",
+    "annexGuarantor": "Choose a guarantor on this lease."
   },
   "refusals": {
     "shares": "The shares of the rent must add up to 100%.",
@@ -81,6 +83,8 @@
     "formIncomplete": "The TAL form is not complete.",
     "annexLimit": "A lease can have at most 10 added annexes.",
     "annexDocument": "The annex must be a PDF filed under this lease.",
+    "annexKind": "Choose an annex type and a guarantor for a guarantee.",
+    "annexGuarantor": "The selected person is not a guarantor on this lease.",
     "annexLocked": "Annexes can no longer be added to this lease."
   },
   "roles": {
@@ -352,7 +356,13 @@
     "file": "PDF file",
     "limits": "One PDF of at most 10 MB. At most 10 added annexes per lease, before signing.",
     "addButton": "Add the annex",
-    "added": "Annex added. Tenants will see it with their annexes."
+    "added": "Annex added. Tenants will see it with their annexes.",
+    "kind": "Annex type",
+    "otherKind": "Other annex",
+    "guaranteeKind": "Guarantee",
+    "bylawsKind": "Building by-laws",
+    "guarantor": "Guarantor",
+    "selectGuarantor": "Select a guarantor"
   },
   "signing": {
     "title": "Lease signature",
