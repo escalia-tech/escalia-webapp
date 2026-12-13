@@ -35,7 +35,12 @@ export const POST = publicBffHandler(
     const saved = readPreferencesCookie(store.get(COOKIE_NAMES.preferences)?.value).locale;
     const locale = [override, saved, requested].find(isAppLocale) ?? defaultLocale;
 
-    await enterAsFixtureUser(store, DEMO_USER, env);
+    // A demo session must land on the seeded portfolio. Creating an empty organization here would make an unseeded
+    // stack look like a valid demo, so only the local developer sign-in path may create one.
+    await enterAsFixtureUser(store, DEMO_USER, env, undefined, {
+      ensureOrganization: false,
+      requireExistingBuilding: true,
+    });
 
     getLogger("demo-session", "bff").info("demo.session.started", { locale, demo: true });
     return { data: { redirectTo: safeReturnTo(returnTo, "/dashboard") } };

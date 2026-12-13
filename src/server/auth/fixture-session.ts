@@ -23,6 +23,13 @@ export interface FixtureEnv {
   secureCookies: boolean;
 }
 
+export interface FixtureSignInOptions {
+  /** Create a blank organization for local developer sign-in. Demo entry must use the organization already seeded. */
+  ensureOrganization?: boolean;
+  /** Refuse the demo entry unless the authenticated organization has at least one real building. */
+  requireExistingBuilding?: boolean;
+}
+
 /**
  * Signs a fixture user in at the BFF dev mode and opens the webapp's own session beside it. Used by the local
  * sign-in (any fixture user) and by the demo entry (the owner of the seeded demo organization).
@@ -32,6 +39,7 @@ export async function enterAsFixtureUser(
   user: DevUser,
   env: FixtureEnv,
   fetcher?: typeof fetch,
+  options: FixtureSignInOptions = {},
 ): Promise<void> {
   if (!env.bffBaseUrl) {
     throw new ApplicationError("demo.disabled", "Signing in needs the BFF");
@@ -41,6 +49,8 @@ export async function enterAsFixtureUser(
     user,
     signal: AbortSignal.timeout(env.upstreamTimeoutMs),
     fetcher,
+    ensureOrganization: options.ensureOrganization,
+    requireExistingBuilding: options.requireExistingBuilding,
   });
   for (const { name, value } of bffCookies) {
     // The CSRF token is read by the browser code (double submit); the session never is.

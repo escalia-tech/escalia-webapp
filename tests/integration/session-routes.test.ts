@@ -21,16 +21,16 @@ const post = (path: string, body: unknown) =>
     headers: { "content-type": "application/json", host: "localhost:3000", origin },
     body: JSON.stringify(body),
   });
-const bffSignIn = vi.fn(
-  async () =>
-    new Response(null, {
-      status: 204,
-      headers: [
-        ["set-cookie", "ESCALIA_SESSION=abc; Path=/; HttpOnly"],
-        ["set-cookie", "XSRF-TOKEN=tok; Path=/"],
-      ],
-    }),
-);
+const bffSignIn = vi.fn(async (input: URL) => {
+  if (input.pathname === "/pages/buildings") return Response.json({ items: [{ id: "building-1" }] });
+  return new Response(null, {
+    status: 204,
+    headers: [
+      ["set-cookie", "ESCALIA_SESSION=abc; Path=/; HttpOnly"],
+      ["set-cookie", "XSRF-TOKEN=tok; Path=/"],
+    ],
+  });
+});
 
 function environment(values: Record<string, string>) {
   vi.resetModules();
@@ -61,6 +61,8 @@ describe("POST /api/bff/demo/session", () => {
     const [url, init] = bffSignIn.mock.calls[0] as unknown as [URL, RequestInit];
     expect(url.href).toBe("http://bff.test/auth/dev/login");
     expect(init.body).toBe(JSON.stringify({ user: "landlord-1" }));
+    expect(bffSignIn).toHaveBeenCalledTimes(2);
+    expect(bffSignIn.mock.calls[1]?.[0].pathname).toBe("/pages/buildings");
     expect([...jar.keys()]).toEqual(["ESCALIA_SESSION", "XSRF-TOKEN", "escalia_demo_session"]);
   });
 

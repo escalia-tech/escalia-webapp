@@ -34,6 +34,8 @@ export async function signInDevUser(options: {
   user: DevUser;
   signal: AbortSignal;
   fetcher?: typeof fetch;
+  ensureOrganization?: boolean;
+  requireExistingBuilding?: boolean;
 }): Promise<BffCookie[]> {
   const fetcher = options.fetcher ?? fetch;
   const login = await fetcher(new URL("/auth/dev/login", options.baseUrl), {
@@ -50,7 +52,25 @@ export async function signInDevUser(options: {
   }
   const cookies = parseSetCookies(login.headers.getSetCookie());
   const xsrf = cookies.find((cookie) => cookie.name === "XSRF-TOKEN")?.value;
-  if (options.user === "landlord-1" && xsrf) {
+  if (options.requireExistingBuilding) {
+    const portfolio = await fetcher(new URL("/pages/buildings?page=1&pageSize=1", options.baseUrl), {
+      method: "GET",
+      headers: { cookie: cookies.map(({ name, value }) => `${name}=${value}`).join("; ") },
+      cache: "no-store",
+      signal: options.signal,
+    });
+    if (!portfolio.ok) {
+      throw new ApplicationError("upstream.unavailable", `The demo portfolio answered ${portfolio.status}`, {
+        retryable: false,
+      });
+    }
+    const page: unknown = await portfolio.json();
+    const items = typeof page === "object" && page !== null && "items" in page ? page.items : undefined;
+    if (!Array.isArray(items) || items.length === 0) {
+      throw new ApplicationError("organization.missing", "The seeded demo organization is not available");
+    }
+  }
+  if (options.ensureOrganization !== false && options.user === "landlord-1" && xsrf) {
     // 201 created, 409 already there: both leave the landlord with an organization.
     await fetcher(new URL("/actions/create-organization", options.baseUrl), {
       method: "POST",

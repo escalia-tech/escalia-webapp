@@ -60,6 +60,55 @@ describe("enterAsFixtureUser", () => {
     await expect(enterAsFixtureUser(cookies, "landlord-1", env, fetcher)).rejects.toThrow("401");
     expect(cookies.set).not.toHaveBeenCalled();
   });
+
+  it("does not create an empty organization when entering the seeded demo", async () => {
+    const cookies = jar();
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(null, {
+          status: 204,
+          headers: [
+            ["set-cookie", "ESCALIA_SESSION=abc; Path=/; HttpOnly"],
+            ["set-cookie", "XSRF-TOKEN=tok; Path=/"],
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(Response.json({ items: [{ id: "building-1" }] }));
+
+    await enterAsFixtureUser(cookies, "landlord-1", env, fetcher, {
+      ensureOrganization: false,
+      requireExistingBuilding: true,
+    });
+
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls[0]?.[0]).toEqual(new URL("/auth/dev/login", env.bffBaseUrl));
+    expect(fetcher.mock.calls[1]?.[0]).toEqual(new URL("/pages/buildings?page=1&pageSize=1", env.bffBaseUrl));
+  });
+
+  it("opens no demo session when the seeded organization has no buildings", async () => {
+    const cookies = jar();
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(null, {
+          status: 204,
+          headers: [
+            ["set-cookie", "ESCALIA_SESSION=abc; Path=/; HttpOnly"],
+            ["set-cookie", "XSRF-TOKEN=tok; Path=/"],
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(Response.json({ items: [] }));
+
+    await expect(
+      enterAsFixtureUser(cookies, "landlord-1", env, fetcher, {
+        ensureOrganization: false,
+        requireExistingBuilding: true,
+      }),
+    ).rejects.toMatchObject({ code: "organization.missing" });
+    expect(cookies.set).not.toHaveBeenCalled();
+  });
 });
 
 describe("leaveFixtureSession", () => {
