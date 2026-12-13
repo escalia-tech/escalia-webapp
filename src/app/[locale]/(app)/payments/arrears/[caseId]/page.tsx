@@ -9,8 +9,15 @@ import { SectionError } from "@/components/feedback/section-error";
 import { PageHeader } from "@/components/layout/page-header";
 import { ArrearsPreparation } from "@/features/arrears/components/arrears-preparation";
 import { ArrearsWorkflow } from "@/features/arrears/components/arrears-workflow";
+import { EvidencePackPanel } from "@/features/arrears/components/evidence-pack-panel";
 import { canRequestArrearsSignature, ID } from "@/features/arrears/schemas/arrears.schema";
-import { fetchArrearsEscalation, fetchArrearsPreparation } from "@/features/arrears/server/arrears.service";
+import {
+  fetchArrearsCase,
+  fetchArrearsEscalation,
+  fetchArrearsPreparation,
+} from "@/features/arrears/server/arrears.service";
+import { fetchMessageThread } from "@/features/leases/server/messages.service";
+import { fetchEvidenceDocuments } from "@/features/portfolio/server/documents.service";
 import { Link } from "@/i18n/navigation";
 import { isApplicationError } from "@/lib/observability/errors/application-error";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
@@ -25,17 +32,39 @@ export default async function PreparationPage({
   const [{ caseId }, { kind }] = await Promise.all([params, searchParams]);
   if (!ID.test(caseId) || (kind !== "plan" && kind !== "demand")) notFound();
   const [locale, t] = await Promise.all([getLocale(), getTranslations("payments.arrears.preparation")]);
-  const [workflow, preparation] = await Promise.allSettled([
+  const [workflow, preparation, caseDetails] = await Promise.allSettled([
     fetchArrearsEscalation(caseId, locale),
     fetchArrearsPreparation(caseId, locale),
+    fetchArrearsCase(caseId, locale),
   ]);
-  for (const result of [workflow, preparation]) {
+  for (const result of [workflow, preparation, caseDetails]) {
     if (result.status === "rejected") {
       redirectIfUnauthenticated(result.reason, locale, `/payments/arrears/${caseId}?kind=${kind}`);
       if (isApplicationError(result.reason) && result.reason.status === 404) notFound();
     }
   }
   const current = workflow.status === "fulfilled" ? workflow.value : null;
+  const evidenceContext = caseDetails.status === "fulfilled" ? caseDetails.value : null;
+  const [thread, leaseDocumentResult, caseDocumentResult] = evidenceContext
+    ? await Promise.all([
+        fetchMessageThread(evidenceContext.leaseId, locale).then(
+          (value) => ({ ok: true as const, value }),
+          () => ({ ok: false as const }),
+        ),
+        fetchEvidenceDocuments("LEASE", evidenceContext.leaseId, locale).then(
+          (value) => ({ ok: true as const, value }),
+          () => ({ ok: false as const }),
+        ),
+        fetchEvidenceDocuments("ARREARS_CASE", caseId, locale).then(
+          (value) => ({ ok: true as const, value }),
+          () => ({ ok: false as const }),
+        ),
+      ])
+    : [null, null, null];
+  const evidenceDocuments = [
+    ...(leaseDocumentResult?.ok ? leaseDocumentResult.value.items : []),
+    ...(caseDocumentResult?.ok ? caseDocumentResult.value.items : []),
+  ].filter((document) => document.category !== "LEASE" && !document.contentDestroyed);
   const selected = kind === "plan" ? current?.paymentPlan : current?.formalDemand;
   const other = kind === "plan" ? current?.formalDemand : current?.paymentPlan;
   const canStart =
@@ -62,6 +91,14 @@ export default async function PreparationPage({
       {workflow.status === "rejected" ? <SectionError title={t(kind)} /> : null}
       {current && selected ? (
         <ArrearsWorkflow caseId={caseId} kind={kind} workflow={current} document={selected} />
+      ) : null}
+      {evidenceContext ? (
+        <EvidencePackPanel
+          caseId={caseId}
+          messages={thread?.ok ? thread.value.messages : []}
+          messagesUnavailable={thread?.ok === false}
+          documents={evidenceDocuments}
+        />
       ) : null}
       {content}
     </div>

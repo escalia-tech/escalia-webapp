@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
+import { downloadLink } from "@/features/portfolio/server/documents.service";
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import {
@@ -10,10 +11,15 @@ import {
   type ArrearsPreparation,
   type ArrearsSettings,
   arrearsCaseListSchema,
+  arrearsCaseSchema,
   arrearsEscalationSchema,
   arrearsPreparationSchema,
   arrearsSettingsSchema,
   draftInstalmentsSchema,
+  type EvidencePack,
+  type EvidencePackInput,
+  evidencePackInputSchema,
+  evidencePackSchema,
   ID,
   type LeaseReminderSettings,
   leaseReminderSettingsSchema,
@@ -101,6 +107,13 @@ export async function fetchArrearsToday(language: string): Promise<ArrearsCase[]
   return (await fetchBffPage("arrears.today", "/pages/today", arrearsCaseListSchema, { language })).items;
 }
 
+export function fetchArrearsCase(caseId: string, language: string): Promise<ArrearsCase> {
+  if (!ID.test(caseId)) throw new Error("Invalid arrears case id");
+  return fetchBffPage("arrears.case", `/pages/arrears/${caseId}` as `/pages/${string}`, arrearsCaseSchema, {
+    language,
+  });
+}
+
 export function fetchArrearsPreparation(caseId: string, language: string): Promise<ArrearsPreparation> {
   return fetchBffPage("arrears.preparation", `/pages/arrears-preparation/${caseId}`, arrearsPreparationSchema, {
     language,
@@ -150,6 +163,43 @@ export function fetchArrearsEscalation(caseId: string, language: string) {
   return fetchBffPage("arrears.escalation", `/pages/arrears-escalation/${caseId}`, arrearsEscalationSchema, {
     language,
   });
+}
+
+export type EvidencePackOutcome = { status: "done"; pack: EvidencePack } | { status: "refused"; message?: string };
+
+export async function requestEvidencePack(
+  caseId: string,
+  input: EvidencePackInput,
+  language: string,
+): Promise<EvidencePackOutcome> {
+  if (!ID.test(caseId)) return { status: "refused" };
+  const parsed = evidencePackInputSchema.safeParse(input);
+  if (!parsed.success) return { status: "refused" };
+  const result = await postBffAction(
+    "arrears.evidence-pack",
+    `/actions/generate-arrears-evidence-pack/${caseId}`,
+    parsed.data,
+    language,
+    undefined,
+    30_000,
+  );
+  if (!result.ok) return { status: "refused", message: result.message };
+  const pack = evidencePackSchema.safeParse(result.body);
+  return pack.success ? { status: "done", pack: pack.data } : { status: "refused" };
+}
+
+export async function fetchEvidencePack(caseId: string, requestId: string, language: string): Promise<EvidencePack> {
+  if (!ID.test(caseId) || !ID.test(requestId)) throw new Error("Invalid evidence pack id");
+  return fetchBffPage(
+    "arrears.evidence-pack.status",
+    `/pages/arrears-evidence-pack/${caseId}/${requestId}` as `/pages/${string}`,
+    evidencePackSchema,
+    { language },
+  );
+}
+
+export async function evidencePackDownload(documentId: string, language: string) {
+  return downloadLink(documentId, language);
 }
 
 export async function requestEscalationSigning(

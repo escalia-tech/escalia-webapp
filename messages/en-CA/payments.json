@@ -513,6 +513,37 @@
         "CLOSED": "Arrears case resolved"
       }
     },
+    "evidencePack": {
+      "title": "Evidence pack",
+      "description": "Create one indexed PDF with the lease, ledger, reminders, signed plan or demand, delivery proofs, and only the messages and files you select.",
+      "period": "Evidence period",
+      "periodHelp": "By default, the period starts three months before the oldest unpaid due date and ends today.",
+      "from": "From (optional)",
+      "through": "Through (optional)",
+      "receipts": "Include receipts",
+      "messages": "Messages to include ({count})",
+      "privacy": "Messages stay out of the PDF unless you select them. Review each message before including it.",
+      "includeMessage": "Include message from",
+      "noMessages": "There are no messages in this lease thread.",
+      "messagesUnavailable": "Lease messages could not be loaded. Refresh the page to try again.",
+      "withdrawn": "Message withdrawn",
+      "otherDocuments": "Other files to include ({count})",
+      "documentsHelp": "Lease and case files are included only when selected, except signed workflow records and proofs which are always included.",
+      "includeDocument": "Include file",
+      "noDocuments": "There are no other files available for this case.",
+      "generate": "Generate evidence pack",
+      "starting": "Queueing…",
+      "failed": "The evidence pack could not be generated. Try again.",
+      "readyDetails": "{pages} pages · version {version}",
+      "open": "Open PDF",
+      "opening": "Opening…",
+      "state": {
+        "QUEUED": "Waiting to start…",
+        "BUILDING": "Preparing the PDF…",
+        "READY": "The evidence pack is ready.",
+        "FAILED": "Generation failed after several attempts. You can try again."
+      }
+    },
     "preparation": {
       "intro": "Introduction (optional)",
       "closing": "Closing (optional)",
