@@ -113,6 +113,47 @@ export const arrearsEscalationSchema = z.object({
   ),
 });
 export type ArrearsEscalation = z.infer<typeof arrearsEscalationSchema>;
+
+export const evidencePackInputSchema = z
+  .object({
+    periodStart: z.iso.date().optional(),
+    periodEnd: z.iso.date().optional(),
+    includeReceipts: z.boolean().default(true),
+    selectedMessageIds: z
+      .array(z.uuid())
+      .max(200)
+      .refine((ids) => new Set(ids).size === ids.length),
+    selectedDocumentIds: z
+      .array(z.uuid())
+      .max(50)
+      .refine((ids) => new Set(ids).size === ids.length),
+  })
+  .refine((input) => !input.periodStart || !input.periodEnd || input.periodStart <= input.periodEnd);
+export type EvidencePackInput = z.input<typeof evidencePackInputSchema>;
+
+export const evidencePackSchema = z
+  .object({
+    requestId: z.uuid(),
+    state: z.enum(["QUEUED", "BUILDING", "READY", "FAILED"]),
+    documentId: z.uuid().optional(),
+    version: z.number().int().positive().optional(),
+    sha256: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
+    pageCount: z.number().int().positive().optional(),
+    sizeBytes: z.number().int().positive().optional(),
+    generatedAt: z.iso.datetime({ offset: true }).optional(),
+  })
+  .superRefine((pack, context) => {
+    if (
+      pack.state === "READY" &&
+      (!pack.documentId || !pack.version || !pack.sha256 || !pack.pageCount || !pack.sizeBytes || !pack.generatedAt)
+    ) {
+      context.addIssue({ code: "custom", message: "Ready evidence packs require document integrity metadata" });
+    }
+  });
+export type EvidencePack = z.infer<typeof evidencePackSchema>;
 export type SavedDraft = z.infer<typeof savedDraftSchema>;
 export const noticeTextSchema = z.object({
   introduction: z.string().trim().max(500),

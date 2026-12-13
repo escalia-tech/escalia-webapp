@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** The documents panel of escalia-bff (`DocumentsPage` in `pages.yaml`); the items are the core's own shape. */
-export const SUBJECT_TYPES = ["BUILDING", "UNIT"] as const;
+export const SUBJECT_TYPES = ["BUILDING", "UNIT", "LEASE", "ARREARS_CASE"] as const;
 export type PanelSubject = (typeof SUBJECT_TYPES)[number];
 
 /** Categories a landlord can file a building or unit document under (FR-DOC-01 BR-2). */

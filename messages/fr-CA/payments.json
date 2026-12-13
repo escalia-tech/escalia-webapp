@@ -513,6 +513,37 @@
         "CLOSED": "Dossier de retard résolu"
       }
     },
+    "evidencePack": {
+      "title": "Dossier de preuve",
+      "description": "Créez un PDF indexé contenant le bail, le registre, les rappels, le plan ou la mise en demeure signés, les preuves de remise, ainsi que les messages et fichiers choisis.",
+      "period": "Période de preuve",
+      "periodHelp": "Par défaut, la période commence trois mois avant la plus ancienne échéance impayée et se termine aujourd’hui.",
+      "from": "Du (facultatif)",
+      "through": "Au (facultatif)",
+      "receipts": "Inclure les reçus",
+      "messages": "Messages à inclure ({count})",
+      "privacy": "Les messages restent exclus du PDF à moins que vous les sélectionniez. Examinez chaque message avant de l’inclure.",
+      "includeMessage": "Inclure le message de",
+      "noMessages": "Cette conversation de bail ne contient aucun message.",
+      "messagesUnavailable": "Les messages du bail n’ont pas pu être chargés. Actualisez la page pour réessayer.",
+      "withdrawn": "Message retiré",
+      "otherDocuments": "Autres fichiers à inclure ({count})",
+      "documentsHelp": "Les fichiers du bail et du dossier ne sont inclus que si vous les sélectionnez, sauf les documents signés et preuves de remise qui sont toujours inclus.",
+      "includeDocument": "Inclure le fichier",
+      "noDocuments": "Aucun autre fichier n’est disponible pour ce dossier.",
+      "generate": "Créer le dossier de preuve",
+      "starting": "Mise en file…",
+      "failed": "Le dossier de preuve n’a pas pu être créé. Réessayez.",
+      "readyDetails": "{pages} pages · version {version}",
+      "open": "Ouvrir le PDF",
+      "opening": "Ouverture…",
+      "state": {
+        "QUEUED": "En attente…",
+        "BUILDING": "Préparation du PDF…",
+        "READY": "Le dossier de preuve est prêt.",
+        "FAILED": "La création a échoué après plusieurs tentatives. Vous pouvez réessayer."
+      }
+    },
     "preparation": {
       "intro": "Introduction (facultative)",
       "closing": "Conclusion (facultative)",

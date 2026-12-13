@@ -6,13 +6,17 @@ import { getLocale } from "next-intl/server";
 
 import { appPage } from "@/server/routes";
 
-import type { ArrearsOutcome, NoticeText, SavedDraft } from "../schemas/arrears.schema";
+import type { ArrearsOutcome, EvidencePackInput, NoticeText, SavedDraft } from "../schemas/arrears.schema";
+import type { EvidencePackOutcome } from "./arrears.service";
 import {
   emailArrearsDemand,
+  evidencePackDownload,
+  fetchEvidencePack,
   openArrearsDemand,
   pauseCase,
   recordEscalationDelivery,
   requestEscalationSigning,
+  requestEvidencePack,
   resumeCase,
   saveFormalDemandDraft,
   savePaymentPlanDraft,
@@ -91,4 +95,25 @@ export async function openArrearsDemandAction(
   confirmReceipt: boolean,
 ): Promise<string | null> {
   return openArrearsDemand(leaseId, caseId, confirmReceipt, await getLocale());
+}
+
+export async function requestEvidencePackAction(
+  caseId: string,
+  input: EvidencePackInput,
+): Promise<EvidencePackOutcome> {
+  const outcome = await requestEvidencePack(caseId, input, await getLocale());
+  if (outcome.status === "done") revalidatePath(appPage("/payments/arrears/[caseId]"), "page");
+  return outcome;
+}
+
+export async function evidencePackStatusAction(caseId: string, requestId: string) {
+  try {
+    return await fetchEvidencePack(caseId, requestId, await getLocale());
+  } catch {
+    return null;
+  }
+}
+
+export async function evidencePackDownloadAction(documentId: string) {
+  return evidencePackDownload(documentId, await getLocale());
 }

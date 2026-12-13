@@ -20,6 +20,19 @@ export function fetchDocuments(subjectType: PanelSubject, subjectId: string, lan
   });
 }
 
+/** Lease and arrears-case files the landlord may explicitly add to an evidence pack. */
+export function fetchEvidenceDocuments(
+  subjectType: "LEASE" | "ARREARS_CASE",
+  subjectId: string,
+  language: string,
+): Promise<DocumentsPage> {
+  if (!ID.test(subjectId)) throw new Error("Invalid document subject id");
+  return fetchBffPage("arrears.evidence-pack.documents", "/pages/documents", documentsPageSchema, {
+    language,
+    query: { subjectType, subjectId },
+  });
+}
+
 export type DocumentOutcome =
   | { status: "done" }
   | { status: "link"; url: string }
