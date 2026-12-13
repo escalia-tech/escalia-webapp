@@ -36,7 +36,9 @@
     "clauseF": "Le loyer maximal de la clause F doit être en dollars.",
     "annexFile": "Choisissez un fichier PDF.",
     "annexTooLarge": "Le PDF dépasse 10 Mo.",
-    "annexTitle": "Donnez un titre de 120 caractères au plus."
+    "annexTitle": "Donnez un titre de 120 caractères au plus.",
+    "annexKind": "Choisissez le type d'annexe.",
+    "annexGuarantor": "Choisissez une caution de ce bail."
   },
   "refusals": {
     "shares": "Les parts du loyer doivent totaliser 100 %.",
@@ -81,6 +83,8 @@
     "formIncomplete": "Le formulaire du TAL n'est pas complet.",
     "annexLimit": "Un bail peut avoir au plus 10 annexes ajoutées.",
     "annexDocument": "L'annexe doit être un PDF classé sous ce bail.",
+    "annexKind": "Choisissez un type d'annexe et une caution pour le cautionnement.",
+    "annexGuarantor": "La personne choisie n'est pas une caution de ce bail.",
     "annexLocked": "On ne peut plus ajouter d'annexe à ce bail."
   },
   "roles": {
@@ -352,7 +356,13 @@
     "file": "Fichier PDF",
     "limits": "Un PDF de 10 Mo au plus. Au plus 10 annexes ajoutées par bail, avant la signature.",
     "addButton": "Ajouter l'annexe",
-    "added": "Annexe ajoutée. Les locataires la verront dans leurs annexes."
+    "added": "Annexe ajoutée. Les locataires la verront dans leurs annexes.",
+    "kind": "Type d'annexe",
+    "otherKind": "Autre annexe",
+    "guaranteeKind": "Cautionnement",
+    "bylawsKind": "Règlement de l'immeuble",
+    "guarantor": "Caution",
+    "selectGuarantor": "Choisissez une caution"
   },
   "signing": {
     "title": "Signature du bail",

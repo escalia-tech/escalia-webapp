@@ -50,6 +50,7 @@ export const leaseAnnexSchema = z.object({
   versionDate: z.string().nullish(),
   acknowledgedBy: z.array(z.string()),
   documentId: z.string().nullish(),
+  guarantorPersonId: z.string().nullish(),
 });
 export const leaseAnnexesSchema = z.object({ items: z.array(leaseAnnexSchema) });
 export type LeaseAnnex = z.infer<typeof leaseAnnexSchema>;
@@ -72,8 +73,8 @@ export const tenantAnnexSchema = z.object({
 export const MAX_ANNEX_BYTES = 10 * 1024 * 1024;
 
 export type AnnexParse =
-  | { ok: true; file: File; title: string }
-  | { ok: false; reason: "annexFile" | "annexTooLarge" | "annexTitle" };
+  | { ok: true; file: File; title: string; kind: "GUARANTEE" | "OTHER"; guarantorPersonId?: string }
+  | { ok: false; reason: "annexFile" | "annexTooLarge" | "annexTitle" | "annexKind" | "annexGuarantor" };
 
 export function parseAnnexForm(raw: FormData): AnnexParse {
   const file = raw.get("file");
@@ -84,7 +85,21 @@ export function parseAnnexForm(raw: FormData): AnnexParse {
   const title = raw.get("title");
   const text = typeof title === "string" ? title.trim() : "";
   if (text === "" || text.length > 120) return { ok: false, reason: "annexTitle" };
-  return { ok: true, file, title: text };
+  const rawKind = raw.get("kind");
+  const kind = rawKind === null || rawKind === "" ? "OTHER" : rawKind;
+  if (kind !== "OTHER" && kind !== "GUARANTEE") return { ok: false, reason: "annexKind" };
+  if (kind === "GUARANTEE") {
+    const rawPersonId = raw.get("guarantorPersonId");
+    if (
+      typeof rawPersonId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawPersonId)
+    ) {
+      return { ok: false, reason: "annexGuarantor" };
+    }
+    return { ok: true, file, title: text, kind, guarantorPersonId: rawPersonId.toLowerCase() };
+  }
+  if (raw.get("guarantorPersonId")) return { ok: false, reason: "annexGuarantor" };
+  return { ok: true, file, title: text, kind };
 }
 
 /** What a party sees of a document of their lease (`TenantDocument` of the core, FR-DOC-01 BR-12). */

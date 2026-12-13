@@ -119,7 +119,10 @@ export async function acknowledgeAnnex(
 
 export type AddAnnexOutcome =
   | { status: "added"; items: LeaseAnnex[] | undefined }
-  | { status: "invalid"; reason: "id" | "annexFile" | "annexTooLarge" | "annexTitle" }
+  | {
+      status: "invalid";
+      reason: "id" | "annexFile" | "annexTooLarge" | "annexTitle" | "annexKind" | "annexGuarantor";
+    }
   | Refused;
 
 /**
@@ -143,7 +146,12 @@ export async function addAnnex(leaseId: string, form: FormData, language: string
   const result = await postBffAction(
     "annex.add",
     `/actions/add-lease-annex/${leaseId}`,
-    { documentId, title: parsed.title },
+    {
+      documentId,
+      title: parsed.title,
+      kind: parsed.kind,
+      ...(parsed.guarantorPersonId ? { guarantorPersonId: parsed.guarantorPersonId } : {}),
+    },
     language,
   );
   if (!result.ok) return { status: "refused", reason: refusalKey(result.code), message: result.message };

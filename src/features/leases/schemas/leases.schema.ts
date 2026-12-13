@@ -232,6 +232,8 @@ export const REFUSAL_KEYS = {
   "lease.annex.cannot_acknowledge": "cannotAcknowledge",
   "lease.annex.limit": "annexLimit",
   "lease.annex.document": "annexDocument",
+  "lease.annex.kind": "annexKind",
+  "lease.annex.guarantor": "annexGuarantor",
   "lease.annex.locked": "annexLocked",
   "lease.terms.invalid": "termsInvalid",
   "lease.terms.missing": "noTerms",
