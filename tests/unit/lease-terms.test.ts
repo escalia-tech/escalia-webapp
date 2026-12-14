@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { dollarsToCentsOrZero, parseTermsForm } from "@/features/leases/schemas/leases.schema";
+import { dollarsToCentsOrZero, leaseTermsFieldError, parseTermsForm } from "@/features/leases/schemas/leases.schema";
 
 const store = {
   toString: () => "ESCALIA_SESSION=abc; XSRF-TOKEN=tok",
@@ -44,6 +44,24 @@ const BASE = {
 };
 
 describe("lease terms form (FR-LEASE-01)", () => {
+  it("associates each validation category with its editable fields", () => {
+    for (const field of ["startDate", "endDate", "firstPaymentDate"] as const) {
+      expect(leaseTermsFieldError("dates", field)).toBe(true);
+    }
+    for (const field of ["rentAmount", "dueDay", "firstPaymentAmount"] as const) {
+      expect(leaseTermsFieldError("rent", field)).toBe(true);
+    }
+    expect(leaseTermsFieldError("payment", "paymentMethods")).toBe(true);
+    for (const field of ["clauseGKind", "clauseGAmount", "clauseGStart", "clauseGEnd", "clauseGRef"] as const) {
+      expect(leaseTermsFieldError("clauseG", field)).toBe(true);
+    }
+    for (const field of ["clauseFApplies", "clauseFMax"] as const) {
+      expect(leaseTermsFieldError("clauseF", field)).toBe(true);
+    }
+    expect(leaseTermsFieldError("dates", "rentAmount")).toBe(false);
+    expect(leaseTermsFieldError(undefined, "startDate")).toBe(false);
+  });
+
   it("types the text into the body the core expects", () => {
     const parsed = parseTermsForm(
       form({
