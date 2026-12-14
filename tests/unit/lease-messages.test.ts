@@ -4,6 +4,7 @@ import {
   BODY_MAX,
   isId,
   messageProblem,
+  messagesFromThread,
   messageThreadSchema,
   parseDraft,
 } from "@/features/leases/schemas/messages.schema";
@@ -55,6 +56,11 @@ describe("the messages of a lease (FR-COM-01)", () => {
   it("reads the thread, with a body that is missing once withdrawn", () => {
     expect(messageThreadSchema.parse(thread).messages[0]?.body).toBeUndefined();
     expect(messageThreadSchema.safeParse({ leaseId: LEASE }).success).toBe(false);
+  });
+
+  it("treats a missing message thread as no available messages", () => {
+    expect(messagesFromThread(null)).toEqual([]);
+    expect(messagesFromThread(messageThreadSchema.parse(thread))).toHaveLength(1);
   });
 
   it("keeps a message of 1 to 5,000 characters, stripped", () => {

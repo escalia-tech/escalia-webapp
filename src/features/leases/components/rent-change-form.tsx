@@ -1,12 +1,13 @@
 "use client";
 
-import { useId, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { CONTROL } from "@/components/forms/control";
+import { FormField } from "@/components/forms/form-field";
 import { RuleChip } from "@/components/legal/rule-chip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,9 +33,9 @@ export function RentChangeForm({ leaseId }: { leaseId: string }) {
   const [key, setKey] = useState(newKey);
   const [preview, setPreview] = useState<RentChangePreview>();
   const [problem, setProblem] = useState<string>();
+  const [invalidField, setInvalidField] = useState<"effectiveFrom" | "rent" | "source">();
   const [pending, start] = useTransition();
   const form = useRef<HTMLFormElement>(null);
-  const id = useId();
   const money = (cents: number) => format.number(cents / 100, { style: "currency", currency: "CAD" });
 
   function record() {
@@ -42,6 +43,7 @@ export function RentChangeForm({ leaseId }: { leaseId: string }) {
     const data = new FormData(form.current);
     start(async () => {
       const outcome = await recordRentChangeAction(leaseId, key, data);
+      setInvalidField(outcome.status === "invalid" && "field" in outcome ? outcome.field : undefined);
       if (outcome.status === "done") {
         setOpen(false);
         setPreview(undefined);
@@ -62,6 +64,8 @@ export function RentChangeForm({ leaseId }: { leaseId: string }) {
           onClick={() => {
             setOpen(true);
             setDone(false);
+            setProblem(undefined);
+            setInvalidField(undefined);
           }}
         >
           {t("open")}
@@ -74,10 +78,15 @@ export function RentChangeForm({ leaseId }: { leaseId: string }) {
     <form
       ref={form}
       className="grid gap-3 rounded-md border p-3 sm:grid-cols-3"
-      onChange={() => setPreview(undefined)}
+      onChange={() => {
+        setPreview(undefined);
+        setProblem(undefined);
+        setInvalidField(undefined);
+      }}
       action={(data) =>
         start(async () => {
           const outcome = await previewRentChangeAction(leaseId, data);
+          setInvalidField(outcome.status === "invalid" && "field" in outcome ? outcome.field : undefined);
           setPreview(outcome.status === "preview" ? outcome.preview : undefined);
           setProblem(rentChangeProblem(outcome));
         })
@@ -88,25 +97,22 @@ export function RentChangeForm({ leaseId }: { leaseId: string }) {
         <RuleChip rule="renewalNotice" />
       </h3>
       <p className="text-muted-foreground text-xs sm:col-span-3">{t("hint")}</p>
-      <label htmlFor={`${id}-from`} className="grid gap-1 text-sm">
-        {t("effectiveFrom")}
-        <Input id={`${id}-from`} name="effectiveFrom" type="date" required />
-      </label>
-      <label htmlFor={`${id}-rent`} className="grid gap-1 text-sm">
-        {t("rent")}
-        <Input id={`${id}-rent`} name="rent" inputMode="decimal" required />
-      </label>
-      <label htmlFor={`${id}-source`} className="grid gap-1 text-sm">
-        {t("source")}
-        <select id={`${id}-source`} name="source" defaultValue="TAL_DECISION" className={CONTROL}>
+      <FormField label={t("effectiveFrom")} error={invalidField === "effectiveFrom" ? t("invalid.date") : undefined}>
+        <Input name="effectiveFrom" type="date" required />
+      </FormField>
+      <FormField label={t("rent")} error={invalidField === "rent" ? t("invalid.amount") : undefined}>
+        <Input name="rent" inputMode="decimal" required />
+      </FormField>
+      <FormField label={t("source")} error={invalidField === "source" ? t("invalid.source") : undefined}>
+        <select name="source" defaultValue="TAL_DECISION" className={CONTROL}>
           {RENT_CHANGE_SOURCES.map((source) => (
             <option key={source} value={source}>
               {t(`sources.${source}`)}
             </option>
           ))}
         </select>
-      </label>
-      {problem ? (
+      </FormField>
+      {problem && !invalidField ? (
         <div className="sm:col-span-3">
           <Callout tone="danger">{t(problem as never)}</Callout>
         </div>
@@ -143,6 +149,7 @@ export function RentChangeForm({ leaseId }: { leaseId: string }) {
             setOpen(false);
             setPreview(undefined);
             setProblem(undefined);
+            setInvalidField(undefined);
           }}
         >
           {t("cancel")}

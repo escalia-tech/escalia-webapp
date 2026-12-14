@@ -97,11 +97,23 @@ describe("a rent change (FR-LEDG-02 BR-9, section 6)", () => {
       ok: true,
       body: { effectiveFrom: "2027-07-01", rentCents: 160_000, source: "TAL_DECISION" },
     });
-    expect(parseRentChange(form({ ...CHANGE, effectiveFrom: "juillet" }))).toEqual({ ok: false, reason: "date" });
-    expect(parseRentChange(form({ ...CHANGE, rent: "0" }))).toEqual({ ok: false, reason: "amount" });
-    expect(parseRentChange(form({ ...CHANGE, rent: "1000001" }))).toEqual({ ok: false, reason: "amount" });
-    expect(parseRentChange(form({ ...CHANGE, source: "RENEWAL" }))).toEqual({ ok: false, reason: "source" });
-    expect(parseRentChange(new FormData())).toEqual({ ok: false, reason: "date" });
+    expect(parseRentChange(form({ ...CHANGE, effectiveFrom: "juillet" }))).toEqual({
+      ok: false,
+      reason: "date",
+      field: "effectiveFrom",
+    });
+    expect(parseRentChange(form({ ...CHANGE, rent: "0" }))).toEqual({ ok: false, reason: "amount", field: "rent" });
+    expect(parseRentChange(form({ ...CHANGE, rent: "1000001" }))).toEqual({
+      ok: false,
+      reason: "amount",
+      field: "rent",
+    });
+    expect(parseRentChange(form({ ...CHANGE, source: "RENEWAL" }))).toEqual({
+      ok: false,
+      reason: "source",
+      field: "source",
+    });
+    expect(parseRentChange(new FormData())).toEqual({ ok: false, reason: "date", field: "effectiveFrom" });
   });
 
   it("names each refusal and each problem", () => {
@@ -110,7 +122,7 @@ describe("a rent change (FR-LEDG-02 BR-9, section 6)", () => {
     expect(rentChangeRefusal(undefined)).toBeUndefined();
     expect(rentChangeProblem({ status: "invalid", reason: "key" })).toBe("invalid.reload");
     expect(rentChangeProblem({ status: "invalid", reason: "id" })).toBe("invalid.reload");
-    expect(rentChangeProblem({ status: "invalid", reason: "amount" })).toBe("invalid.amount");
+    expect(rentChangeProblem({ status: "invalid", reason: "amount", field: "rent" })).toBe("invalid.amount");
     expect(rentChangeProblem({ status: "refused", reason: "exists", message: undefined })).toBe("refused.exists");
     expect(rentChangeProblem({ status: "refused", reason: undefined, message: "x" })).toBe("refused.other");
     expect(rentChangeProblem({ status: "unknown" })).toBe("refused.other");
@@ -149,6 +161,7 @@ describe("previewRentChange and recordRentChange", () => {
     expect(await previewRentChange(ID, form({ ...CHANGE, rent: "" }), "fr-CA")).toEqual({
       status: "invalid",
       reason: "amount",
+      field: "rent",
     });
     expect(await recordRentChange("nope", "key-0001-rent", form(CHANGE), "fr-CA")).toEqual({
       status: "invalid",
@@ -158,6 +171,7 @@ describe("previewRentChange and recordRentChange", () => {
     expect(await recordRentChange(ID, "key-0001-rent", form({ ...CHANGE, source: "" }), "fr-CA")).toEqual({
       status: "invalid",
       reason: "source",
+      field: "source",
     });
     expect(await previewRentChange(ID, form(CHANGE), "fr-CA")).toMatchObject({
       status: "refused",

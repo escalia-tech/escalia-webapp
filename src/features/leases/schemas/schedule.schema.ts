@@ -79,23 +79,31 @@ function text(form: FormData, name: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export type ParsedRentChange = { ok: true; body: RentChangeBody } | { ok: false; reason: "date" | "amount" | "source" };
+export type ParsedRentChange =
+  | { ok: true; body: RentChangeBody }
+  | { ok: false; reason: "date"; field: "effectiveFrom" }
+  | { ok: false; reason: "amount"; field: "rent" }
+  | { ok: false; reason: "source"; field: "source" };
 
 /** The landlord's form: the first day of the new rent, the monthly rent in dollars, and where it comes from. */
 export function parseRentChange(form: FormData): ParsedRentChange {
   const effectiveFrom = text(form, "effectiveFrom");
-  if (!DAY.test(effectiveFrom)) return { ok: false, reason: "date" };
+  if (!DAY.test(effectiveFrom)) return { ok: false, reason: "date", field: "effectiveFrom" };
   const rentCents = dollarsToCents(text(form, "rent"));
-  if (rentCents === undefined || rentCents > MAX_RENT_CENTS) return { ok: false, reason: "amount" };
+  if (rentCents === undefined || rentCents > MAX_RENT_CENTS) return { ok: false, reason: "amount", field: "rent" };
   const source = text(form, "source");
-  if (!RENT_CHANGE_SOURCES.includes(source as RentChangeSource)) return { ok: false, reason: "source" };
+  if (!RENT_CHANGE_SOURCES.includes(source as RentChangeSource))
+    return { ok: false, reason: "source", field: "source" };
   return { ok: true, body: { effectiveFrom, rentCents, source: source as RentChangeSource } };
 }
 
 export type RentChangeOutcome =
   | { status: "preview"; preview: RentChangePreview }
   | { status: "done" }
-  | { status: "invalid"; reason: "id" | "key" | "date" | "amount" | "source" }
+  | { status: "invalid"; reason: "id" | "key" }
+  | { status: "invalid"; reason: "date"; field: "effectiveFrom" }
+  | { status: "invalid"; reason: "amount"; field: "rent" }
+  | { status: "invalid"; reason: "source"; field: "source" }
   | { status: "refused"; reason: RentChangeRefusal | undefined; message: string | undefined }
   | { status: "unknown" };
 
