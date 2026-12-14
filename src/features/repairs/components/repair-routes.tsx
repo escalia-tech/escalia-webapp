@@ -221,11 +221,13 @@ export async function RepairDetailRoute({ view, id }: { view: RepairView; id: st
       </>
     );
   const { summary, description, entryPermission, availability, timeline, allowedActions } = result.value;
-  const notices = view === "tenant" ? await fetchEntryNotices(locale) : null;
-  const linkedNotices = notices?.filter((notice) => notice.repairRequestId === summary.id) ?? [];
+  const notices = view === "tenant" ? await settle(fetchEntryNotices(locale)) : null;
+  const linkedNotices =
+    notices?.ok === true ? notices.value.filter((notice) => notice.repairRequestId === summary.id) : [];
   const entryNoticeUnavailable =
     view === "tenant" &&
-    notices === null &&
+    notices !== null &&
+    !notices.ok &&
     summary.unitId !== null &&
     summary.unitId !== undefined &&
     (summary.state === "SCHEDULED" || summary.state === "IN_PROGRESS");

@@ -195,6 +195,8 @@
     "previewUnavailable": "This invitation is temporarily unavailable."
   },
   "tenant": {
+    "homeAddress": "Home address",
+    "homeAddressUnavailable": "Address unavailable",
     "title": "My leases",
     "description": "The leases you joined.",
     "empty": "You have not joined a lease yet.",

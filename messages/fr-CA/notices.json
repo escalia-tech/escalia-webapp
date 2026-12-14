@@ -3,7 +3,6 @@
   "description": "Informez les locataires de tout l'immeuble ou de certains logements, et voyez qui a ouvert l'avis.",
   "tenantDescription": "Ce que le propriétaire a communiqué à votre immeuble.",
   "empty": "Aucun avis pour cet immeuble.",
-  "unavailable": "Les avis sont momentanément indisponibles.",
   "publish": "Publier un avis",
   "send": "Publier",
   "close": "Fermer",

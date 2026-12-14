@@ -113,14 +113,14 @@ describe("building notices (FR-COM-03)", () => {
     expect(noticeProblem({ status: "refused", message: undefined })).toBe("refused");
   });
 
-  it("fetches the notices of a building, null when they cannot be read", async () => {
+  it("fetches building notices and preserves read failures for the caller", async () => {
     const { fetchBuildingNotices } = await import("@/features/notices/server/notices.service");
     const fetcher = answer(200, { items: [notice] });
     vi.stubGlobal("fetch", fetcher);
     expect(await fetchBuildingNotices(BUILDING, "fr-CA")).toHaveLength(1);
     expect(String(fetcher.mock.calls[0]?.[0])).toContain(`/pages/buildings/${BUILDING}/notices`);
     vi.stubGlobal("fetch", answer(500, {}));
-    expect(await fetchBuildingNotices(BUILDING, "fr-CA")).toBeNull();
+    await expect(fetchBuildingNotices(BUILDING, "fr-CA")).rejects.toThrow();
   });
 
   it("opens the notices the tenant had not yet read, and ignores a failure of that", async () => {
@@ -137,7 +137,7 @@ describe("building notices (FR-COM-03)", () => {
       `/pages/my-building-notices/${NOTICE}`,
     ]);
     vi.stubGlobal("fetch", answer(500, {}));
-    expect(await fetchTenantNotices("fr-CA")).toBeNull();
+    await expect(fetchTenantNotices("fr-CA")).rejects.toThrow();
   });
 
   it("marks a notice opened when the core answers", async () => {

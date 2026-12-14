@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { SectionError } from "@/components/feedback/section-error";
 import { fetchBuilding, fetchUnitFinances } from "@/features/portfolio/server/portfolio.service";
 import { settle } from "@/server/bff-pages/sections";
 
@@ -17,11 +18,11 @@ export async function RentCalculatorSection({ buildingId }: { buildingId: string
     settle(fetchBuilding(buildingId, locale)),
     settle(fetchUnitFinances(buildingId, locale)),
   ]);
-  if (!building.ok) return null;
-  const leased = new Map(
-    finances.ok ? finances.value.items.map((item) => [item.unitId, item.rent.amountCents] as const) : [],
-  );
-  const leases = new Map(finances.ok ? finances.value.items.map((item) => [item.unitId, item.leaseId] as const) : []);
+  if (!building.ok || !finances.ok || !finances.value.leasesAvailable) {
+    return <SectionError title={t("unitDataUnavailable")} />;
+  }
+  const leased = new Map(finances.value.items.map((item) => [item.unitId, item.rent.amountCents] as const));
+  const leases = new Map(finances.value.items.map((item) => [item.unitId, item.leaseId] as const));
   const units: CalculatorUnit[] = building.value.units
     .filter((unit) => !unit.archived)
     .map((unit) => ({

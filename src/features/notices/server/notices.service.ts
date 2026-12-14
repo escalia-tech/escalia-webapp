@@ -14,32 +14,24 @@ import {
   tenantNoticeListSchema,
 } from "../schemas/notices.schema";
 
-/** The notices of a building are a card of its page: when they cannot be read the rest of the page still shows (null). */
-export async function fetchBuildingNotices(buildingId: string, language: string): Promise<BuildingNotice[] | null> {
-  try {
-    const page = await fetchBffPage(
-      "building.notices",
-      `/pages/buildings/${encodeURIComponent(buildingId)}/notices`,
-      noticeListSchema,
-      { language },
-    );
-    return page.items;
-  } catch {
-    return null;
-  }
+/** The notices of a building; callers distinguish an empty list from a failed read. */
+export async function fetchBuildingNotices(buildingId: string, language: string): Promise<BuildingNotice[]> {
+  const page = await fetchBffPage(
+    "building.notices",
+    `/pages/buildings/${encodeURIComponent(buildingId)}/notices`,
+    noticeListSchema,
+    { language },
+  );
+  return page.items;
 }
 
 /** What the tenant was told, newest first; reading a notice not yet opened tells the landlord it was seen. */
-export async function fetchTenantNotices(language: string): Promise<TenantNotice[] | null> {
-  try {
-    const page = await fetchBffPage("tenant.notices", "/pages/my-building-notices", tenantNoticeListSchema, {
-      language,
-    });
-    await Promise.all(page.items.filter((one) => !one.opened).map((one) => markOpened(one.id, language)));
-    return page.items;
-  } catch {
-    return null;
-  }
+export async function fetchTenantNotices(language: string): Promise<TenantNotice[]> {
+  const page = await fetchBffPage("tenant.notices", "/pages/my-building-notices", tenantNoticeListSchema, {
+    language,
+  });
+  await Promise.all(page.items.filter((one) => !one.opened).map((one) => markOpened(one.id, language)));
+  return page.items;
 }
 
 async function markOpened(noticeId: string, language: string): Promise<void> {

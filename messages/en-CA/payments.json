@@ -699,6 +699,7 @@
   },
   "rentCalculator": {
     "title": "Calculate the rent increase (TAL 2026 method)",
+    "unitDataUnavailable": "Unit and lease data",
     "badge": "Indicative",
     "hint": "Enter the building's amounts once: the TAL method is applied to every rented unit. Amounts are in dollars.",
     "notice": {

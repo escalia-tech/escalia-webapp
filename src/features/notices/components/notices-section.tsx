@@ -1,4 +1,7 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+
+import { SectionError } from "@/components/feedback/section-error";
+import { settle } from "@/server/bff-pages/sections";
 
 import { fetchBuildingNotices } from "../server/notices.service";
 import { NoticesPanel } from "./notices-panel";
@@ -11,6 +14,8 @@ export async function NoticesSection({
   buildingId: string;
   units: { id: string; label: string }[];
 }) {
-  const notices = await fetchBuildingNotices(buildingId, await getLocale());
-  return <NoticesPanel buildingId={buildingId} notices={notices} units={units} />;
+  const [locale, t] = await Promise.all([getLocale(), getTranslations("notices")]);
+  const notices = await settle(fetchBuildingNotices(buildingId, locale));
+  if (!notices.ok) return <SectionError title={t("title")} />;
+  return <NoticesPanel buildingId={buildingId} notices={notices.value} units={units} />;
 }
