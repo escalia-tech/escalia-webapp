@@ -59,5 +59,6 @@ describe("useKeptForm", () => {
 
   it("shares one control style that turns red when invalid", () => {
     expect(CONTROL).toContain("aria-invalid:border-destructive");
+    expect(CONTROL).toContain("h-(--control-height)");
   });
 });

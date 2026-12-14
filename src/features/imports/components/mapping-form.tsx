@@ -43,7 +43,7 @@ export function MappingForm({ job }: { job: ImportJob }) {
             <select
               name={`${MAP_FIELD_PREFIX}${header}`}
               defaultValue={job.mapping[header] ?? ""}
-              className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+              className="border-input bg-background h-(--control-height) rounded-md border px-2 text-sm"
             >
               <option value="">{t("mapping.ignore")}</option>
               {job.fields.map((code) => (

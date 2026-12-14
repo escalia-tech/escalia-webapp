@@ -56,7 +56,7 @@ function UploadForm({ page }: { page: DocumentsPage }) {
           <select
             name="category"
             defaultValue="OTHER"
-            className="border-input h-9 rounded-md border bg-transparent px-2"
+            className="border-input h-(--control-height) rounded-md border bg-transparent px-2"
           >
             {CATEGORIES.map((category) => (
               <option key={category} value={category}>
@@ -67,7 +67,11 @@ function UploadForm({ page }: { page: DocumentsPage }) {
         </label>
         <label className="grid gap-1 text-sm">
           {t("upload.title")}
-          <input name="title" maxLength={120} className="border-input h-9 rounded-md border bg-transparent px-2" />
+          <input
+            name="title"
+            maxLength={120}
+            className="border-input h-(--control-height) rounded-md border bg-transparent px-2"
+          />
         </label>
       </div>
       <p className="text-muted-foreground text-xs">{t("upload.hint")}</p>
@@ -168,7 +172,7 @@ function Holds({ page }: { page: DocumentsPage }) {
               name="reason"
               required
               maxLength={300}
-              className="border-input h-9 rounded-md border bg-transparent px-2"
+              className="border-input h-(--control-height) rounded-md border bg-transparent px-2"
             />
           </label>
           <div>
