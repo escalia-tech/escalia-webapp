@@ -109,6 +109,9 @@
   "schedule": {
     "timeHint": "Use Québec local time. The visit must end after it starts.",
     "noticeHint": "Scheduling a visit inside a unit sends an entry notice, even if permission to enter is already on file.",
+    "permissionTitle": "The tenant gave permission for this repair",
+    "permissionHint": "You may apply that permission only if this visit falls within the tenant’s stated availability. The entry notice is still sent and permitted entry hours still apply.",
+    "confirmTenantPermission": "I confirm this visit is within the tenant’s availability and apply their permission.",
     "confirmNotice": "I confirm sending the entry notice if the visit is inside a unit."
   },
   "timeline": {

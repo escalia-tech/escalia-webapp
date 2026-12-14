@@ -158,6 +158,7 @@
       "REPAIR": "Visite de réparation"
     },
     "who": "{present, select, yes {{who} sera présent·e.} other {{who} fera entrer les visiteurs.}}",
+    "permissionApplied": "La permission du locataire pour cette réparation a été appliquée. L'avis d'accès a tout de même été envoyé.",
     "repairVisitor": "Visiteur : {who}",
     "cancelled": "Annulé",
     "acknowledge": "Bien reçu",

@@ -158,6 +158,7 @@
       "REPAIR": "Repair visit"
     },
     "who": "{present, select, yes {{who} will be present.} other {{who} will let the visitors in.}}",
+    "permissionApplied": "The tenant’s permission for this repair was applied. The entry notice was still sent.",
     "repairVisitor": "Visitor: {who}",
     "cancelled": "Cancelled",
     "acknowledge": "Received",

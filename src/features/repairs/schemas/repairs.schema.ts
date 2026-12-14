@@ -207,6 +207,7 @@ export function parseRepairSchedule(form: FormData) {
       visit: { window: { start, end }, who: who.data },
       ...(note.data ? { note: note.data } : {}),
       confirmEntryNotice: true,
+      ...(form.get("confirmTenantPermission") === "on" ? { confirmTenantPermission: true } : {}),
     },
   } as const;
 }

@@ -10,7 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmergencyContacts } from "@/features/rights/components/emergency-contacts";
 import { fetchRightsGuide } from "@/features/rights/server/rights.service";
+import { TenantEntryNotices } from "@/features/showings/components/tenant-entry-notices";
 import { TIME_ZONE } from "@/features/showings/schemas/showings.schema";
+import { fetchEntryNotices } from "@/features/showings/server/showings.service";
 import { Link } from "@/i18n/navigation";
 import { getLogger } from "@/lib/observability/logger/logger.server";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
@@ -219,6 +221,8 @@ export async function RepairDetailRoute({ view, id }: { view: RepairView; id: st
       </>
     );
   const { summary, description, entryPermission, availability, timeline, allowedActions } = result.value;
+  const notices = view === "tenant" ? await fetchEntryNotices(locale) : null;
+  const linkedNotices = notices?.filter((notice) => notice.repairRequestId === summary.id) ?? [];
   const date = repairDate(locale);
   const actions = supportedActions(allowedActions, view).map((action) => ({
     action,
@@ -265,11 +269,14 @@ export async function RepairDetailRoute({ view, id }: { view: RepairView; id: st
             ) : null}
           </dl>
         </section>
+        {linkedNotices.length ? <TenantEntryNotices notices={linkedNotices} /> : null}
         {actions.length ? (
           <RepairTransitions
             actions={actions}
             currentUrgency={summary.urgency}
             requiresEntryNotice={summary.unitId !== null && summary.unitId !== undefined}
+            entryPermission={entryPermission}
+            availability={availability}
           />
         ) : null}
         <section className="bg-card grid gap-3 rounded-lg border p-5" aria-labelledby="repair-timeline-title">
