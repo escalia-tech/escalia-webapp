@@ -39,6 +39,7 @@
     "bylawsLink": "Voir et modifier le règlement",
     "vacant": "Vacant",
     "occupied": "Occupé",
+    "occupancyUnavailable": "État d’occupation indisponible",
     "occupancy": "{occupied} logements occupés sur {total}",
     "unitCount": "{count, plural, one {# logement} other {# logements}}",
     "unitRent": "Loyer mensuel : {amount}",
