@@ -39,6 +39,7 @@ import { fetchRentSplit } from "../server/rent-split.service";
 import { fetchTenantSchedule } from "../server/schedule.service";
 import { fetchTenantSigning } from "../server/signing.service";
 import { AcceptInvitationForm } from "./accept-invitation-form";
+import { InvitationAttribution } from "./invitation-attribution";
 import { LanguageChoice } from "./language-choice";
 import { MessagesPanel } from "./messages-panel";
 import { RentSplitPanel } from "./rent-split-panel";
@@ -307,9 +308,7 @@ export async function InvitationRoute({ token }: { token: string }) {
   return (
     <>
       {heading}
-      {preview.landlordName && preview.city ? (
-        <p>{t("accept.preview", { landlord: preview.landlordName, city: preview.city })}</p>
-      ) : null}
+      <InvitationAttribution landlordName={preview.landlordName} city={preview.city} />
       {preview.state === "EXPIRED" ? <Callout tone="warning">{t("refusals.invitationExpired")}</Callout> : null}
       {preview.state === "USED" ? <Callout tone="info">{t("refusals.invitationUsed")}</Callout> : null}
       {signedIn && preview.state !== "USED" ? (
