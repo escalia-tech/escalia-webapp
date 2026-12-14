@@ -16,6 +16,7 @@ import {
   fetchArrearsEscalation,
   fetchArrearsPreparation,
 } from "@/features/arrears/server/arrears.service";
+import { messagesFromThread } from "@/features/leases/schemas/messages.schema";
 import { fetchMessageThread } from "@/features/leases/server/messages.service";
 import { fetchEvidenceDocuments } from "@/features/portfolio/server/documents.service";
 import { Link } from "@/i18n/navigation";
@@ -95,8 +96,8 @@ export default async function PreparationPage({
       {evidenceContext ? (
         <EvidencePackPanel
           caseId={caseId}
-          messages={thread?.ok ? thread.value.messages : []}
-          messagesUnavailable={thread?.ok === false}
+          messages={thread?.ok ? messagesFromThread(thread.value) : []}
+          messagesUnavailable={thread?.ok !== true || !thread.value}
           documents={evidenceDocuments}
         />
       ) : null}

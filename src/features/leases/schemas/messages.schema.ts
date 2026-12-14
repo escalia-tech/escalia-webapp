@@ -30,6 +30,11 @@ export const messageThreadSchema = z.object({
 });
 export type MessageThread = z.infer<typeof messageThreadSchema>;
 
+/** A failed or unavailable thread contributes no messages to the evidence pack. */
+export function messagesFromThread(thread: MessageThread | null): LeaseMessage[] {
+  return thread?.messages ?? [];
+}
+
 export type MessageProblem = "body" | "id";
 
 export type MessageOutcome =

@@ -46,11 +46,22 @@ export function fetchTenantSchedule(leaseId: string, language: string): Promise<
 
 const LEASE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+function invalidRentChange(parsed: Extract<ReturnType<typeof parseRentChange>, { ok: false }>): RentChangeOutcome {
+  switch (parsed.reason) {
+    case "date":
+      return { status: "invalid", reason: parsed.reason, field: parsed.field };
+    case "amount":
+      return { status: "invalid", reason: parsed.reason, field: parsed.field };
+    case "source":
+      return { status: "invalid", reason: parsed.reason, field: parsed.field };
+  }
+}
+
 /** Section 6: "12 loyers passeront de 1 550,00 $ à 1 600,00 $ à partir du 1er juillet 2027", before saving. */
 export async function previewRentChange(leaseId: string, form: FormData, language: string): Promise<RentChangeOutcome> {
   if (!LEASE_ID.test(leaseId)) return { status: "invalid", reason: "id" };
   const parsed = parseRentChange(form);
-  if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
+  if (!parsed.ok) return invalidRentChange(parsed);
   const result = await postBffAction(
     "lease.rent.preview",
     `/actions/preview-rent-change/${leaseId}`,
@@ -72,7 +83,7 @@ export async function recordRentChange(
   if (!LEASE_ID.test(leaseId)) return { status: "invalid", reason: "id" };
   if (key.length < 8 || key.length > 80) return { status: "invalid", reason: "key" };
   const parsed = parseRentChange(form);
-  if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
+  if (!parsed.ok) return invalidRentChange(parsed);
   const result = await postBffAction(
     "lease.rent.change",
     `/actions/record-rent-change/${leaseId}`,
