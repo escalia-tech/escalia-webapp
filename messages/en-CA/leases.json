@@ -1225,6 +1225,7 @@
     "sendHint": "Sending through Escalia counts as receipt for tenants with an Escalia account: their month to answer starts today. For tenants without an account, record a proof of receipt on the lease page.",
     "useSuggestedDate": "Use suggested date",
     "useToday": "Today",
+    "calendar": "Choose date from calendar",
     "sendConfirmTitle": "Send {count, plural, one {this notice} other {these # notices}}?",
     "sendConfirmCount": "Sending is recorded as receipt for tenants who use Escalia. Their response period starts on the send date.",
     "sendAll": "{count, plural, one {Send the notice} other {Send the # notices}}",

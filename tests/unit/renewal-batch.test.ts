@@ -392,6 +392,7 @@ describe("FR-REN-04 BR-4: the batch and the lease's form on screen", () => {
     expect(html).toContain('value="2027-01-15"');
     expect(html).toContain(texts.useSuggestedDate);
     expect(html).toContain(texts.useToday);
+    expect(html).toContain(`aria-label="${texts.calendar}"`);
     expect(html).toContain(texts.prepare);
     const none = render(
       locale,
