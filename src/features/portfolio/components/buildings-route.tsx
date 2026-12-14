@@ -183,7 +183,14 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
           </div>
         ) : null}
         {current === "documents" ? <DocumentsSection subjectType="BUILDING" subjectId={building.id} /> : null}
-        {current === "units" ? <BuildingView building={building} occupancy={occupancy} finances={finances} /> : null}
+        {current === "units" ? (
+          <BuildingView
+            building={building}
+            occupancy={occupancy}
+            finances={finances}
+            financesUnavailable={unitFinances !== undefined && !unitFinances.ok}
+          />
+        ) : null}
       </>
     );
   } catch (error) {

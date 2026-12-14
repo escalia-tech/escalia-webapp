@@ -1,5 +1,6 @@
 import { useFormatter, useTranslations } from "next-intl";
 
+import { SectionError } from "@/components/feedback/section-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,16 +23,19 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 /**
  * The building's units first, each with whether someone lives there and who (UX audit PR-8), then its facts and common
- * areas. `occupancy` is left out when the leases could not be read: the units still show, without a state.
+ * areas. `occupancy` is left out when the leases could not be read: the units still show, without a state. A failed
+ * unit-finances request gets its own recovery state so rent and balances do not silently disappear.
  */
 export function BuildingView({
   building,
   occupancy,
   finances,
+  financesUnavailable = false,
 }: {
   building: BuildingPage;
   occupancy: Map<string, UnitOccupancy> | undefined;
   finances?: UnitFinance[];
+  financesUnavailable?: boolean;
 }) {
   const t = useTranslations("portfolio.detail");
   const format = useFormatter();
@@ -44,6 +48,7 @@ export function BuildingView({
   const { address } = building;
   return (
     <div className="grid gap-5 lg:grid-cols-2">
+      {financesUnavailable ? <SectionError title={t("financialsTitle")} /> : null}
       <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle>{t("units")}</CardTitle>

@@ -40,6 +40,7 @@
     "vacant": "Vacant",
     "occupied": "Occupied",
     "occupancyUnavailable": "Occupancy unavailable",
+    "financialsTitle": "Unit rent and balance",
     "occupancy": "{occupied} of {total} units occupied",
     "unitCount": "{count, plural, one {# unit} other {# units}}",
     "unitRent": "Monthly rent: {amount}",
