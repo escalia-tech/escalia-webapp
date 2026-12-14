@@ -172,6 +172,7 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
                 }
               />
             ) : null}
+            {moveOut && !moveOut.ok ? <SectionError title={t("moveOut.sectionTitle")} /> : null}
             {part(entryNotices, tEntries("title"), (value) => (value ? <TenantEntryNotices notices={value} /> : null))}
             {part(notices, tNotices("title"), (value) => (value ? <TenantNotices notices={value} /> : null))}
           </section>
