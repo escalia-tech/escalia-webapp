@@ -54,6 +54,8 @@
     "category": "Category",
     "contractor": "Contractor",
     "noContractor": "No contractor",
+    "searchContractors": "Search contractors…",
+    "noContractorsFound": "No contractors match that search.",
     "label": "Label",
     "amount": "Amount ($)",
     "billingPeriod": "Billing",

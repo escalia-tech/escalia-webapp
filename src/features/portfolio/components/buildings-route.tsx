@@ -27,6 +27,7 @@ import { unitOccupancy } from "../schemas/unit-occupancy";
 import { fetchDocuments } from "../server/documents.service";
 import { fetchBuilding, fetchBuildings, fetchUnitFinances } from "../server/portfolio.service";
 import { fetchUnit } from "../server/unit.service";
+import { BuildingOverviewSections } from "./building-overview-sections";
 import { BuildingView } from "./building-view";
 import { BuildingsTable } from "./buildings-table";
 import { DocumentsPanel } from "./documents-panel";
@@ -150,22 +151,28 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
           ]}
         />
         {current === "overview" ? (
-          <div className="grid gap-6">
-            <OverviewSection buildingId={building.id} />
-            <NoticesSection
-              buildingId={building.id}
-              units={building.units
-                .filter((unit) => !unit.archived)
-                .map(({ id: unitId, label }) => ({ id: unitId, label }))}
-            />
-            <PreventiveSection
-              buildingId={building.id}
-              units={building.units
-                .filter((unit) => !unit.archived)
-                .map(({ id: unitId, label }) => ({ id: unitId, label }))}
-            />
-            <BuildingDepositEmail buildingId={building.id} />
-          </div>
+          <BuildingOverviewSections
+            sections={{
+              maintenance: (
+                <PreventiveSection
+                  buildingId={building.id}
+                  units={building.units
+                    .filter((unit) => !unit.archived)
+                    .map(({ id: unitId, label }) => ({ id: unitId, label }))}
+                />
+              ),
+              notices: (
+                <NoticesSection
+                  buildingId={building.id}
+                  units={building.units
+                    .filter((unit) => !unit.archived)
+                    .map(({ id: unitId, label }) => ({ id: unitId, label }))}
+                />
+              ),
+              finances: <OverviewSection buildingId={building.id} />,
+              paymentSettings: <BuildingDepositEmail buildingId={building.id} />,
+            }}
+          />
         ) : null}
         {current === "leases" ? <BuildingLeases buildingId={building.id} /> : null}
         {current === "contracts" ? <ContractsSection buildingId={building.id} /> : null}

@@ -158,8 +158,8 @@ describe("the payment method calls to the BFF (FR-TEN-03)", () => {
     expect(await service.fetchTenantPaymentMethod("nope", "fr-CA")).toBeNull();
     expect(await service.fetchLeasePaymentMethods("nope", "fr-CA")).toBeNull();
     vi.stubGlobal("fetch", answer(500, {}));
-    expect(await service.fetchTenantPaymentMethod(LEASE, "fr-CA")).toBeNull();
-    expect(await service.fetchLeasePaymentMethods(LEASE, "fr-CA")).toBeNull();
+    await expect(service.fetchTenantPaymentMethod(LEASE, "fr-CA")).rejects.toThrow();
+    await expect(service.fetchLeasePaymentMethods(LEASE, "fr-CA")).rejects.toThrow();
     expect(await service.fetchPaymentInstructions("fr-CA")).toBeNull();
   });
 

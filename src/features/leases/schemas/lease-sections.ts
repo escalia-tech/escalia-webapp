@@ -4,6 +4,13 @@ import type { Lease } from "./leases.schema";
 export const LEASE_SECTIONS = ["parties", "signature", "money", "communication", "settings"] as const;
 export type LeaseSection = (typeof LEASE_SECTIONS)[number];
 
+/** A section-bar jump must expose a collapsed section before the browser scrolls to it. */
+export function expandLeaseSectionTarget(element: HTMLElement | null): void {
+  if (element?.tagName === "DETAILS" && "open" in element) {
+    (element as HTMLDetailsElement).open = true;
+  }
+}
+
 export type LeaseNextAction = { key: "terms" | "send" | "follow" | "invite" | "payment"; section: LeaseSection };
 
 /** The one next step the lease's status calls for, shown as the page's primary button; none once it is over. */

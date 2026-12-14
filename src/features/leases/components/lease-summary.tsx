@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { formatMoney } from "@/lib/format";
 
-import { LEASE_SECTIONS, type LeaseSection, leaseNextAction, leaseTenants } from "../schemas/lease-sections";
+import { type LeaseSection, leaseNextAction, leaseTenants } from "../schemas/lease-sections";
 import type { Lease } from "../schemas/leases.schema";
 
 /**
@@ -65,30 +65,6 @@ export async function LeaseSummary({
         </div>
       ) : null}
     </section>
-  );
-}
-
-/** "Sur cette page": the sections as anchors, sticky under the header and scrollable on a phone (UX audit PR-6). */
-export async function LeaseSectionsBar() {
-  const t = await getTranslations("leases");
-  return (
-    <nav
-      aria-label={t("sections.label")}
-      className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-(--header-height) z-20 -mx-1 overflow-x-auto border-b px-1 backdrop-blur"
-    >
-      <ul className="flex w-max gap-1 py-1">
-        {LEASE_SECTIONS.map((section) => (
-          <li key={section}>
-            <a
-              href={`#${section}`}
-              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex h-9 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 pointer-coarse:h-11"
-            >
-              {t(`sections.${section}`)}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
 

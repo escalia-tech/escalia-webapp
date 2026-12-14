@@ -140,54 +140,119 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
     const lease = await fetchTenantLease(id, locale);
     const current = parseTenantTab(tab, lease.role);
     const actions = lease.role === "TENANT" || lease.role === "OCCUPANT" ? await TenantLeaseActions() : <RightsLink />;
-    const [
-      home,
-      language,
-      annexes,
-      documents,
-      signing,
-      ledger,
-      schedule,
-      split,
-      receipts,
-      statements,
-      thread,
-      notices,
-      rent,
-      paymentPlan,
-      entryNotices,
-      method,
-      moveOut,
-    ] = await Promise.all([
-      settle(fetchTenantHome(id, locale)),
-      settle(lease.role === "OCCUPANT" ? undefined : fetchTenantLanguage(id, locale)),
-      settle(fetchTenantAnnexes(id, locale)),
-      settle(fetchTenantDocuments(id, locale)),
-      settle(lease.role === "OCCUPANT" ? undefined : fetchTenantSigning(id, locale)),
-      settle(lease.role === "OCCUPANT" ? undefined : fetchTenantLedger(id, locale)),
-      settle(lease.role === "TENANT" ? fetchTenantSchedule(id, locale) : null),
-      settle(lease.role === "TENANT" ? fetchRentSplit(id, locale, true) : undefined),
-      settle(lease.role === "TENANT" ? fetchTenantReceipts(id, locale) : undefined),
-      settle(lease.role === "TENANT" ? fetchTenantStatements(id, locale) : null),
-      settle(lease.role === "TENANT" ? fetchMessageThread(id, locale, true) : undefined),
-      settle(fetchTenantNotices(locale)),
-      settle(lease.role === "TENANT" ? fetchTenantRent(id, locale) : null),
-      settle(lease.role === "TENANT" ? fetchTenantPaymentPlanProgress(id, locale) : undefined),
-      settle(fetchEntryNotices(locale)),
-      lease.role === "TENANT" ? fetchTenantPaymentMethod(id, locale).catch(() => null) : null,
-      lease.role === "GUARANTOR" ? undefined : fetchTenantMoveOut(id, locale).catch(() => undefined),
-    ]);
-    const [tRent, tHome, tEntries, tNotices, tSchedule, tLedger, tReceipts, tSplit, tMessages] = await Promise.all([
-      getTranslations("payments.rent"),
-      getTranslations("leases.home"),
-      getTranslations("showings.tenant"),
-      getTranslations("notices"),
-      getTranslations("leases.schedule"),
-      getTranslations("leases.ledger"),
-      getTranslations("leases.receipts"),
-      getTranslations("leases.split"),
-      getTranslations("leases.messages"),
-    ]);
+    // The address appears in the shared header; every other request belongs to one tab only.
+    const home = await settle(fetchTenantHome(id, locale));
+    let tabContent: ReactNode;
+    if (current === "home") {
+      const [thread, notices, entryNotices, moveOut, ledger] = await Promise.all([
+        settle(lease.role === "TENANT" ? fetchMessageThread(id, locale, true) : undefined),
+        settle(fetchTenantNotices(locale)),
+        settle(fetchEntryNotices(locale)),
+        settle(lease.role === "GUARANTOR" ? undefined : fetchTenantMoveOut(id, locale)),
+        settle(lease.role === "TENANT" ? fetchTenantLedger(id, locale) : undefined),
+      ]);
+      const [tHome, tEntries, tNotices, tMessages] = await Promise.all([
+        getTranslations("leases.home"),
+        getTranslations("showings.tenant"),
+        getTranslations("notices"),
+        getTranslations("leases.messages"),
+      ]);
+      tabContent = (
+        <>
+          <section aria-label={t("tenant.todo")} className="grid gap-4">
+            {moveOut?.ok && moveOut.value ? (
+              <TenantMoveOutCard
+                view={moveOut.value}
+                leaseId={id}
+                balance={
+                  ledger?.ok && ledger.value
+                    ? finalBalance(ledger.value.balanceCents, ledger.value.creditCents)
+                    : undefined
+                }
+              />
+            ) : null}
+            {part(entryNotices, tEntries("title"), (value) => (value ? <TenantEntryNotices notices={value} /> : null))}
+            {part(notices, tNotices("title"), (value) => (value ? <TenantNotices notices={value} /> : null))}
+          </section>
+          {part(home, tHome("title"), (value) => (
+            <TenantHome home={value} />
+          ))}
+          {part(thread, tMessages("title"), (value) =>
+            value !== undefined ? (
+              <div id="tenant-messages">
+                <MessagesPanel leaseId={id} thread={value} tenant />
+              </div>
+            ) : null,
+          )}
+        </>
+      );
+    } else if (current === "lease") {
+      const [language, signing, split] = await Promise.all([
+        settle(lease.role === "OCCUPANT" ? undefined : fetchTenantLanguage(id, locale)),
+        settle(
+          lease.role === "OCCUPANT" || lease.status !== "OUT_FOR_SIGNATURE"
+            ? undefined
+            : fetchTenantSigning(id, locale),
+        ),
+        settle(lease.role === "TENANT" ? fetchRentSplit(id, locale, true) : undefined),
+      ]);
+      const [tSplit] = await Promise.all([getTranslations("leases.split")]);
+      tabContent = (
+        <>
+          <TenantLeaseCard lease={lease} />
+          {lease.status === "OUT_FOR_SIGNATURE"
+            ? part(signing, t("signing.tenantTitle"), (value) => (value ? <TenantSigning view={value} /> : null))
+            : null}
+          {part(language, t("choice.title"), (value) => (value ? <LanguageChoice leaseId={id} state={value} /> : null))}
+          {part(split, tSplit("title"), (value) =>
+            value !== undefined ? <RentSplitPanel leaseId={id} split={value} tenant /> : null,
+          )}
+        </>
+      );
+    } else if (current === "payments") {
+      const [ledger, schedule, receipts, statements, rent, paymentPlan, method] = await Promise.all([
+        settle(lease.role === "OCCUPANT" ? undefined : fetchTenantLedger(id, locale)),
+        settle(lease.role === "TENANT" ? fetchTenantSchedule(id, locale) : undefined),
+        settle(lease.role === "TENANT" ? fetchTenantReceipts(id, locale) : undefined),
+        settle(lease.role === "TENANT" ? fetchTenantStatements(id, locale) : undefined),
+        settle(lease.role === "TENANT" ? fetchTenantRent(id, locale) : undefined),
+        settle(lease.role === "TENANT" ? fetchTenantPaymentPlanProgress(id, locale) : undefined),
+        settle(lease.role === "TENANT" ? fetchTenantPaymentMethod(id, locale) : undefined),
+      ]);
+      const [tRent, tMethods, tSchedule, tLedger, tReceipts] = await Promise.all([
+        getTranslations("payments.rent"),
+        getTranslations("payments.methods.tenant"),
+        getTranslations("leases.schedule"),
+        getTranslations("leases.ledger"),
+        getTranslations("leases.receipts"),
+      ]);
+      let receiptPanel: ReactNode = null;
+      if (!statements.ok || !receipts?.ok) {
+        receiptPanel = <SectionError title={tReceipts("tenant.title")} />;
+      } else if (statements.value && receipts.value) {
+        receiptPanel = <TenantReceipts leaseId={id} receipts={receipts.value} statements={statements.value} />;
+      }
+      tabContent = (
+        <>
+          {part(rent, tRent("title"), (value) =>
+            value ? <TenantRentCard rent={value} method={method?.ok ? method.value : null} /> : null,
+          )}
+          {part(paymentPlan, tRent("paymentPlan.title"), (value) =>
+            value ? <TenantPaymentPlanCard plan={value} /> : null,
+          )}
+          {method && !method.ok ? <SectionError title={tMethods("title")} /> : null}
+          {part(schedule, tSchedule("title"), (value) => (value ? <TenantSchedule schedule={value} /> : null))}
+          {part(ledger, tLedger("tenant.title"), (value) => (value ? <TenantLedger view={value} /> : null))}
+          {receiptPanel}
+        </>
+      );
+    } else if (current === "documents") {
+      const documents = await settle(fetchTenantDocuments(id, locale));
+      tabContent = part(documents, t("documents.title"), (value) => <TenantDocuments leaseId={id} documents={value} />);
+    } else {
+      const annexes = await settle(fetchTenantAnnexes(id, locale));
+      tabContent = part(annexes, t("annexes.tenantTitle"), (value) => <TenantAnnexes leaseId={id} annexes={value} />);
+    }
     return (
       <>
         <PageHeader
@@ -205,73 +270,7 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
             label: t(`tenant.tabs.${key}`),
           }))}
         />
-        <section aria-label={t("tenant.todo")} className="grid gap-4">
-          {moveOut ? (
-            <TenantMoveOutCard
-              view={moveOut}
-              leaseId={id}
-              balance={
-                ledger.ok && ledger.value
-                  ? finalBalance(ledger.value.balanceCents, ledger.value.creditCents)
-                  : undefined
-              }
-            />
-          ) : null}
-          {part(rent, tRent("title"), (value) => (value ? <TenantRentCard rent={value} method={method} /> : null))}
-          {lease.role === "TENANT"
-            ? part(paymentPlan, tRent("paymentPlan.title"), (value) =>
-                value ? <TenantPaymentPlanCard plan={value} /> : <SectionError title={tRent("paymentPlan.title")} />,
-              )
-            : null}
-          {part(entryNotices, tEntries("title"), (value) => (value ? <TenantEntryNotices notices={value} /> : null))}
-          {part(notices, tNotices("title"), (value) => (value ? <TenantNotices notices={value} /> : null))}
-          {lease.status === "OUT_FOR_SIGNATURE"
-            ? part(signing, t("signing.tenantTitle"), (value) => (value ? <TenantSigning view={value} /> : null))
-            : null}
-          {part(language, t("choice.title"), (value) => (value ? <LanguageChoice leaseId={id} state={value} /> : null))}
-        </section>
-        {current === "home" ? (
-          <>
-            {part(home, tHome("title"), (value) => (
-              <TenantHome home={value} />
-            ))}
-            {part(thread, tMessages("title"), (value) =>
-              value !== undefined ? (
-                <div id="tenant-messages">
-                  <MessagesPanel leaseId={id} thread={value} tenant />
-                </div>
-              ) : null,
-            )}
-          </>
-        ) : null}
-        {current === "lease" ? (
-          <>
-            <TenantLeaseCard lease={lease} />
-            {lease.status === "OUT_FOR_SIGNATURE"
-              ? null
-              : part(signing, t("signing.tenantTitle"), (value) => (value ? <TenantSigning view={value} /> : null))}
-            {part(split, tSplit("title"), (value) =>
-              value !== undefined ? <RentSplitPanel leaseId={id} split={value} tenant /> : null,
-            )}
-          </>
-        ) : null}
-        {current === "payments" ? (
-          <>
-            {part(schedule, tSchedule("title"), (value) => (value ? <TenantSchedule schedule={value} /> : null))}
-            {part(ledger, tLedger("tenant.title"), (value) => (value ? <TenantLedger view={value} /> : null))}
-            {part(statements.ok ? receipts : statements, tReceipts("tenant.title"), (value) =>
-              value !== undefined && statements.ok ? (
-                <TenantReceipts leaseId={id} receipts={value} statements={statements.value} />
-              ) : null,
-            )}
-          </>
-        ) : null}
-        {current === "documents"
-          ? part(documents, t("documents.title"), (value) => <TenantDocuments leaseId={id} documents={value} />)
-          : null}
-        {current === "rules"
-          ? part(annexes, t("annexes.tenantTitle"), (value) => <TenantAnnexes leaseId={id} annexes={value} />)
-          : null}
+        {tabContent}
       </>
     );
   } catch (error) {

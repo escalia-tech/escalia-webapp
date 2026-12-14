@@ -1,9 +1,14 @@
-import { type AnchorHTMLAttributes, createElement } from "react";
+import { type AnchorHTMLAttributes, Children, createElement, isValidElement, type ReactNode } from "react";
 
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+import { TenantHome } from "@/features/leases/components/tenant-home";
 import { TenantLeaseRoute } from "@/features/leases/components/tenant-route";
+import { fetchTenantAnnexes, fetchTenantDocuments } from "@/features/leases/server/bylaws.service";
+import { fetchTenantHome } from "@/features/leases/server/leases.service";
+import { fetchTenantSchedule } from "@/features/leases/server/schedule.service";
+import { fetchTenantRent } from "@/features/rent-payments/server/rent-payments.service";
 
 const lease = {
   leaseId: "lease-1",
@@ -30,14 +35,14 @@ vi.mock("@/components/feedback/section-error", () => ({
 }));
 vi.mock("@/features/leases/server/leases.service", () => ({
   fetchTenantLease: async () => lease,
-  fetchTenantHome: async () => ({ unitLabel: "2", street: "10 Main", city: "Montréal" }),
+  fetchTenantHome: vi.fn(async () => ({ unitLabel: "2", street: "10 Main", city: "Montréal" })),
   fetchTenantLanguage: async () => null,
   fetchTenantLeases: async () => [],
   fetchTenantSigning: async () => null,
 }));
 vi.mock("@/features/leases/server/bylaws.service", () => ({
-  fetchTenantAnnexes: async () => null,
-  fetchTenantDocuments: async () => null,
+  fetchTenantAnnexes: vi.fn(async () => null),
+  fetchTenantDocuments: vi.fn(async () => null),
 }));
 vi.mock("@/features/leases/server/ledger.service", () => ({ fetchTenantLedger: async () => null }));
 vi.mock("@/features/leases/server/messages.service", () => ({ fetchMessageThread: async () => undefined }));
@@ -46,7 +51,7 @@ vi.mock("@/features/leases/server/receipts.service", () => ({
   fetchTenantStatements: async () => null,
 }));
 vi.mock("@/features/leases/server/rent-split.service", () => ({ fetchRentSplit: async () => null }));
-vi.mock("@/features/leases/server/schedule.service", () => ({ fetchTenantSchedule: async () => null }));
+vi.mock("@/features/leases/server/schedule.service", () => ({ fetchTenantSchedule: vi.fn(async () => null) }));
 vi.mock("@/features/leases/server/signing.service", () => ({ fetchTenantSigning: async () => null }));
 vi.mock("@/features/move-out/server/move-out.service", () => ({ fetchTenantMoveOut: async () => undefined }));
 vi.mock("@/features/notices/server/notices.service", () => ({ fetchTenantNotices: async () => null }));
@@ -54,7 +59,7 @@ vi.mock("@/features/payment-methods/server/payment-methods.service", () => ({
   fetchTenantPaymentMethod: async () => null,
 }));
 vi.mock("@/features/rent-payments/server/rent-payments.service", () => ({
-  fetchTenantRent: async () => null,
+  fetchTenantRent: vi.fn(async () => null),
   fetchTenantPaymentPlanProgress: async () => null,
 }));
 vi.mock("@/features/showings/server/showings.service", () => ({ fetchEntryNotices: async () => null }));
@@ -62,17 +67,37 @@ vi.mock("@/features/leases/components/tenant-home", () => ({
   TenantHome: () => createElement("p", {}, "tenant-home-content"),
 }));
 
+function containsElementType(node: ReactNode, target: unknown): boolean {
+  return Children.toArray(node).some((child) => {
+    if (!isValidElement<{ children?: ReactNode }>(child)) return false;
+    return child.type === target || containsElementType(child.props.children, target);
+  });
+}
+
 describe("tenant lease view navigation", () => {
-  it("places lease tabs before the shared action panels so views stay easy to reach", async () => {
+  it("renders the tenant home without loading other tabs or repeating payment content", async () => {
     const html = renderToStaticMarkup(await TenantLeaseRoute({ id: lease.leaseId }));
     const tabs = html.indexOf('aria-label="tenant.views"');
-    const actions = html.indexOf('aria-label="tenant.todo"');
     const content = html.indexOf("tenant-home-content");
 
     expect(tabs).toBeGreaterThan(-1);
-    expect(actions).toBeGreaterThan(tabs);
-    expect(content).toBeGreaterThan(actions);
+    expect(content).toBeGreaterThan(tabs);
     expect(html).toContain('href="/tenant/lease-1?tab=payments"');
     expect(html).toContain('aria-current="page"');
+    expect(fetchTenantDocuments).not.toHaveBeenCalled();
+    expect(fetchTenantAnnexes).not.toHaveBeenCalled();
+    expect(fetchTenantSchedule).not.toHaveBeenCalled();
+    expect(fetchTenantRent).not.toHaveBeenCalled();
+  });
+
+  it("loads payment data only on the payments tab and leaves home content there", async () => {
+    const page = await TenantLeaseRoute({ id: lease.leaseId, tab: "payments" });
+
+    expect(containsElementType(page, TenantHome)).toBe(false);
+    expect(fetchTenantHome).toHaveBeenCalledOnce();
+    expect(fetchTenantRent).toHaveBeenCalledOnce();
+    expect(fetchTenantSchedule).toHaveBeenCalledOnce();
+    expect(fetchTenantDocuments).not.toHaveBeenCalled();
+    expect(fetchTenantAnnexes).not.toHaveBeenCalled();
   });
 });

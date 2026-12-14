@@ -34,33 +34,25 @@ function outcome(
     : { status: "refused", message: result.message };
 }
 
-/** A panel of the page: when it cannot be read the rest of the page still shows (null). */
+/** A panel of the page: let the caller isolate failures and show a retry state for this panel. */
 export async function fetchTenantPaymentMethod(leaseId: string, language: string): Promise<TenantPaymentMethod | null> {
   if (!ID.test(leaseId)) return null;
-  try {
-    return await fetchBffPage(
-      "tenant.paymentMethod",
-      `/pages/my-rent/${leaseId}/payment-method`,
-      tenantPaymentMethodSchema,
-      { language },
-    );
-  } catch {
-    return null;
-  }
+  return await fetchBffPage(
+    "tenant.paymentMethod",
+    `/pages/my-rent/${leaseId}/payment-method`,
+    tenantPaymentMethodSchema,
+    { language },
+  );
 }
 
 export async function fetchLeasePaymentMethods(leaseId: string, language: string): Promise<LeasePaymentMethods | null> {
   if (!ID.test(leaseId)) return null;
-  try {
-    return await fetchBffPage(
-      "lease.paymentMethods",
-      `/pages/leases/${leaseId}/payment-methods`,
-      leasePaymentMethodsSchema,
-      { language },
-    );
-  } catch {
-    return null;
-  }
+  return await fetchBffPage(
+    "lease.paymentMethods",
+    `/pages/leases/${leaseId}/payment-methods`,
+    leasePaymentMethodsSchema,
+    { language },
+  );
 }
 
 export async function fetchPaymentInstructions(language: string): Promise<Instruction[] | null> {

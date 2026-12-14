@@ -52,7 +52,8 @@ import { InviteAllTenants } from "./invite-all-tenants";
 import { LanguagePanel } from "./language-panel";
 import { LeaseEventsPanel } from "./lease-events-panel";
 import { LeaseLettersPanel } from "./lease-letters-panel";
-import { LeaseSectionBlock, LeaseSectionsBar, LeaseSummary } from "./lease-summary";
+import { LeaseSectionsBar } from "./lease-sections-bar";
+import { LeaseSectionBlock, LeaseSummary } from "./lease-summary";
 import { LedgerPanel } from "./ledger-panel";
 import { MessagesPanel } from "./messages-panel";
 import { PartiesEditor } from "./parties-editor";
@@ -282,6 +283,7 @@ export async function LeaseRoute({ id }: { id: string }) {
       paymentMethods,
       reminderSettings,
       tPayments,
+      tPaymentMethods,
       notices,
       calculations,
       moveOut,
@@ -298,9 +300,10 @@ export async function LeaseRoute({ id }: { id: string }) {
       settle(fetchLeaseReceipts(id, locale)),
       settle(fetchLeaseStatements(id, locale)),
       settle(fetchMessageThread(id, locale)),
-      fetchLeasePaymentMethods(id, locale),
+      settle(fetchLeasePaymentMethods(id, locale)),
       settle(fetchLeaseReminderSettings(id, locale)),
       getTranslations("payments.arrears.leaseSettings"),
+      getTranslations("payments.methods.lease"),
       renewable(lease.status) ? settle(fetchLeaseNotices(id, locale)) : undefined,
       renewable(lease.status) ? settle(fetchLeaseCalculations(id, lease.unitId, locale)) : undefined,
       settle(fetchLeaseMoveOut(id, locale)),
@@ -360,7 +363,9 @@ export async function LeaseRoute({ id }: { id: string }) {
           ) : (
             failed(t("ledger.title"))
           )}
-          {paymentMethods ? <LeasePaymentMethodsPanel leaseId={lease.id} view={paymentMethods} /> : null}
+          {!paymentMethods.ok
+            ? failed(tPaymentMethods("title"))
+            : paymentMethods.value && <LeasePaymentMethodsPanel leaseId={lease.id} view={paymentMethods.value} />}
           {reminderSettings.ok ? (
             <LeaseReminderSettingsPanel leaseId={lease.id} settings={reminderSettings.value} />
           ) : (
