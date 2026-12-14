@@ -29,6 +29,7 @@ import {
   findRepairSuggestion,
   updateRepair,
 } from "@/features/repairs/server/repairs.service";
+import { fetchRightsGuide } from "@/features/rights/server/rights.service";
 import { ApplicationError } from "@/lib/observability/errors/application-error";
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
@@ -51,6 +52,18 @@ vi.mock("next-intl/server", () => ({
 }));
 vi.mock("@/components/layout/page-header", () => ({ PageHeader: () => null }));
 vi.mock("@/features/leases/server/leases.service", () => ({ fetchTenantHome: vi.fn(), fetchTenantLeases: vi.fn() }));
+vi.mock("@/features/rights/components/emergency-contacts", async () => {
+  const { createElement } = await import("react");
+  return {
+    EmergencyContacts: ({ contacts }: { contacts: { id: string; label: string }[] }) =>
+      createElement(
+        "section",
+        { "data-shared-emergency-contacts": contacts.map(({ id }) => id).join(",") },
+        contacts.map(({ id, label }) => createElement("p", { key: id }, label)),
+      ),
+  };
+});
+vi.mock("@/features/rights/server/rights.service", () => ({ fetchRightsGuide: vi.fn() }));
 vi.mock("@/features/repairs/server/repairs.actions", () => ({
   createRepairAction: vi.fn(),
   findRepairSuggestionAction: vi.fn(),
@@ -65,6 +78,21 @@ vi.mock("@/lib/observability/logger/logger.server", () => ({ getLogger: () => ({
 const id = "00000000-0000-4000-8000-000000000001";
 const unitId = "00000000-0000-4000-8000-000000000002";
 const suggestion = { id, reference: "RP-00001" };
+const emergencyGuide = {
+  audience: "TENANT" as const,
+  language: "fr",
+  articles: [],
+  contacts: [
+    {
+      id: "emergency-911",
+      group: "EMERGENCY" as const,
+      label: "Danger immédiat",
+      phone: "911",
+      source: "https://www.quebec.ca/securite-situations-urgence",
+      verifiedOn: "2026-12-04",
+    },
+  ],
+};
 const createdAt = "2026-12-07T19:23:00.123456Z";
 const summary = {
   id,
@@ -113,6 +141,7 @@ function form(fields: Record<string, string>) {
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(postBffAction).mockResolvedValue({ ok: true, body: detail });
+  vi.mocked(fetchRightsGuide).mockResolvedValue(emergencyGuide);
 });
 
 describe("maintenance pages", () => {
@@ -234,6 +263,7 @@ describe("repair intake and transitions", () => {
   };
 
   it.each([
+    ["HEATING", "URGENT", true],
     ["FIRE_SAFETY", "URGENT", true],
     ["ELECTRICAL", "URGENT", true],
     ["ELECTRICAL", "IMPORTANT", false],
@@ -519,6 +549,37 @@ describe("repair list route", () => {
     const html = await renderList("tenant", "fr-CA");
     expect(html).toContain("Buanderie · Bâtiment A");
     expect(html).toContain("Choisir un logement ou une partie commune");
+  });
+
+  it("uses the shared emergency contacts and links to the repair article sections for urgent repairs", async () => {
+    vi.mocked(fetchBffPage)
+      .mockResolvedValueOnce(emptyRepairPage)
+      .mockResolvedValueOnce({ items: [{ kind: "UNIT", id: unitId, buildingId: id, label: "Unit 2" }] });
+    vi.mocked(useState)
+      .mockReturnValueOnce([`UNIT:${unitId}`, vi.fn()])
+      .mockReturnValueOnce(["FIRE_SAFETY", vi.fn()])
+      .mockReturnValueOnce(["URGENT", vi.fn()]);
+
+    const html = await renderList("tenant", "fr-CA");
+    expect(fetchRightsGuide).toHaveBeenCalledWith("TENANT", "fr-CA");
+    expect(html).toContain('data-shared-emergency-contacts="emergency-911"');
+    expect(html).toContain("Danger immédiat");
+    expect(html).toContain('href="/droits/tenant-repairs#une-reparation-urgente"');
+    expect(html).toContain('href="/droits/tenant-repairs#un-logement-impropre-a-lhabitation"');
+  });
+
+  it("uses English section anchors for the emergency guide links", async () => {
+    vi.mocked(fetchBffPage)
+      .mockResolvedValueOnce(emptyRepairPage)
+      .mockResolvedValueOnce({ items: [{ kind: "UNIT", id: unitId, buildingId: id, label: "Unit 2" }] });
+    vi.mocked(useState)
+      .mockReturnValueOnce([`UNIT:${unitId}`, vi.fn()])
+      .mockReturnValueOnce(["ELECTRICAL", vi.fn()])
+      .mockReturnValueOnce(["URGENT", vi.fn()]);
+
+    const html = await renderList("tenant", "en-CA");
+    expect(html).toContain('href="/droits/tenant-repairs#an-urgent-repair"');
+    expect(html).toContain('href="/droits/tenant-repairs#a-dwelling-unfit-for-habitation"');
   });
 
   it("shows a quiet empty state when the resident has no eligible locations", async () => {

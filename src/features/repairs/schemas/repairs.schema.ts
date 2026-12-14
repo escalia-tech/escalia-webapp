@@ -21,7 +21,7 @@ export const repairUrgency = z.enum(["URGENT", "IMPORTANT", "NORMAL"]);
 export type RepairUrgency = z.infer<typeof repairUrgency>;
 
 export function needsEmergencyGuidance(category: string, urgency: string): boolean {
-  return urgency === "URGENT" && (category === "FIRE_SAFETY" || category === "ELECTRICAL");
+  return urgency === "URGENT" && ["HEATING", "FIRE_SAFETY", "ELECTRICAL"].includes(category);
 }
 
 const repairState = z.enum([

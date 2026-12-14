@@ -8,6 +8,8 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmergencyContacts } from "@/features/rights/components/emergency-contacts";
+import { fetchRightsGuide } from "@/features/rights/server/rights.service";
 import { TIME_ZONE } from "@/features/showings/schemas/showings.schema";
 import { Link } from "@/i18n/navigation";
 import { getLogger } from "@/lib/observability/logger/logger.server";
@@ -77,17 +79,40 @@ async function ReadFailure({
 
 async function TenantRepairIntake({ locale }: { locale: string }) {
   const t = await getTranslations("repairs");
-  const locations = await settle(fetchRepairLocations(locale));
+  const [locations, guide] = await Promise.all([
+    settle(fetchRepairLocations(locale)),
+    settle(fetchRightsGuide("TENANT", locale)),
+  ]);
   if (!locations.ok) return <Callout tone="warning">{t("intake.locationsUnavailable")}</Callout>;
   if (locations.value.items.length === 0) return <Callout>{t("intake.noLocations")}</Callout>;
   if (new Set(locations.value.items.map(({ kind, id }) => `${kind}:${id}`)).size !== locations.value.items.length) {
     return <Callout tone="warning">{t("intake.locationsUnavailable")}</Callout>;
   }
+  const emergencyBlock = guide.ok ? (
+    <div className="grid gap-3">
+      <EmergencyContacts contacts={guide.value.contacts} />
+      <nav aria-label={t("intake.rightsLinks")} className="flex flex-wrap gap-2">
+        <Link
+          href={`/droits/tenant-repairs#${locale.startsWith("en") ? "an-urgent-repair" : "une-reparation-urgente"}`}
+          className="bg-secondary text-secondary-foreground inline-flex min-h-9 items-center rounded-full border px-3 text-xs font-medium underline-offset-4 hover:underline"
+        >
+          {t("intake.urgentRepairRights")}
+        </Link>
+        <Link
+          href={`/droits/tenant-repairs#${locale.startsWith("en") ? "a-dwelling-unfit-for-habitation" : "un-logement-impropre-a-lhabitation"}`}
+          className="bg-secondary text-secondary-foreground inline-flex min-h-9 items-center rounded-full border px-3 text-xs font-medium underline-offset-4 hover:underline"
+        >
+          {t("intake.unfitDwellingRights")}
+        </Link>
+      </nav>
+    </div>
+  ) : null;
   return (
     <RepairIntakeForm
       locations={locations.value.items}
       submit={createRepairAction}
       suggestAction={findRepairSuggestionAction}
+      emergencyBlock={emergencyBlock}
     />
   );
 }
