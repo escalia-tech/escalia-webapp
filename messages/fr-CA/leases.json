@@ -449,6 +449,8 @@
     "corrected": "Corrigé",
     "correction": "Correction",
     "correct": "Corriger",
+    "correctTitle": "Corriger cette écriture",
+    "correctDescription": "La correction crée une contre-écriture dans le grand livre et conserve l’écriture originale.",
     "correctReason": "Raison de la correction",
     "correctConfirm": "Confirmer la correction",
     "payment": {
