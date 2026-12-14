@@ -23,6 +23,7 @@ import {
   needsReason,
   reviewFailureKey,
   type SignatureCheck,
+  signatureCropStyle,
 } from "../schemas/lease-batches.schema";
 import { confirmImportedLeaseAction, confirmImportedLeasesAction } from "../server/lease-batches.actions";
 import type { ReviewOutcome } from "../server/lease-batches.service";
@@ -34,14 +35,7 @@ function SignatureCrop({ fileId, line }: { fileId: string; line: NonNullable<Sig
   const box = line.box;
   const [size, setSize] = useState<{ width: number; height: number }>();
   if (!box) return null;
-  const crop = size
-    ? {
-        width: `${(size.width / box.width) * 100}%`,
-        height: `${(size.height / box.height) * 100}%`,
-        left: `${(-box.x / box.width) * 100}%`,
-        top: `${(-box.y / box.height) * 100}%`,
-      }
-    : undefined;
+  const crop = size ? signatureCropStyle(box, size) : undefined;
   return (
     <figure className="grid w-40 gap-1">
       <figcaption className="text-muted-foreground text-xs">

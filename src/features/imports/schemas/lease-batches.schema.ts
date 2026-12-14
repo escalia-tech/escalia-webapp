@@ -540,6 +540,20 @@ export function boxPercent(
   };
 }
 
+/** CSS crop offsets for showing a source box from the full-page image inside a box-sized viewport. */
+export function signatureCropStyle(
+  box: SourceBox,
+  image: { width: number; height: number },
+): { width: string; height: string; left: string; top: string } {
+  const percent = (value: number) => `${value.toFixed(2)}%`;
+  return {
+    width: percent((image.width / box.width) * 100),
+    height: percent((image.height / box.height) * 100),
+    left: percent((-box.x / box.width) * 100),
+    top: percent((-box.y / box.height) * 100),
+  };
+}
+
 /** The address of the kept PDF, or of one of its pages as an image, through the webapp (same origin, never cached). */
 export function fileContentHref(fileId: string, page?: number): string {
   const query = new URLSearchParams({ fileId });

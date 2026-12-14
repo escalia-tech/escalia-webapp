@@ -31,6 +31,7 @@ import {
   reviewPaths,
   reviewRefusalKey,
   type SignatureLine,
+  signatureCropStyle,
   stillReading,
   toComplete,
 } from "@/features/imports/schemas/lease-batches.schema";
@@ -497,6 +498,17 @@ describe("the review beside the document (FR-PORT-03 section 7, BR-22)", () => {
     expect(fileContentHref(FILE, 3)).toBe(`/api/bff/imports/file?fileId=${FILE}&page=3`);
     expect(confirmedCount({ imported: 5, toConfirm: 2 })).toBe(3);
     expect(confirmedCount({ imported: 1, toConfirm: 2 })).toBe(0);
+  });
+
+  it("crops the rendered page to the signature box coordinates", () => {
+    expect(
+      signatureCropStyle({ page: 4, x: 139, y: 226, width: 110, height: 11 }, { width: 918, height: 1188 }),
+    ).toEqual({
+      width: "834.55%",
+      height: "10800.00%",
+      left: "-126.36%",
+      top: "-2054.55%",
+    });
   });
 
   it("serves the kept PDF or a page of it, never cached, to the landlord the BFF allows", async () => {
