@@ -14,6 +14,8 @@
   },
   "filters": {
     "building": "Building",
+    "searchBuilding": "Search buildings",
+    "noBuildingMatch": "No matching building.",
     "allBuildings": "All buildings",
     "search": "Unit",
     "searchPlaceholder": "Unit number",
@@ -457,6 +459,8 @@
       "ESCALIA_EMAIL": "Escalia email",
       "sendEmail": "Email signed demand",
       "emailRecipient": "Send to",
+      "emailConfirmTitle": "Email the signed demand?",
+      "emailConfirmBody": "The signed document will be emailed to the selected recipient. Check the recipient before confirming.",
       "emailOpened": "Receipt confirmed",
       "emailAccepted": "Email accepted by the provider",
       "emailQueued": "Email queued",
@@ -768,6 +772,9 @@
       "rounding": "Each line is rounded to the cent for display; the total is computed on the exact amounts.",
       "missingCurrent": "The current-year amount is missing for: {lines}. Add it to get a result.",
       "missingBaseline": "Without a previous-year amount for {lines}, that line counts as zero.",
+      "rentChangedTitle": "Review required",
+      "missingBaselineTitle": "Baseline data missing",
+      "sectionFTitle": "Lease exemption recorded",
       "rentChanged": "The rent changed in the last 12 months: check the reference period with the TAL.",
       "sectionF": "Unit less than 5 years old (section F of the lease): the TAL does not set the rent, but the calculation is still a guide.",
       "source": "TAL parameters: rules version {version}"

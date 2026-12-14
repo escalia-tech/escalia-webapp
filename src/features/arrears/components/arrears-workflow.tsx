@@ -1,10 +1,11 @@
 "use client";
 
-import { type ReactNode, useId, useState, useTransition } from "react";
+import { type ReactNode, useId, useRef, useState, useTransition } from "react";
 
 import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,20 +30,26 @@ function WorkflowForm({
   children,
   label,
   action,
+  confirmation,
 }: {
   children: ReactNode;
   label: string;
   action: (form: FormData) => Promise<ArrearsOutcome>;
+  confirmation?: { title: string; description: ReactNode; confirmLabel: string };
 }) {
   const t = useTranslations("payments.arrears.workflow");
   const [pending, run] = useTransition();
   const [message, setMessage] = useState<string>();
+  const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
   return (
     <form
+      ref={formRef}
       className="grid gap-3"
       onSubmit={(event) => {
         event.preventDefault();
+        // The external-action form must only proceed through its explicit confirmation trigger.
+        if (confirmation) return;
         const form = new FormData(event.currentTarget);
         setMessage(undefined);
         run(async () => {
@@ -58,9 +65,43 @@ function WorkflowForm({
     >
       <fieldset disabled={pending} className="grid gap-3">
         {children}
-        <Button className="justify-self-start" pending={pending} type="submit">
-          {label}
-        </Button>
+        {confirmation ? (
+          <ConfirmAction
+            trigger={
+              <Button
+                className="justify-self-start"
+                pending={pending}
+                type="button"
+                onClick={(event) => {
+                  if (!formRef.current?.reportValidity()) event.preventDefault();
+                }}
+              >
+                {label}
+              </Button>
+            }
+            title={confirmation.title}
+            description={confirmation.description}
+            confirmLabel={confirmation.confirmLabel}
+            onConfirm={() => {
+              if (!formRef.current) return;
+              const form = new FormData(formRef.current);
+              setMessage(undefined);
+              run(async () => {
+                try {
+                  const result = await action(form);
+                  if (result.status === "done") router.refresh();
+                  else setMessage(result.status === "refused" ? (result.message ?? t("error")) : t("error"));
+                } catch {
+                  setMessage(t("error"));
+                }
+              });
+            }}
+          />
+        ) : (
+          <Button className="justify-self-start" pending={pending} type="submit">
+            {label}
+          </Button>
+        )}
       </fieldset>
       {message ? (
         <Callout tone="danger" role="alert">
@@ -104,11 +145,32 @@ function EmailDemandForm({
 }) {
   const t = useTranslations("payments.arrears.workflow");
   const id = useId();
+  const [recipient, setRecipient] = useState(document.recipients[0] ?? "");
   return (
-    <WorkflowForm label={t("sendEmail")} action={(form) => emailArrearsDemandAction(caseId, form)}>
+    <WorkflowForm
+      label={t("sendEmail")}
+      action={(form) => emailArrearsDemandAction(caseId, form)}
+      confirmation={{
+        title: t("emailConfirmTitle"),
+        description: (
+          <>
+            <p>{t("emailConfirmBody")}</p>
+            <p className="font-medium">{names[recipient] ?? t("emailRecipient")}</p>
+          </>
+        ),
+        confirmLabel: t("sendEmail"),
+      }}
+    >
       <div className="grid gap-1">
         <Label htmlFor={id}>{t("emailRecipient")}</Label>
-        <select id={id} name="recipientId" className="bg-background h-9 rounded-md border px-2" required>
+        <select
+          id={id}
+          name="recipientId"
+          value={recipient}
+          onChange={(event) => setRecipient(event.currentTarget.value)}
+          className="bg-background h-9 rounded-md border px-2"
+          required
+        >
           {document.recipients.map((person, index) => (
             <option key={person} value={person}>
               {names[person] ?? t("recipientNumber", { number: index + 1 })}

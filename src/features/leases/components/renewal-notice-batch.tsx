@@ -1,10 +1,11 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
+import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,8 +53,14 @@ export function RenewalNoticeBatch({
   const [variation, setVariation] = useState(false);
   const [drawing, setDrawing] = useState("");
   const [read, setRead] = useState(false);
+  const sendDateInput = useRef<HTMLInputElement>(null);
   const labelOf = new Map(rows.map((row) => [row.leaseId, row.unitLabel]));
   const ids = notices.map((one) => one.id);
+  function setSendDate(value: string) {
+    if (!sendDateInput.current) return;
+    sendDateInput.current.value = value;
+    sendDateInput.current.dispatchEvent(new Event("input", { bubbles: true }));
+  }
 
   function perform(action: () => Promise<BatchOutcome>, next: typeof stage) {
     setMessage(undefined);
@@ -110,7 +117,32 @@ export function RenewalNoticeBatch({
             <p className="text-muted-foreground text-sm">{t("prepareHint")}</p>
             <div className="grid max-w-xs gap-1">
               <Label htmlFor={`${id}-date`}>{tNotice("targetSendDate")}</Label>
-              <Input id={`${id}-date`} name="targetSendDate" type="date" defaultValue={sendDate} required />
+              <Input
+                ref={sendDateInput}
+                id={`${id}-date`}
+                name="targetSendDate"
+                type="date"
+                defaultValue={sendDate}
+                required
+              />
+              <div className="flex gap-2">
+                <Button type="button" size="sm" variant="outline" onClick={() => setSendDate(sendDate)}>
+                  {t("useSuggestedDate")}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    const now = new Date();
+                    setSendDate(
+                      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`,
+                    );
+                  }}
+                >
+                  {t("useToday")}
+                </Button>
+              </div>
             </div>
             <Table>
               <TableHeader>
@@ -234,14 +266,30 @@ export function RenewalNoticeBatch({
       {stage === "send" ? (
         <div className="grid gap-3">
           <Callout tone="info">{t("sendHint")}</Callout>
-          <Button
-            className="justify-self-start"
-            pending={pending}
-            type="button"
-            onClick={() => perform(() => sendNoticesAction(ids), "done")}
-          >
-            {t("sendAll", { count: ids.length })}
-          </Button>
+          <ConfirmAction
+            trigger={
+              <Button className="justify-self-start" pending={pending} type="button">
+                {t("sendAll", { count: ids.length })}
+              </Button>
+            }
+            title={t("sendConfirmTitle", { count: ids.length })}
+            description={
+              <>
+                <p>{t("sendHint")}</p>
+                <p>{t("sendConfirmCount", { count: ids.length })}</p>
+                <ul className="list-disc pl-5">
+                  {notices.map((notice) => (
+                    <li key={notice.id}>
+                      {labelOf.get(notice.leaseId) ?? notice.number} —{" "}
+                      {notice.recipients.map((recipient) => recipient.legalName).join(", ")}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            }
+            confirmLabel={t("sendAll", { count: ids.length })}
+            onConfirm={() => perform(() => sendNoticesAction(ids), "done")}
+          />
         </div>
       ) : null}
 

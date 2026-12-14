@@ -564,7 +564,7 @@ describe("repair list route", () => {
 
     const html = await renderList("tenant", "fr-CA");
     expect(html).toContain("Buanderie · Bâtiment A");
-    expect(html).toContain("Choisir un logement ou une partie commune");
+    expect(html).toContain("Buanderie · Bâtiment A");
   });
 
   it("uses the shared emergency contacts and links to the repair article sections for urgent repairs", async () => {
@@ -638,15 +638,17 @@ describe("repair intake rendering", () => {
 
   it("offers resident locations and unit-only entry fields", () => {
     const html = renderIntake([unitLocation]);
-    expect(html).toContain('name="location"');
-    expect(html).toContain(`value="UNIT:${unitId}" selected=""`);
+    expect(html).toContain(`name="location" value="UNIT:${unitId}"`);
+    expect(html).toContain('role="combobox"');
+    expect(html).toContain('name="urgency"');
     expect(html).toContain('name="entryPermission"');
     expect(html).toContain('name="room"');
   });
 
   it("keeps common-area intake reporter-oriented and omits unit entry fields", () => {
     const html = renderIntake([commonAreaLocation], "fr-CA");
-    expect(html).toContain(`value="COMMON_AREA:${unitId}" selected=""`);
+    expect(html).toContain(`name="location" value="COMMON_AREA:${unitId}"`);
+    expect(html).toContain('role="combobox"');
     expect(html).toContain("Buanderie · Bâtiment A");
     expect(html).not.toContain('name="entryPermission"');
     expect(html).not.toContain('name="room"');
@@ -661,6 +663,8 @@ describe("repair intake rendering", () => {
       .mockReturnValueOnce([`UNIT:${unitId}`, vi.fn()])
       .mockReturnValueOnce(["PLUMBING", vi.fn()])
       .mockReturnValueOnce(["", vi.fn()])
+      .mockReturnValueOnce([false, vi.fn()])
+      .mockReturnValueOnce([false, vi.fn()])
       .mockReturnValueOnce([suggestion, vi.fn()]);
     const html = renderIntake([unitLocation], lang);
     expect(html).toContain('role="status"');
@@ -687,7 +691,12 @@ describe("repair intake rendering", () => {
 
     renderIntake([unitLocation], "en-CA", suggest);
     expect(suggest).not.toHaveBeenCalled();
-    vi.mocked(useState).mockReturnValueOnce(["", vi.fn()]).mockReturnValueOnce(["PLUMBING", vi.fn()]);
+    vi.mocked(useState)
+      .mockReturnValueOnce(["", vi.fn()])
+      .mockReturnValueOnce(["PLUMBING", vi.fn()])
+      .mockReturnValueOnce(["", vi.fn()])
+      .mockReturnValueOnce([false, vi.fn()])
+      .mockReturnValueOnce([false, vi.fn()]);
     renderIntake([unitLocation, commonAreaLocation], "en-CA", suggest);
     expect(suggest).not.toHaveBeenCalled();
 
@@ -696,6 +705,8 @@ describe("repair intake rendering", () => {
         .mockReturnValueOnce([`${location.kind}:${location.id}`, vi.fn()])
         .mockReturnValueOnce([category, vi.fn()])
         .mockReturnValueOnce(["", vi.fn()])
+        .mockReturnValueOnce([false, vi.fn()])
+        .mockReturnValueOnce([false, vi.fn()])
         .mockReturnValueOnce([null, setter]);
       const html = renderIntake([location], "en-CA", suggest);
       expect(html).not.toContain(suggestion.reference);

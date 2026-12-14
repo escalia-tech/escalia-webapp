@@ -6,10 +6,10 @@ import { SectionError } from "@/components/feedback/section-error";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SearchableFormSelect } from "@/components/ui/combobox";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
 import { LinkTabs } from "@/components/ui/link-tabs";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { homePath, navAudience } from "@/config/navigation";
 import { ArrearsCases } from "@/features/arrears/components/arrears-cases";
@@ -148,15 +148,20 @@ async function Overview({ data, query, locale }: { data: PaymentsPage; query: Pa
       <form method="get" className="flex flex-wrap items-end gap-3">
         {query.view === "month" ? <input type="hidden" name="view" value="month" /> : null}
         <div className="grid gap-1 text-sm">
-          <label htmlFor="payments-building">{t("filters.building")}</label>
-          <NativeSelect id="payments-building" name="building" defaultValue={query.building ?? ""}>
-            <option value="">{t("filters.allBuildings")}</option>
-            {buildings.map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </NativeSelect>
+          <span>{t("filters.building")}</span>
+          <SearchableFormSelect
+            id="payments-building"
+            name="building"
+            defaultValue={query.building ?? ""}
+            placeholder={t("filters.allBuildings")}
+            searchLabel={t("filters.searchBuilding")}
+            emptyLabel={t("filters.noBuildingMatch")}
+            ariaLabel={t("filters.building")}
+            options={[
+              { value: "", label: t("filters.allBuildings") },
+              ...buildings.map(([id, name]) => ({ value: id, label: name })),
+            ]}
+          />
         </div>
         <div className="grid gap-1 text-sm">
           <label htmlFor="payments-q">{t("filters.search")}</label>

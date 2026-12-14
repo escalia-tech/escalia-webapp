@@ -15,6 +15,7 @@ import { LegalChip } from "@/components/legal/legal-chip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 import {
   CLAUSE_G_KINDS,
@@ -249,20 +250,23 @@ export function TermsEditor({ lease }: { lease: Lease }) {
         <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-4">
           <fieldset disabled={locked} className="grid gap-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <FormField label={t("terms.termKind")}>
-                <select
+              <fieldset className="grid gap-1 text-sm">
+                <legend className="font-medium">{t("terms.termKind")}</legend>
+                <RadioGroup
                   name="termKind"
                   value={kind}
-                  onChange={(event) => setKind(event.target.value)}
-                  className={CONTROL}
+                  onValueChange={setKind}
+                  aria-label={t("terms.termKind")}
+                  className="grid gap-2 sm:grid-cols-2"
                 >
                   {TERM_KINDS.map((one) => (
-                    <option key={one} value={one}>
+                    <div key={one} className="flex min-h-11 items-center gap-2 rounded-md border p-3 text-sm">
+                      <RadioGroupItem value={one} aria-label={t(`terms.termKinds.${one}`)} />
                       {t(`terms.termKinds.${one}`)}
-                    </option>
+                    </div>
                   ))}
-                </select>
-              </FormField>
+                </RadioGroup>
+              </fieldset>
               <FormField label={t("terms.startDate")} error={fieldError("startDate")}>
                 <input
                   type="date"

@@ -20,7 +20,7 @@ import paymentsEn from "../../messages/en-CA/payments.json";
 import commonFr from "../../messages/fr-CA/common.json";
 import paymentsFr from "../../messages/fr-CA/payments.json";
 
-vi.mock("@/i18n/navigation", () => ({ Link: "a" }));
+vi.mock("@/i18n/navigation", () => ({ Link: "a", useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/features/portfolio/server/documents.actions", () => ({ downloadAction: vi.fn() }));
 vi.mock("@/features/arrears/server/arrears.actions", () => ({}));
 
@@ -63,10 +63,12 @@ function render(
   mail: object,
   kind: "plan" | "demand" = "demand",
   paymentPlanProgress?: object,
+  demandStatus: "SIGNED" | "CLOSED" = "CLOSED",
 ) {
+  const demand = { ...document, status: demandStatus };
   const workflow = arrearsEscalationSchema.parse({
     deliveries: [],
-    formalDemand: kind === "demand" ? document : undefined,
+    formalDemand: kind === "demand" ? demand : undefined,
     paymentPlan: kind === "plan" ? { ...document, paymentPlanProgress } : undefined,
     recipientNames: { [recipientId]: "Alex Roy" },
     emailDeliveries: [{ recipientId, queuedAt, ...mail }],
@@ -109,6 +111,13 @@ describe("electronic delivery evidence (FR-ARR-03)", () => {
 
   it("does not show demand evidence on a payment plan", () => {
     expect(render("en-CA", { status: "QUEUED" }, "plan")).not.toContain("<time");
+  });
+
+  it("puts email delivery of a signed demand behind an explicit confirmation trigger", () => {
+    const html = render("fr-CA", { status: "QUEUED" }, "demand", undefined, "SIGNED");
+    expect(html).toContain('data-slot="alert-dialog-trigger"');
+    expect(html).toContain("Envoyer la mise en demeure signée par courriel");
+    expect(html).toContain("Alex Roy");
   });
 
   it("shows translated payment-plan status, amounts, due dates, and instalment states", () => {
