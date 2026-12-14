@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { ChartCard } from "@/components/charts/chart-card";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { MobileDataCards } from "@/components/ui/mobile-data-cards";
 import { RowLink } from "@/components/ui/row-link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCalendarDate } from "@/lib/dates";
@@ -127,33 +128,51 @@ export async function RealMetrics({ real }: { real: RealFigures }) {
         </CardHeader>
         <CardContent>
           {endingSoon && endingSoon.next.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("unit")}</TableHead>
-                  <TableHead className="text-right">{t("ending.in")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {endingSoon.next.map((row) => (
-                  <TableRow
-                    key={row.leaseId ?? `${row.buildingName}-${row.unitLabel}-${row.endDate}`}
-                    className={row.leaseId ? "relative" : undefined}
-                  >
-                    <TableCell>
-                      {row.leaseId ? (
-                        <RowLink href={`/leases/${row.leaseId}`}>{`${row.buildingName}, ${row.unitLabel}`}</RowLink>
-                      ) : (
-                        `${row.buildingName}, ${row.unitLabel}`
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {t("ending.days", { count: row.daysLeft, date: formatCalendarDate(row.endDate, locale) })}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <>
+              <MobileDataCards
+                label={t("ending.title")}
+                items={endingSoon.next.map((row) => ({
+                  key: row.leaseId ?? `${row.buildingName}-${row.unitLabel}-${row.endDate}`,
+                  title: `${row.buildingName}, ${row.unitLabel}`,
+                  href: row.leaseId ? `/leases/${row.leaseId}` : undefined,
+                  fields: [
+                    {
+                      label: t("ending.in"),
+                      value: t("ending.days", { count: row.daysLeft, date: formatCalendarDate(row.endDate, locale) }),
+                    },
+                  ],
+                }))}
+              />
+              <div className="hidden sm:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("unit")}</TableHead>
+                      <TableHead className="text-right">{t("ending.in")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {endingSoon.next.map((row) => (
+                      <TableRow
+                        key={row.leaseId ?? `${row.buildingName}-${row.unitLabel}-${row.endDate}`}
+                        className={row.leaseId ? "relative" : undefined}
+                      >
+                        <TableCell>
+                          {row.leaseId ? (
+                            <RowLink href={`/leases/${row.leaseId}`}>{`${row.buildingName}, ${row.unitLabel}`}</RowLink>
+                          ) : (
+                            `${row.buildingName}, ${row.unitLabel}`
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {t("ending.days", { count: row.daysLeft, date: formatCalendarDate(row.endDate, locale) })}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           ) : (
             <p className="text-muted-foreground text-sm">{endingSoon ? t("ending.empty") : unavailable}</p>
           )}
@@ -196,37 +215,59 @@ export async function RealMetrics({ real }: { real: RealFigures }) {
           {vacantUnits.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("vacant.empty")}</p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("unit")}</TableHead>
-                  <TableHead className="text-right">{t("vacant.days")}</TableHead>
-                  <TableHead className="text-right">{t("vacant.lastRent")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {vacantUnits.slice(0, SHOWN).map((row) => (
-                  <TableRow
-                    key={row.unitId ?? `${row.buildingName}-${row.unitLabel}`}
-                    className={row.unitId ? "relative" : undefined}
-                  >
-                    <TableCell>
-                      {row.unitId ? (
-                        <RowLink href={`/units/${row.unitId}`}>{`${row.buildingName}, ${row.unitLabel}`}</RowLink>
-                      ) : (
-                        `${row.buildingName}, ${row.unitLabel}`
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {row.daysVacant == null ? t("vacant.never") : t("vacant.daysValue", { count: row.daysVacant })}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {row.lastRentCents == null ? "—" : money(row.lastRentCents)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <>
+              <MobileDataCards
+                label={t("vacant.title")}
+                items={vacantUnits.slice(0, SHOWN).map((row) => ({
+                  key: row.unitId ?? `${row.buildingName}-${row.unitLabel}`,
+                  title: `${row.buildingName}, ${row.unitLabel}`,
+                  href: row.unitId ? `/units/${row.unitId}` : undefined,
+                  fields: [
+                    {
+                      label: t("vacant.days"),
+                      value:
+                        row.daysVacant == null ? t("vacant.never") : t("vacant.daysValue", { count: row.daysVacant }),
+                    },
+                    { label: t("vacant.lastRent"), value: row.lastRentCents == null ? "—" : money(row.lastRentCents) },
+                  ],
+                }))}
+              />
+              <div className="hidden sm:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("unit")}</TableHead>
+                      <TableHead className="text-right">{t("vacant.days")}</TableHead>
+                      <TableHead className="text-right">{t("vacant.lastRent")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {vacantUnits.slice(0, SHOWN).map((row) => (
+                      <TableRow
+                        key={row.unitId ?? `${row.buildingName}-${row.unitLabel}`}
+                        className={row.unitId ? "relative" : undefined}
+                      >
+                        <TableCell>
+                          {row.unitId ? (
+                            <RowLink href={`/units/${row.unitId}`}>{`${row.buildingName}, ${row.unitLabel}`}</RowLink>
+                          ) : (
+                            `${row.buildingName}, ${row.unitLabel}`
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {row.daysVacant == null
+                            ? t("vacant.never")
+                            : t("vacant.daysValue", { count: row.daysVacant })}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {row.lastRentCents == null ? "—" : money(row.lastRentCents)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>
