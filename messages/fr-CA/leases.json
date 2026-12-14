@@ -189,6 +189,8 @@
     "noToken": "Ce lien d'invitation n'est pas valide.",
     "read": "Lire (nouvel onglet)",
     "preview": "{landlord} vous invite à rejoindre votre logement à {city}.",
+    "previewLandlord": "Invitation de {landlord}.",
+    "previewCity": "Cette invitation concerne un logement à {city}.",
     "signIn": "Se connecter",
     "previewUnavailable": "Les détails de cette invitation sont temporairement indisponibles."
   },
