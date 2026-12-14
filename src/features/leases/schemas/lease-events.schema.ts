@@ -61,6 +61,22 @@ export function endsLease(type: RecordableEventType): boolean {
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export type EventProblem = "type" | "received" | "effective" | "person" | "reason" | "expenses" | "id";
+export type EventField = "type" | "receivedOn" | "effectiveOn" | "proposedPerson" | "reason" | "expenses";
+
+/** Which form control can fix a validation problem, when one exists. */
+export function eventFieldProblem(problem: EventProblem | undefined, field: EventField): EventProblem | undefined {
+  if (!problem) return undefined;
+  const fieldByProblem: Record<EventProblem, EventField | undefined> = {
+    type: "type",
+    received: "receivedOn",
+    effective: "effectiveOn",
+    person: "proposedPerson",
+    reason: "reason",
+    expenses: "expenses",
+    id: undefined,
+  };
+  return fieldByProblem[problem] === field ? problem : undefined;
+}
 
 export type RecordingParse =
   | {
@@ -134,5 +150,9 @@ export type EventOutcome =
 /** The translation key (under `leases.events.problems`) of what went wrong, or undefined when nothing did. */
 export function eventProblem(outcome: EventOutcome): string | undefined {
   if (outcome.status === "done") return undefined;
-  return outcome.status === "invalid" ? outcome.reason : "refused";
+  if (outcome.status === "refused") return "refused";
+  const hasField = (["type", "receivedOn", "effectiveOn", "proposedPerson", "reason", "expenses"] as const).some(
+    (field) => eventFieldProblem(outcome.reason, field) !== undefined,
+  );
+  return hasField ? undefined : outcome.reason;
 }

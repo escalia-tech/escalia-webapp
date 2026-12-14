@@ -1,12 +1,13 @@
 "use client";
 
-import { useId, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
 import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { withUndo } from "@/components/feedback/undo";
 import { CONTROL } from "@/components/forms/control";
+import { FormField } from "@/components/forms/form-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,8 +15,11 @@ import { Input } from "@/components/ui/input";
 import { formatCalendarDate } from "@/lib/dates";
 
 import {
+  type EventField,
   type EventOutcome,
+  type EventProblem,
   endsLease,
+  eventFieldProblem,
   eventProblem,
   isRequest,
   type LeaseEvent,
@@ -37,28 +41,36 @@ function AnswerForm({
 }) {
   const t = useTranslations("leases.events");
   const [pending, start] = useTransition();
-  const id = useId();
+  const [invalidReason, setInvalidReason] = useState<EventProblem>();
+  const errorFor = (field: EventField) => {
+    const problem = eventFieldProblem(invalidReason, field);
+    return problem ? t(`problems.${problem}`) : undefined;
+  };
   return (
     <form
       className="grid gap-2 rounded-md border p-3 text-sm sm:grid-cols-2"
-      action={(data) => start(async () => onOutcome(await answerLeaseEventAction(leaseId, event.id, data)))}
+      onChange={() => setInvalidReason(undefined)}
+      action={(data) =>
+        start(async () => {
+          const next = await answerLeaseEventAction(leaseId, event.id, data);
+          setInvalidReason(next.status === "invalid" ? next.reason : undefined);
+          onOutcome(next);
+        })
+      }
     >
       <p className="text-muted-foreground text-xs sm:col-span-2">{t("answer.rule")}</p>
-      <label htmlFor={`${id}-answer`} className="grid gap-1">
-        {t("answer.label")}
-        <select id={`${id}-answer`} name="answer" defaultValue="consent" className={CONTROL}>
+      <FormField label={t("answer.label")}>
+        <select name="answer" defaultValue="consent" className={CONTROL}>
           <option value="consent">{t("answer.consent")}</option>
           <option value="refuse">{t("answer.refuse")}</option>
         </select>
-      </label>
-      <label htmlFor={`${id}-expenses`} className="grid gap-1">
-        {t("answer.expenses")}
-        <Input id={`${id}-expenses`} name="expenses" inputMode="decimal" />
-      </label>
-      <label htmlFor={`${id}-reason`} className="grid gap-1 sm:col-span-2">
-        {t("answer.reason")}
-        <Input id={`${id}-reason`} name="reason" />
-      </label>
+      </FormField>
+      <FormField label={t("answer.expenses")} error={errorFor("expenses")}>
+        <Input name="expenses" inputMode="decimal" />
+      </FormField>
+      <FormField label={t("answer.reason")} error={errorFor("reason")} className="sm:col-span-2">
+        <Input name="reason" />
+      </FormField>
       <div className="sm:col-span-2">
         <Button type="submit" variant="outline" pending={pending}>
           {t("answer.submit")}
@@ -82,20 +94,30 @@ function CancelForm({
   const tCommon = useTranslations("common.confirm");
   const [pending, start] = useTransition();
   const [reason, setReason] = useState("");
-  const id = useId();
+  const [invalidReason, setInvalidReason] = useState<EventProblem>();
+  const reasonError = eventFieldProblem(invalidReason, "reason");
   return (
     <div className="flex flex-wrap items-end gap-2 text-sm">
-      <label htmlFor={`${id}-cancel`} className="grid gap-1">
-        {t("cancel.reason")}
-        <Input id={`${id}-cancel`} value={reason} onChange={(change) => setReason(change.target.value)} />
-      </label>
+      <FormField label={t("cancel.reason")} error={reasonError ? t(`problems.${reasonError}`) : undefined}>
+        <Input
+          value={reason}
+          onChange={(change) => {
+            setReason(change.target.value);
+            setInvalidReason(undefined);
+          }}
+        />
+      </FormField>
       <Button
         type="button"
         variant="ghost"
         disabled={pending}
         onClick={() =>
           withUndo(t("cancel.cancelling"), tCommon("undo"), () =>
-            start(async () => onOutcome(await cancelLeaseEventAction(leaseId, event.id, reason))),
+            start(async () => {
+              const next = await cancelLeaseEventAction(leaseId, event.id, reason);
+              setInvalidReason(next.status === "invalid" ? next.reason : undefined);
+              onOutcome(next);
+            }),
           )
         }
       >
@@ -124,8 +146,12 @@ function Recording({ leaseId, onOutcome }: { leaseId: string; onOutcome: (o: Eve
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<RecordableEventType>("ASSIGNMENT_REQUEST");
   const [pending, start] = useTransition();
+  const [invalidReason, setInvalidReason] = useState<EventProblem>();
   const form = useRef<HTMLFormElement>(null);
-  const id = useId();
+  const errorFor = (field: EventField) => {
+    const problem = eventFieldProblem(invalidReason, field);
+    return problem ? t(`problems.${problem}`) : undefined;
+  };
   if (!open) {
     return (
       <div>
@@ -139,19 +165,19 @@ function Recording({ leaseId, onOutcome }: { leaseId: string; onOutcome: (o: Eve
     <form
       ref={form}
       className="grid gap-3 rounded-md border p-3 sm:grid-cols-2"
+      onChange={() => setInvalidReason(undefined)}
       action={(data) =>
         start(async () => {
           const outcome = await recordLeaseEventAction(leaseId, data);
+          setInvalidReason(outcome.status === "invalid" ? outcome.reason : undefined);
           onOutcome(outcome);
           if (outcome.status === "done") setOpen(false);
         })
       }
     >
       <h3 className="font-medium sm:col-span-2">{t("record.title")}</h3>
-      <label htmlFor={`${id}-type`} className="grid gap-1 text-sm">
-        {t("record.type")}
+      <FormField label={t("record.type")} error={errorFor("type")}>
         <select
-          id={`${id}-type`}
           name="type"
           value={type}
           className={CONTROL}
@@ -163,25 +189,21 @@ function Recording({ leaseId, onOutcome }: { leaseId: string; onOutcome: (o: Eve
             </option>
           ))}
         </select>
-      </label>
-      <label htmlFor={`${id}-received`} className="grid gap-1 text-sm">
-        {t("record.receivedOn")}
-        <Input id={`${id}-received`} name="receivedOn" type="date" required />
-      </label>
-      <label htmlFor={`${id}-effective`} className="grid gap-1 text-sm">
-        {endsLease(type) ? t("record.endsOn") : t("record.effectiveOn")}
-        <Input id={`${id}-effective`} name="effectiveOn" type="date" required={endsLease(type)} />
-      </label>
+      </FormField>
+      <FormField label={t("record.receivedOn")} error={errorFor("receivedOn")}>
+        <Input name="receivedOn" type="date" required />
+      </FormField>
+      <FormField label={endsLease(type) ? t("record.endsOn") : t("record.effectiveOn")} error={errorFor("effectiveOn")}>
+        <Input name="effectiveOn" type="date" required={endsLease(type)} />
+      </FormField>
       {isRequest(type) ? (
-        <label htmlFor={`${id}-person`} className="grid gap-1 text-sm">
-          {t("record.person")}
-          <Input id={`${id}-person`} name="proposedPerson" required />
-        </label>
+        <FormField label={t("record.person")} error={errorFor("proposedPerson")}>
+          <Input name="proposedPerson" required />
+        </FormField>
       ) : null}
-      <label htmlFor={`${id}-notes`} className="grid gap-1 text-sm sm:col-span-2">
-        {t("record.notes")}
-        <Input id={`${id}-notes`} name="notes" />
-      </label>
+      <FormField label={t("record.notes")} className="sm:col-span-2">
+        <Input name="notes" />
+      </FormField>
       {type === "NON_RENEWAL_BY_LANDLORD" || type === "DEATH_OF_TENANT" || type === "STATUTORY_RESILIATION" ? (
         <div className="sm:col-span-2">
           <Callout tone="warning">{t("record.counsel")}</Callout>
