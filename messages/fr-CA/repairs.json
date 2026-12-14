@@ -109,6 +109,9 @@
   "schedule": {
     "timeHint": "Utilisez l’heure locale du Québec. La visite doit se terminer après l’heure de début.",
     "noticeHint": "Planifier une visite dans un logement envoie un avis d’accès, même si une permission d’entrer est déjà au dossier.",
+    "permissionTitle": "Le locataire a donné la permission pour cette réparation",
+    "permissionHint": "Vous pouvez appliquer cette permission seulement si la visite respecte les disponibilités indiquées par le locataire. L'avis d'accès est tout de même envoyé et les heures permises restent applicables.",
+    "confirmTenantPermission": "Je confirme que la visite respecte les disponibilités du locataire et j'applique sa permission.",
     "confirmNotice": "Je confirme l’envoi de l’avis d’accès si la visite a lieu dans un logement."
   },
   "timeline": {

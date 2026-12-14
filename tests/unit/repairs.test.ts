@@ -30,14 +30,18 @@ import {
   updateRepair,
 } from "@/features/repairs/server/repairs.service";
 import { fetchRightsGuide } from "@/features/rights/server/rights.service";
+import { fetchEntryNotices } from "@/features/showings/server/showings.service";
 import { ApplicationError } from "@/lib/observability/errors/application-error";
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import enRepairs from "../../messages/en-CA/repairs.json";
+import enShowings from "../../messages/en-CA/showings.json";
 import frRepairs from "../../messages/fr-CA/repairs.json";
+import frShowings from "../../messages/fr-CA/showings.json";
 
 const { locale } = vi.hoisted(() => ({ locale: { current: "en-CA" as "en-CA" | "fr-CA" } }));
 const repairs = { "en-CA": enRepairs, "fr-CA": frRepairs };
+const showings = { "en-CA": enShowings, "fr-CA": frShowings };
 
 vi.mock("react", async (importOriginal) => {
   const react = await importOriginal<typeof import("react")>();
@@ -64,6 +68,7 @@ vi.mock("@/features/rights/components/emergency-contacts", async () => {
   };
 });
 vi.mock("@/features/rights/server/rights.service", () => ({ fetchRightsGuide: vi.fn() }));
+vi.mock("@/features/showings/server/showings.service", () => ({ fetchEntryNotices: vi.fn() }));
 vi.mock("@/features/repairs/server/repairs.actions", () => ({
   createRepairAction: vi.fn(),
   findRepairSuggestionAction: vi.fn(),
@@ -445,6 +450,17 @@ describe("repair intake and transitions", () => {
     );
   });
 
+  it("sends the explicit tenant permission confirmation only when checked", async () => {
+    const input = form({ ...schedule, confirmTenantPermission: "on" });
+    expect(await updateRepair("landlord", id, "SCHEDULE", input, "en-CA")).toEqual({ status: "done", id });
+    expect(postBffAction).toHaveBeenCalledWith(
+      "repairs.schedule",
+      `/actions/schedule-repair/${id}`,
+      { visit, confirmEntryNotice: true, confirmTenantPermission: true },
+      "en-CA",
+    );
+  });
+
   it("converts Québec summer time and omits a blank note", async () => {
     const input = form({ ...schedule, visitStart: "2026-07-10T10:00", visitEnd: "2026-07-10T11:30", note: " " });
     expect(await updateRepair("landlord", id, "SCHEDULE", input, "en-CA")).toEqual({ status: "done", id });
@@ -493,7 +509,7 @@ async function renderDetail(view: RepairView, repair: RepairDetail, selected?: R
   return renderToStaticMarkup(
     createElement(NextIntlClientProvider, {
       locale: locale.current,
-      messages: { repairs: repairs[locale.current] },
+      messages: { repairs: repairs[locale.current], showings: showings[locale.current] },
       timeZone: "America/Toronto",
       // biome-ignore lint/correctness/noChildrenProp: The provider requires children in its typed props; this test uses no JSX.
       children: element,
@@ -778,6 +794,7 @@ describe("repair schedule rendering", () => {
       const schedulable = repairDetailSchema.parse({
         ...detail,
         entryPermission: true,
+        availability: "Weekdays, 9 a.m. to noon",
         allowedActions: ["SCHEDULE"],
       });
       const html = await renderDetail("landlord", schedulable, "SCHEDULE");
@@ -787,6 +804,10 @@ describe("repair schedule rendering", () => {
       expect(html).toContain(repairs[lang].fields.who);
       expect(html).toContain(repairs[lang].schedule.noticeHint);
       expect(html).toContain(repairs[lang].schedule.confirmNotice);
+      expect(html.replaceAll("&#x27;", "'")).toContain(repairs[lang].schedule.permissionHint);
+      expect(html).toContain("Weekdays, 9 a.m. to noon");
+      expect(html.replaceAll("&#x27;", "'")).toContain(repairs[lang].schedule.confirmTenantPermission);
+      expect(html).toMatch(/<input(?=[^>]*name="confirmTenantPermission")(?=[^>]*type="checkbox")[^>]*>/);
       const [confirmation] = html.match(/<input[^>]*name="confirmEntryNotice"[^>]*>/) ?? [];
       expect(confirmation).toContain('type="checkbox"');
       expect(confirmation).toContain('required=""');
@@ -808,6 +829,35 @@ describe("repair schedule rendering", () => {
           expect(timeline).toContain(`<time dateTime="${instant}">${formatter.format(new Date(instant))}</time>`);
         }
       }
+    },
+  );
+
+  it.each(["en-CA", "fr-CA"] as const)(
+    "shows the linked permission notice from the tenant repair view in %s",
+    async (lang) => {
+      locale.current = lang;
+      vi.mocked(fetchEntryNotices).mockResolvedValueOnce([
+        {
+          id,
+          unitLabel: "Unit 2",
+          type: "REPAIR",
+          reason: "Repair RP-00001",
+          who: "Plomberie ABC",
+          landlordPresent: false,
+          windows: [{ start: visit.window.start, end: visit.window.end }],
+          state: "SENT",
+          sentAt: createdAt,
+          acknowledged: false,
+          agreementFor: [],
+          canAgree: false,
+          repairRequestId: id,
+          tenantPermissionApplied: true,
+        },
+      ]);
+      const html = await renderDetail("tenant", repairDetailSchema.parse(detail));
+      expect(html).toContain(`id="entry-notice-${id}"`);
+      expect(html.replaceAll("&#x27;", "'")).toContain(showings[lang].tenant.permissionApplied);
+      expect(html).toContain("Repair RP-00001");
     },
   );
 

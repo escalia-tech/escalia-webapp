@@ -248,10 +248,14 @@ export function RepairTransitions({
   actions,
   currentUrgency,
   requiresEntryNotice,
+  entryPermission,
+  availability,
 }: {
   actions: { action: RepairAction; submit: Submit }[];
   currentUrgency: RepairUrgency;
   requiresEntryNotice: boolean;
+  entryPermission: boolean;
+  availability?: string | null;
 }) {
   const t = useTranslations("repairs");
   const [selected, setSelected] = useState<RepairAction | "">("");
@@ -280,6 +284,8 @@ export function RepairTransitions({
           {...chosen}
           currentUrgency={currentUrgency}
           requiresEntryNotice={requiresEntryNotice}
+          entryPermission={entryPermission}
+          availability={availability}
         />
       ) : null}
     </section>
@@ -291,11 +297,15 @@ function TransitionForm({
   submit,
   currentUrgency,
   requiresEntryNotice,
+  entryPermission,
+  availability,
 }: {
   action: RepairAction;
   submit: Submit;
   currentUrgency: RepairUrgency;
   requiresEntryNotice: boolean;
+  entryPermission: boolean;
+  availability?: string | null;
 }) {
   const t = useTranslations("repairs");
   const [state, dispatch, pending] = useActionState(submit, idle);
@@ -343,6 +353,12 @@ function TransitionForm({
       {schedulesVisit && requiresEntryNotice ? (
         <>
           <LegalDisclaimer variant="draft" />
+          {entryPermission ? (
+            <Callout tone="info" title={t("schedule.permissionTitle")}>
+              <p>{t("schedule.permissionHint")}</p>
+              {availability ? <p className="mt-1 whitespace-pre-wrap">{availability}</p> : null}
+            </Callout>
+          ) : null}
           <p id="repair-visit-time-hint" className="text-muted-foreground text-sm">
             {t("schedule.timeHint")}
           </p>
@@ -414,6 +430,18 @@ function TransitionForm({
             />
             {t("schedule.confirmNotice")}
           </label>
+          {entryPermission && availability?.trim() ? (
+            <label htmlFor="repair-confirm-tenant-permission" className="flex min-h-11 items-start gap-2 text-sm">
+              <input
+                id="repair-confirm-tenant-permission"
+                type="checkbox"
+                name="confirmTenantPermission"
+                className="accent-primary mt-1 size-4 shrink-0"
+                disabled={pending}
+              />
+              <span>{t("schedule.confirmTenantPermission")}</span>
+            </label>
+          ) : null}
         </div>
       ) : null}
       <Feedback state={state} />

@@ -97,7 +97,11 @@ function Notice({ notice }: { notice: EntryNotice }) {
   const cancelled = notice.state === "CANCELLED";
   const awaiting = notice.state === "AWAITING_AGREEMENT";
   return (
-    <li className="grid gap-2 rounded-md border p-3 text-sm" data-testid="entry-notice">
+    <li
+      id={`entry-notice-${notice.id}`}
+      className="grid gap-2 rounded-md border p-3 text-sm"
+      data-testid="entry-notice"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{notice.reason}</span>
         <Badge variant="outline">{t(`type.${notice.type}`)}</Badge>
@@ -108,6 +112,7 @@ function Notice({ notice }: { notice: EntryNotice }) {
           ? t("repairVisitor", { who: notice.who })
           : t("who", { who: notice.who, present: notice.landlordPresent ? "yes" : "no" })}
       </p>
+      {notice.tenantPermissionApplied ? <Callout tone="info">{t("permissionApplied")}</Callout> : null}
       <ul className="grid gap-0.5">
         {notice.windows.map((window) => (
           <li key={window.start} className="tabular-nums">

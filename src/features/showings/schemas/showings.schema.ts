@@ -80,6 +80,8 @@ export const entryNoticeListSchema = z.object({
       agreementFor: z.array(z.enum(["NOTICE_DELAY", "HOURS"])).default([]),
       canAgree: z.boolean().default(false),
       agreedAt: z.string().nullish(),
+      repairRequestId: z.string().nullish(),
+      tenantPermissionApplied: z.boolean().default(false),
     }),
   ),
 });
