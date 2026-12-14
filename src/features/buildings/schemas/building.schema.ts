@@ -92,19 +92,3 @@ export const buildingDetailResultSchema = z.object({
   meta: dataSourceSchema,
 });
 export type BuildingDetailResult = z.infer<typeof buildingDetailResultSchema>;
-
-export const dashboardSummarySchema = z.object({
-  meta: dataSourceSchema,
-  kpis: z.object({
-    buildingCount: z.number().int(),
-    unitCount: z.number().int(),
-    rentDueCents: z.number().int(),
-    /** Sum of the figures that ARE available; missing data is reported separately, never counted as zero. */
-    rentReceivedCents: z.number().int(),
-    receivedMissingCount: z.number().int(),
-  }),
-  monthly: z.array(monthlyAmountSchema),
-  unitsByBuilding: z.array(z.object({ id: z.string(), name: z.string(), unitCount: z.number().int() })),
-  buildingsByType: z.array(z.object({ buildingType: z.enum(BUILDING_TYPES), count: z.number().int() })),
-});
-export type DashboardSummary = z.infer<typeof dashboardSummarySchema>;

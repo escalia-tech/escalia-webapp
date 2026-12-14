@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { BuildingDetail, BuildingListQuery, BuildingSummary, DashboardSummary } from "../schemas/building.schema";
+import type { BuildingDetail, BuildingListQuery, BuildingSummary } from "../schemas/building.schema";
 
 /**
  * Data-source port of the buildings feature. The only implementation today is the demo adapter
@@ -21,5 +21,4 @@ export interface BuildingsRepository {
   readonly period: string;
   list(query: BuildingListQuery, context: RepositoryContext): Promise<BuildingsPage>;
   get(id: string, context: RepositoryContext): Promise<BuildingDetail | null>;
-  dashboard(context: RepositoryContext): Promise<Omit<DashboardSummary, "meta">>;
 }
