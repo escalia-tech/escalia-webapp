@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 
+import { annexKindAfterOutcome } from "@/features/leases/schemas/annex-form-state";
 import { parseAnnexForm } from "@/features/leases/schemas/bylaws.schema";
 
 const pdf = () => new File(["%PDF"], "guarantee.pdf", { type: "application/pdf" });
 
 describe("lease annex input", () => {
+  it("resets the annex kind after success while preserving it after a refusal", () => {
+    expect(annexKindAfterOutcome("GUARANTEE", true)).toBe("OTHER");
+    expect(annexKindAfterOutcome("GUARANTEE", false)).toBe("GUARANTEE");
+  });
+
   it("keeps legacy submissions as OTHER", () => {
     const form = new FormData();
     form.set("file", pdf());

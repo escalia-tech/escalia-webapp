@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import { useTranslations } from "next-intl";
 
@@ -11,6 +11,7 @@ import { FormField } from "@/components/forms/form-field";
 import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 
+import { annexKindAfterOutcome } from "../schemas/annex-form-state";
 import { addAnnexAction } from "../server/bylaws.actions";
 
 /** FR-LEASE-03 BR-6, AC-5: the landlord adds a PDF annex with a title; the core refuses the 11th. */
@@ -26,6 +27,9 @@ export function AddAnnexForm({
   const kept = useKeptForm(action, state, (value) => value?.status === "added");
   const invalid = state?.status === "invalid" ? state.reason : undefined;
   const [kind, setKind] = useState<"OTHER" | "GUARANTEE">("OTHER");
+  useEffect(() => {
+    setKind((current) => annexKindAfterOutcome(current, state?.status === "added"));
+  }, [state]);
   return (
     <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3 border-t pt-4" aria-label={t("annexes.add")}>
       <h3 className="text-sm font-medium">{t("annexes.add")}</h3>

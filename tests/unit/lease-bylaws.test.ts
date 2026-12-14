@@ -271,7 +271,7 @@ describe("annexes the landlord adds and documents a party reads (FR-LEASE-03 AC-
     expect(sent.get("subjectType")).toBe("LEASE");
     expect(sent.get("subjectId")).toBe(ID);
     expect(String(calls[1]?.[0])).toContain(`/actions/add-lease-annex/${ID}`);
-    expect(JSON.parse(String(calls[1]?.[1].body))).toEqual({ documentId: DOC, title: "A" });
+    expect(JSON.parse(String(calls[1]?.[1].body))).toEqual({ documentId: DOC, kind: "OTHER", title: "A" });
 
     vi.stubGlobal("fetch", sequence([201, { document: { id: DOC } }], [422, { code: "lease.annex.limit" }]));
     expect(await service.addAnnex(ID, annexForm(pdf(), "B"), "fr-CA")).toMatchObject({
