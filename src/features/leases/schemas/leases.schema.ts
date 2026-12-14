@@ -46,6 +46,37 @@ export const TERM_KINDS = ["FIXED", "INDETERMINATE"] as const;
 export const PAYMENT_METHODS = ["INTERAC", "CHEQUE", "CASH", "OTHER"] as const;
 export const CLAUSE_G_KINDS = ["LOWEST_RENT", "TAL_DECISION", "NOT_LEASED", "CLAUSE_F"] as const;
 
+export type LeaseTermsInvalidReason = "dates" | "rent" | "payment" | "clauseG" | "clauseF";
+export type LeaseTermsField =
+  | "startDate"
+  | "endDate"
+  | "firstPaymentDate"
+  | "rentAmount"
+  | "dueDay"
+  | "firstPaymentAmount"
+  | "paymentMethods"
+  | "clauseGKind"
+  | "clauseGAmount"
+  | "clauseGStart"
+  | "clauseGEnd"
+  | "clauseGRef"
+  | "clauseFApplies"
+  | "clauseFMax"
+  | "otherConditions";
+
+/** Maps a terms validation category to the controls that can correct it. */
+export function leaseTermsFieldError(reason: LeaseTermsInvalidReason | undefined, field: LeaseTermsField): boolean {
+  if (!reason) return false;
+  const fieldsByReason: Record<LeaseTermsInvalidReason, readonly LeaseTermsField[]> = {
+    dates: ["startDate", "endDate", "firstPaymentDate"],
+    rent: ["rentAmount", "dueDay", "firstPaymentAmount"],
+    payment: ["paymentMethods"],
+    clauseG: ["clauseGKind", "clauseGAmount", "clauseGStart", "clauseGEnd", "clauseGRef"],
+    clauseF: ["clauseFApplies", "clauseFMax"],
+  };
+  return fieldsByReason[reason].includes(field);
+}
+
 const localized = z.object({ fr: z.string(), en: z.string() });
 const termsSchema = z.object({
   termKind: z.enum(TERM_KINDS),

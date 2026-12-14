@@ -9,13 +9,23 @@ import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { CONTROL } from "@/components/forms/control";
 import { FormAlert } from "@/components/forms/form-alert";
+import { FormField } from "@/components/forms/form-field";
 import { useKeptForm } from "@/components/forms/kept-form";
 import { LegalChip } from "@/components/legal/legal-chip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
 
-import { CLAUSE_G_KINDS, type Lease, type LeaseFinding, PAYMENT_METHODS, TERM_KINDS } from "../schemas/leases.schema";
+import {
+  CLAUSE_G_KINDS,
+  type Lease,
+  type LeaseFinding,
+  type LeaseTermsField,
+  type LeaseTermsInvalidReason,
+  leaseTermsFieldError,
+  PAYMENT_METHODS,
+  TERM_KINDS,
+} from "../schemas/leases.schema";
 import {
   cancelLeaseAction,
   clauseGProposalAction,
@@ -91,7 +101,7 @@ export function Findings({ findings }: { findings: LeaseFinding[] }) {
   );
 }
 
-function ClauseG({ lease }: { lease: Lease }) {
+function ClauseG({ lease, fieldError }: { lease: Lease; fieldError: (field: LeaseTermsField) => string | undefined }) {
   const t = useTranslations("leases");
   const clause = lease.terms?.clauseG;
   const [kind, setKind] = useState<string>(clause?.kind ?? "");
@@ -121,8 +131,7 @@ function ClauseG({ lease }: { lease: Lease }) {
       </legend>
       <p className="text-muted-foreground text-sm">{t("terms.clauseG.help")}</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm">
-          {t("terms.clauseG.kind")}
+        <FormField label={t("terms.clauseG.kind")} error={fieldError("clauseGKind")}>
           <select name="clauseGKind" value={kind} onChange={(event) => setKind(event.target.value)} className={CONTROL}>
             <option value="">{t("terms.choose")}</option>
             {CLAUSE_G_KINDS.map((one) => (
@@ -131,9 +140,8 @@ function ClauseG({ lease }: { lease: Lease }) {
               </option>
             ))}
           </select>
-        </label>
-        <label className="grid gap-1 text-sm">
-          {t("terms.clauseG.amount")}
+        </FormField>
+        <FormField label={t("terms.clauseG.amount")} error={fieldError("clauseGAmount")}>
           <input
             name="clauseGAmount"
             inputMode="decimal"
@@ -141,9 +149,8 @@ function ClauseG({ lease }: { lease: Lease }) {
             onChange={(event) => setAmount(event.target.value)}
             className={CONTROL}
           />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {t("terms.clauseG.start")}
+        </FormField>
+        <FormField label={t("terms.clauseG.start")} error={fieldError("clauseGStart")}>
           <input
             type="date"
             name="clauseGStart"
@@ -151,9 +158,8 @@ function ClauseG({ lease }: { lease: Lease }) {
             onChange={(event) => setStart(event.target.value)}
             className={CONTROL}
           />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {t("terms.clauseG.end")}
+        </FormField>
+        <FormField label={t("terms.clauseG.end")} error={fieldError("clauseGEnd")}>
           <input
             type="date"
             name="clauseGEnd"
@@ -161,11 +167,10 @@ function ClauseG({ lease }: { lease: Lease }) {
             onChange={(event) => setEnd(event.target.value)}
             className={CONTROL}
           />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {t("terms.clauseG.ref")}
+        </FormField>
+        <FormField label={t("terms.clauseG.ref")} error={fieldError("clauseGRef")}>
           <input name="clauseGRef" defaultValue={clause?.talDecisionRef ?? ""} maxLength={60} className={CONTROL} />
-        </label>
+        </FormField>
       </div>
       <div className="flex items-center gap-3">
         <Button type="button" variant="outline" size="sm" disabled={pending} onClick={propose}>
@@ -220,6 +225,14 @@ export function TermsEditor({ lease }: { lease: Lease }) {
   const terms = lease.terms;
   const locked = LOCKED.includes(lease.status);
   const [kind, setKind] = useState<string>(terms?.termKind ?? "FIXED");
+  const reason =
+    state?.status === "invalid" && ["dates", "rent", "payment", "clauseG", "clauseF"].includes(state.reason)
+      ? (state.reason as LeaseTermsInvalidReason)
+      : undefined;
+  const fieldError = (field: LeaseTermsField) => {
+    const category = reason && leaseTermsFieldError(reason, field) ? reason : undefined;
+    return category ? t(`invalid.${category}`) : undefined;
+  };
   return (
     <Card>
       <CardHeader>
@@ -236,8 +249,7 @@ export function TermsEditor({ lease }: { lease: Lease }) {
         <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-4">
           <fieldset disabled={locked} className="grid gap-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="grid gap-1 text-sm">
-                {t("terms.termKind")}
+              <FormField label={t("terms.termKind")}>
                 <select
                   name="termKind"
                   value={kind}
@@ -250,9 +262,8 @@ export function TermsEditor({ lease }: { lease: Lease }) {
                     </option>
                   ))}
                 </select>
-              </label>
-              <label className="grid gap-1 text-sm">
-                {t("terms.startDate")}
+              </FormField>
+              <FormField label={t("terms.startDate")} error={fieldError("startDate")}>
                 <input
                   type="date"
                   name="startDate"
@@ -260,15 +271,13 @@ export function TermsEditor({ lease }: { lease: Lease }) {
                   required
                   className={CONTROL}
                 />
-              </label>
+              </FormField>
               {kind === "FIXED" ? (
-                <label className="grid gap-1 text-sm">
-                  {t("terms.endDate")}
+                <FormField label={t("terms.endDate")} error={fieldError("endDate")}>
                   <input type="date" name="endDate" defaultValue={terms?.endDate ?? ""} className={CONTROL} />
-                </label>
+                </FormField>
               ) : null}
-              <label className="grid gap-1 text-sm">
-                {t("terms.rent")}
+              <FormField label={t("terms.rent")} error={fieldError("rentAmount")}>
                 <input
                   name="rent"
                   inputMode="decimal"
@@ -276,13 +285,11 @@ export function TermsEditor({ lease }: { lease: Lease }) {
                   required
                   className={CONTROL}
                 />
-              </label>
-              <label className="grid gap-1 text-sm">
-                {t("terms.dueDay")}
+              </FormField>
+              <FormField label={t("terms.dueDay")} error={fieldError("dueDay")}>
                 <input name="dueDay" defaultValue={terms?.dueDay ?? "1"} required className={CONTROL} />
-              </label>
-              <label className="grid gap-1 text-sm">
-                {t("terms.firstPaymentDate")}
+              </FormField>
+              <FormField label={t("terms.firstPaymentDate")} error={fieldError("firstPaymentDate")}>
                 <input
                   type="date"
                   name="firstPaymentDate"
@@ -290,9 +297,8 @@ export function TermsEditor({ lease }: { lease: Lease }) {
                   required
                   className={CONTROL}
                 />
-              </label>
-              <label className="grid gap-1 text-sm">
-                {t("terms.firstPayment")}
+              </FormField>
+              <FormField label={t("terms.firstPayment")} error={fieldError("firstPaymentAmount")}>
                 <input
                   name="firstPayment"
                   inputMode="decimal"
@@ -300,10 +306,15 @@ export function TermsEditor({ lease }: { lease: Lease }) {
                   required
                   className={CONTROL}
                 />
-              </label>
+              </FormField>
             </div>
-            <fieldset className="grid gap-2">
+            <fieldset className="grid gap-2" aria-invalid={fieldError("paymentMethods") ? true : undefined}>
               <legend className="text-sm font-medium">{t("terms.methods")}</legend>
+              {fieldError("paymentMethods") ? (
+                <p role="alert" className="text-destructive text-xs font-medium">
+                  {fieldError("paymentMethods")}
+                </p>
+              ) : null}
               <div className="flex flex-wrap gap-4 text-sm">
                 {PAYMENT_METHODS.map((method) => (
                   <label key={method} className="flex items-center gap-2">
@@ -322,28 +333,26 @@ export function TermsEditor({ lease }: { lease: Lease }) {
                 {t("terms.postdated")}
               </label>
             </fieldset>
-            <ClauseG lease={lease} />
+            <ClauseG lease={lease} fieldError={fieldError} />
             <fieldset className="grid gap-3 rounded-md border p-3">
               <legend className="px-1 text-sm font-medium">{t("terms.clauseF.title")}</legend>
               <p className="text-muted-foreground text-sm">{t("terms.clauseF.help")}</p>
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="grid gap-1 text-sm">
-                  {t("terms.clauseF.applies")}
+                <FormField label={t("terms.clauseF.applies")} error={fieldError("clauseFApplies")}>
                   <select name="clauseF" defaultValue={yesNo(terms?.clauseF?.applies)} className={CONTROL}>
                     <option value="">{t("terms.choose")}</option>
                     <option value="yes">{t("terms.yes")}</option>
                     <option value="no">{t("terms.no")}</option>
                   </select>
-                </label>
-                <label className="grid gap-1 text-sm">
-                  {t("terms.clauseF.max")}
+                </FormField>
+                <FormField label={t("terms.clauseF.max")} error={fieldError("clauseFMax")}>
                   <input
                     name="clauseFMax"
                     inputMode="decimal"
                     defaultValue={centsText(terms?.clauseF?.maxRentCents)}
                     className={CONTROL}
                   />
-                </label>
+                </FormField>
               </div>
             </fieldset>
             <label className="grid gap-1 text-sm">
