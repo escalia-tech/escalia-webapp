@@ -872,6 +872,36 @@ describe("repair schedule rendering", () => {
     },
   );
 
+  it.each(["en-CA", "fr-CA"] as const)(
+    "shows a recoverable state when the entry notice lookup fails for an active unit repair in %s",
+    async (lang) => {
+      locale.current = lang;
+      vi.mocked(fetchEntryNotices).mockResolvedValueOnce(null);
+      const activeRepair = repairDetailSchema.parse({
+        ...detail,
+        summary: { ...summary, state: "SCHEDULED", unitId },
+      });
+
+      const html = await renderDetail("tenant", activeRepair);
+
+      expect(html).toContain(repairs[lang].entryNoticeUnavailable);
+      expect(html).toContain(repairs[lang].retry);
+      expect(html).toContain(`href="/tenant/repairs/${id}"`);
+    },
+  );
+
+  it("does not show a warning when an active unit repair has no linked entry notice", async () => {
+    vi.mocked(fetchEntryNotices).mockResolvedValueOnce([]);
+    const activeRepair = repairDetailSchema.parse({
+      ...detail,
+      summary: { ...summary, state: "IN_PROGRESS", unitId },
+    });
+
+    const html = await renderDetail("tenant", activeRepair);
+
+    expect(html).not.toContain(repairs["en-CA"].entryNoticeUnavailable);
+  });
+
   it("does not ask for unit-entry notice confirmation when scheduling a common area", async () => {
     locale.current = "en-CA";
     const commonArea = repairDetailSchema.parse({

@@ -223,6 +223,12 @@ export async function RepairDetailRoute({ view, id }: { view: RepairView; id: st
   const { summary, description, entryPermission, availability, timeline, allowedActions } = result.value;
   const notices = view === "tenant" ? await fetchEntryNotices(locale) : null;
   const linkedNotices = notices?.filter((notice) => notice.repairRequestId === summary.id) ?? [];
+  const entryNoticeUnavailable =
+    view === "tenant" &&
+    notices === null &&
+    summary.unitId !== null &&
+    summary.unitId !== undefined &&
+    (summary.state === "SCHEDULED" || summary.state === "IN_PROGRESS");
   const date = repairDate(locale);
   const actions = supportedActions(allowedActions, view).map((action) => ({
     action,
@@ -270,6 +276,14 @@ export async function RepairDetailRoute({ view, id }: { view: RepairView; id: st
           </dl>
         </section>
         {linkedNotices.length ? <TenantEntryNotices notices={linkedNotices} /> : null}
+        {entryNoticeUnavailable ? (
+          <Callout tone="warning">
+            {t("entryNoticeUnavailable")}{" "}
+            <Link href={`${base}/${summary.id}`} className="underline">
+              {t("retry")}
+            </Link>
+          </Callout>
+        ) : null}
         {actions.length ? (
           <RepairTransitions
             actions={actions}
