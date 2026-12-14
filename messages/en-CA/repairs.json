@@ -139,6 +139,7 @@
   "preventive": {
     "title": "Preventive maintenance",
     "description": "The building's equipment and recurring tasks, with a reminder 14 days ahead and on the day.",
+    "dueCount": "{count, plural, =0 {Nothing due now} one {# task due now} other {# tasks due now}}",
     "bylawNote": "These tasks are suggestions. Check your municipality's by-law (smoke alarms in particular).",
     "today": "Today · To do",
     "todo": "To do",
@@ -221,12 +222,14 @@
     },
     "history": {
       "title": "History",
+      "count": "{count, plural, one {# completed task} other {# completed tasks}}",
       "DONE": "Done on {date}",
       "SKIPPED": "Skipped (due {date})",
       "by": "by {name}"
     },
     "equipment": {
       "title": "Equipment",
+      "count": "{count, plural, =0 {No equipment} one {# item} other {# items}}",
       "empty": "No equipment recorded.",
       "summary": "Add equipment",
       "type": "Type",
