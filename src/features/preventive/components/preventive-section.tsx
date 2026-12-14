@@ -32,6 +32,7 @@ export async function PreventiveSection({
   try {
     const page = await fetchBuildingMaintenance(buildingId, locale);
     const tasks = new Map(page.tasks.map((task) => [task.id, task]));
+    const dueNow = page.open.filter((occurrence) => occurrence.dueOn <= page.today).length;
     const name = (task: Task | undefined) =>
       task?.title ?? (task?.templateCode ? t(`templates.${task.templateCode}` as Parameters<typeof t>[0]) : t("todo"));
     const months = Map.groupBy(page.open, (occurrence) =>
@@ -40,9 +41,12 @@ export async function PreventiveSection({
     return (
       <section id="maintenance" aria-labelledby="preventive-title" className="grid gap-4 rounded-lg border p-4">
         <div className="grid gap-1">
-          <h2 id="preventive-title" className="text-lg font-semibold">
-            {t("title")}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="preventive-title" className="text-lg font-semibold">
+              {t("title")}
+            </h2>
+            <Badge variant={dueNow > 0 ? "destructive" : "secondary"}>{t("dueCount", { count: dueNow })}</Badge>
+          </div>
           <p className="text-muted-foreground text-sm">{t("description")}</p>
         </div>
         {page.open.length === 0 ? <Callout tone="info">{t("empty")}</Callout> : null}
@@ -101,45 +105,55 @@ export async function PreventiveSection({
           <summary className="min-h-11 cursor-pointer content-center font-medium">{t("custom.summary")}</summary>
           <CustomTaskForm buildingId={buildingId} today={page.today} />
         </details>
-        <div className="grid gap-2">
-          <h3 className="font-medium">{t("equipment.title")}</h3>
-          {page.equipment.length === 0 ? (
-            <p className="text-muted-foreground text-sm">{t("equipment.empty")}</p>
-          ) : (
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {page.equipment.map((equipment) => (
-                <li key={equipment.id} className="grid gap-1 rounded-md border p-3 text-sm">
-                  <span className="font-medium">
-                    {t(`equipment.types.${equipment.type}`)}
-                    {(equipment.unitLabel ?? equipment.commonAreaLabel)
-                      ? ` · ${equipment.unitLabel ?? equipment.commonAreaLabel}`
-                      : ""}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {[
-                      [equipment.brand, equipment.model].filter(Boolean).join(" "),
-                      equipment.installedOn
-                        ? t("equipment.installed", { year: Number(equipment.installedOn.slice(0, 4)) })
-                        : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                  {equipment.endOfLifeSoon && equipment.endOfLifeYear ? (
-                    <Badge variant="secondary">{t("equipment.endOfLife", { year: equipment.endOfLifeYear })}</Badge>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          )}
-          <details className="rounded-md border p-3">
-            <summary className="min-h-11 cursor-pointer content-center font-medium">{t("equipment.summary")}</summary>
+        <details className="rounded-md border p-3" data-testid="maintenance-equipment">
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">
+            <span>{t("equipment.title")}</span>
+            <Badge variant="secondary" aria-label={t("equipment.count", { count: page.equipment.length })}>
+              {page.equipment.length}
+            </Badge>
+          </summary>
+          <div className="grid gap-3 pt-3">
+            {page.equipment.length === 0 ? (
+              <p className="text-muted-foreground text-sm">{t("equipment.empty")}</p>
+            ) : (
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {page.equipment.map((equipment) => (
+                  <li key={equipment.id} className="grid gap-1 rounded-md border p-3 text-sm">
+                    <span className="font-medium">
+                      {t(`equipment.types.${equipment.type}`)}
+                      {(equipment.unitLabel ?? equipment.commonAreaLabel)
+                        ? ` · ${equipment.unitLabel ?? equipment.commonAreaLabel}`
+                        : ""}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {[
+                        [equipment.brand, equipment.model].filter(Boolean).join(" "),
+                        equipment.installedOn
+                          ? t("equipment.installed", { year: Number(equipment.installedOn.slice(0, 4)) })
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                    {equipment.endOfLifeSoon && equipment.endOfLifeYear ? (
+                      <Badge variant="secondary">{t("equipment.endOfLife", { year: equipment.endOfLifeYear })}</Badge>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <h3 className="font-medium">{t("equipment.summary")}</h3>
             <EquipmentForm buildingId={buildingId} today={page.today} units={units} />
-          </details>
-        </div>
+          </div>
+        </details>
         {page.history.length > 0 ? (
-          <div className="grid gap-2">
-            <h3 className="font-medium">{t("history.title")}</h3>
+          <details className="rounded-md border p-3" data-testid="maintenance-history">
+            <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">
+              <span>{t("history.title")}</span>
+              <Badge variant="secondary" aria-label={t("history.count", { count: page.history.length })}>
+                {page.history.length}
+              </Badge>
+            </summary>
             <ul className="grid gap-1 text-sm">
               {page.history.map((occurrence) => (
                 <li key={occurrence.id}>
@@ -153,7 +167,7 @@ export async function PreventiveSection({
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         ) : null}
       </section>
     );

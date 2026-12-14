@@ -139,6 +139,7 @@
   "preventive": {
     "title": "Entretien préventif",
     "description": "Les équipements de l'immeuble et les tâches qui reviennent, avec un rappel 14 jours avant et le jour même.",
+    "dueCount": "{count, plural, =0 {Aucune tâche à faire maintenant} one {# tâche à faire maintenant} other {# tâches à faire maintenant}}",
     "bylawNote": "Ces tâches sont des suggestions. Vérifiez le règlement de votre municipalité (avertisseurs de fumée, notamment).",
     "today": "Aujourd'hui · À faire",
     "todo": "À faire",
@@ -221,12 +222,14 @@
     },
     "history": {
       "title": "Historique",
+      "count": "{count, plural, one {# tâche terminée} other {# tâches terminées}}",
       "DONE": "Fait le {date}",
       "SKIPPED": "Sautée (prévue le {date})",
       "by": "par {name}"
     },
     "equipment": {
       "title": "Équipements",
+      "count": "{count, plural, =0 {Aucun équipement} one {# élément} other {# éléments}}",
       "empty": "Aucun équipement inscrit.",
       "summary": "Ajouter un équipement",
       "type": "Type",
