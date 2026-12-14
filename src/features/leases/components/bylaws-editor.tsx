@@ -145,7 +145,7 @@ export function BylawsEditor({
             <input
               name="changeNote"
               maxLength={NOTE_MAX}
-              className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+              className="border-input bg-background h-(--control-height) rounded-md border px-2 text-sm"
             />
           </label>
           {left.length > 0 ? (

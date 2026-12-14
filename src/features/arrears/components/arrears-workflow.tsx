@@ -168,7 +168,7 @@ function EmailDemandForm({
           name="recipientId"
           value={recipient}
           onChange={(event) => setRecipient(event.currentTarget.value)}
-          className="bg-background h-9 rounded-md border px-2"
+          className="bg-background h-(--control-height) rounded-md border px-2"
           required
         >
           {document.recipients.map((person, index) => (
@@ -259,7 +259,7 @@ function DeliveryForm({
           <select
             id={`${id}-recipient`}
             name="recipientId"
-            className="bg-background h-9 rounded-md border px-2"
+            className="bg-background h-(--control-height) rounded-md border px-2"
             required
           >
             {document.recipients.map((person, index) => (
@@ -271,7 +271,12 @@ function DeliveryForm({
         </div>
         <div className="grid gap-1">
           <Label htmlFor={`${id}-method`}>{t("method")}</Label>
-          <select id={`${id}-method`} name="method" className="bg-background h-9 rounded-md border px-2" required>
+          <select
+            id={`${id}-method`}
+            name="method"
+            className="bg-background h-(--control-height) rounded-md border px-2"
+            required
+          >
             <option value="REGISTERED_MAIL">{t("REGISTERED_MAIL")}</option>
             <option value="BAILIFF">{t("BAILIFF")}</option>
           </select>

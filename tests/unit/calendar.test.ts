@@ -21,6 +21,7 @@ describe("shadcn calendar primitive", () => {
     expect(html).toContain('data-slot="calendar"');
     expect(html).toContain('role="grid"');
     expect(html).toContain('aria-selected="true"');
+    expect(html).toContain("pointer-coarse:[--cell-size:--spacing(11)]");
     expect(html).toContain("décembre");
   });
 });

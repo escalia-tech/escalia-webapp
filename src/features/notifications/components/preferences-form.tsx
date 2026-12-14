@@ -128,7 +128,7 @@ export function PreferencesForm({ preferences }: { preferences: NotificationPref
                   type="time"
                   name="quietFrom"
                   defaultValue={preferences.quietFrom ?? "21:00"}
-                  className="border-input bg-background h-9 rounded-md border px-2"
+                  className="border-input bg-background h-(--control-height) rounded-md border px-2"
                 />
               </label>
               <label className="flex items-center gap-2">
@@ -137,7 +137,7 @@ export function PreferencesForm({ preferences }: { preferences: NotificationPref
                   type="time"
                   name="quietTo"
                   defaultValue={preferences.quietTo ?? "08:00"}
-                  className="border-input bg-background h-9 rounded-md border px-2"
+                  className="border-input bg-background h-(--control-height) rounded-md border px-2"
                 />
               </label>
             </div>
