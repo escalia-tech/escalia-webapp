@@ -1050,6 +1050,8 @@
     "unavailable": "The renewal calendar is unavailable right now."
   },
   "renewalNotice": {
+    "calendar": "Choose date from calendar",
+    "today": "Today",
     "title": "Notice of modification of the lease",
     "description": "Change the rent at renewal: prepare the notice, sign it, send it, and follow the tenants' answers (art. 1942–1945 C.C.Q.).",
     "currentRent": "Current rent:",
