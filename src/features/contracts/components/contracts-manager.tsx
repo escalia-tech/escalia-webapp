@@ -49,17 +49,23 @@ export function contractsPanelReducer(_mode: ContractsPanelMode, action: Contrac
   }
 }
 
+export function canOpenContractor(mode: ContractsPanelMode, lookupsAvailable: boolean): boolean {
+  return lookupsAvailable && mode.kind === "idle";
+}
+
 export function ContractsManager({
   buildingId,
   contracts,
   contractors,
   buildings,
+  lookupsAvailable,
   locale,
 }: {
   buildingId: string;
   contracts: ServiceContract[];
   contractors: Contractor[];
   buildings: Building[];
+  lookupsAvailable: boolean;
   locale: string;
 }) {
   const t = useTranslations("contracts");
@@ -76,7 +82,7 @@ export function ContractsManager({
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap justify-end gap-3">
-        {contracts.length > 0 && mode.kind !== "add" ? (
+        {lookupsAvailable && contracts.length > 0 && mode.kind !== "add" ? (
           <Button type="button" onClick={() => dispatch({ type: "open-add" })}>
             <Plus aria-hidden />
             {t("add.open")}
@@ -91,7 +97,7 @@ export function ContractsManager({
           description={t("emptyHint")}
           className="py-10"
           actions={
-            mode.kind !== "add" ? (
+            lookupsAvailable && mode.kind !== "add" ? (
               <Button type="button" onClick={() => dispatch({ type: "open-add" })}>
                 <Plus aria-hidden />
                 {t("add.open")}
@@ -124,21 +130,23 @@ export function ContractsManager({
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        aria-expanded={mode.kind === "edit" && mode.contractId === contract.id}
-                        onClick={() =>
-                          dispatch(
-                            mode.kind === "edit" && mode.contractId === contract.id
-                              ? { type: "close" }
-                              : { type: "open-edit", contractId: contract.id },
-                          )
-                        }
-                      >
-                        {t("edit.open")}
-                      </Button>
+                      {lookupsAvailable ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          aria-expanded={mode.kind === "edit" && mode.contractId === contract.id}
+                          onClick={() =>
+                            dispatch(
+                              mode.kind === "edit" && mode.contractId === contract.id
+                                ? { type: "close" }
+                                : { type: "open-edit", contractId: contract.id },
+                            )
+                          }
+                        >
+                          {t("edit.open")}
+                        </Button>
+                      ) : null}
                       {contract.state !== "ENDED" ? (
                         <Button
                           type="button"
@@ -215,7 +223,7 @@ export function ContractsManager({
         </Table>
       )}
 
-      {mode.kind === "add" ? (
+      {lookupsAvailable && mode.kind === "add" ? (
         <section
           aria-label={t("add.title")}
           className="bg-card motion-safe:animate-in motion-safe:fade-in-0 rounded-lg border p-4 motion-safe:duration-150"
@@ -230,17 +238,18 @@ export function ContractsManager({
         </section>
       ) : null}
 
-      {mode.kind === "contractor" ? (
+      {lookupsAvailable && mode.kind === "contractor" ? (
         <section className="bg-card motion-safe:animate-in motion-safe:fade-in-0 rounded-lg border p-4 motion-safe:duration-150">
           <AddContractorForm onCancel={() => dispatch({ type: "close" })} onSaved={refreshAfterSave} />
         </section>
-      ) : (
+      ) : null}
+      {canOpenContractor(mode, lookupsAvailable) ? (
         <div>
           <Button type="button" variant="link" size="sm" onClick={() => dispatch({ type: "open-contractor" })}>
             {t("contractor.open")}
           </Button>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

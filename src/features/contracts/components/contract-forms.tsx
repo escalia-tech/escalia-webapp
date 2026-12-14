@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import { useTranslations } from "next-intl";
 
@@ -35,9 +35,20 @@ function Result({ state }: { state: ContractFormState }) {
   const t = useTranslations("contracts");
   const reason = state?.status === "invalid" ? state.reason : undefined;
   const shownInline = reason
-    ? (["category", "startsOn", "endsOn", "amount", "renewalKind", "billingPeriod", "endedOn", "name"] as const).some(
-        (field) => contractFieldProblem(reason, field) !== undefined,
-      )
+    ? (
+        [
+          "category",
+          "contractor",
+          "label",
+          "startsOn",
+          "endsOn",
+          "amount",
+          "renewalKind",
+          "billingPeriod",
+          "endedOn",
+          "name",
+        ] as const
+      ).some((field) => contractFieldProblem(reason, field) !== undefined)
     : false;
   return (
     <div aria-live="polite">
@@ -74,14 +85,23 @@ function ContractFields({
   invalidReason?: InvalidReason;
 }) {
   const t = useTranslations("contracts");
+  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>(contract?.category ?? "INSURANCE");
   const errorFor = (field: ContractInlineField) => {
     const problem = contractFieldProblem(invalidReason, field);
     return problem ? t(`invalid.${problem}` as never) : undefined;
   };
+  const contractorRequired = category !== "INSURANCE";
+  const labelRequired = category === "OTHER";
   return (
     <div className="grid gap-3 md:grid-cols-2">
       <FormField label={t("fields.category")} error={errorFor("category")}>
-        <select name="category" required className={CONTROL} defaultValue={contract?.category}>
+        <select
+          name="category"
+          required
+          className={CONTROL}
+          value={category}
+          onChange={(event) => setCategory(event.target.value as (typeof CATEGORIES)[number])}
+        >
           {CATEGORIES.map((value) => (
             <option key={value} value={value}>
               {t(`category.${value}`)}
@@ -89,16 +109,22 @@ function ContractFields({
           ))}
         </select>
       </FormField>
-      <FormField label={t("fields.contractor")} optional>
+      <FormField
+        label={t("fields.contractor")}
+        optional={!contractorRequired}
+        hint={category === "INSURANCE" ? t("fields.insuranceHint") : undefined}
+        error={errorFor("contractor")}
+      >
         <ContractorCombobox
           key={contract?.id ?? "new-contract"}
           name="contractorId"
           contractors={contractors}
           initialValue={contract?.contractorId ?? ""}
           savedName={contract?.contractorName}
+          required={contractorRequired}
         />
       </FormField>
-      <FormField label={t("fields.label")} optional>
+      <FormField label={t("fields.label")} optional={!labelRequired} error={errorFor("label")}>
         <Input name="label" maxLength={120} defaultValue={contract?.label ?? ""} />
       </FormField>
       <FormField label={t("fields.amount")} error={errorFor("amount")}>

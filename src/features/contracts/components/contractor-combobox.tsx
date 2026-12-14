@@ -30,6 +30,7 @@ export function ContractorCombobox({
   savedName,
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
+  required,
 }: {
   id?: string;
   name: string;
@@ -38,6 +39,7 @@ export function ContractorCombobox({
   savedName: string | null | undefined;
   "aria-describedby"?: string;
   "aria-invalid"?: boolean;
+  required?: boolean;
 }) {
   const t = useTranslations("contracts.fields");
   const [open, setOpen] = useState(false);
@@ -62,6 +64,7 @@ export function ContractorCombobox({
             aria-expanded={open}
             aria-describedby={describedBy}
             aria-invalid={invalid}
+            aria-required={required ? true : undefined}
             className="w-full justify-between font-normal"
           >
             <span className="truncate">{label}</span>

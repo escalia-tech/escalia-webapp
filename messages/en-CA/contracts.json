@@ -53,6 +53,7 @@
   "fields": {
     "category": "Category",
     "contractor": "Contractor",
+    "insuranceHint": "For insurance, you can enter the insurer's name in the label if you do not select a contractor.",
     "noContractor": "No contractor",
     "searchContractors": "Search contractors…",
     "noContractorsFound": "No contractors match that search.",
@@ -89,6 +90,8 @@
   "invalid": {
     "id": "Invalid identifier.",
     "category": "Choose a category.",
+    "contractor": "Choose a contractor for this contract.",
+    "label": "Enter a label for this other contract.",
     "startsOn": "Enter the start date.",
     "endsOn": "The end date is invalid.",
     "amount": "Enter an amount above zero.",

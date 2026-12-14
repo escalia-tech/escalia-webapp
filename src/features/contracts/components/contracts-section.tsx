@@ -1,11 +1,13 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
+import { SectionError } from "@/components/feedback/section-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { fetchBuildings } from "@/features/portfolio/server/portfolio.service";
+import { fetchAllBuildings } from "@/features/portfolio/server/portfolio.service";
 import { formatMoney } from "@/lib/format";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState } from "@/server/bff-pages/failure";
+import { settle } from "@/server/bff-pages/sections";
 
 import { fetchBuildingContracts, fetchContractors } from "../server/contracts.service";
 import { ContractsManager } from "./contracts-manager";
@@ -15,12 +17,12 @@ export async function ContractsSection({ buildingId }: { buildingId: string }) {
   const [t, locale] = await Promise.all([getTranslations("contracts"), getLocale()]);
   const money = (cents: number) => formatMoney(cents, locale) ?? "";
   try {
-    const [page, contractors, buildings] = await Promise.all([
+    const [page, contractorResult, buildingResult] = await Promise.all([
       fetchBuildingContracts(buildingId, locale),
-      fetchContractors(locale),
-      fetchBuildings({ q: undefined, page: 1, includeArchived: false }, locale),
+      settle(fetchContractors(locale)),
+      settle(fetchAllBuildings(locale)),
     ]);
-    const active = contractors.filter((c) => !c.archived);
+    const active = contractorResult.ok ? contractorResult.value.filter((c) => !c.archived) : [];
     return (
       <section aria-labelledby="contracts-title" className="grid gap-4">
         <h2 id="contracts-title" className="text-lg font-semibold">
@@ -35,11 +37,16 @@ export async function ContractsSection({ buildingId }: { buildingId: string }) {
             <p className="text-muted-foreground text-sm">{t("cost.count", { count: page.costs.contracts })}</p>
           </CardContent>
         </Card>
+        {!contractorResult.ok ? <SectionError title={t("fields.contractor")} /> : null}
+        {!buildingResult.ok ? <SectionError title={t("edit.buildings")} /> : null}
         <ContractsManager
           buildingId={buildingId}
           contracts={page.items}
           contractors={active}
-          buildings={buildings.items.map((row) => ({ id: row.id, name: row.displayName }))}
+          buildings={
+            buildingResult.ok ? buildingResult.value.map((row) => ({ id: row.id, name: row.displayName })) : []
+          }
+          lookupsAvailable={contractorResult.ok && buildingResult.ok}
           locale={locale}
         />
       </section>

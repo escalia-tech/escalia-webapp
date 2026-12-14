@@ -53,6 +53,7 @@
   "fields": {
     "category": "Catégorie",
     "contractor": "Prestataire",
+    "insuranceHint": "Pour une assurance, vous pouvez inscrire le nom de l’assureur comme libellé si vous ne choisissez pas de prestataire.",
     "noContractor": "Aucun prestataire",
     "searchContractors": "Rechercher un prestataire…",
     "noContractorsFound": "Aucun prestataire ne correspond à cette recherche.",
@@ -89,6 +90,8 @@
   "invalid": {
     "id": "Identifiant invalide.",
     "category": "Choisissez une catégorie.",
+    "contractor": "Choisissez un prestataire pour ce contrat.",
+    "label": "Saisissez un libellé pour ce contrat de type Autre.",
     "startsOn": "Indiquez la date de début.",
     "endsOn": "La date de fin est invalide.",
     "amount": "Indiquez un montant supérieur à zéro.",
