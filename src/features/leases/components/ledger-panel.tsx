@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useRouter } from "@/i18n/navigation";
 import { formatCalendarDate } from "@/lib/dates";
 
@@ -70,7 +71,7 @@ function Money({ cents }: { cents: number }) {
   return <span>{format.number(cents / 100, { style: "currency", currency: "CAD" })}</span>;
 }
 
-function EntryRow({
+export function LedgerEntryRow({
   leaseId,
   entry,
   onDone,
@@ -87,76 +88,95 @@ function EntryRow({
   const [invalidReason, setInvalidReason] = useState<LedgerInvalidReason>();
   const reasonProblem = ledgerFieldProblem(invalidReason, "reason");
   return (
-    <tr className="border-t align-top max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:rounded-lg max-sm:border max-sm:p-3">
-      <td className="py-2 pr-3 whitespace-nowrap max-sm:col-span-3 max-sm:py-0 max-sm:font-medium">
-        {formatCalendarDate(entry.effectiveOn, locale)}
-      </td>
-      <td className="py-2 pr-3 max-sm:col-span-3">
-        <div>{pick(entry.description, locale)}</div>
-        <div className="mt-1 flex flex-wrap gap-1">
-          {entry.reversed ? <Badge variant="outline">{t("corrected")}</Badge> : null}
-          {entry.reverses ? <Badge variant="secondary">{t("correction")}</Badge> : null}
-          {entry.backdatedOn ? (
-            <Badge variant="outline">
-              {t("backdated", {
-                date: formatCalendarDate(entry.backdatedOn, locale),
-              })}
-            </Badge>
-          ) : null}
-        </div>
-      </td>
-      <td
-        data-label={t("columns.charge")}
-        className="max-sm:before:text-muted-foreground py-2 pr-3 text-right max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:content-[attr(data-label)]"
-      >
-        {entry.chargeCents > 0 ? <Money cents={entry.chargeCents} /> : null}
-      </td>
-      <td
-        data-label={t("columns.payment")}
-        className="max-sm:before:text-muted-foreground py-2 pr-3 text-right max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:content-[attr(data-label)]"
-      >
-        {entry.paymentCents > 0 ? <Money cents={entry.paymentCents} /> : null}
-      </td>
-      <td
-        data-label={t("columns.balance")}
-        className="max-sm:before:text-muted-foreground py-2 pr-3 text-right font-medium max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:content-[attr(data-label)]"
-      >
-        <Money cents={entry.balanceCents} />
-      </td>
-      <td className="py-2 max-sm:col-span-3">
-        {correctable(entry) && !open ? (
-          <Button type="button" variant="outline" onClick={() => setOpen(true)}>
-            {t("correct")}
-          </Button>
-        ) : null}
-        {correctable(entry) && open ? (
-          <form
-            className="grid gap-1"
-            onChange={() => setInvalidReason(undefined)}
-            onSubmit={(event: FormEvent<HTMLFormElement>) => {
-              event.preventDefault();
-              const form = new FormData(event.currentTarget);
-              start(async () => {
-                const outcome = await reverseEntryAction(leaseId, entry.id, key, form);
-                setInvalidReason(outcome.status === "invalid" ? outcome.reason : undefined);
-                if (outcome.status === "done") {
-                  setOpen(false);
-                  setKey(newKey());
-                }
-                onDone(outcome);
-              });
-            }}
-          >
-            <FormField label={t("correctReason")} error={reasonProblem ? t(`invalid.${reasonProblem}`) : undefined}>
-              <Input name="reason" required maxLength={200} />
-            </FormField>
-            <Button type="submit" variant="outline" pending={pending}>
-              {t("correctConfirm")}
+    <>
+      <tr className="border-t align-top max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:rounded-lg max-sm:border max-sm:p-3">
+        <td className="py-2 pr-3 whitespace-nowrap max-sm:col-span-3 max-sm:py-0 max-sm:font-medium">
+          {formatCalendarDate(entry.effectiveOn, locale)}
+        </td>
+        <td className="py-2 pr-3 max-sm:col-span-3">
+          <div>{pick(entry.description, locale)}</div>
+          <div className="mt-1 flex flex-wrap gap-1">
+            {entry.reversed ? <Badge variant="outline">{t("corrected")}</Badge> : null}
+            {entry.reverses ? <Badge variant="secondary">{t("correction")}</Badge> : null}
+            {entry.backdatedOn ? (
+              <Badge variant="outline">
+                {t("backdated", {
+                  date: formatCalendarDate(entry.backdatedOn, locale),
+                })}
+              </Badge>
+            ) : null}
+          </div>
+        </td>
+        <td
+          data-label={t("columns.charge")}
+          className="max-sm:before:text-muted-foreground py-2 pr-3 text-right max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:content-[attr(data-label)]"
+        >
+          {entry.chargeCents > 0 ? <Money cents={entry.chargeCents} /> : null}
+        </td>
+        <td
+          data-label={t("columns.payment")}
+          className="max-sm:before:text-muted-foreground py-2 pr-3 text-right max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:content-[attr(data-label)]"
+        >
+          {entry.paymentCents > 0 ? <Money cents={entry.paymentCents} /> : null}
+        </td>
+        <td
+          data-label={t("columns.balance")}
+          className="max-sm:before:text-muted-foreground py-2 pr-3 text-right font-medium max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:content-[attr(data-label)]"
+        >
+          <Money cents={entry.balanceCents} />
+        </td>
+        <td className="py-2 max-sm:col-span-3">
+          {correctable(entry) ? (
+            <Button type="button" variant="outline" onClick={() => setOpen(true)}>
+              {t("correct")}
             </Button>
-          </form>
-        ) : null}
-      </td>
-    </tr>
+          ) : null}
+        </td>
+      </tr>
+      {correctable(entry) ? (
+        <Sheet
+          open={open}
+          onOpenChange={(next) => {
+            setOpen(next);
+            if (!next) setInvalidReason(undefined);
+          }}
+        >
+          <SheetContent
+            side="bottom"
+            className="gap-2 max-sm:max-h-[80dvh] max-sm:overflow-y-auto sm:top-1/2 sm:right-auto sm:bottom-auto sm:left-1/2 sm:h-auto sm:w-[min(100%,28rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:border"
+          >
+            <SheetHeader>
+              <SheetTitle>{t("correctTitle")}</SheetTitle>
+              <SheetDescription>{t("correctDescription")}</SheetDescription>
+            </SheetHeader>
+            <form
+              className="grid gap-4 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+              onChange={() => setInvalidReason(undefined)}
+              onSubmit={(event: FormEvent<HTMLFormElement>) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                start(async () => {
+                  const outcome = await reverseEntryAction(leaseId, entry.id, key, form);
+                  setInvalidReason(outcome.status === "invalid" ? outcome.reason : undefined);
+                  if (outcome.status === "done") {
+                    setOpen(false);
+                    setKey(newKey());
+                  }
+                  onDone(outcome);
+                });
+              }}
+            >
+              <FormField label={t("correctReason")} error={reasonProblem ? t(`invalid.${reasonProblem}`) : undefined}>
+                <Input name="reason" required maxLength={200} />
+              </FormField>
+              <Button type="submit" variant="outline" pending={pending}>
+                {t("correctConfirm")}
+              </Button>
+            </form>
+          </SheetContent>
+        </Sheet>
+      ) : null}
+    </>
   );
 }
 
@@ -494,7 +514,12 @@ export function LedgerPanel({
               </thead>
               <tbody className="max-sm:grid max-sm:gap-3">
                 {view.entries.map((entry) => (
-                  <EntryRow key={entry.id} leaseId={leaseId} entry={entry} onDone={outcome(t("entry.corrected"))} />
+                  <LedgerEntryRow
+                    key={entry.id}
+                    leaseId={leaseId}
+                    entry={entry}
+                    onDone={outcome(t("entry.corrected"))}
+                  />
                 ))}
               </tbody>
             </table>

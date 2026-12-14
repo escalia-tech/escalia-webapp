@@ -449,6 +449,8 @@
     "corrected": "Corrected",
     "correction": "Correction",
     "correct": "Correct",
+    "correctTitle": "Correct this entry",
+    "correctDescription": "A correction creates a reversing entry in the ledger and keeps the original entry.",
     "correctReason": "Reason for the correction",
     "correctConfirm": "Confirm the correction",
     "payment": {
