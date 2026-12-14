@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   correctable,
   type LedgerEntry,
+  ledgerFieldProblem,
   openCharges,
   parseEntry,
   parsePayment,
@@ -56,6 +57,18 @@ const LEDGER = {
 };
 
 describe("ledger schema (FR-LEDG-01)", () => {
+  it("maps ledger validation reasons to the fields that can fix them", () => {
+    expect(ledgerFieldProblem("date", "date")).toBe("date");
+    expect(ledgerFieldProblem("amount", "amount")).toBe("amount");
+    expect(ledgerFieldProblem("method", "method")).toBe("method");
+    expect(ledgerFieldProblem("note", "note")).toBe("note");
+    expect(ledgerFieldProblem("type", "type")).toBe("type");
+    expect(ledgerFieldProblem("reason", "reason")).toBe("reason");
+    expect(ledgerFieldProblem("id", "date")).toBeUndefined();
+    expect(ledgerFieldProblem("key", "reason")).toBeUndefined();
+    expect(ledgerFieldProblem("amount", "method")).toBeUndefined();
+  });
+
   it("picks the words of the page's language", () => {
     expect(pick(LINE.description, "fr-CA")).toBe("Loyer de janvier 2027");
     expect(pick(LINE.description, "en-CA")).toBe("Rent for January 2027");

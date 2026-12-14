@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { type FormEvent, useEffect, useId, useRef, useState, useTransition } from "react";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { CONTROL } from "@/components/forms/control";
+import { FormField } from "@/components/forms/form-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +19,9 @@ import {
   correctable,
   type LeaseLedger,
   type LedgerEntry,
+  type LedgerField,
+  type LedgerInvalidReason,
+  ledgerFieldProblem,
   MANUAL_TYPES,
   openCharges,
   PAYMENT_METHODS,
@@ -38,7 +42,7 @@ function newKey(): string {
 }
 
 /** Says what happened in the page's words: the core's refusal when we have no words of our own. */
-function useOutcome(setMessage: (message: Message) => void) {
+function useOutcome(setMessage: (message: Message | undefined) => void) {
   const t = useTranslations("leases");
   const router = useRouter();
   return (done: string) => (outcome: LedgerOutcome) => {
@@ -51,7 +55,10 @@ function useOutcome(setMessage: (message: Message) => void) {
         text: outcome.reason ? t(`refusals.${outcome.reason}`) : (outcome.message ?? t("refused")),
       });
     } else if (outcome.status === "invalid") {
-      setMessage({ tone: "danger", text: t(`ledger.invalid.${outcome.reason}`) });
+      const inline = (["date", "amount", "method", "note", "type", "reason"] as const).some(
+        (field) => ledgerFieldProblem(outcome.reason, field) !== undefined,
+      );
+      setMessage(inline ? undefined : { tone: "danger", text: t(`ledger.invalid.${outcome.reason}`) });
     } else {
       setMessage({ tone: "danger", text: t(`ledger.payment.${outcome.status}`) });
     }
@@ -77,7 +84,8 @@ function EntryRow({
   const [open, setOpen] = useState(false);
   const [key, setKey] = useState(newKey);
   const [pending, start] = useTransition();
-  const field = useId();
+  const [invalidReason, setInvalidReason] = useState<LedgerInvalidReason>();
+  const reasonProblem = ledgerFieldProblem(invalidReason, "reason");
   return (
     <tr className="border-t align-top max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:rounded-lg max-sm:border max-sm:p-3">
       <td className="py-2 pr-3 whitespace-nowrap max-sm:col-span-3 max-sm:py-0 max-sm:font-medium">
@@ -124,19 +132,24 @@ function EntryRow({
         {correctable(entry) && open ? (
           <form
             className="grid gap-1"
-            action={(form) =>
+            onChange={() => setInvalidReason(undefined)}
+            onSubmit={(event: FormEvent<HTMLFormElement>) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
               start(async () => {
                 const outcome = await reverseEntryAction(leaseId, entry.id, key, form);
-                if (outcome.status === "done") setOpen(false);
-                setKey(newKey());
+                setInvalidReason(outcome.status === "invalid" ? outcome.reason : undefined);
+                if (outcome.status === "done") {
+                  setOpen(false);
+                  setKey(newKey());
+                }
                 onDone(outcome);
-              })
-            }
+              });
+            }}
           >
-            <label htmlFor={field} className="text-xs">
-              {t("correctReason")}
-            </label>
-            <Input id={field} name="reason" required maxLength={200} />
+            <FormField label={t("correctReason")} error={reasonProblem ? t(`invalid.${reasonProblem}`) : undefined}>
+              <Input name="reason" required maxLength={200} />
+            </FormField>
             <Button type="submit" variant="outline" pending={pending}>
               {t("correctConfirm")}
             </Button>
@@ -167,10 +180,15 @@ function PaymentForm({
   const [reviewed, setReviewed] = useState(false);
   const [resolution, setResolution] = useState<"unknown" | "conflict" | "session">("unknown");
   const [storageError, setStorageError] = useState(false);
+  const [invalidReason, setInvalidReason] = useState<LedgerInvalidReason>();
   const submitting = useRef(false);
   const [pending, start] = useTransition();
   const id = useId();
   const charges = openCharges(view.entries);
+  const errorFor = (field: LedgerField) => {
+    const problem = ledgerFieldProblem(invalidReason, field);
+    return problem ? t(`invalid.${problem}`) : undefined;
+  };
 
   useEffect(() => {
     try {
@@ -250,6 +268,7 @@ function PaymentForm({
     <form
       className="grid gap-3 sm:grid-cols-2"
       aria-labelledby={`${id}-title`}
+      onChange={() => setInvalidReason(undefined)}
       onSubmit={(event) => {
         event.preventDefault();
         if (!ready || pending || attempt || submitting.current) return;
@@ -259,6 +278,7 @@ function PaymentForm({
           try {
             const prepared = await preparePaymentAttemptAction(leaseId, form);
             if (prepared.status !== "prepared") {
+              setInvalidReason(prepared.status === "invalid" ? prepared.reason : undefined);
               onDone(prepared);
               return;
             }
@@ -284,27 +304,23 @@ function PaymentForm({
       <h3 id={`${id}-title`} className="font-medium sm:col-span-2">
         {t("payment.title")}
       </h3>
-      <label htmlFor={`${id}-date`} className="grid gap-1 text-sm">
-        {t("payment.date")}
-        <Input id={`${id}-date`} name="date" type="date" required defaultValue={businessDate} max={businessDate} />
-      </label>
-      <label htmlFor={`${id}-amount`} className="grid gap-1 text-sm">
-        {t("payment.amount")}
-        <Input id={`${id}-amount`} name="amount" inputMode="decimal" required />
-      </label>
-      <label htmlFor={`${id}-method`} className="grid gap-1 text-sm">
-        {t("payment.method")}
-        <select id={`${id}-method`} name="method" defaultValue="INTERAC" className={CONTROL}>
+      <FormField label={t("payment.date")} error={errorFor("date")}>
+        <Input name="date" type="date" required defaultValue={businessDate} max={businessDate} />
+      </FormField>
+      <FormField label={t("payment.amount")} error={errorFor("amount")}>
+        <Input name="amount" inputMode="decimal" required />
+      </FormField>
+      <FormField label={t("payment.method")} error={errorFor("method")}>
+        <select name="method" defaultValue="INTERAC" className={CONTROL}>
           {PAYMENT_METHODS.map((method) => (
             <option key={method} value={method}>
               {t(`methods.${method}`)}
             </option>
           ))}
         </select>
-      </label>
-      <label htmlFor={`${id}-designated`} className="grid gap-1 text-sm">
-        {t("payment.designated")}
-        <select id={`${id}-designated`} name="designated" defaultValue="" className={CONTROL}>
+      </FormField>
+      <FormField label={t("payment.designated")}>
+        <select name="designated" defaultValue="" className={CONTROL}>
           <option value="">{t("payment.oldest")}</option>
           {charges.map((charge) => (
             <option key={charge.id} value={charge.id}>
@@ -312,11 +328,10 @@ function PaymentForm({
             </option>
           ))}
         </select>
-      </label>
-      <label htmlFor={`${id}-note`} className="grid gap-1 text-sm sm:col-span-2">
-        {t("payment.note")}
-        <Input id={`${id}-note`} name="note" maxLength={200} />
-      </label>
+      </FormField>
+      <FormField label={t("payment.note")} error={errorFor("note")} className="sm:col-span-2">
+        <Input name="note" maxLength={200} />
+      </FormField>
       <p className="text-muted-foreground text-xs sm:col-span-2">{t("payment.hint")}</p>
       <div className="sm:col-span-2">
         <Button type="submit" disabled={!ready || pending || view.blocked}>
@@ -341,41 +356,49 @@ function EntryForm({
   const t = useTranslations("leases.ledger");
   const [key, setKey] = useState(newKey);
   const [pending, start] = useTransition();
-  const id = useId();
+  const [invalidReason, setInvalidReason] = useState<LedgerInvalidReason>();
+  const errorFor = (field: LedgerField) => {
+    const problem = ledgerFieldProblem(invalidReason, field);
+    return problem ? t(`invalid.${problem}`) : undefined;
+  };
   return (
     <form
       className="grid gap-3 sm:grid-cols-2"
-      action={(form) =>
+      onChange={() => setInvalidReason(undefined)}
+      onSubmit={(event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const formElement = event.currentTarget;
+        const form = new FormData(formElement);
         start(async () => {
           const outcome = await addEntryAction(leaseId, key, form);
-          if (outcome.status === "done") setKey(newKey());
+          setInvalidReason(outcome.status === "invalid" ? outcome.reason : undefined);
+          if (outcome.status === "done") {
+            setKey(newKey());
+            formElement.reset();
+          }
           onDone(outcome);
-        })
-      }
+        });
+      }}
     >
       <h3 className="font-medium sm:col-span-2">{t("entry.title")}</h3>
-      <label htmlFor={`${id}-type`} className="grid gap-1 text-sm">
-        {t("entry.type")}
-        <select id={`${id}-type`} name="type" defaultValue="OTHER_CHARGE" className={CONTROL}>
+      <FormField label={t("entry.type")} error={errorFor("type")}>
+        <select name="type" defaultValue="OTHER_CHARGE" className={CONTROL}>
           {MANUAL_TYPES.map((type) => (
             <option key={type} value={type}>
               {t(`types.${type}`)}
             </option>
           ))}
         </select>
-      </label>
-      <label htmlFor={`${id}-date`} className="grid gap-1 text-sm">
-        {t("entry.date")}
-        <Input id={`${id}-date`} name="date" type="date" required defaultValue={businessDate} />
-      </label>
-      <label htmlFor={`${id}-amount`} className="grid gap-1 text-sm">
-        {t("entry.amount")}
-        <Input id={`${id}-amount`} name="amount" inputMode="decimal" required />
-      </label>
-      <label htmlFor={`${id}-reason`} className="grid gap-1 text-sm">
-        {t("entry.reason")}
-        <Input id={`${id}-reason`} name="reason" required maxLength={200} />
-      </label>
+      </FormField>
+      <FormField label={t("entry.date")} error={errorFor("date")}>
+        <Input name="date" type="date" required defaultValue={businessDate} />
+      </FormField>
+      <FormField label={t("entry.amount")} error={errorFor("amount")}>
+        <Input name="amount" inputMode="decimal" required />
+      </FormField>
+      <FormField label={t("entry.reason")} error={errorFor("reason")}>
+        <Input name="reason" required maxLength={200} />
+      </FormField>
       <p className="text-muted-foreground text-xs sm:col-span-2">{t("entry.hint")}</p>
       <div className="sm:col-span-2">
         <Button type="submit" variant="outline" disabled={pending || blocked}>

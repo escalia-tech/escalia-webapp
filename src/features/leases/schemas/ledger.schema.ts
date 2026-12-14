@@ -110,6 +110,27 @@ export const paymentBodySchema = z.object({
   designatedEntryId: z.string().regex(ID).optional(),
 });
 export type PaymentBody = z.infer<typeof paymentBodySchema>;
+export type LedgerFormProblem = "date" | "amount" | "method" | "note" | "type" | "reason";
+export type LedgerInvalidReason = "id" | "key" | LedgerFormProblem;
+export type LedgerField = "date" | "amount" | "method" | "designated" | "note" | "type" | "reason";
+
+/** Maps form validation reasons to the control that can correct them. */
+export function ledgerFieldProblem(
+  problem: LedgerInvalidReason | undefined,
+  field: LedgerField,
+): LedgerFormProblem | undefined {
+  if (!problem || problem === "id" || problem === "key") return undefined;
+  const fieldByProblem: Record<LedgerFormProblem, LedgerField> = {
+    date: "date",
+    amount: "amount",
+    method: "method",
+    note: "note",
+    type: "type",
+    reason: "reason",
+  };
+  return fieldByProblem[problem] === field ? problem : undefined;
+}
+
 export type ParsedPayment =
   | { ok: true; body: PaymentBody }
   | { ok: false; reason: "date" | "amount" | "method" | "note" };
