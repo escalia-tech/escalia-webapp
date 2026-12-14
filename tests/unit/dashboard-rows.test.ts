@@ -64,4 +64,18 @@ describe("dashboard detail rows", () => {
     expect(row).toContain(`>${label}</td>`);
     expect(row).not.toMatch(/<a\b| (?:tabindex|role)="/i);
   });
+
+  it("shows lease-end and vacancy details as compact mobile cards while preserving desktop tables", async () => {
+    const html = renderToStaticMarkup(await RealMetrics({ real }));
+
+    expect(html).toContain('aria-label="ending.title"');
+    expect(html).toContain('aria-label="vacant.title"');
+    expect(html).toContain("sm:hidden");
+    expect(html).toContain("hidden sm:block");
+    expect(html.match(/href="\/leases\/lease-id"/g)).toHaveLength(2);
+    expect(html.match(/href="\/units\/unit-id"/g)).toHaveLength(2);
+    expect(html).toContain("ending.in");
+    expect(html).toContain("vacant.days");
+    expect(html).toContain("vacant.lastRent");
+  });
 });

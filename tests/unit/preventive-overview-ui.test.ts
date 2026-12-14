@@ -4,12 +4,22 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PreventiveSection } from "@/features/preventive/components/preventive-section";
+import type { BuildingMaintenance } from "@/features/preventive/schemas/preventive.schema";
 import { fetchBuildingMaintenance } from "@/features/preventive/server/preventive.service";
 
 vi.mock("next-intl/server", () => ({
   getLocale: async () => "en-CA",
-  getTranslations: async () => (key: string, values?: { count?: number }) =>
-    values?.count === undefined ? key : `${values.count} tasks due now`,
+  getTranslations: async () => (key: string, values?: { count?: number }) => {
+    if (key === "equipment.count") return `${values?.count} item`;
+    if (key === "history.count") return `${values?.count} completed task`;
+    if (key === "dueCount") return `${values?.count} tasks due now`;
+    return key;
+  },
+}));
+
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => createElement("a", { href, ...props }),
+  redirect: vi.fn(),
 }));
 
 vi.mock("@/features/preventive/server/preventive.service", () => ({ fetchBuildingMaintenance: vi.fn() }));
@@ -23,7 +33,7 @@ vi.mock("@/features/preventive/components/preventive-forms", () => ({
   SkipForm: () => createElement("button", { type: "button" }, "skip"),
 }));
 
-const page = {
+const page: BuildingMaintenance = {
   buildingId: "building-1",
   today: "2026-12-13",
   equipment: [
@@ -69,6 +79,7 @@ const page = {
       taskId: "task-1",
       dueOn: "2026-11-12",
       state: "DONE",
+      overdue: false,
       doneOn: "2026-11-12",
       doneBy: "Landlord",
       note: null,
@@ -86,7 +97,7 @@ describe("the building overview's preventive maintenance hierarchy", () => {
     const html = renderToStaticMarkup(await PreventiveSection({ buildingId: "building-1", units: [] }));
 
     expect(html).toContain("1 tasks due now");
-    expect(html).toContain("Smoke alarm test");
+    expect(html).toContain("templates.SMOKE_ALARM_TEST");
     expect(html).toContain('data-testid="maintenance-equipment"');
     expect(html).toContain('aria-label="1 item"');
     expect(html).toContain('data-testid="maintenance-history"');
