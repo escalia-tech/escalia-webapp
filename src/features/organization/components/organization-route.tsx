@@ -1,6 +1,7 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
+import { SectionError } from "@/components/feedback/section-error";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PaymentInstructionsSettings } from "@/features/payment-methods/components/payment-instructions-settings";
@@ -11,6 +12,7 @@ import {
 } from "@/features/rent-payments/components/deposit-email-settings";
 import { fetchDepositEmails } from "@/features/rent-payments/server/rent-payments.service";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
+import { settle } from "@/server/bff-pages/sections";
 
 import { fetchOrganization } from "../server/organization.service";
 import { CreateOrganizationCard } from "./create-organization-card";
@@ -27,9 +29,11 @@ export async function OrganizationRoute() {
   try {
     const [organization, deposit, instructions] = await Promise.all([
       fetchOrganization(locale),
-      fetchDepositEmails(locale),
-      fetchPaymentInstructions(locale),
+      settle(fetchDepositEmails(locale)),
+      settle(fetchPaymentInstructions(locale)),
     ]);
+    const depositEmails = deposit.ok ? deposit.value : null;
+    const paymentInstructions = instructions.ok ? instructions.value : null;
     return (
       <div className="grid gap-6">
         <Card>
@@ -69,20 +73,24 @@ export async function OrganizationRoute() {
             {organization.role === "OWNER" ? <InviteCoOwnerForm /> : null}
           </CardContent>
         </Card>
-        {deposit || instructions ? (
-          <section id="payments" aria-labelledby="organization-payments" className="grid scroll-mt-24 gap-4">
-            <h2 id="organization-payments" className="text-lg font-semibold">
-              {t("payments")}
-            </h2>
-            {deposit ? (
-              <>
-                <DepositEmailSettings deposit={deposit.organization} />
-                <BuildingDepositEmails buildings={deposit.buildings} />
-              </>
-            ) : null}
-            {instructions ? <PaymentInstructionsSettings instructions={instructions} /> : null}
-          </section>
-        ) : null}
+        <section id="payments" aria-labelledby="organization-payments" className="grid scroll-mt-24 gap-4">
+          <h2 id="organization-payments" className="text-lg font-semibold">
+            {t("payments")}
+          </h2>
+          {depositEmails ? (
+            <>
+              <DepositEmailSettings deposit={depositEmails.organization} />
+              <BuildingDepositEmails buildings={depositEmails.buildings} />
+            </>
+          ) : (
+            <SectionError title={t("payments")} />
+          )}
+          {paymentInstructions ? (
+            <PaymentInstructionsSettings instructions={paymentInstructions} />
+          ) : (
+            <SectionError title={t("payments")} />
+          )}
+        </section>
       </div>
     );
   } catch (error) {

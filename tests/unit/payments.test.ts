@@ -4,6 +4,7 @@ import { monthCsv } from "@/features/payments/lib/month-csv";
 import {
   buildingOverviewSchema,
   loyersPageSchema,
+  monthTotal,
   parsePaymentsQuery,
 } from "@/features/payments/schemas/payments.schema";
 
@@ -28,6 +29,21 @@ describe("the query of the payments page", () => {
     const dropped = parsePaymentsQuery({ view: "x", building: "nope", late: "yes", q: "  ", month: "2026-13" });
     expect(dropped).toEqual({ view: "balances", building: undefined, late: false, q: undefined, month: undefined });
     expect(parsePaymentsQuery({ q: "x".repeat(80) }).q).toHaveLength(40);
+  });
+});
+
+describe("month totals", () => {
+  const row = (vacant: boolean, chargedCents?: number | null) => ({
+    buildingName: "Building",
+    unitLabel: "1",
+    vacant,
+    chargedCents,
+  });
+
+  it("shows unavailable when an occupied unit is missing a value and ignores vacant units", () => {
+    expect(monthTotal([row(false, 120_000), row(true, null)], "chargedCents")).toBe(120_000);
+    expect(monthTotal([row(false, 120_000), row(false, null)], "chargedCents")).toBeNull();
+    expect(monthTotal([row(true, null)], "chargedCents")).toBe(0);
   });
 });
 
