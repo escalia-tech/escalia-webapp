@@ -29,6 +29,7 @@ import {
   endContractAction,
   updateContractAction,
 } from "../server/contracts.actions";
+import { ContractorCombobox } from "./contractor-combobox";
 
 function Result({ state }: { state: ContractFormState }) {
   const t = useTranslations("contracts");
@@ -89,14 +90,13 @@ function ContractFields({
         </select>
       </FormField>
       <FormField label={t("fields.contractor")} optional>
-        <select name="contractorId" className={CONTROL} defaultValue={contract?.contractorId ?? ""}>
-          <option value="">{t("fields.noContractor")}</option>
-          {contractors.map((contractor) => (
-            <option key={contractor.id} value={contractor.id}>
-              {contractor.name}
-            </option>
-          ))}
-        </select>
+        <ContractorCombobox
+          key={contract?.id ?? "new-contract"}
+          name="contractorId"
+          contractors={contractors}
+          initialValue={contract?.contractorId ?? ""}
+          savedName={contract?.contractorName}
+        />
       </FormField>
       <FormField label={t("fields.label")} optional>
         <Input name="label" maxLength={120} defaultValue={contract?.label ?? ""} />

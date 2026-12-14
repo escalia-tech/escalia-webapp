@@ -14,7 +14,7 @@ export default function BuildingLoading() {
         <Skeleton className="h-4 w-80 max-w-full" />
       </div>
       <div className="flex gap-2 overflow-hidden">
-        {["one", "two", "three", "four"].map((tab) => (
+        {["one", "two", "three", "four", "five", "six", "seven"].map((tab) => (
           <Skeleton key={tab} className="h-9 w-28 shrink-0" />
         ))}
       </div>

@@ -54,6 +54,8 @@
     "category": "Catégorie",
     "contractor": "Prestataire",
     "noContractor": "Aucun prestataire",
+    "searchContractors": "Rechercher un prestataire…",
+    "noContractorsFound": "Aucun prestataire ne correspond à cette recherche.",
     "label": "Libellé",
     "amount": "Montant ($)",
     "billingPeriod": "Facturation",

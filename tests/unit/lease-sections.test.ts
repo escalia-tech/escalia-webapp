@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { LEASE_SECTIONS, leaseNextAction, leaseTenants } from "@/features/leases/schemas/lease-sections";
+import {
+  expandLeaseSectionTarget,
+  LEASE_SECTIONS,
+  leaseNextAction,
+  leaseTenants,
+} from "@/features/leases/schemas/lease-sections";
 
 describe("lease sections", () => {
   it("lists the five sections in reading order", () => {
@@ -27,5 +32,16 @@ describe("lease sections", () => {
       { role: "TENANT", legalName: "Paul Gagnon" },
     ];
     expect(leaseTenants({ parties } as never)).toEqual(["Ana Roy", "Paul Gagnon"]);
+  });
+
+  it("expands a collapsed section target before following its anchor", () => {
+    const details = { tagName: "DETAILS", open: false } as HTMLElement & { open: boolean };
+    const section = { tagName: "SECTION" } as HTMLElement;
+
+    expandLeaseSectionTarget(details);
+    expandLeaseSectionTarget(section);
+    expandLeaseSectionTarget(null);
+
+    expect(details.open).toBe(true);
   });
 });

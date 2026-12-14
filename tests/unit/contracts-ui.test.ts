@@ -75,6 +75,8 @@ describe("recurring contracts interaction", () => {
     expect(html).toContain('aria-label="Recurring contracts for this building"');
     expect(html).toContain(">Edit</button>");
     expect(html).toContain(">End contract</button>");
+    expect(html.indexOf("Contract") < html.indexOf("Actions")).toBe(true);
+    expect(html.indexOf("Actions") < html.indexOf("Status")).toBe(true);
     expect(html).not.toContain('aria-label="Edit the contract"');
     expect(html).not.toContain('aria-label="End the contract"');
     expect(html).not.toContain('aria-label="Add a contract"');

@@ -22,6 +22,8 @@ import type { BuildingSearchResults } from "@/features/portfolio/lib/building-se
 import { useRouter } from "@/i18n/navigation";
 import { bffFetch } from "@/lib/bff-client";
 
+import { hasSearchFailure, retrySearch } from "./search-command-state";
+
 type SearchKind = "LEASE" | "UNIT" | "TENANT";
 type SearchHit = { kind: SearchKind; id: string; label: string; context: string };
 
@@ -91,6 +93,18 @@ export function SearchCommand() {
   });
   const results = matchesQuery ? (portfolio.data?.items ?? []) : [];
   const navigation = navFor(ALL_NAV, audience).filter((item) => matches(t(`nav.items.${item.key}`), query.trim()));
+  const searchUnavailable = hasSearchFailure(
+    Boolean(portfolio.isError),
+    Boolean(portfolio.data?.partial),
+    buildings.isError,
+  );
+
+  function retry() {
+    void retrySearch(
+      () => portfolio.refetch(),
+      () => buildings.refetch(),
+    );
+  }
 
   function go(href: string) {
     setOpen(false);
@@ -134,10 +148,21 @@ export function SearchCommand() {
             <CommandEmpty>
               {portfolio.isFetching || buildings.isFetching ? t("header.search.loading") : t("header.search.empty")}
             </CommandEmpty>
-            {portfolio.isError || portfolio.data?.partial || buildings.isError ? (
-              <p role="status" className="px-2 py-1 text-sm">
-                {t("header.search.unavailable")}
-              </p>
+            {searchUnavailable ? (
+              <div role="status" className="flex flex-wrap items-center justify-between gap-2 px-2 py-1 text-sm">
+                <span>{t("header.search.unavailable")}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={retry}
+                  disabled={portfolio.isFetching || buildings.isFetching}
+                >
+                  {portfolio.isFetching || buildings.isFetching
+                    ? t("header.search.retrying")
+                    : t("header.search.retry")}
+                </Button>
+              </div>
             ) : null}
             <CommandGroup heading={t("header.search.groupPages")}>
               {navigation.map((item) => {

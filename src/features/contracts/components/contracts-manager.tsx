@@ -105,11 +105,11 @@ export function ContractsManager({
           <TableHeader>
             <TableRow>
               <TableHead>{t("columns.contract")}</TableHead>
+              <TableHead>{t("columns.actions")}</TableHead>
               <TableHead>{t("columns.state")}</TableHead>
               <TableHead>{t("columns.term")}</TableHead>
               <TableHead className="text-right">{t("columns.amount")}</TableHead>
               <TableHead className="text-right">{t("columns.monthly")}</TableHead>
-              <TableHead>{t("columns.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -121,32 +121,6 @@ export function ContractsManager({
                     <div className="text-muted-foreground text-xs">
                       {[t(`category.${contract.category}`), contract.contractorName].filter(Boolean).join(" · ")}
                     </div>
-                  </TableCell>
-                  <TableCell>{t(`state.${contract.state}`)}</TableCell>
-                  <TableCell>
-                    {day(contract.startsOn)}
-                    {(contract.currentTermEndsOn ?? contract.endsOn)
-                      ? ` → ${day(contract.currentTermEndsOn ?? contract.endsOn ?? "")}`
-                      : ""}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {money(contract.amountCents)} · {t(`billing.${contract.billingPeriod}`)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {money(
-                      contract.buildings.find((share) => share.buildingId === buildingId)?.monthlyCents ??
-                        contract.monthlyCents,
-                    )}
-                    {contract.buildings.length > 1 ? (
-                      <div className="text-muted-foreground text-xs">
-                        {t("sharedWithNames", {
-                          names: contract.buildings
-                            .filter((share) => share.buildingId !== buildingId)
-                            .map((share) => buildingNames.get(share.buildingId) ?? t("otherBuilding"))
-                            .join(", "),
-                        })}
-                      </div>
-                    ) : null}
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-2">
@@ -183,6 +157,32 @@ export function ContractsManager({
                         </Button>
                       ) : null}
                     </div>
+                  </TableCell>
+                  <TableCell>{t(`state.${contract.state}`)}</TableCell>
+                  <TableCell>
+                    {day(contract.startsOn)}
+                    {(contract.currentTermEndsOn ?? contract.endsOn)
+                      ? ` → ${day(contract.currentTermEndsOn ?? contract.endsOn ?? "")}`
+                      : ""}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {money(contract.amountCents)} · {t(`billing.${contract.billingPeriod}`)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {money(
+                      contract.buildings.find((share) => share.buildingId === buildingId)?.monthlyCents ??
+                        contract.monthlyCents,
+                    )}
+                    {contract.buildings.length > 1 ? (
+                      <div className="text-muted-foreground text-xs">
+                        {t("sharedWithNames", {
+                          names: contract.buildings
+                            .filter((share) => share.buildingId !== buildingId)
+                            .map((share) => buildingNames.get(share.buildingId) ?? t("otherBuilding"))
+                            .join(", "),
+                        })}
+                      </div>
+                    ) : null}
                   </TableCell>
                 </TableRow>
                 {mode.kind === "edit" && mode.contractId === contract.id ? (
