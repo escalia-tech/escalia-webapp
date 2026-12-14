@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   endsLease,
+  eventFieldProblem,
   eventProblem,
   isRequest,
   leaseEventListSchema,
@@ -99,8 +100,20 @@ describe("the lease events (FR-LEASE-06)", () => {
 
   it("names the problem to show", () => {
     expect(eventProblem({ status: "done" })).toBeUndefined();
-    expect(eventProblem({ status: "invalid", reason: "person" })).toBe("person");
+    expect(eventProblem({ status: "invalid", reason: "person" })).toBeUndefined();
+    expect(eventProblem({ status: "invalid", reason: "id" })).toBe("id");
     expect(eventProblem({ status: "refused", message: "x" })).toBe("refused");
+  });
+
+  it("links validation problems to their lease-event controls", () => {
+    expect(eventFieldProblem("received", "receivedOn")).toBe("received");
+    expect(eventFieldProblem("effective", "effectiveOn")).toBe("effective");
+    expect(eventFieldProblem("person", "proposedPerson")).toBe("person");
+    expect(eventFieldProblem("expenses", "expenses")).toBe("expenses");
+    expect(eventFieldProblem("reason", "reason")).toBe("reason");
+    expect(eventFieldProblem("type", "type")).toBe("type");
+    expect(eventFieldProblem("id", "type")).toBeUndefined();
+    expect(eventFieldProblem("received", "effectiveOn")).toBeUndefined();
   });
 });
 
