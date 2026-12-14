@@ -1,11 +1,6 @@
 import "server-only";
 
-import type {
-  BuildingListQuery,
-  BuildingSummary,
-  BuildingType,
-  DashboardSummary,
-} from "@/features/buildings/schemas/building.schema";
+import type { BuildingListQuery, BuildingSummary } from "@/features/buildings/schemas/building.schema";
 import type {
   BuildingsPage,
   BuildingsRepository,
@@ -95,44 +90,5 @@ export const demoBuildingsRepository: BuildingsRepository = {
   async get(id, context) {
     await sleep(BASE_LATENCY_MS, context.signal);
     return BUILDING_FIXTURES.find((building) => building.id === id) ?? null;
-  },
-
-  async dashboard(context): Promise<Omit<DashboardSummary, "meta">> {
-    await sleep(BASE_LATENCY_MS, context.signal);
-
-    const latest = BUILDING_FIXTURES.map((building) => building.rentHistory.at(-1));
-    const monthly = (BUILDING_FIXTURES[0]?.rentHistory ?? []).map((entry, index) => {
-      const entries = BUILDING_FIXTURES.map((building) => building.rentHistory[index]);
-      const due = entries.reduce((sum, item) => sum + (item?.dueCents ?? 0), 0);
-      const available = entries.filter((item) => item?.receivedCents !== null && item?.receivedCents !== undefined);
-      return {
-        month: entry.month,
-        dueCents: due,
-        // Missing figures stay missing: a month with no received data at all is `null`, never zero.
-        receivedCents:
-          available.length === 0 ? null : available.reduce((sum, item) => sum + (item?.receivedCents ?? 0), 0),
-      };
-    });
-
-    const byType = new Map<BuildingType, number>();
-    for (const building of BUILDING_FIXTURES) {
-      byType.set(building.buildingType, (byType.get(building.buildingType) ?? 0) + 1);
-    }
-
-    return {
-      kpis: {
-        buildingCount: BUILDING_FIXTURES.length,
-        unitCount: BUILDING_FIXTURES.reduce((sum, building) => sum + building.unitCount, 0),
-        rentDueCents: latest.reduce((sum, item) => sum + (item?.dueCents ?? 0), 0),
-        rentReceivedCents: latest.reduce((sum, item) => sum + (item?.receivedCents ?? 0), 0),
-        receivedMissingCount: latest.filter((item) => item?.receivedCents === null).length,
-      },
-      monthly,
-      unitsByBuilding: [...BUILDING_FIXTURES]
-        .sort((left, right) => right.unitCount - left.unitCount)
-        .slice(0, 8)
-        .map((building) => ({ id: building.id, name: building.name, unitCount: building.unitCount })),
-      buildingsByType: [...byType.entries()].map(([buildingType, count]) => ({ buildingType, count })),
-    };
   },
 };

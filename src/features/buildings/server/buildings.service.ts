@@ -7,12 +7,7 @@ import { demoBuildingsRepository } from "@/server/adapters/demo/buildings.demo-r
 import { withTimeout } from "@/server/bff/timeout";
 import { isDemoModeEnabled } from "@/server/config/env";
 
-import type {
-  BuildingDetailResult,
-  BuildingListQuery,
-  BuildingListResult,
-  DashboardSummary,
-} from "../schemas/building.schema";
+import type { BuildingDetailResult, BuildingListQuery, BuildingListResult } from "../schemas/building.schema";
 import type { BuildingsRepository } from "./buildings.repository";
 
 /**
@@ -73,15 +68,4 @@ export async function getBuilding(id: string): Promise<BuildingDetailResult> {
 
   logger.info("buildings.detail.completed", { durationMs: elapsedMs(startedAt) });
   return { building, meta: { source: repository.source, period: repository.period } };
-}
-
-export async function getDashboardSummary(): Promise<DashboardSummary> {
-  const logger = getLogger("dashboard");
-  const repository = getRepository();
-  const startedAt = performance.now();
-
-  const summary = await withTimeout("dashboard.summary", (signal) => repository.dashboard({ signal }));
-
-  logger.info("dashboard.summary.completed", { durationMs: elapsedMs(startedAt), resultCount: summary.monthly.length });
-  return { ...summary, meta: { source: repository.source, period: repository.period } };
 }
