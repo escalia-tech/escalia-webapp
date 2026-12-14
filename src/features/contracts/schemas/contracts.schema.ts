@@ -67,6 +67,34 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export type ContractReason = "category" | "startsOn" | "endsOn" | "amount" | "renewal" | "billing" | "shares";
 export type InvalidReason = ContractReason | "id" | "endedOn" | "name";
+export type ContractInlineField =
+  | "category"
+  | "startsOn"
+  | "endsOn"
+  | "amount"
+  | "renewalKind"
+  | "billingPeriod"
+  | "endedOn"
+  | "name";
+
+/** Returns the field that can fix a validation result, leaving cross-field and identifier errors at form level. */
+export function contractFieldProblem(
+  reason: InvalidReason | undefined,
+  field: ContractInlineField,
+): InvalidReason | undefined {
+  if (!reason || reason === "id" || reason === "shares") return undefined;
+  const fieldByReason: Partial<Record<InvalidReason, ContractInlineField>> = {
+    category: "category",
+    startsOn: "startsOn",
+    endsOn: "endsOn",
+    amount: "amount",
+    renewal: "renewalKind",
+    billing: "billingPeriod",
+    endedOn: "endedOn",
+    name: "name",
+  };
+  return fieldByReason[reason] === field ? reason : undefined;
+}
 const FULL_SHARE_BP = 10_000;
 
 /**
