@@ -115,6 +115,9 @@ export function SignaturePanel({ check }: { check: SignatureCheck }) {
             <span>
               {t(lineTitleKey(line), { rank: line.rank })}
               {line.name ? ` · ${line.name}` : ""}
+              {line.signedOn
+                ? ` · Signed ${new Intl.DateTimeFormat("en-CA", { dateStyle: "medium" }).format(new Date(`${line.signedOn}T00:00:00`))}`
+                : ""}
             </span>
             <span className="flex items-center gap-3">
               <Badge variant={VERDICT_TONE[line.verdict]}>{t(`verdicts.${line.verdict}`)}</Badge>
