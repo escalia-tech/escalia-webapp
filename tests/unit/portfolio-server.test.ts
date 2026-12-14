@@ -5,6 +5,13 @@ const store = {
   get: (name: string) => (name === "XSRF-TOKEN" ? { value: "tok" } : undefined),
 };
 vi.mock("next/headers", () => ({ cookies: async () => store }));
+vi.mock("@/server/auth/session", () => ({
+  getSession: async () => ({
+    kind: "demo",
+    id: "test-session",
+    user: { displayName: "Test user", initials: "TU", email: "test@example.invalid" },
+  }),
+}));
 const redirect = vi.fn((url: string) => {
   throw new Error(`redirect:${url}`);
 });
@@ -33,6 +40,55 @@ describe("portfolio server code", () => {
     const second = (fetcher.mock.calls[1] as unknown as [URL])[0].toString();
     expect(first).toBe("http://bff.test/pages/buildings?q=vil&page=2&pageSize=25&includeArchived=true");
     expect(second).toBe("http://bff.test/pages/buildings?page=1&pageSize=25");
+  });
+
+  it("serves command-palette building search from the signed-in portfolio contract", async () => {
+    const page = {
+      items: [
+        {
+          id: ID,
+          code: "VIL-6",
+          displayName: "6-plex Villeray",
+          street: "rue X",
+          city: "Montréal",
+          jurisdiction: "CA-QC/montreal",
+          unitCount: 6,
+          archived: false,
+        },
+      ],
+      page: 1,
+      pageSize: 25,
+      total: 1,
+    };
+    const fetcher = answer(200, page);
+    vi.stubGlobal("fetch", fetcher);
+    const route = await import("@/app/api/bff/buildings/route");
+    const response = await route.GET(new Request("http://web.test/api/bff/buildings?q=Villeray"), {
+      params: Promise.resolve({}),
+    });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      items: [
+        {
+          id: ID,
+          label: "6-plex Villeray",
+          city: "Montréal",
+          searchText: "6-plex Villeray VIL-6 Montréal rue X",
+        },
+      ],
+    });
+    expect((fetcher.mock.calls[0] as unknown as [URL])[0].toString()).toBe(
+      "http://bff.test/pages/buildings?q=Villeray&page=1&pageSize=25",
+    );
+    expect(
+      (
+        await route.GET(new Request("http://web.test/api/bff/buildings?q=x"), {
+          params: Promise.resolve({}),
+        })
+      ).status,
+    ).toBe(400);
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it("reads one building, and refuses an id that is not a UUID before calling anything", async () => {

@@ -1,13 +1,22 @@
-import { buildingListQuerySchema } from "@/features/buildings/schemas/building.schema";
-import { listBuildings } from "@/features/buildings/server/buildings.service";
+import { getLocale } from "next-intl/server";
+import { z } from "zod";
+
+import { toBuildingSearchResults } from "@/features/portfolio/lib/building-search";
+import { fetchBuildings } from "@/features/portfolio/server/portfolio.service";
 import { bffHandler, parseSearchParams } from "@/server/bff/with-bff";
 
 /**
- * Local BFF endpoint for the buildings list (consumed by interactive client components through
- * TanStack Query). It is served by the demo adapter only; there is no upstream backend contract yet.
- * Server Components call `listBuildings` directly instead of this HTTP route.
+ * Command-palette building search, backed by the organization's portfolio page contract.
+ * Keep this local endpoint because the client command palette uses TanStack Query.
  */
-export const GET = bffHandler({ route: "/api/bff/buildings", operation: "buildings.list" }, async ({ request }) => {
-  const query = parseSearchParams(buildingListQuerySchema, request.url);
-  return { data: await listBuildings(query) };
-});
+const searchQuerySchema = z.object({ q: z.string().trim().min(2).max(80) });
+
+export const GET = bffHandler(
+  { route: "/api/bff/buildings", operation: "portfolio.buildings.search" },
+  async ({ request }) => {
+    const { q } = parseSearchParams(searchQuerySchema, request.url);
+    return {
+      data: toBuildingSearchResults(await fetchBuildings({ q, page: 1, includeArchived: false }, await getLocale())),
+    };
+  },
+);

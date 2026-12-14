@@ -1,18 +1,14 @@
 import { notFound } from "next/navigation";
 
 import type { Metadata } from "next";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
-import { RentTrendChart } from "@/components/charts/rent-trend-chart";
 import { Callout } from "@/components/feedback/callout";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { InfoTip } from "@/components/ui/info-tip";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getBuilding } from "@/features/buildings/server/buildings.service";
 import { GalleryInteractive } from "@/features/gallery/components/gallery-interactive";
-import { formatMoney } from "@/lib/format";
 import { isDemoModeEnabled } from "@/server/config/env";
 
 export const metadata: Metadata = { title: "Components", robots: { index: false, follow: false } };
@@ -21,11 +17,7 @@ export const metadata: Metadata = { title: "Components", robots: { index: false,
 export default async function ComponentGalleryPage() {
   if (!isDemoModeEnabled()) notFound();
 
-  const [t, locale, { building }] = await Promise.all([
-    getTranslations("gallery"),
-    getLocale(),
-    getBuilding("demo-cedre"),
-  ]);
+  const t = await getTranslations("gallery");
 
   return (
     <>
@@ -88,30 +80,6 @@ export default async function ComponentGalleryPage() {
 
         <GalleryInteractive />
 
-        <section aria-labelledby="g-table" className="space-y-3">
-          <h2 id="g-table" className="text-lg font-semibold">
-            {t("sections.table")}
-          </h2>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("table.name")}</TableHead>
-                <TableHead className="text-right">{t("table.units")}</TableHead>
-                <TableHead className="text-right">{t("table.rent")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow className="h-(--row-height)">
-                <TableCell>{building.name}</TableCell>
-                <TableCell className="text-right tabular-nums">{building.unitCount}</TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {formatMoney(building.monthlyRentDue.amountCents, locale) ?? t("table.unavailable")}
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </section>
-
         <section aria-labelledby="g-infotips" className="space-y-3">
           <h2 id="g-infotips" className="text-lg font-semibold">
             {t("sections.infoTips")}
@@ -124,13 +92,6 @@ export default async function ComponentGalleryPage() {
             Crédit
             <InfoTip help="ledger.credit" term="Crédit" />
           </p>
-        </section>
-
-        <section aria-labelledby="g-charts" className="space-y-3">
-          <h2 id="g-charts" className="text-lg font-semibold">
-            {t("sections.charts")}
-          </h2>
-          <RentTrendChart data={building.rentHistory} />
         </section>
       </div>
     </>
