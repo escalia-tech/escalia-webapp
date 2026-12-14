@@ -15,6 +15,9 @@ vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) =>
     createElement("a", { href, ...props }, children),
 }));
+vi.mock("@/components/feedback/section-error", () => ({
+  SectionError: ({ title }: { title: string }) => createElement("p", {}, `section-error:${title}`),
+}));
 
 const building = buildingPageSchema.parse({
   id: "building-1",
@@ -79,5 +82,28 @@ describe("building unit quick view", () => {
     );
 
     expect(html).toContain(">Vacant<");
+  });
+
+  it("shows a recoverable financial state when unit rents and balances could not be loaded", () => {
+    const activeBuilding = buildingPageSchema.parse({
+      ...building,
+      archived: false,
+      units: [{ id: "unit-1", label: "4B", archived: false }],
+    });
+    const html = renderToStaticMarkup(
+      jsx(IntlProvider, {
+        locale: "en-CA",
+        timeZone: "UTC",
+        messages: { common, portfolio },
+        children: createElement(BuildingView, {
+          building: activeBuilding,
+          occupancy: undefined,
+          financesUnavailable: true,
+        }),
+      }),
+    );
+
+    expect(html).toContain("section-error:Unit rent and balance");
+    expect(html).toContain("Occupancy unavailable");
   });
 });
