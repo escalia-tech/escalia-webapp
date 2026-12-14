@@ -7,6 +7,7 @@
   "empty": "Aucune demande sur cette page",
   "emptyHint": "Les demandes de réparation auxquelles vous avez accès s’affichent ici.",
   "retry": "Réessayer",
+  "entryNoticeUnavailable": "Impossible de charger l’avis d’accès. Actualisez cette page pour vérifier les détails de la visite.",
   "submitted": "Envoyée le",
   "yes": "Oui",
   "no": "Non",
