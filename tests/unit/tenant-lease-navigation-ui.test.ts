@@ -8,6 +8,7 @@ import { TenantLeaseRoute } from "@/features/leases/components/tenant-route";
 import { fetchTenantAnnexes, fetchTenantDocuments } from "@/features/leases/server/bylaws.service";
 import { fetchTenantHome } from "@/features/leases/server/leases.service";
 import { fetchTenantSchedule } from "@/features/leases/server/schedule.service";
+import { fetchTenantMoveOut } from "@/features/move-out/server/move-out.service";
 import { fetchTenantRent } from "@/features/rent-payments/server/rent-payments.service";
 
 const lease = {
@@ -53,7 +54,7 @@ vi.mock("@/features/leases/server/receipts.service", () => ({
 vi.mock("@/features/leases/server/rent-split.service", () => ({ fetchRentSplit: async () => null }));
 vi.mock("@/features/leases/server/schedule.service", () => ({ fetchTenantSchedule: vi.fn(async () => null) }));
 vi.mock("@/features/leases/server/signing.service", () => ({ fetchTenantSigning: async () => null }));
-vi.mock("@/features/move-out/server/move-out.service", () => ({ fetchTenantMoveOut: async () => undefined }));
+vi.mock("@/features/move-out/server/move-out.service", () => ({ fetchTenantMoveOut: vi.fn(async () => undefined) }));
 vi.mock("@/features/notices/server/notices.service", () => ({ fetchTenantNotices: async () => null }));
 vi.mock("@/features/payment-methods/server/payment-methods.service", () => ({
   fetchTenantPaymentMethod: async () => null,
@@ -88,6 +89,15 @@ describe("tenant lease view navigation", () => {
     expect(fetchTenantAnnexes).not.toHaveBeenCalled();
     expect(fetchTenantSchedule).not.toHaveBeenCalled();
     expect(fetchTenantRent).not.toHaveBeenCalled();
+    expect(html).not.toContain("moveOut.sectionTitle");
+  });
+
+  it("shows a retry section when an opened move-out checklist cannot be loaded", async () => {
+    vi.mocked(fetchTenantMoveOut).mockRejectedValueOnce(new Error("BFF unavailable"));
+
+    const html = renderToStaticMarkup(await TenantLeaseRoute({ id: lease.leaseId }));
+
+    expect(html).toContain("moveOut.sectionTitle");
   });
 
   it("loads payment data only on the payments tab and leaves home content there", async () => {

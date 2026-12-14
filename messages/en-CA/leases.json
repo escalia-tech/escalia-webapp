@@ -1295,6 +1295,7 @@
     "private": "Your landlord does not see this record. You choose when and with whom to share it."
   },
   "moveOut": {
+    "sectionTitle": "Move-out checklist",
     "tenant": {
       "title": "Your move-out on {date}",
       "description": "Your move-out is planned for {date}. Here are the steps.",

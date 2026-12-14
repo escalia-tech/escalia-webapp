@@ -1295,6 +1295,7 @@
     "private": "Votre propriétaire ne voit pas ce dossier. Vous choisissez quand et à qui le donner."
   },
   "moveOut": {
+    "sectionTitle": "Étapes du départ",
     "tenant": {
       "title": "Votre départ le {date}",
       "description": "Votre départ est prévu le {date}. Voici les étapes.",
