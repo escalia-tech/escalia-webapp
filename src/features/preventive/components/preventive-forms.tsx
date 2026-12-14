@@ -7,7 +7,10 @@ import { useFormatter, useTranslations } from "next-intl";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { CONTROL } from "@/components/forms/control";
 import { FormAlert } from "@/components/forms/form-alert";
+import { FormField } from "@/components/forms/form-field";
+import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 
 import { EQUIPMENT_TYPES, RECURRENCE_KINDS, type Recurrence, type Template } from "../schemas/preventive.schema";
@@ -110,18 +113,20 @@ export function RecommendedForm({ buildingId, templates }: { buildingId: string;
 export function CustomTaskForm({ buildingId, today }: { buildingId: string; today: string }) {
   const t = useTranslations("repairs.preventive");
   const [state, action, pending] = useActionState(addCustomTaskAction.bind(null, buildingId), undefined);
+  const kept = useKeptForm(action, state, (value) => value?.status === "saved");
+  const invalid = state?.status === "invalid" ? state.reason : undefined;
+  const fieldError = (reason: "title" | "date" | "interval") =>
+    invalid === reason ? t(`invalid.${reason}`) : undefined;
+  const fieldInvalid = invalid === "title" || invalid === "date" || invalid === "interval";
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-2">
-      <label className="grid gap-1 text-sm sm:col-span-2">
-        {t("custom.title")}
-        <input name="title" required maxLength={160} className={CONTROL} />
-      </label>
-      <label className="grid gap-1 text-sm">
-        {t("custom.firstDue")}
-        <input name="firstDueOn" type="date" required defaultValue={today} className={CONTROL} />
-      </label>
-      <label className="grid gap-1 text-sm">
-        {t("custom.kind")}
+    <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3 sm:grid-cols-2">
+      <FormField label={t("custom.title")} error={fieldError("title")} className="sm:col-span-2">
+        <Input name="title" required maxLength={160} />
+      </FormField>
+      <FormField label={t("custom.firstDue")} error={fieldError("date")}>
+        <Input name="firstDueOn" type="date" required defaultValue={today} />
+      </FormField>
+      <FormField label={t("custom.kind")}>
         <select name="kind" className={CONTROL} defaultValue="EVERY_MONTHS">
           {RECURRENCE_KINDS.map((kind) => (
             <option key={kind} value={kind}>
@@ -129,11 +134,10 @@ export function CustomTaskForm({ buildingId, today }: { buildingId: string; toda
             </option>
           ))}
         </select>
-      </label>
-      <label className="grid gap-1 text-sm">
-        {t("custom.interval")}
-        <input name="intervalMonths" inputMode="numeric" defaultValue="12" className={CONTROL} />
-      </label>
+      </FormField>
+      <FormField label={t("custom.interval")} error={fieldError("interval")}>
+        <Input name="intervalMonths" inputMode="numeric" defaultValue="12" />
+      </FormField>
       <label className="flex min-h-11 items-start gap-2 text-sm sm:col-span-2">
         <input className="mt-1 size-4" type="checkbox" name="requiresUnitEntry" />
         <span>{t("custom.requiresUnitEntry")}</span>
@@ -145,7 +149,7 @@ export function CustomTaskForm({ buildingId, today }: { buildingId: string; toda
       <Button className="justify-self-start" pending={pending} type="submit">
         {t("custom.submit")}
       </Button>
-      <Result state={state} />
+      <Result state={fieldInvalid ? undefined : state} />
     </form>
   );
 }
