@@ -699,6 +699,7 @@
   },
   "rentCalculator": {
     "title": "Calculer la hausse de loyer (méthode du TAL 2026)",
+    "unitDataUnavailable": "Données sur les logements et les baux",
     "badge": "Indicatif",
     "hint": "Entrez les montants de l'immeuble une fois : la méthode du TAL est appliquée à chaque logement loué. Les montants sont en dollars.",
     "notice": {

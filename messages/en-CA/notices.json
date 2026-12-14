@@ -3,7 +3,6 @@
   "description": "Tell the tenants of the whole building or of some units, and see who opened the notice.",
   "tenantDescription": "What the landlord told your building.",
   "empty": "No notices for this building.",
-  "unavailable": "Notices are temporarily unavailable.",
   "publish": "Publish a notice",
   "send": "Publish",
   "close": "Close",

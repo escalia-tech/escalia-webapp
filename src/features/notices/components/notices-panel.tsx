@@ -292,7 +292,7 @@ export function NoticesPanel({
   units,
 }: {
   buildingId: string;
-  notices: BuildingNotice[] | null;
+  notices: BuildingNotice[];
   units: Unit[];
 }) {
   const t = useTranslations("notices");
@@ -305,25 +305,19 @@ export function NoticesPanel({
         <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
-        {notices === null ? <Callout tone="warning">{t("unavailable")}</Callout> : null}
         {problem === "selfHelp" ? <SelfHelpBlocked /> : null}
         {problem && problem !== "selfHelp" ? (
           <Callout tone="danger">{t(`problems.${problem}` as never)}</Callout>
         ) : null}
-        {notices ? (
-          <>
-            {notices.length === 0 ? (
-              <p className="text-muted-foreground text-sm">{t("empty")}</p>
-            ) : (
-              <ul className="grid gap-2">
-                {notices.map((notice) => (
-                  <Row key={notice.id} notice={notice} onOutcome={onOutcome} />
-                ))}
-              </ul>
-            )}
-            <PublishForm buildingId={buildingId} units={units} onOutcome={onOutcome} />
-          </>
+        {notices.length === 0 ? <p className="text-muted-foreground text-sm">{t("empty")}</p> : null}
+        {notices.length > 0 ? (
+          <ul className="grid gap-2">
+            {notices.map((notice) => (
+              <Row key={notice.id} notice={notice} onOutcome={onOutcome} />
+            ))}
+          </ul>
         ) : null}
+        <PublishForm buildingId={buildingId} units={units} onOutcome={onOutcome} />
       </CardContent>
     </Card>
   );

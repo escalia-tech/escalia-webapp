@@ -104,9 +104,11 @@ export async function TenantLeasesRoute({ all = false }: { all?: boolean } = {})
   const only = leases.length === 1 ? leases[0] : undefined;
   if (only && !all) redirect({ href: `/tenant/${only.leaseId}`, locale });
   const homes = await Promise.all(leases.map((lease) => settle(fetchTenantHome(lease.leaseId, locale))));
+  const homesUnavailable = homes.some((home) => !home.ok);
   return (
     <>
       {header}
+      {homesUnavailable ? <SectionError title={t("tenant.homeAddress")} /> : null}
       {leases.length === 0 ? (
         <EmptyState icon={HomeIcon} title={t("tenant.empty")} description={t("tenant.emptyHint")} />
       ) : (
@@ -119,7 +121,9 @@ export async function TenantLeasesRoute({ all = false }: { all?: boolean } = {})
                   href={`/tenant/${lease.leaseId}` as `/${string}`}
                   className="hover:bg-muted grid gap-1 rounded-lg border p-4"
                 >
-                  <span className="font-medium">{home?.ok ? homeAddress(home.value) : t("one.title")}</span>
+                  <span className="font-medium">
+                    {home?.ok ? homeAddress(home.value) : t("tenant.homeAddressUnavailable")}
+                  </span>
                   <span className="flex items-center justify-between gap-3">
                     <span className="text-muted-foreground text-sm">{t(`roles.${lease.role}`)}</span>
                     <Badge variant="outline">{t(`status.${lease.status}`)}</Badge>

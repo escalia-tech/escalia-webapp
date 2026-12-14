@@ -4,12 +4,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { TenantHome } from "@/features/leases/components/tenant-home";
-import { TenantLeaseRoute } from "@/features/leases/components/tenant-route";
+import { TenantLeaseRoute, TenantLeasesRoute } from "@/features/leases/components/tenant-route";
 import { fetchTenantAnnexes, fetchTenantDocuments } from "@/features/leases/server/bylaws.service";
-import { fetchTenantHome } from "@/features/leases/server/leases.service";
+import { fetchTenantHome, fetchTenantLeases } from "@/features/leases/server/leases.service";
 import { fetchTenantSchedule } from "@/features/leases/server/schedule.service";
 import { fetchTenantMoveOut } from "@/features/move-out/server/move-out.service";
+import { fetchTenantNotices } from "@/features/notices/server/notices.service";
 import { fetchTenantRent } from "@/features/rent-payments/server/rent-payments.service";
+import { fetchEntryNotices } from "@/features/showings/server/showings.service";
 
 const lease = {
   leaseId: "lease-1",
@@ -22,7 +24,8 @@ const lease = {
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key, useLocale: () => "en-CA" }));
 vi.mock("next-intl/server", () => ({
   getLocale: async () => "en-CA",
-  getTranslations: async () => (key: string) => key,
+  getTranslations: async (namespace: string) => (key: string) =>
+    namespace === "notices" || namespace === "showings.tenant" ? `${namespace}.${key}` : key,
 }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) => createElement("a", { href, ...props }),
@@ -38,7 +41,7 @@ vi.mock("@/features/leases/server/leases.service", () => ({
   fetchTenantLease: async () => lease,
   fetchTenantHome: vi.fn(async () => ({ unitLabel: "2", street: "10 Main", city: "Montréal" })),
   fetchTenantLanguage: async () => null,
-  fetchTenantLeases: async () => [],
+  fetchTenantLeases: vi.fn(async () => []),
   fetchTenantSigning: async () => null,
 }));
 vi.mock("@/features/leases/server/bylaws.service", () => ({
@@ -55,7 +58,7 @@ vi.mock("@/features/leases/server/rent-split.service", () => ({ fetchRentSplit: 
 vi.mock("@/features/leases/server/schedule.service", () => ({ fetchTenantSchedule: vi.fn(async () => null) }));
 vi.mock("@/features/leases/server/signing.service", () => ({ fetchTenantSigning: async () => null }));
 vi.mock("@/features/move-out/server/move-out.service", () => ({ fetchTenantMoveOut: vi.fn(async () => undefined) }));
-vi.mock("@/features/notices/server/notices.service", () => ({ fetchTenantNotices: async () => null }));
+vi.mock("@/features/notices/server/notices.service", () => ({ fetchTenantNotices: vi.fn(async () => []) }));
 vi.mock("@/features/payment-methods/server/payment-methods.service", () => ({
   fetchTenantPaymentMethod: async () => null,
 }));
@@ -63,9 +66,15 @@ vi.mock("@/features/rent-payments/server/rent-payments.service", () => ({
   fetchTenantRent: vi.fn(async () => null),
   fetchTenantPaymentPlanProgress: async () => null,
 }));
-vi.mock("@/features/showings/server/showings.service", () => ({ fetchEntryNotices: async () => null }));
+vi.mock("@/features/showings/server/showings.service", () => ({ fetchEntryNotices: vi.fn(async () => []) }));
 vi.mock("@/features/leases/components/tenant-home", () => ({
   TenantHome: () => createElement("p", {}, "tenant-home-content"),
+}));
+vi.mock("@/features/notices/components/tenant-notices", () => ({
+  TenantNotices: () => createElement("p", {}, "tenant-building-notices"),
+}));
+vi.mock("@/features/showings/components/tenant-entry-notices", () => ({
+  TenantEntryNotices: () => createElement("p", {}, "tenant-entry-notices"),
 }));
 
 function containsElementType(node: ReactNode, target: unknown): boolean {
@@ -98,6 +107,27 @@ describe("tenant lease view navigation", () => {
     const html = renderToStaticMarkup(await TenantLeaseRoute({ id: lease.leaseId }));
 
     expect(html).toContain("moveOut.sectionTitle");
+  });
+
+  it("surfaces failed building and entry notice reads on the tenant home", async () => {
+    vi.mocked(fetchTenantNotices).mockRejectedValueOnce(new Error("BFF unavailable"));
+    vi.mocked(fetchEntryNotices).mockRejectedValueOnce(new Error("BFF unavailable"));
+
+    const html = renderToStaticMarkup(await TenantLeaseRoute({ id: lease.leaseId }));
+
+    expect(html).toContain("notices.title");
+    expect(html).toContain("showings.tenant.title");
+  });
+
+  it("identifies a lease with an unavailable address and offers recovery in the lease chooser", async () => {
+    vi.mocked(fetchTenantLeases).mockResolvedValueOnce([lease]);
+    vi.mocked(fetchTenantHome).mockRejectedValueOnce(new Error("BFF unavailable"));
+
+    const html = renderToStaticMarkup(await TenantLeasesRoute({ all: true }));
+
+    expect(html).toContain("tenant.homeAddress");
+    expect(html).toContain("tenant.homeAddressUnavailable");
+    expect(html).toContain('href="/tenant/lease-1"');
   });
 
   it("loads payment data only on the payments tab and leaves home content there", async () => {

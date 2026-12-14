@@ -145,6 +145,7 @@ function form(fields: Record<string, string>) {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(fetchEntryNotices).mockResolvedValue([]);
   vi.mocked(postBffAction).mockResolvedValue({ ok: true, body: detail });
   vi.mocked(fetchRightsGuide).mockResolvedValue(emergencyGuide);
 });
@@ -876,7 +877,7 @@ describe("repair schedule rendering", () => {
     "shows a recoverable state when the entry notice lookup fails for an active unit repair in %s",
     async (lang) => {
       locale.current = lang;
-      vi.mocked(fetchEntryNotices).mockResolvedValueOnce(null);
+      vi.mocked(fetchEntryNotices).mockRejectedValueOnce(new Error("BFF unavailable"));
       const activeRepair = repairDetailSchema.parse({
         ...detail,
         summary: { ...summary, state: "SCHEDULED", unitId },

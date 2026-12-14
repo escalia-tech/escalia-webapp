@@ -114,16 +114,12 @@ export async function cancelBooking(bookingId: string, token: string, language: 
   );
 }
 
-/** What the tenant was told about visits to the unit, newest first; unreadable is null (the page still shows). */
-export async function fetchEntryNotices(language: string): Promise<EntryNotice[] | null> {
-  try {
-    const page = await fetchBffPage("tenant.entryNotices", "/pages/tenant/entry-notices", entryNoticeListSchema, {
-      language,
-    });
-    return page.items;
-  } catch {
-    return null;
-  }
+/** What the tenant was told about visits to the unit, newest first; callers surface read failures as retry states. */
+export async function fetchEntryNotices(language: string): Promise<EntryNotice[]> {
+  const page = await fetchBffPage("tenant.entryNotices", "/pages/tenant/entry-notices", entryNoticeListSchema, {
+    language,
+  });
+  return page.items;
 }
 
 export async function acknowledgeNotice(noticeId: string, language: string): Promise<ShowingOutcome> {

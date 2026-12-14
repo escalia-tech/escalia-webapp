@@ -304,7 +304,7 @@ describe("showings (FR-APP-07, FR-MNT-04)", () => {
     vi.stubGlobal("fetch", answer(200, { items: [notice] }));
     expect(await fetchEntryNotices("fr-CA")).toHaveLength(1);
     vi.stubGlobal("fetch", answer(500, {}));
-    expect(await fetchEntryNotices("fr-CA")).toBeNull();
+    await expect(fetchEntryNotices("fr-CA")).rejects.toThrow();
     vi.stubGlobal("fetch", answer(200, {}));
     expect(await actions.acknowledgeNoticeAction(NOTICE)).toEqual({ status: "done" });
     expect(revalidatePath).toHaveBeenCalledOnce();

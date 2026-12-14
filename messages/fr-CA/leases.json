@@ -195,6 +195,8 @@
     "previewUnavailable": "Les détails de cette invitation sont temporairement indisponibles."
   },
   "tenant": {
+    "homeAddress": "Adresse du logement",
+    "homeAddressUnavailable": "Adresse indisponible",
     "title": "Mes baux",
     "description": "Les baux que vous avez joints.",
     "empty": "Vous n'avez joint aucun bail pour l'instant.",

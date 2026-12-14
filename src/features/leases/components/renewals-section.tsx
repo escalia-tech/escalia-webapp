@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { SectionError } from "@/components/feedback/section-error";
 import { Badge } from "@/components/ui/badge";
 import { fetchRenewalCalendar } from "@/features/arrears/server/renewals.service";
 import { Link } from "@/i18n/navigation";
@@ -15,14 +16,12 @@ const BADGE: Record<Exclude<RenewalStatus, "passed">, "default" | "secondary" | 
 
 /**
  * FR-REN-01: the leases whose renewal notice is due or coming, on the leases page (no menu of its own). The
- * windows come from the core's rule pack; the section stays out of the way when the calendar is empty or fails.
+ * windows come from the core's rule pack; an empty calendar stays out of the way and a failed read offers a retry.
  */
 export async function RenewalsSection() {
   const [t, locale] = await Promise.all([getTranslations("leases.renewals"), getLocale()]);
   const calendar = await fetchRenewalCalendar(locale).catch(() => undefined);
-  if (!calendar) {
-    return <p className="text-muted-foreground text-sm">{t("unavailable")}</p>;
-  }
+  if (!calendar) return <SectionError title={t("title")} />;
   const rows = upcomingRenewals(calendar.items, quebecToday());
   if (rows.length === 0) return null;
   const day = (iso: string) => formatCalendarDate(iso, locale);
