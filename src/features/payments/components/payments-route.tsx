@@ -28,6 +28,7 @@ import { settle } from "@/server/bff-pages/sections";
 
 import { monthTotal, type PaymentsPage, type PaymentsQuery, parsePaymentsQuery } from "../schemas/payments.schema";
 import { fetchPayments } from "../server/payments.service";
+import { MobilePaymentCards } from "./mobile-payment-cards";
 import { MonthCsvButton } from "./month-csv-button";
 
 type RawQuery = Record<string, string | string[] | undefined>;
@@ -223,61 +224,89 @@ async function BalancesTable({ data, filtered, locale }: { data: PaymentsPage; f
     );
   }
   return (
-    <Table>
-      <caption className="sr-only">{t("balances.caption")}</caption>
-      <TableHeader>
-        <TableRow>
-          <TableHead className="bg-background sticky left-0 z-10">{t("balances.columns.building")}</TableHead>
-          <TableHead>{t("balances.columns.unit")}</TableHead>
-          <TableHead>{t("balances.columns.tenants")}</TableHead>
-          <TableHead className="text-right">
-            {t("balances.columns.balance")}
-            <InfoTip help="ledger.balance" term={t("balances.columns.balance")} />
-          </TableHead>
-          <TableHead className="text-right">
-            {t("balances.columns.credit")}
-            <InfoTip help="ledger.credit" term={t("balances.columns.credit")} />
-          </TableHead>
-          <TableHead className="text-right">
-            {t("balances.columns.daysLate")}
-            <InfoTip help="ledger.daysLate" term={t("balances.columns.daysLate")} />
-          </TableHead>
-          <TableHead>{t("balances.columns.lastPayment")}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {data.rows.map((row) => (
-          <TableRow key={row.leaseId} className="relative">
-            <TableCell className="bg-background sticky left-0 z-10">{row.buildingName}</TableCell>
-            <TableCell>
-              <Link
-                className="underline after:absolute after:inset-0"
-                href={`/leases/${row.leaseId}`}
-                aria-label={t("balances.open", { unit: row.unitLabel })}
-              >
-                {row.unitLabel}
-              </Link>
-            </TableCell>
-            <TableCell>{row.tenants.join(", ")}</TableCell>
-            <TableCell className="text-right tabular-nums">
-              {formatMoney(row.balanceCents ?? null, locale) ?? unavailable}
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              {formatMoney(row.creditCents ?? null, locale) ?? unavailable}
-            </TableCell>
-            <TableCell className="text-right tabular-nums">{row.daysLate ?? unavailable}</TableCell>
-            <TableCell>
-              {row.lastPaymentOn
-                ? `${formatCalendarDate(row.lastPaymentOn, locale)} · ${formatMoney(row.lastPaymentCents ?? null, locale) ?? unavailable}`
-                : t("balances.noPayment")}
-              {row.lastPaidLateDays ? (
-                <span className="block text-sm">{t("paidLate", { days: row.lastPaidLateDays })}</span>
-              ) : null}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <>
+      <MobilePaymentCards
+        label={t("balances.caption")}
+        items={data.rows.map((row) => ({
+          key: row.leaseId,
+          title: `${row.buildingName} · ${row.unitLabel}`,
+          href: `/leases/${row.leaseId}`,
+          openLabel: t("balances.open", { unit: row.unitLabel }),
+          fields: [
+            { label: t("balances.columns.tenants"), value: row.tenants.join(", ") || unavailable },
+            {
+              label: t("balances.columns.balance"),
+              value: formatMoney(row.balanceCents ?? null, locale) ?? unavailable,
+            },
+            { label: t("balances.columns.credit"), value: formatMoney(row.creditCents ?? null, locale) ?? unavailable },
+            { label: t("balances.columns.daysLate"), value: row.daysLate ?? unavailable },
+            {
+              label: t("balances.columns.lastPayment"),
+              value: row.lastPaymentOn
+                ? `${formatCalendarDate(row.lastPaymentOn, locale)} · ${formatMoney(row.lastPaymentCents ?? null, locale) ?? unavailable}${row.lastPaidLateDays ? ` · ${t("paidLate", { days: row.lastPaidLateDays })}` : ""}`
+                : t("balances.noPayment"),
+            },
+          ],
+        }))}
+      />
+      <div className="hidden sm:block">
+        <Table>
+          <caption className="sr-only">{t("balances.caption")}</caption>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="bg-background sticky left-0 z-10">{t("balances.columns.building")}</TableHead>
+              <TableHead>{t("balances.columns.unit")}</TableHead>
+              <TableHead>{t("balances.columns.tenants")}</TableHead>
+              <TableHead className="text-right">
+                {t("balances.columns.balance")}
+                <InfoTip help="ledger.balance" term={t("balances.columns.balance")} />
+              </TableHead>
+              <TableHead className="text-right">
+                {t("balances.columns.credit")}
+                <InfoTip help="ledger.credit" term={t("balances.columns.credit")} />
+              </TableHead>
+              <TableHead className="text-right">
+                {t("balances.columns.daysLate")}
+                <InfoTip help="ledger.daysLate" term={t("balances.columns.daysLate")} />
+              </TableHead>
+              <TableHead>{t("balances.columns.lastPayment")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.rows.map((row) => (
+              <TableRow key={row.leaseId} className="relative">
+                <TableCell className="bg-background sticky left-0 z-10">{row.buildingName}</TableCell>
+                <TableCell>
+                  <Link
+                    className="underline after:absolute after:inset-0"
+                    href={`/leases/${row.leaseId}`}
+                    aria-label={t("balances.open", { unit: row.unitLabel })}
+                  >
+                    {row.unitLabel}
+                  </Link>
+                </TableCell>
+                <TableCell>{row.tenants.join(", ")}</TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatMoney(row.balanceCents ?? null, locale) ?? unavailable}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatMoney(row.creditCents ?? null, locale) ?? unavailable}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">{row.daysLate ?? unavailable}</TableCell>
+                <TableCell>
+                  {row.lastPaymentOn
+                    ? `${formatCalendarDate(row.lastPaymentOn, locale)} · ${formatMoney(row.lastPaymentCents ?? null, locale) ?? unavailable}`
+                    : t("balances.noPayment")}
+                  {row.lastPaidLateDays ? (
+                    <span className="block text-sm">{t("paidLate", { days: row.lastPaidLateDays })}</span>
+                  ) : null}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </>
   );
 }
 
@@ -288,66 +317,113 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
   const charged = monthTotal(data.months, "chargedCents");
   const received = monthTotal(data.months, "receivedCents");
   const difference = monthTotal(data.months, "differenceCents");
+  const monthLabel = t("month.caption", { month: data.month });
   return (
     <div className="grid gap-3">
       <p className="text-muted-foreground text-sm">{t("month.note")}</p>
       <div className="flex justify-end">
         <MonthCsvButton rows={data.months} month={data.month} />
       </div>
-      <Table>
-        <caption className="sr-only">{t("month.caption", { month: data.month })}</caption>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="bg-background sticky left-0 z-10">{t("month.columns.building")}</TableHead>
-            <TableHead>{t("month.columns.unit")}</TableHead>
-            <TableHead className="text-right">{t("month.columns.charged")}</TableHead>
-            <TableHead className="text-right">{t("month.columns.received")}</TableHead>
-            <TableHead className="text-right">{t("month.columns.difference")}</TableHead>
-            <TableHead>
-              {t("month.columns.dueOn")}
-              <InfoTip help="ledger.dueOn" term={t("month.columns.dueOn")} />
-            </TableHead>
-            <TableHead>
-              {t("month.columns.paidOn")}
-              <InfoTip help="ledger.paidOn" term={t("month.columns.paidOn")} />
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {data.months.map((row) => (
-            <TableRow key={`${row.buildingName}-${row.unitLabel}`}>
-              <TableCell className="bg-background sticky left-0 z-10">{row.buildingName}</TableCell>
-              <TableCell>{row.vacant ? `${row.unitLabel} (${t("month.vacant")})` : row.unitLabel}</TableCell>
-              <TableCell className="text-right tabular-nums">
-                {row.vacant ? "" : (formatMoney(row.chargedCents ?? null, locale) ?? unavailable)}
-              </TableCell>
-              <TableCell className="text-right tabular-nums">
-                {row.vacant ? "" : (formatMoney(row.receivedCents ?? null, locale) ?? unavailable)}
-              </TableCell>
-              <TableCell className="text-right tabular-nums">
-                {row.vacant ? "" : (formatMoney(row.differenceCents ?? null, locale) ?? unavailable)}
-              </TableCell>
-              <TableCell>{row.settled?.dueOn ? formatCalendarDate(row.settled.dueOn, locale) : ""}</TableCell>
-              <TableCell>
-                {row.settled?.paidOn ? formatCalendarDate(row.settled.paidOn, locale) : ""}
-                {row.settled?.lateDays ? (
-                  <span className="block text-sm">{t("paidLate", { days: row.settled.lateDays })}</span>
-                ) : null}
-              </TableCell>
+      <MobilePaymentCards
+        label={monthLabel}
+        items={[
+          ...data.months.map((row) => ({
+            key: `${row.buildingName}-${row.unitLabel}`,
+            title: `${row.buildingName} · ${row.unitLabel}${row.vacant ? ` (${t("month.vacant")})` : ""}`,
+            fields: [
+              {
+                label: t("month.columns.charged"),
+                value: row.vacant ? unavailable : (formatMoney(row.chargedCents ?? null, locale) ?? unavailable),
+              },
+              {
+                label: t("month.columns.received"),
+                value: row.vacant ? unavailable : (formatMoney(row.receivedCents ?? null, locale) ?? unavailable),
+              },
+              {
+                label: t("month.columns.difference"),
+                value: row.vacant ? unavailable : (formatMoney(row.differenceCents ?? null, locale) ?? unavailable),
+              },
+              {
+                label: t("month.columns.dueOn"),
+                value: row.settled?.dueOn ? formatCalendarDate(row.settled.dueOn, locale) : unavailable,
+              },
+              {
+                label: t("month.columns.paidOn"),
+                value: row.settled?.paidOn
+                  ? `${formatCalendarDate(row.settled.paidOn, locale)}${row.settled.lateDays ? ` · ${t("paidLate", { days: row.settled.lateDays })}` : ""}`
+                  : unavailable,
+              },
+            ],
+          })),
+          {
+            key: "total",
+            title: t("month.total"),
+            fields: [
+              { label: t("month.columns.charged"), value: formatMoney(charged, locale) ?? unavailable },
+              { label: t("month.columns.received"), value: formatMoney(received, locale) ?? unavailable },
+              { label: t("month.columns.difference"), value: formatMoney(difference, locale) ?? unavailable },
+            ],
+          },
+        ]}
+      />
+      <div className="hidden sm:block">
+        <Table>
+          <caption className="sr-only">{monthLabel}</caption>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="bg-background sticky left-0 z-10">{t("month.columns.building")}</TableHead>
+              <TableHead>{t("month.columns.unit")}</TableHead>
+              <TableHead className="text-right">{t("month.columns.charged")}</TableHead>
+              <TableHead className="text-right">{t("month.columns.received")}</TableHead>
+              <TableHead className="text-right">{t("month.columns.difference")}</TableHead>
+              <TableHead>
+                {t("month.columns.dueOn")}
+                <InfoTip help="ledger.dueOn" term={t("month.columns.dueOn")} />
+              </TableHead>
+              <TableHead>
+                {t("month.columns.paidOn")}
+                <InfoTip help="ledger.paidOn" term={t("month.columns.paidOn")} />
+              </TableHead>
             </TableRow>
-          ))}
-          <TableRow className="font-medium">
-            <TableCell colSpan={2} className="bg-background sticky left-0 z-10">
-              {t("month.total")}
-            </TableCell>
-            <TableCell className="text-right tabular-nums">{formatMoney(charged, locale) ?? unavailable}</TableCell>
-            <TableCell className="text-right tabular-nums">{formatMoney(received, locale) ?? unavailable}</TableCell>
-            <TableCell className="text-right tabular-nums">{formatMoney(difference, locale) ?? unavailable}</TableCell>
-            <TableCell />
-            <TableCell />
-          </TableRow>
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {data.months.map((row) => (
+              <TableRow key={`${row.buildingName}-${row.unitLabel}`}>
+                <TableCell className="bg-background sticky left-0 z-10">{row.buildingName}</TableCell>
+                <TableCell>{row.vacant ? `${row.unitLabel} (${t("month.vacant")})` : row.unitLabel}</TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {row.vacant ? "" : (formatMoney(row.chargedCents ?? null, locale) ?? unavailable)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {row.vacant ? "" : (formatMoney(row.receivedCents ?? null, locale) ?? unavailable)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {row.vacant ? "" : (formatMoney(row.differenceCents ?? null, locale) ?? unavailable)}
+                </TableCell>
+                <TableCell>{row.settled?.dueOn ? formatCalendarDate(row.settled.dueOn, locale) : ""}</TableCell>
+                <TableCell>
+                  {row.settled?.paidOn ? formatCalendarDate(row.settled.paidOn, locale) : ""}
+                  {row.settled?.lateDays ? (
+                    <span className="block text-sm">{t("paidLate", { days: row.settled.lateDays })}</span>
+                  ) : null}
+                </TableCell>
+              </TableRow>
+            ))}
+            <TableRow className="font-medium">
+              <TableCell colSpan={2} className="bg-background sticky left-0 z-10">
+                {t("month.total")}
+              </TableCell>
+              <TableCell className="text-right tabular-nums">{formatMoney(charged, locale) ?? unavailable}</TableCell>
+              <TableCell className="text-right tabular-nums">{formatMoney(received, locale) ?? unavailable}</TableCell>
+              <TableCell className="text-right tabular-nums">
+                {formatMoney(difference, locale) ?? unavailable}
+              </TableCell>
+              <TableCell />
+              <TableCell />
+            </TableRow>
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }
