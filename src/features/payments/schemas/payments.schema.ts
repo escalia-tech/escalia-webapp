@@ -47,6 +47,17 @@ export const paymentsPageSchema = z.object({
 });
 export type PaymentsPage = z.infer<typeof paymentsPageSchema>;
 
+/** A month total is unknown if any occupied unit is missing that value; vacant units are not rent rows. */
+export function monthTotal<K extends "chargedCents" | "receivedCents" | "differenceCents">(
+  rows: PaymentsPage["months"],
+  field: K,
+): number | null {
+  const occupied = rows.filter((row) => !row.vacant);
+  const values = occupied.map((row) => row[field]);
+  if (values.some((value) => value == null)) return null;
+  return values.reduce((total, value) => total + (value ?? 0), 0);
+}
+
 export const CELL_STATUSES = ["PAID", "PAID_LATE", "PARTIAL", "UNPAID", "NO_LEASE", "UNAVAILABLE"] as const;
 export type CellStatus = (typeof CELL_STATUSES)[number];
 

@@ -69,7 +69,7 @@ export function PaymentsToConfirm({
   depositEmailSet,
 }: {
   signals: PaymentSignal[];
-  depositEmailSet: boolean;
+  depositEmailSet: boolean | null;
 }) {
   const t = useTranslations("payments.toConfirm");
   const tMethod = useTranslations("payments.signal.methods");
@@ -133,14 +133,14 @@ export function PaymentsToConfirm({
         </ToggleGroup>
         {linkError ? <Callout tone="danger">{linkError}</Callout> : null}
         {done ? <SuccessToast message={done} /> : null}
-        {depositEmailSet ? null : (
+        {depositEmailSet === false ? (
           <Callout tone="info">
             {t("noDepositEmail")}{" "}
             <Link className="underline" href="/settings/organization">
               {t("setDepositEmail")}
             </Link>
           </Callout>
-        )}
+        ) : null}
         {view === "decided" ? <DecidedSignals history={history} /> : null}
         {view === "pending" && signals.length === 0 ? (
           <EmptyState icon={CircleCheck} title={t("empty")} className="py-8" />

@@ -2,6 +2,7 @@ import { hasLocale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
+import { SectionError } from "@/components/feedback/section-error";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,8 +24,9 @@ import { formatMoney } from "@/lib/format";
 import { fetchShellRoles } from "@/server/auth/shell";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
+import { settle } from "@/server/bff-pages/sections";
 
-import { type PaymentsPage, type PaymentsQuery, parsePaymentsQuery } from "../schemas/payments.schema";
+import { monthTotal, type PaymentsPage, type PaymentsQuery, parsePaymentsQuery } from "../schemas/payments.schema";
 import { fetchPayments } from "../server/payments.service";
 import { MonthCsvButton } from "./month-csv-button";
 
@@ -60,19 +62,15 @@ export async function PaymentsRoute({ rawQuery }: { rawQuery: RawQuery }) {
       breadcrumbs={[{ label: tNav("dashboard"), href: "/dashboard" }, { label: t("title") }]}
     />
   );
+  const sections = Promise.all([
+    settle(fetchPaymentsToConfirm(locale)),
+    settle(fetchDepositEmail(locale)),
+    settle(fetchArrearsCases(locale)),
+    settle(fetchArrearsSettings(locale)),
+  ]);
   let data: PaymentsPage;
-  let toConfirm: Awaited<ReturnType<typeof fetchPaymentsToConfirm>>;
-  let deposit: Awaited<ReturnType<typeof fetchDepositEmail>>;
-  let arrears: Awaited<ReturnType<typeof fetchArrearsCases>>;
-  let settings: Awaited<ReturnType<typeof fetchArrearsSettings>>;
   try {
-    [data, toConfirm, deposit, arrears, settings] = await Promise.all([
-      fetchPayments(query, locale),
-      fetchPaymentsToConfirm(locale),
-      fetchDepositEmail(locale),
-      fetchArrearsCases(locale),
-      fetchArrearsSettings(locale),
-    ]);
+    data = await fetchPayments(query, locale);
   } catch (error) {
     redirectIfUnauthenticated(error, locale, "/payments");
     return (
@@ -86,12 +84,26 @@ export async function PaymentsRoute({ rawQuery }: { rawQuery: RawQuery }) {
       </>
     );
   }
+  const [toConfirm, deposit, arrears, settings] = await sections;
+  const signals = toConfirm.ok ? toConfirm.value : null;
+  const depositEmail = deposit.ok ? deposit.value : null;
+  const cases = arrears.ok ? arrears.value : null;
+  const arrearsSettings = settings.ok ? settings.value : null;
   return (
     <>
       {header}
       <div className="grid gap-5">
-        {toConfirm ? <PaymentsToConfirm signals={toConfirm} depositEmailSet={Boolean(deposit?.email)} /> : null}
-        {arrears ? <ArrearsCases cases={arrears} settings={settings} /> : null}
+        {signals === null ? <SectionError title={t("toConfirm.title")} /> : null}
+        {signals?.length ? (
+          <PaymentsToConfirm
+            signals={signals}
+            depositEmailSet={depositEmail === null ? null : Boolean(depositEmail.email)}
+          />
+        ) : null}
+        {depositEmail === null ? <SectionError title={t("depositEmail.title")} /> : null}
+        {cases === null ? <SectionError title={t("arrears.title")} /> : null}
+        {cases?.length ? <ArrearsCases cases={cases} settings={arrearsSettings} /> : null}
+        {arrearsSettings === null ? <SectionError title={t("arrears.threshold.title")} /> : null}
         <Overview data={data} query={query} locale={locale} />
       </div>
     </>
@@ -273,8 +285,9 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
   const t = await getTranslations("payments");
   const unavailable = t("unavailable");
   if (data.months.length === 0) return <Callout tone="info">{t("month.empty")}</Callout>;
-  const charged = data.months.reduce((sum, row) => sum + (row.chargedCents ?? 0), 0);
-  const received = data.months.reduce((sum, row) => sum + (row.receivedCents ?? 0), 0);
+  const charged = monthTotal(data.months, "chargedCents");
+  const received = monthTotal(data.months, "receivedCents");
+  const difference = monthTotal(data.months, "differenceCents");
   return (
     <div className="grid gap-3">
       <p className="text-muted-foreground text-sm">{t("month.note")}</p>
@@ -327,9 +340,9 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
             <TableCell colSpan={2} className="bg-background sticky left-0 z-10">
               {t("month.total")}
             </TableCell>
-            <TableCell className="text-right tabular-nums">{formatMoney(charged, locale)}</TableCell>
-            <TableCell className="text-right tabular-nums">{formatMoney(received, locale)}</TableCell>
-            <TableCell className="text-right tabular-nums">{formatMoney(charged - received, locale)}</TableCell>
+            <TableCell className="text-right tabular-nums">{formatMoney(charged, locale) ?? unavailable}</TableCell>
+            <TableCell className="text-right tabular-nums">{formatMoney(received, locale) ?? unavailable}</TableCell>
+            <TableCell className="text-right tabular-nums">{formatMoney(difference, locale) ?? unavailable}</TableCell>
             <TableCell />
             <TableCell />
           </TableRow>
