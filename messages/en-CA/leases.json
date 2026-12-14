@@ -1031,6 +1031,7 @@
   "pageTitle": "Lease · {place}",
   "rows": {
     "balance": "Balance {amount}",
+    "balanceUnavailable": "Balance unavailable",
     "late": "{days, plural, one {# day} other {# days}} late"
   },
   "lateLink": "{count} late",

@@ -1,5 +1,4 @@
 import { FileSignature } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
@@ -22,13 +21,12 @@ import { fetchLeasePaymentMethods } from "@/features/payment-methods/server/paym
 import { parsePaymentsQuery } from "@/features/payments/schemas/payments.schema";
 import { fetchPayments } from "@/features/payments/server/payments.service";
 import { Link } from "@/i18n/navigation";
-import { formatMoney } from "@/lib/format";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState, isMissingOrganization } from "@/server/bff-pages/failure";
 import { settle } from "@/server/bff-pages/sections";
 
 import { leaseSectionOpen } from "../schemas/lease-sections";
-import { filterLeaseGroups, LEASE_STATUSES, type LeasesByBuilding, parseLeasesQuery } from "../schemas/leases.schema";
+import { filterLeaseGroups, LEASE_STATUSES, parseLeasesQuery } from "../schemas/leases.schema";
 import { renewable } from "../schemas/renewal-notices.schema";
 import { fetchAnonymizedTotals } from "../server/anonymized-totals.service";
 import { fetchLeaseAnnexes } from "../server/bylaws.service";
@@ -52,6 +50,7 @@ import { InviteAllTenants } from "./invite-all-tenants";
 import { LanguagePanel } from "./language-panel";
 import { LeaseEventsPanel } from "./lease-events-panel";
 import { LeaseLettersPanel } from "./lease-letters-panel";
+import { type LeaseMoney, LeaseRows } from "./lease-rows";
 import { LeaseSectionsBar } from "./lease-sections-bar";
 import { LeaseSectionBlock, LeaseSummary } from "./lease-summary";
 import { LedgerPanel } from "./ledger-panel";
@@ -69,56 +68,6 @@ import { TermsEditor } from "./terms-editor";
 async function crumbs(title: string) {
   const tNav = await getTranslations("shell.nav.items");
   return [{ label: tNav("dashboard"), href: "/dashboard" as const }, { label: title }];
-}
-
-/** What the payments page knows of a lease's money: its balance and days late (UX audit PR-13). */
-export type LeaseMoney = Map<string, { balanceCents: number | null | undefined; daysLate: number | null | undefined }>;
-
-/** The leases of one group as a list of links; each says its unit, tenants, status and, when known, its balance. */
-export function LeaseRows({
-  leases,
-  className,
-  money,
-}: {
-  leases: LeasesByBuilding[number]["leases"];
-  className?: string;
-  money?: LeaseMoney;
-}) {
-  const t = useTranslations("leases");
-  const locale = useLocale();
-  return (
-    <ul className={`grid gap-2 ${className ?? ""}`}>
-      {leases.map((lease) => {
-        const figures = money?.get(lease.id);
-        const balance = figures?.balanceCents ? formatMoney(figures.balanceCents, locale) : null;
-        return (
-          <li key={lease.id}>
-            <Link
-              href={`/leases/${lease.id}` as `/${string}`}
-              className="hover:bg-muted block min-h-11 rounded-lg border p-3"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-sm">
-                  <span className="font-medium">{t("byBuilding.unit", { label: lease.unitLabel })}</span>
-                  {" · "}
-                  {lease.tenants.join(", ") || t("noTenant")}
-                </span>
-                <span className="flex flex-wrap items-center gap-2">
-                  {balance ? (
-                    <span className="text-sm tabular-nums">{t("rows.balance", { amount: balance })}</span>
-                  ) : null}
-                  {figures?.daysLate ? (
-                    <Badge variant="destructive">{t("rows.late", { days: figures.daysLate })}</Badge>
-                  ) : null}
-                  <Badge variant="outline">{t(`status.${lease.status}`)}</Badge>
-                </span>
-              </div>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
-  );
 }
 
 /** The leases of one building, for its "Baux" tab. */
