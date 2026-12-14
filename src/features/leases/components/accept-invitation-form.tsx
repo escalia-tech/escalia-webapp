@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { CONTROL } from "@/components/forms/control";
 import { FormAlert } from "@/components/forms/form-alert";
+import { FormField } from "@/components/forms/form-field";
 import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -62,8 +63,7 @@ export function AcceptInvitationForm({ token, expired = false }: { token: string
             ) : null}
             {asked?.status === "requested" ? <SuccessToast message={t("accept.requestSent")} of={asked} /> : null}
           </div>
-          <label className="grid gap-1 text-sm">
-            {t("accept.language")}
+          <FormField label={t("accept.language")}>
             <select name="language" defaultValue={locale.startsWith("en") ? "en" : "fr"} className={CONTROL}>
               {LANGUAGES.map((one) => (
                 <option key={one} value={one}>
@@ -71,7 +71,7 @@ export function AcceptInvitationForm({ token, expired = false }: { token: string
                 </option>
               ))}
             </select>
-          </label>
+          </FormField>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <label className="flex items-center gap-2">
               <input type="checkbox" name="terms" required className="accent-primary size-4" />
