@@ -96,7 +96,9 @@ export const leaseFormViewSchema = z.object({ form: leaseFormSchema, missing: z.
 export type LeaseFormView = z.infer<typeof leaseFormViewSchema>;
 
 export type TalFormReason = "money" | "number" | "date";
-export type ParsedTalForm = { ok: true; body: Record<string, unknown> } | { ok: false; reason: TalFormReason };
+export type ParsedTalForm =
+  | { ok: true; body: Record<string, unknown> }
+  | { ok: false; reason: TalFormReason; field: string };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const COUNT = /^\d{1,3}$/;
@@ -158,26 +160,29 @@ function contact(form: FormData, prefix: string) {
   };
 }
 
-function placeOf(form: FormData, prefix: string): { value?: { count: number; where?: string }; bad: boolean } {
+function placeOf(form: FormData, prefix: string): { value?: { count: number; where?: string }; invalidField?: string } {
   const places = count(form, `${prefix}Count`);
-  if (places === null) return { bad: true };
-  if (places === undefined) return { bad: false };
-  return { value: { count: places, ...given("where", field(form, `${prefix}Where`)) }, bad: false };
+  if (places === null) return { invalidField: `${prefix}Count` };
+  if (places === undefined) return {};
+  return { value: { count: places, ...given("where", field(form, `${prefix}Where`)) } };
 }
 
-function furniture(form: FormData): Record<string, number> {
+function furniture(form: FormData): { values: Record<string, number>; invalidField?: string } {
   const out: Record<string, number> = {};
   for (const key of FURNITURE_KEYS) {
-    const pieces = count(form, `furniture_${key}`);
+    const fieldName = `furniture_${key}`;
+    const pieces = count(form, fieldName);
+    if (pieces === null) return { values: out, invalidField: fieldName };
     if (typeof pieces === "number" && pieces > 0) out[key] = pieces;
   }
-  return out;
+  return { values: out };
 }
 
-function dwelling(form: FormData): { body: Record<string, unknown>; bad: boolean } {
+function dwelling(form: FormData): { body: Record<string, unknown>; invalidField?: string } {
   const rooms = count(form, "rooms");
   const places = (["outdoor", "indoor", "storage"] as const).map((prefix) => placeOf(form, prefix));
   const [outdoor, indoor, storage] = places;
+  const furnitureCounts = furniture(form);
   const body: Record<string, unknown> = {
     ...answer(form, "habitationOnly"),
     ...answer(form, "condo"),
@@ -185,14 +190,16 @@ function dwelling(form: FormData): { body: Record<string, unknown>; bad: boolean
     ...given("mixedUse", field(form, "mixedUse")),
     ...given("otherAccessories", field(form, "otherAccessories")),
     appliances: APPLIANCE_KEYS.filter((key) => form.getAll("appliances").includes(key)),
-    furniture: furniture(form),
+    furniture: furnitureCounts.values,
     smokeAlarmUndertaking: form.get("smokeAlarm") === "on",
   };
   if (typeof rooms === "number") body.rooms = rooms;
   if (outdoor?.value) body.parkingOutdoor = outdoor.value;
   if (indoor?.value) body.parkingIndoor = indoor.value;
   if (storage?.value) body.storage = storage.value;
-  return { body, bad: rooms === null || places.some((one) => one.bad) };
+  const invalidField =
+    rooms === null ? "rooms" : (furnitureCounts.invalidField ?? places.find((one) => one.invalidField)?.invalidField);
+  return { body, invalidField };
 }
 
 function toggleOf(form: FormData, name: string) {
@@ -226,7 +233,7 @@ function services(form: FormData): Record<string, unknown> {
   };
 }
 
-function clauseG(form: FormData): { body: Record<string, unknown>; bad: boolean } {
+function clauseG(form: FormData): { body: Record<string, unknown>; invalidField?: string } {
   const last = money(form, "gLast");
   const previous = money(form, "gPrevious");
   const body: Record<string, unknown> = {
@@ -239,19 +246,20 @@ function clauseG(form: FormData): { body: Record<string, unknown>; bad: boolean 
   if (period === "MONTH" || period === "WEEK" || period === "OTHER") body.period = period;
   if (typeof last === "number") body.lastRentCents = last;
   if (typeof previous === "number") body.previousRentCents = previous;
-  return { body, bad: last === null || previous === null };
+  const invalidField = last === null ? "gLast" : undefined;
+  return { body, invalidField: invalidField ?? (previous === null ? "gPrevious" : undefined) };
 }
 
-function extras(form: FormData): { rows: { label: string; costCents: number }[]; bad: boolean } {
+function extras(form: FormData): { rows: { label: string; costCents: number }[]; invalidField?: string } {
   const rows: { label: string; costCents: number }[] = [];
-  let bad = false;
   for (let row = 1; row <= EXTRA_ROWS; row++) {
     const label = field(form, `extraLabel_${row}`);
-    const cost = money(form, `extraCost_${row}`);
-    if (cost === null) bad = true;
+    const fieldName = `extraCost_${row}`;
+    const cost = money(form, fieldName);
+    if (cost === null) return { rows, invalidField: fieldName };
     if (label !== "") rows.push({ label, costCents: typeof cost === "number" ? cost : 0 });
   }
-  return { rows, bad };
+  return { rows };
 }
 
 /** Landlords beyond the two blocks of section A, from an annex or section H; up to 20 in all. */
@@ -274,11 +282,12 @@ export function parseTalForm(form: FormData): ParsedTalForm {
   const more = extras(form);
   const services$ = money(form, "servicesCost");
   const readyOn = field(form, "fReady");
-  if (readyOn !== "" && !DAY.test(readyOn)) return { ok: false, reason: "date" };
+  if (readyOn !== "" && !DAY.test(readyOn)) return { ok: false, reason: "date", field: "fReady" };
   const lastOn = field(form, "gLastOn");
-  if (lastOn !== "" && !DAY.test(lastOn)) return { ok: false, reason: "date" };
-  if (home.bad) return { ok: false, reason: "number" };
-  if (g.bad || more.bad || services$ === null) return { ok: false, reason: "money" };
+  if (lastOn !== "" && !DAY.test(lastOn)) return { ok: false, reason: "date", field: "gLastOn" };
+  if (home.invalidField) return { ok: false, reason: "number", field: home.invalidField };
+  const moneyField = g.invalidField ?? more.invalidField ?? (services$ === null ? "servicesCost" : undefined);
+  if (moneyField) return { ok: false, reason: "money", field: moneyField };
   const period = field(form, "period") === "WEEK" ? "WEEK" : "MONTH";
   const kind = field(form, "fKind");
   const spouse = field(form, "spouse");
