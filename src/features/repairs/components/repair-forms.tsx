@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { type ReactNode, useActionState, useEffect, useState } from "react";
 
 import { useTranslations } from "next-intl";
 
@@ -93,10 +93,12 @@ export function RepairIntakeForm({
   locations,
   submit,
   suggestAction,
+  emergencyBlock,
 }: {
   locations: RepairLocation[];
   submit: Submit;
   suggestAction: Suggest;
+  emergencyBlock?: ReactNode;
 }) {
   const t = useTranslations("repairs");
   const [state, dispatch, pending] = useActionState(submit, idle);
@@ -176,8 +178,15 @@ export function RepairIntakeForm({
             </select>
           </label>
         </div>
-        <div role="alert" className="empty:-mt-4">
-          {needsEmergencyGuidance(category, urgency) ? <Callout tone="danger">{t("intake.emergency")}</Callout> : null}
+        <div className="empty:-mt-4">
+          {needsEmergencyGuidance(category, urgency) ? (
+            <div className="grid gap-3">
+              <Callout role="alert" tone="danger">
+                {t("intake.emergency")}
+              </Callout>
+              {emergencyBlock}
+            </div>
+          ) : null}
         </div>
         {selectedLocation && category ? (
           <IntakeSuggestion
