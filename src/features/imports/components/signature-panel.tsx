@@ -18,6 +18,7 @@ import { useRouter } from "@/i18n/navigation";
 import {
   CONFIRM_REASONS,
   type ConfirmReason,
+  fileContentHref,
   lineTitleKey,
   needsReason,
   reviewFailureKey,
@@ -27,6 +28,43 @@ import { confirmImportedLeaseAction, confirmImportedLeasesAction } from "../serv
 import type { ReviewOutcome } from "../server/lease-batches.service";
 
 const VERDICT_TONE = { MARK: "secondary", EMPTY: "destructive", UNSURE: "outline" } as const;
+
+/** BR-16: show the signature box itself from the authenticated, uncached page image. */
+function SignatureCrop({ fileId, line }: { fileId: string; line: NonNullable<SignatureCheck["lines"][number]> }) {
+  const box = line.box;
+  const [size, setSize] = useState<{ width: number; height: number }>();
+  if (!box) return null;
+  const crop = size
+    ? {
+        width: `${(size.width / box.width) * 100}%`,
+        height: `${(size.height / box.height) * 100}%`,
+        left: `${(-box.x / box.width) * 100}%`,
+        top: `${(-box.y / box.height) * 100}%`,
+      }
+    : undefined;
+  return (
+    <figure className="grid w-40 gap-1">
+      <figcaption className="text-muted-foreground text-xs">
+        Signature evidence · {line.role} {line.rank}
+      </figcaption>
+      <div
+        className="relative overflow-hidden rounded border bg-white"
+        style={{ aspectRatio: `${box.width} / ${box.height}` }}
+      >
+        {/* biome-ignore lint/performance/noImgElement: authenticated PDF page image, never cached */}
+        <img
+          src={fileContentHref(fileId, box.page)}
+          alt=""
+          className="absolute max-w-none"
+          style={crop}
+          onLoad={(event) =>
+            setSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })
+          }
+        />
+      </div>
+    </figure>
+  );
+}
 
 /** Runs a confirmation, then reloads the page, or shows why it did not go through. */
 function useConfirm() {
@@ -96,6 +134,7 @@ export function SignaturePanel({ check }: { check: SignatureCheck }) {
                 </span>
               ) : null}
             </span>
+            {check.fileId && line.box ? <SignatureCrop fileId={check.fileId} line={line} /> : null}
           </li>
         ))}
       </ul>
