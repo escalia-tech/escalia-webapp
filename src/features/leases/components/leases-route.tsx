@@ -13,6 +13,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { LeaseReminderSettingsPanel } from "@/features/arrears/components/lease-reminder-settings-panel";
 import { fetchLeaseReminderSettings } from "@/features/arrears/server/arrears.service";
 import { ImportedLeaseSignatures } from "@/features/imports/components/lease-batches-route";
+import { LeaseRenewalSection } from "@/features/leases/components/lease-renewal-section";
 import { LeaseMoveOutSection } from "@/features/move-out/components/lease-move-out-section";
 import { fetchLeaseMoveOut } from "@/features/move-out/server/move-out.service";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
@@ -57,7 +58,6 @@ import { LedgerPanel } from "./ledger-panel";
 import { MessagesPanel } from "./messages-panel";
 import { PartiesEditor } from "./parties-editor";
 import { ReceiptsPanel } from "./receipts-panel";
-import { RenewalNoticePanel } from "./renewal-notice-panel";
 import { RenewalsSection } from "./renewals-section";
 import { RentSplitPanel } from "./rent-split-panel";
 import { SchedulePanel } from "./schedule-panel";
@@ -294,12 +294,14 @@ export async function LeaseRoute({ id }: { id: string }) {
           {letters.ok ? <LeaseLettersPanel lease={lease} letters={letters.value} /> : failed(t("letters.title"))}
         </LeaseSectionBlock>
         <LeaseSectionBlock id="money" open={leaseSectionOpen(lease.status, "money")}>
-          {notices?.ok && lease.terms ? (
-            <RenewalNoticePanel
+          {notices && lease.terms ? (
+            <LeaseRenewalSection
               leaseId={lease.id}
               currentRentCents={lease.terms.rentCents}
-              notices={notices.value}
-              calculations={calculations?.ok ? calculations.value : []}
+              notices={notices}
+              calculations={calculations}
+              noticeTitle={t("renewalNotice.title")}
+              calculationTitle={t("renewalNotice.calculation.label")}
             />
           ) : null}
           {ledger.ok ? (
