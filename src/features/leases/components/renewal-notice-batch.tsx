@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 
 import { useTranslations } from "next-intl";
 
@@ -19,6 +19,7 @@ import { Link } from "@/i18n/navigation";
 import type { BatchOutcome, ModificationNotice } from "../schemas/renewal-notices.schema";
 import { prepareNoticesAction, sendNoticesAction, signNoticesAtOnceAction } from "../server/renewal-notices.actions";
 import { invalidKey } from "./renewal-notice-panel";
+import { RenewalSendDateField } from "./renewal-send-date-field";
 
 /** A leased unit of the saved calculation that can take a notice. */
 export interface BatchRow {
@@ -53,14 +54,8 @@ export function RenewalNoticeBatch({
   const [variation, setVariation] = useState(false);
   const [drawing, setDrawing] = useState("");
   const [read, setRead] = useState(false);
-  const sendDateInput = useRef<HTMLInputElement>(null);
   const labelOf = new Map(rows.map((row) => [row.leaseId, row.unitLabel]));
   const ids = notices.map((one) => one.id);
-  function setSendDate(value: string) {
-    if (!sendDateInput.current) return;
-    sendDateInput.current.value = value;
-    sendDateInput.current.dispatchEvent(new Event("input", { bubbles: true }));
-  }
 
   function perform(action: () => Promise<BatchOutcome>, next: typeof stage) {
     setMessage(undefined);
@@ -117,32 +112,15 @@ export function RenewalNoticeBatch({
             <p className="text-muted-foreground text-sm">{t("prepareHint")}</p>
             <div className="grid max-w-xs gap-1">
               <Label htmlFor={`${id}-date`}>{tNotice("targetSendDate")}</Label>
-              <Input
-                ref={sendDateInput}
+              <RenewalSendDateField
                 id={`${id}-date`}
                 name="targetSendDate"
-                type="date"
                 defaultValue={sendDate}
                 required
+                calendarLabel={t("calendar")}
+                suggestedLabel={t("useSuggestedDate")}
+                todayLabel={t("useToday")}
               />
-              <div className="flex gap-2">
-                <Button type="button" size="sm" variant="outline" onClick={() => setSendDate(sendDate)}>
-                  {t("useSuggestedDate")}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    const now = new Date();
-                    setSendDate(
-                      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`,
-                    );
-                  }}
-                >
-                  {t("useToday")}
-                </Button>
-              </div>
             </div>
             <Table>
               <TableHeader>
