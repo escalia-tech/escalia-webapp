@@ -77,6 +77,21 @@ export function leaseTermsFieldError(reason: LeaseTermsInvalidReason | undefined
   return fieldsByReason[reason].includes(field);
 }
 
+export type LeasePartyInvalidReason = "role" | "name" | "share" | "amount";
+export type LeasePartyField = "legalName" | "share" | "guaranteeAmount";
+
+/** Maps party validation categories to the inputs that can correct them. */
+export function leasePartyFieldError(reason: LeasePartyInvalidReason | undefined, field: LeasePartyField): boolean {
+  if (!reason) return false;
+  const fieldsByReason: Record<LeasePartyInvalidReason, readonly LeasePartyField[]> = {
+    role: [],
+    name: ["legalName"],
+    share: ["share"],
+    amount: ["guaranteeAmount"],
+  };
+  return fieldsByReason[reason].includes(field);
+}
+
 const localized = z.object({ fr: z.string(), en: z.string() });
 const termsSchema = z.object({
   termKind: z.enum(TERM_KINDS),

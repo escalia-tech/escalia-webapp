@@ -9,6 +9,7 @@ import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { CONTROL } from "@/components/forms/control";
 import { FormAlert } from "@/components/forms/form-alert";
+import { FormField } from "@/components/forms/form-field";
 import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,6 +20,9 @@ import {
   GUARANTEE_SCOPES,
   type Lease,
   type LeaseParty,
+  type LeasePartyField,
+  type LeasePartyInvalidReason,
+  leasePartyFieldError,
   type PartyRole,
   SOLIDARITIES,
 } from "../schemas/leases.schema";
@@ -60,10 +64,24 @@ interface Row {
   party: LeaseParty | undefined;
 }
 
-function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove: () => void }) {
+function PartyRow({
+  row,
+  index,
+  onRemove,
+  invalidReason,
+}: {
+  row: Row;
+  index: number;
+  onRemove: () => void;
+  invalidReason: LeasePartyInvalidReason | undefined;
+}) {
   const t = useTranslations("leases");
   const party = row.party;
   const name = (field: string) => `${field}_${index}`;
+  const fieldError = (field: LeasePartyField) => {
+    const reason = invalidReason && leasePartyFieldError(invalidReason, field) ? invalidReason : undefined;
+    return reason ? t(`invalid.${reason}`) : undefined;
+  };
   return (
     <li className="grid gap-3 rounded-md border p-3">
       <input type="hidden" name={name("role")} value={row.role} />
@@ -74,12 +92,10 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
         </Button>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm">
-          {t("party.legalName")}
+        <FormField label={t("party.legalName")} error={fieldError("legalName")}>
           <input name={name("legalName")} defaultValue={party?.legalName} maxLength={120} className={CONTROL} />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {t("party.email")}
+        </FormField>
+        <FormField label={t("party.email")}>
           <input
             type="email"
             name={name("email")}
@@ -87,31 +103,27 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
             maxLength={254}
             className={CONTROL}
           />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {t("party.phone")}
+        </FormField>
+        <FormField label={t("party.phone")}>
           <input type="tel" name={name("phone")} defaultValue={party?.phone ?? ""} maxLength={30} className={CONTROL} />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {t("party.language")}
+        </FormField>
+        <FormField label={t("party.language")}>
           <select name={name("language")} defaultValue={party?.language ?? "fr"} className={CONTROL}>
             <option value="fr">{t("languages.fr")}</option>
             <option value="en">{t("languages.en")}</option>
           </select>
-        </label>
+        </FormField>
         {row.role === "TENANT" ? (
           <>
-            <label className="grid gap-1 text-sm sm:col-span-2">
-              {t("party.address")}
+            <FormField label={t("party.address")} className="sm:col-span-2">
               <input
                 name={name("address")}
                 defaultValue={party?.postalAddress ?? ""}
                 maxLength={300}
                 className={CONTROL}
               />
-            </label>
-            <label className="grid gap-1 text-sm">
-              {t("party.share")}
+            </FormField>
+            <FormField label={t("party.share")} error={fieldError("share")}>
               <input
                 name={name("share")}
                 inputMode="decimal"
@@ -119,28 +131,25 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
                 placeholder={t("party.sharePlaceholder")}
                 className={CONTROL}
               />
-            </label>
+            </FormField>
           </>
         ) : null}
         {row.role === "OCCUPANT" ? (
-          <label className="grid gap-1 text-sm">
-            {t("party.relation")}
+          <FormField label={t("party.relation")}>
             <input name={name("relation")} defaultValue={party?.relation ?? ""} maxLength={60} className={CONTROL} />
-          </label>
+          </FormField>
         ) : null}
         {row.role === "GUARANTOR" ? (
           <>
-            <label className="grid gap-1 text-sm sm:col-span-2">
-              {t("party.address")}
+            <FormField label={t("party.address")} className="sm:col-span-2">
               <input
                 name={name("address")}
                 defaultValue={party?.postalAddress ?? ""}
                 maxLength={300}
                 className={CONTROL}
               />
-            </label>
-            <label className="grid gap-1 text-sm">
-              {t("guarantee.scope")}
+            </FormField>
+            <FormField label={t("guarantee.scope")}>
               <select
                 name={name("scope")}
                 defaultValue={party?.guarantee?.scope ?? "ALL_OBLIGATIONS"}
@@ -152,9 +161,8 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
                   </option>
                 ))}
               </select>
-            </label>
-            <label className="grid gap-1 text-sm">
-              {t("guarantee.duration")}
+            </FormField>
+            <FormField label={t("guarantee.duration")}>
               <select
                 name={name("duration")}
                 defaultValue={party?.guarantee?.duration ?? "INITIAL_TERM"}
@@ -166,20 +174,18 @@ function PartyRow({ row, index, onRemove }: { row: Row; index: number; onRemove:
                   </option>
                 ))}
               </select>
-            </label>
-            <label className="grid gap-1 text-sm">
-              {t("guarantee.maxAmount")}
+            </FormField>
+            <FormField label={t("guarantee.maxAmount")} error={fieldError("guaranteeAmount")}>
               <input
                 name={name("maxAmount")}
                 inputMode="decimal"
                 defaultValue={centsText(party?.guarantee?.maxAmountCents)}
                 className={CONTROL}
               />
-            </label>
-            <label className="grid gap-1 text-sm">
-              {t("guarantee.guaranteed")}
+            </FormField>
+            <FormField label={t("guarantee.guaranteed")}>
               <input name={name("guaranteed")} placeholder={t("guarantee.guaranteedPlaceholder")} className={CONTROL} />
-            </label>
+            </FormField>
           </>
         ) : null}
       </div>
@@ -194,6 +200,10 @@ function PartiesForm({ lease }: { lease: Lease }) {
     undefined,
   );
   const kept = useKeptForm(action, state);
+  const invalidReason =
+    state?.status === "invalid" && ["role", "name", "share", "amount"].includes(state.reason)
+      ? (state.reason as LeasePartyInvalidReason)
+      : undefined;
   const [rows, setRows] = useState<Row[]>(() =>
     lease.parties.filter((one) => one.role !== "OCCUPANT").map((party, key) => ({ key, role: party.role, party })),
   );
@@ -235,6 +245,7 @@ function PartiesForm({ lease }: { lease: Lease }) {
             key={row.key}
             row={row}
             index={index}
+            invalidReason={invalidReason}
             onRemove={() => setRows((current) => current.filter((one) => one.key !== row.key))}
           />
         ))}
@@ -269,6 +280,11 @@ function OccupantsAnytime({ lease }: { lease: Lease }) {
   const [removing, startRemoving] = useTransition();
   const [removed, setRemoved] = useState<LeaseFormState>(undefined);
   const occupants = lease.parties.filter((one) => one.role === "OCCUPANT");
+  const invalidReason =
+    state?.status === "invalid" && ["role", "name", "share", "amount"].includes(state.reason)
+      ? (state.reason as LeasePartyInvalidReason)
+      : undefined;
+  const invalidName = leasePartyFieldError(invalidReason, "legalName");
   return (
     <div className="grid gap-4">
       <div aria-live="polite">
@@ -303,14 +319,12 @@ function OccupantsAnytime({ lease }: { lease: Lease }) {
         </ul>
       )}
       <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3 sm:grid-cols-3">
-        <label className="grid gap-1 text-sm">
-          {t("party.legalName")}
+        <FormField label={t("party.legalName")} error={invalidName ? t("invalid.name") : undefined}>
           <input name="legalName" maxLength={120} required className={CONTROL} />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {t("party.relation")}
+        </FormField>
+        <FormField label={t("party.relation")}>
           <input name="relation" maxLength={60} className={CONTROL} />
-        </label>
+        </FormField>
         <div className="flex items-end">
           <Button type="submit" pending={pending}>
             {t("occupants.add")}
