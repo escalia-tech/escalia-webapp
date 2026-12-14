@@ -7,6 +7,7 @@ import { type RefusalKey, refusalKey } from "../schemas/leases.schema";
 import {
   ID,
   type LeaseLedger,
+  type LedgerInvalidReason,
   leaseLedgerSchema,
   type PaymentBody,
   parseEntry,
@@ -32,7 +33,7 @@ export async function fetchTenantLedger(leaseId: string, language: string) {
 
 export type LedgerInvalid = {
   status: "invalid";
-  reason: "id" | "key" | "date" | "amount" | "method" | "type" | "reason" | "note";
+  reason: LedgerInvalidReason;
 };
 
 export type LedgerOutcome =
