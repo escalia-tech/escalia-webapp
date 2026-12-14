@@ -139,99 +139,178 @@ export function ArrearsCases({ cases, settings }: { cases: ArrearsCase[]; settin
         {cases.length === 0 ? (
           <EmptyState icon={CircleCheck} title={t("empty")} className="py-8" />
         ) : (
-          <Table>
-            <caption className="sr-only">{t("caption")}</caption>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("columns.unit")}</TableHead>
-                <TableHead className="text-right">{t("columns.due")}</TableHead>
-                <TableHead>{t("columns.late")}</TableHead>
-                <TableHead>{t("columns.state")}</TableHead>
-                <TableHead>
-                  <span className="sr-only">{t("columns.actions")}</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {cases.map((arrears) => (
-                <TableRow key={arrears.id}>
-                  <TableCell>
-                    <Link className="font-medium underline" href={`/leases/${arrears.leaseId}`}>
-                      {arrears.unitLabel}
-                    </Link>
-                    <div className="text-muted-foreground text-xs">{arrears.tenantNames.join(", ")}</div>
-                  </TableCell>
-                  <TableCell className="text-right font-medium">
-                    <Money cents={arrears.amountDue.amountCents} />
-                    {arrears.amountDue.amountCents !== arrears.amountAtOpen.amountCents ? (
-                      <div className="text-muted-foreground text-xs font-normal">
-                        {t.rich("atOpen", { amount: () => <Money cents={arrears.amountAtOpen.amountCents} /> })}
-                      </div>
-                    ) : null}
-                  </TableCell>
-                  <TableCell>
-                    <div className="text-sm">{t("daysLate", { days: arrears.daysLate })}</div>
-                    <div className="text-muted-foreground text-xs">
-                      {t.rich("since", { day: () => <Day day={arrears.oldestDueOn} /> })}
-                    </div>
-                    {arrears.overThreeWeeks ? (
-                      <Badge variant="destructive" className="mt-1" title={t("threeWeeksHelp")}>
-                        <Scale aria-hidden />
-                        {t("threeWeeks")}
-                      </Badge>
-                    ) : null}
-                  </TableCell>
-                  <TableCell>
-                    <StateCell arrears={arrears} />
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end">
-                      {arrears.state === "PAUSED" ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={pending}
-                          aria-label={t("resumeOne", { unit: arrears.unitLabel })}
-                          onClick={() => resume(arrears)}
-                        >
-                          {t("resume")}
-                        </Button>
-                      ) : null}
-                      {["OPEN", "PLAN", "ESCALATED", "RESOLVED"].includes(arrears.state) ? (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
+          <>
+            <div className="hidden sm:block">
+              <Table>
+                <caption className="sr-only">{t("caption")}</caption>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("columns.unit")}</TableHead>
+                    <TableHead className="text-right">{t("columns.due")}</TableHead>
+                    <TableHead>{t("columns.late")}</TableHead>
+                    <TableHead>{t("columns.state")}</TableHead>
+                    <TableHead>
+                      <span className="sr-only">{t("columns.actions")}</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {cases.map((arrears) => (
+                    <TableRow key={arrears.id}>
+                      <TableCell>
+                        <Link className="font-medium underline" href={`/leases/${arrears.leaseId}`}>
+                          {arrears.unitLabel}
+                        </Link>
+                        <div className="text-muted-foreground text-xs">{arrears.tenantNames.join(", ")}</div>
+                      </TableCell>
+                      <TableCell className="text-right font-medium">
+                        <Money cents={arrears.amountDue.amountCents} />
+                        {arrears.amountDue.amountCents !== arrears.amountAtOpen.amountCents ? (
+                          <div className="text-muted-foreground text-xs font-normal">
+                            {t.rich("atOpen", { amount: () => <Money cents={arrears.amountAtOpen.amountCents} /> })}
+                          </div>
+                        ) : null}
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">{t("daysLate", { days: arrears.daysLate })}</div>
+                        <div className="text-muted-foreground text-xs">
+                          {t.rich("since", { day: () => <Day day={arrears.oldestDueOn} /> })}
+                        </div>
+                        {arrears.overThreeWeeks ? (
+                          <Badge variant="destructive" className="mt-1">
+                            <Scale aria-hidden />
+                            {t("threeWeeks")}
+                          </Badge>
+                        ) : null}
+                      </TableCell>
+                      <TableCell>
+                        <StateCell arrears={arrears} />
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex justify-end">
+                          {arrears.state === "PAUSED" ? (
                             <Button
                               type="button"
                               size="sm"
-                              variant="ghost"
-                              aria-label={t("more", { unit: arrears.unitLabel })}
+                              variant="outline"
+                              disabled={pending}
+                              aria-label={t("resumeOne", { unit: arrears.unitLabel })}
+                              onClick={() => resume(arrears)}
                             >
-                              <MoreHorizontal aria-hidden />
+                              {t("resume")}
                             </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem asChild>
-                              <Link href={`/leases/${arrears.leaseId}`}>{t("openLease")}</Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                              <Link href={`/payments/arrears/${arrears.id}?kind=plan`}>{t("today.plan")}</Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                              <Link href={`/payments/arrears/${arrears.id}?kind=demand`}>{t("today.demand")}</Link>
-                            </DropdownMenuItem>
-                            {arrears.state === "OPEN" ? (
-                              <DropdownMenuItem onSelect={() => setPausing(arrears)}>{t("pause")}</DropdownMenuItem>
-                            ) : null}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      ) : null}
+                          ) : null}
+                          {["OPEN", "PLAN", "ESCALATED", "RESOLVED"].includes(arrears.state) ? (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  aria-label={t("more", { unit: arrears.unitLabel })}
+                                >
+                                  <MoreHorizontal aria-hidden />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem asChild>
+                                  <Link href={`/leases/${arrears.leaseId}`}>{t("openLease")}</Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                  <Link href={`/payments/arrears/${arrears.id}?kind=plan`}>{t("today.plan")}</Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                  <Link href={`/payments/arrears/${arrears.id}?kind=demand`}>{t("today.demand")}</Link>
+                                </DropdownMenuItem>
+                                {arrears.state === "OPEN" ? (
+                                  <DropdownMenuItem onSelect={() => setPausing(arrears)}>{t("pause")}</DropdownMenuItem>
+                                ) : null}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          ) : null}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            <ul className="grid gap-3 sm:hidden" aria-label={t("caption")}>
+              {cases.map((arrears) => (
+                <li key={arrears.id} className="grid gap-3 rounded-lg border p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="grid gap-1">
+                      <Link className="font-medium underline" href={`/leases/${arrears.leaseId}`}>
+                        {arrears.unitLabel}
+                      </Link>
+                      <span className="text-muted-foreground text-sm">{arrears.tenantNames.join(", ")}</span>
                     </div>
-                  </TableCell>
-                </TableRow>
+                    <StateCell arrears={arrears} />
+                  </div>
+                  <dl className="grid grid-cols-2 gap-2 text-sm">
+                    <div>
+                      <dt className="text-muted-foreground">{t("columns.due")}</dt>
+                      <dd className="font-medium">
+                        <Money cents={arrears.amountDue.amountCents} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">{t("columns.late")}</dt>
+                      <dd>{t("daysLate", { days: arrears.daysLate })}</dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="sr-only">{t("columns.late")}</dt>
+                      <dd className="text-muted-foreground text-xs">
+                        {t.rich("since", { day: () => <Day day={arrears.oldestDueOn} /> })}
+                      </dd>
+                    </div>
+                  </dl>
+                  {arrears.amountDue.amountCents !== arrears.amountAtOpen.amountCents ? (
+                    <p className="text-muted-foreground text-xs">
+                      {t.rich("atOpen", { amount: () => <Money cents={arrears.amountAtOpen.amountCents} /> })}
+                    </p>
+                  ) : null}
+                  {arrears.overThreeWeeks ? (
+                    <Badge variant="destructive">
+                      <Scale aria-hidden />
+                      {t("threeWeeks")}
+                    </Badge>
+                  ) : null}
+                  <div className="flex flex-wrap gap-2 border-t pt-2">
+                    <Button asChild type="button" size="sm" variant="outline">
+                      <Link href={`/leases/${arrears.leaseId}`}>{t("openLease")}</Link>
+                    </Button>
+                    {arrears.state === "OPEN" ? (
+                      <Button type="button" size="sm" variant="outline" onClick={() => setPausing(arrears)}>
+                        {t("pause")}
+                      </Button>
+                    ) : null}
+                    {arrears.state === "PAUSED" ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={pending}
+                        onClick={() => resume(arrears)}
+                      >
+                        {t("resume")}
+                      </Button>
+                    ) : null}
+                    {["OPEN", "PLAN", "ESCALATED", "RESOLVED"].includes(arrears.state) ? (
+                      <>
+                        <Button asChild type="button" size="sm" variant="ghost">
+                          <Link href={`/payments/arrears/${arrears.id}?kind=plan`}>{t("today.plan")}</Link>
+                        </Button>
+                        <Button asChild type="button" size="sm" variant="ghost">
+                          <Link href={`/payments/arrears/${arrears.id}?kind=demand`}>{t("today.demand")}</Link>
+                        </Button>
+                      </>
+                    ) : null}
+                  </div>
+                </li>
               ))}
-            </TableBody>
-          </Table>
+            </ul>
+          </>
         )}
         {late ? (
           <Callout tone="info" title={t("threeWeeks")}>

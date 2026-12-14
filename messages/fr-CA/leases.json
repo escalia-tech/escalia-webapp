@@ -1223,6 +1223,10 @@
     "consent": "{count, plural, one {J'ai lu l'avis et je le signe électroniquement.} other {J'ai lu les # avis et je les signe tous électroniquement.}}",
     "signAll": "{count, plural, one {Signer l'avis} other {Signer les # avis}}",
     "sendHint": "L'envoi par Escalia vaut réception pour les locataires qui ont un compte Escalia : leur délai d'un mois pour répondre commence aujourd'hui. Pour les locataires sans compte, consignez une preuve de réception sur la page du bail.",
+    "useSuggestedDate": "Date proposée",
+    "useToday": "Aujourd’hui",
+    "sendConfirmTitle": "Envoyer {count, plural, one {cet avis} other {ces # avis}} ?",
+    "sendConfirmCount": "L’envoi est enregistré comme réception pour les locataires qui utilisent Escalia. Leur délai de réponse commence à la date d’envoi.",
     "sendAll": "{count, plural, one {Envoyer l'avis} other {Envoyer les # avis}}",
     "sent": "{count, plural, one {L'avis est envoyé.} other {Les # avis sont envoyés.}} Suivez les réponses sur la page de chaque bail."
   },

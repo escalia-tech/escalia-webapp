@@ -7,10 +7,12 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Callout } from "@/components/feedback/callout";
 import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SuccessToast } from "@/components/feedback/success-toast";
-import { CONTROL } from "@/components/forms/control";
+import { CurrencyInput } from "@/components/forms/currency-input";
+import { RuleChip } from "@/components/legal/rule-chip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCalendarDate } from "@/lib/dates";
 
@@ -159,16 +161,14 @@ export function RentCalculatorForm({
                 <TableRow key={key}>
                   <TableCell className="font-medium">{t(`expenses.${key}`)}</TableCell>
                   <TableCell>
-                    <Input
+                    <CurrencyInput
                       name={`${key}.previous`}
-                      inputMode="decimal"
                       aria-label={`${t(`expenses.${key}`)} · ${t("expenses.previous")}`}
                     />
                   </TableCell>
                   <TableCell>
-                    <Input
+                    <CurrencyInput
                       name={`${key}.current`}
-                      inputMode="decimal"
                       aria-label={`${t(`expenses.${key}`)} · ${t("expenses.current")}`}
                     />
                   </TableCell>
@@ -184,11 +184,11 @@ export function RentCalculatorForm({
             <div className="grid gap-3 sm:grid-cols-2">
               <label htmlFor={`${id}-nonres`} className="grid gap-1 text-sm">
                 {t("more.nonResidential")}
-                <Input id={`${id}-nonres`} name="nonResidential" inputMode="decimal" placeholder="0" />
+                <CurrencyInput id={`${id}-nonres`} name="nonResidential" placeholder="0" />
               </label>
               <label htmlFor={`${id}-other`} className="grid gap-1 text-sm">
                 {t("more.otherRevenue")}
-                <Input id={`${id}-other`} name="otherRevenue" inputMode="decimal" placeholder="0" />
+                <CurrencyInput id={`${id}-other`} name="otherRevenue" placeholder="0" />
               </label>
             </div>
             <p className="text-sm font-medium">{t("more.work")}</p>
@@ -201,21 +201,18 @@ export function RentCalculatorForm({
                   aria-label={t("more.description")}
                   placeholder={t("more.description")}
                 />
-                <Input
+                <CurrencyInput
                   name={`buildingWork.${row}.gross`}
-                  inputMode="decimal"
                   aria-label={t("more.gross")}
                   placeholder={t("more.gross")}
                 />
-                <Input
+                <CurrencyInput
                   name={`buildingWork.${row}.subsidies`}
-                  inputMode="decimal"
                   aria-label={t("more.subsidies")}
                   placeholder={t("more.subsidies")}
                 />
-                <Input
+                <CurrencyInput
                   name={`buildingWork.${row}.loan`}
-                  inputMode="decimal"
                   aria-label={t("more.loan")}
                   placeholder={t("more.loan")}
                 />
@@ -239,31 +236,40 @@ export function RentCalculatorForm({
               return (
                 <li key={unit.unitId} className="grid gap-2 rounded-md border p-3 sm:grid-cols-4">
                   <span className="text-sm font-medium sm:col-span-4">{unit.label}</span>
-                  <label htmlFor={`${ids}-occupancy`} className="grid gap-1 text-sm">
-                    {t("units.occupancy")}
-                    <select
-                      id={`${ids}-occupancy`}
+                  <fieldset className="grid gap-1 text-sm">
+                    <legend>{t("units.occupancy")}</legend>
+                    <RadioGroup
                       name={`${name}.occupancy`}
                       defaultValue={unit.leased ? "RENTED" : "VACANT"}
-                      className={CONTROL}
+                      aria-label={t("units.occupancy")}
+                      className="grid gap-1"
                     >
-                      <option value="RENTED">{t("occupancy.RENTED")}</option>
-                      <option value="VACANT">{t("occupancy.VACANT")}</option>
-                      <option value="OWNER_OCCUPIED">{t("occupancy.OWNER_OCCUPIED")}</option>
-                    </select>
-                  </label>
+                      {(["RENTED", "VACANT", "OWNER_OCCUPIED"] as const).map((occupancy) => (
+                        <div
+                          key={occupancy}
+                          className="flex min-h-11 items-center gap-2 rounded-md border px-2 text-sm"
+                        >
+                          <RadioGroupItem
+                            id={`${ids}-occupancy-${occupancy}`}
+                            value={occupancy}
+                            aria-label={t(`occupancy.${occupancy}`)}
+                          />
+                          {t(`occupancy.${occupancy}`)}
+                        </div>
+                      ))}
+                    </RadioGroup>
+                  </fieldset>
                   <label htmlFor={`${ids}-rent`} className="grid gap-1 text-sm">
                     {t("units.rent")}
-                    <Input
+                    <CurrencyInput
                       id={`${ids}-rent`}
                       name={`${name}.rent`}
-                      inputMode="decimal"
                       defaultValue={unit.rentCents === null ? "" : (unit.rentCents / 100).toFixed(2)}
                     />
                   </label>
                   <label htmlFor={`${ids}-services`} className="grid gap-1 text-sm">
                     {t("units.services")}
-                    <Input id={`${ids}-services`} name={`${name}.services`} inputMode="decimal" placeholder="0" />
+                    <CurrencyInput id={`${ids}-services`} name={`${name}.services`} placeholder="0" />
                   </label>
                   <label htmlFor={`${ids}-proposedEffectiveDate`} className="grid gap-1 text-sm">
                     {t("units.proposedDate")}
@@ -411,9 +417,12 @@ function UnitResult({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-medium">{label}</span>
         {unit.noticeStatus ? (
-          <Badge variant={NOTICE_TONE[unit.noticeStatus] ?? "outline"}>
-            {t(`notice.status.${unit.noticeStatus}` as never)}
-          </Badge>
+          <span className="flex flex-wrap items-center gap-2">
+            <Badge variant={NOTICE_TONE[unit.noticeStatus] ?? "outline"}>
+              {t(`notice.status.${unit.noticeStatus}` as never)}
+            </Badge>
+            <RuleChip rule="renewalNotice" />
+          </span>
         ) : null}
       </div>
       <p className="text-sm">
@@ -443,16 +452,22 @@ function UnitResult({
       </Table>
       <p className="text-muted-foreground text-xs">{t("result.rounding")}</p>
       {proposal.missingPriorYearBaseline.length > 0 ? (
-        <Callout tone="warning">
+        <Callout tone="warning" title={t("result.missingBaselineTitle")}>
           {t("result.missingBaseline", {
             lines: proposal.missingPriorYearBaseline.map((line) => t(`lines.${line}` as never)).join(", "),
           })}
         </Callout>
       ) : null}
       {proposal.warnings.includes("RENT_CHANGED_IN_LAST_12_MONTHS") ? (
-        <Callout tone="warning">{t("result.rentChanged")}</Callout>
+        <Callout tone="warning" title={t("result.rentChangedTitle")}>
+          {t("result.rentChanged")}
+        </Callout>
       ) : null}
-      {unit.sectionFStatus === "EXEMPT_FROM_TAL_FIXING" ? <Callout tone="info">{t("result.sectionF")}</Callout> : null}
+      {unit.sectionFStatus === "EXEMPT_FROM_TAL_FIXING" ? (
+        <Callout tone="info" title={t("result.sectionFTitle")}>
+          {t("result.sectionF")}
+        </Callout>
+      ) : null}
     </li>
   );
 }

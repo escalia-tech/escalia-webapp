@@ -1,7 +1,9 @@
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Link } from "@/i18n/navigation";
 
 import type { BuildingPage } from "../schemas/portfolio.schema";
@@ -59,10 +61,10 @@ export function BuildingView({
                 if (unit.archived) state = t("archived");
                 else if (lives) state = t("occupied");
                 return (
-                  <li key={unit.id}>
+                  <li key={unit.id} className="grid gap-2 rounded-lg border p-3">
                     <Link
                       href={`/units/${unit.id}` as `/${string}`}
-                      className="hover:bg-muted focus-visible:ring-ring/50 grid min-h-11 gap-1 rounded-lg border p-3 outline-none focus-visible:ring-3"
+                      className="hover:bg-muted focus-visible:ring-ring/50 grid min-h-11 gap-1 rounded-md p-1 outline-none focus-visible:ring-3"
                     >
                       <span className="flex items-center justify-between gap-2">
                         <span className="font-medium">{unit.label}</span>
@@ -84,6 +86,42 @@ export function BuildingView({
                         <span className="text-muted-foreground truncate text-sm">{lives.tenants.join(", ")}</span>
                       ) : null}
                     </Link>
+                    <Sheet>
+                      <SheetTrigger asChild>
+                        <Button type="button" size="sm" variant="ghost" className="justify-self-start">
+                          {t("quickView")}
+                        </Button>
+                      </SheetTrigger>
+                      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+                        <SheetHeader>
+                          <SheetTitle>{unit.label}</SheetTitle>
+                          <SheetDescription>
+                            {address.civicNumber} {address.street}, {address.city}
+                          </SheetDescription>
+                        </SheetHeader>
+                        <dl className="grid gap-4 px-4">
+                          <Fact label={t("status")}>{state}</Fact>
+                          {lives?.tenants.length ? <Fact label={t("tenants")}>{lives.tenants.join(", ")}</Fact> : null}
+                          {finance && !unit.archived ? (
+                            <>
+                              <Fact label={t("unitRent")}>
+                                {finance.rent.amountCents === null
+                                  ? t("rentUnavailable")
+                                  : money(finance.rent.amountCents)}
+                              </Fact>
+                              <Fact label={t("unitBalance")}>
+                                {balanceLine(finance.balance.amountCents, finance.leaseStatus)}
+                              </Fact>
+                            </>
+                          ) : null}
+                        </dl>
+                        <div className="p-4">
+                          <Button asChild>
+                            <Link href={`/units/${unit.id}` as `/${string}`}>{t("openUnit")}</Link>
+                          </Button>
+                        </div>
+                      </SheetContent>
+                    </Sheet>
                   </li>
                 );
               })}

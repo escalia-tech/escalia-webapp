@@ -14,6 +14,8 @@
   },
   "filters": {
     "building": "Immeuble",
+    "searchBuilding": "Rechercher un immeuble",
+    "noBuildingMatch": "Aucun immeuble ne correspond.",
     "allBuildings": "Tous les immeubles",
     "search": "Logement",
     "searchPlaceholder": "Numéro du logement",
@@ -457,6 +459,8 @@
       "ESCALIA_EMAIL": "Courriel Escalia",
       "sendEmail": "Envoyer la mise en demeure signée par courriel",
       "emailRecipient": "Envoyer à",
+      "emailConfirmTitle": "Envoyer la mise en demeure signée ?",
+      "emailConfirmBody": "Le document signé sera envoyé par courriel au destinataire choisi. Vérifiez le destinataire avant de confirmer.",
       "emailOpened": "Réception confirmée",
       "emailAccepted": "Courriel accepté par le fournisseur",
       "emailQueued": "Courriel en attente",
@@ -768,6 +772,9 @@
       "rounding": "Chaque ligne est arrondie au cent pour l'affichage; le total est calculé sur les montants exacts.",
       "missingCurrent": "Il manque le montant de l'année en cours pour : {lines}. Ajoutez-le pour obtenir un résultat.",
       "missingBaseline": "Sans montant de l'année précédente pour {lines}, cette ligne compte pour zéro.",
+      "rentChangedTitle": "Vérification requise",
+      "missingBaselineTitle": "Données de référence manquantes",
+      "sectionFTitle": "Exemption indiquée au bail",
       "rentChanged": "Le loyer a changé dans les 12 derniers mois : vérifiez la période de référence avec le TAL.",
       "sectionF": "Logement de moins de 5 ans (section F du bail) : le TAL ne fixe pas le loyer, mais le calcul reste un repère.",
       "source": "Paramètres du TAL : version {version} des règles"

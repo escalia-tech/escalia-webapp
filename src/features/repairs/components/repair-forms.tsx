@@ -8,7 +8,9 @@ import { Callout } from "@/components/feedback/callout";
 import { useKeptForm } from "@/components/forms/kept-form";
 import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 
@@ -116,67 +118,55 @@ export function RepairIntakeForm({
       <h2 id="repair-intake-title">{t("intake.title")}</h2>
       <p className="text-muted-foreground text-sm">{t("intake.hint")}</p>
       <fieldset disabled={pending} className="grid gap-4">
-        <label className={labelClass}>
-          {t("fields.location")}
-          <select
+        <div className={labelClass}>
+          <span>{t("fields.location")}</span>
+          <Combobox
             name="location"
-            className={selectClass}
+            id="repair-location"
             value={location}
-            onChange={(event) => setLocation(event.currentTarget.value)}
-            required
-            {...fieldError("location")}
-          >
-            <option value="" disabled>
-              {t("intake.chooseLocation")}
-            </option>
-            {locations.map((option) => (
-              <option key={`${option.kind}:${option.id}`} value={`${option.kind}:${option.id}`}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+            onValueChange={setLocation}
+            placeholder={t("intake.chooseLocation")}
+            searchLabel={t("intake.searchLocation")}
+            emptyLabel={t("intake.noLocationMatch")}
+            ariaLabel={t("fields.location")}
+            options={locations.map((option) => ({ value: `${option.kind}:${option.id}`, label: option.label }))}
+            describedBy={fieldError("location")["aria-describedby"]}
+            invalid={fieldError("location")["aria-invalid"]}
+          />
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className={labelClass}>
-            {t("fields.category")}
-            <select
+          <div className={labelClass}>
+            <span>{t("fields.category")}</span>
+            <Combobox
               name="category"
-              className={selectClass}
               value={category}
-              onChange={(event) => setCategory(event.currentTarget.value)}
-              required
-              {...fieldError("category")}
-            >
-              <option value="" disabled>
-                {t("intake.chooseCategory")}
-              </option>
-              {repairCategory.options.map((category) => (
-                <option key={category} value={category}>
-                  {t(`category.${category}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={labelClass}>
-            {t("fields.urgency")}
-            <select
+              onValueChange={setCategory}
+              placeholder={t("intake.chooseCategory")}
+              searchLabel={t("intake.searchCategory")}
+              emptyLabel={t("intake.noCategoryMatch")}
+              ariaLabel={t("fields.category")}
+              options={repairCategory.options.map((option) => ({ value: option, label: t(`category.${option}`) }))}
+              describedBy={fieldError("category")["aria-describedby"]}
+              invalid={fieldError("category")["aria-invalid"]}
+            />
+          </div>
+          <fieldset className="grid gap-1 text-sm font-medium">
+            <legend>{t("fields.urgency")}</legend>
+            <RadioGroup
               name="urgency"
-              className={selectClass}
               value={urgency}
-              onChange={(event) => setUrgency(event.currentTarget.value)}
-              required
-              {...fieldError("urgency")}
+              onValueChange={setUrgency}
+              aria-invalid={fieldError("urgency")["aria-invalid"]}
+              className="grid gap-2"
             >
-              <option value="" disabled>
-                {t("intake.chooseUrgency")}
-              </option>
-              {repairUrgency.options.map((urgency) => (
-                <option key={urgency} value={urgency}>
-                  {t(`urgency.${urgency}`)}
-                </option>
+              {repairUrgency.options.map((option) => (
+                <div key={option} className="flex min-h-11 items-center gap-2 rounded-md border px-3 text-sm">
+                  <RadioGroupItem value={option} aria-label={t(`urgency.${option}`)} />
+                  {t(`urgency.${option}`)}
+                </div>
               ))}
-            </select>
-          </label>
+            </RadioGroup>
+          </fieldset>
         </div>
         <div className="empty:-mt-4">
           {needsEmergencyGuidance(category, urgency) ? (

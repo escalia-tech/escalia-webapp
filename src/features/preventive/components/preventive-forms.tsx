@@ -10,6 +10,7 @@ import { FormAlert } from "@/components/forms/form-alert";
 import { FormField } from "@/components/forms/form-field";
 import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
+import { SearchableFormSelect } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 
@@ -178,17 +179,22 @@ export function EquipmentForm({
           ))}
         </select>
       </label>
-      <label className="grid gap-1 text-sm">
-        {t("unit")}
-        <select name="unitId" className={CONTROL} defaultValue="">
-          <option value="">{t("building")}</option>
-          {units.map((unit) => (
-            <option key={unit.id} value={unit.id}>
-              {unit.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="grid gap-1 text-sm">
+        <span>{t("unit")}</span>
+        <SearchableFormSelect
+          id={`${buildingId}-equipment-unit`}
+          name="unitId"
+          defaultValue=""
+          placeholder={t("building")}
+          searchLabel={t("searchUnit")}
+          emptyLabel={t("noUnitMatch")}
+          ariaLabel={t("unit")}
+          options={[
+            { value: "", label: t("building") },
+            ...units.map((unit) => ({ value: unit.id, label: unit.label })),
+          ]}
+        />
+      </div>
       <label className="grid gap-1 text-sm">
         {t("brand")}
         <input name="brand" maxLength={120} className={CONTROL} />
