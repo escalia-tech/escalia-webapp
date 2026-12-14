@@ -1,5 +1,7 @@
 import type { LeasesByBuilding } from "@/features/leases/schemas/leases.schema";
 
+import type { UnitFinance } from "./unit-finances";
+
 /** The statuses under which someone lives in the unit. */
 const IN_FORCE = new Set(["SIGNED", "ACTIVE", "RECORDED"]);
 
@@ -22,4 +24,17 @@ export function unitOccupancy(buildingId: string, groups: LeasesByBuilding): Map
     }
   }
   return occupancy;
+}
+
+/** Builds occupancy from the finance response only when its lease source is explicitly available. */
+export function unitOccupancyFromFinances(
+  finances: { leasesAvailable: boolean; items: UnitFinance[] } | undefined,
+): Map<string, UnitOccupancy> | undefined {
+  if (!finances?.leasesAvailable) return undefined;
+
+  return new Map(
+    finances.items
+      .filter((item) => IN_FORCE.has(item.leaseStatus))
+      .map((item) => [item.unitId, { occupied: true, tenants: item.tenants, leaseId: item.leaseId }]),
+  );
 }

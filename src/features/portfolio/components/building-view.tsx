@@ -57,7 +57,7 @@ export function BuildingView({
               {building.units.map((unit) => {
                 const lives = occupancy?.get(unit.id);
                 const finance = byUnit.get(unit.id);
-                let state = t("vacant");
+                let state = occupancy ? t("vacant") : t("occupancyUnavailable");
                 if (unit.archived) state = t("archived");
                 else if (lives) state = t("occupied");
                 return (
@@ -68,9 +68,7 @@ export function BuildingView({
                     >
                       <span className="flex items-center justify-between gap-2">
                         <span className="font-medium">{unit.label}</span>
-                        {occupancy || unit.archived ? (
-                          <Badge variant={lives && !unit.archived ? "secondary" : "outline"}>{state}</Badge>
-                        ) : null}
+                        <Badge variant={lives && !unit.archived ? "secondary" : "outline"}>{state}</Badge>
                       </span>
                       {finance && !unit.archived ? (
                         <span className="text-muted-foreground grid gap-1 text-sm">

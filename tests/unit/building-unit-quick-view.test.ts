@@ -43,4 +43,41 @@ describe("building unit quick view", () => {
     expect(html).toContain("Quick view");
     expect(html).toContain('href="/units/unit-1"');
   });
+
+  it("labels an unavailable occupancy source without claiming that the unit is vacant", () => {
+    const activeBuilding = buildingPageSchema.parse({
+      ...building,
+      archived: false,
+      units: [{ id: "unit-1", label: "4B", archived: false }],
+    });
+    const html = renderToStaticMarkup(
+      jsx(IntlProvider, {
+        locale: "en-CA",
+        timeZone: "UTC",
+        messages: { common, portfolio },
+        children: createElement(BuildingView, { building: activeBuilding, occupancy: undefined }),
+      }),
+    );
+
+    expect(html).toContain("Occupancy unavailable");
+    expect(html).not.toContain(">Vacant<");
+  });
+
+  it("shows vacancy when the lease source was available and returned no occupied units", () => {
+    const activeBuilding = buildingPageSchema.parse({
+      ...building,
+      archived: false,
+      units: [{ id: "unit-1", label: "4B", archived: false }],
+    });
+    const html = renderToStaticMarkup(
+      jsx(IntlProvider, {
+        locale: "en-CA",
+        timeZone: "UTC",
+        messages: { common, portfolio },
+        children: createElement(BuildingView, { building: activeBuilding, occupancy: new Map() }),
+      }),
+    );
+
+    expect(html).toContain(">Vacant<");
+  });
 });

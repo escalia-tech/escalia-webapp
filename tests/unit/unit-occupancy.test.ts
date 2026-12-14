@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { unitOccupancy } from "@/features/portfolio/schemas/unit-occupancy";
+import { unitOccupancy, unitOccupancyFromFinances } from "@/features/portfolio/schemas/unit-occupancy";
 
 const lease = (id: string, unitId: string, status: string, tenants: string[] = []) =>
   ({ id, unitId, unitLabel: unitId, status, tenants }) as never;
@@ -31,5 +31,31 @@ describe("unitOccupancy", () => {
 
   it("knows nothing of a building without leases", () => {
     expect(unitOccupancy("b3", []).size).toBe(0);
+  });
+
+  it("does not infer vacant units when the finance response says lease data is unavailable", () => {
+    expect(unitOccupancyFromFinances({ leasesAvailable: false, items: [] })).toBeUndefined();
+  });
+
+  it("treats an available empty lease list as confirmed vacancy", () => {
+    expect(unitOccupancyFromFinances({ leasesAvailable: true, items: [] })?.size).toBe(0);
+  });
+
+  it("maps in-force finance leases to occupancy", () => {
+    const occupancy = unitOccupancyFromFinances({
+      leasesAvailable: true,
+      items: [
+        {
+          unitId: "u1",
+          leaseId: "l1",
+          leaseStatus: "ACTIVE",
+          tenants: ["Ana Roy"],
+          rent: { amountCents: 100_000, currency: "CAD" },
+          balance: { amountCents: 0, currency: "CAD" },
+        },
+      ],
+    });
+
+    expect(occupancy?.get("u1")).toEqual({ occupied: true, tenants: ["Ana Roy"], leaseId: "l1" });
   });
 });

@@ -23,7 +23,7 @@ import { failureState, isMissingOrganization } from "@/server/bff-pages/failure"
 import { settle } from "@/server/bff-pages/sections";
 
 import { parseBuildingsQuery } from "../schemas/portfolio.schema";
-import { unitOccupancy } from "../schemas/unit-occupancy";
+import { unitOccupancy, unitOccupancyFromFinances } from "../schemas/unit-occupancy";
 import { fetchDocuments } from "../server/documents.service";
 import { fetchBuilding, fetchBuildings, fetchUnitFinances } from "../server/portfolio.service";
 import { fetchUnit } from "../server/unit.service";
@@ -104,11 +104,10 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
       tab === "units" ? undefined : settle(fetchLeasesByBuilding(locale)),
       tab === "units" ? settle(fetchUnitFinances(id, locale)) : undefined,
     ]);
-    const finances = unitFinances?.ok ? unitFinances.value.items : undefined;
+    const financeData = unitFinances?.ok ? unitFinances.value : undefined;
+    const finances = financeData?.items;
     const fromLeases = leases?.ok ? unitOccupancy(building.id, leases.value) : undefined;
-    const occupancy = finances
-      ? new Map(finances.map((unit) => [unit.unitId, { occupied: true, tenants: unit.tenants, leaseId: unit.leaseId }]))
-      : fromLeases;
+    const occupancy = unitOccupancyFromFinances(financeData) ?? fromLeases;
     const active = building.units.filter((unit) => !unit.archived);
     const occupied = active.filter((unit) => occupancy?.get(unit.id)).length;
     const { address } = building;
