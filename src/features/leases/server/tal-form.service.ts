@@ -15,14 +15,15 @@ export async function fetchLeaseForm(leaseId: string, language: string) {
 
 export type TalFormOutcome =
   | { status: "done"; view: LeaseFormView | undefined }
-  | { status: "invalid"; reason: "id" | TalFormReason }
+  | { status: "invalid"; reason: "id" }
+  | { status: "invalid"; reason: TalFormReason; field: string }
   | { status: "refused"; reason: RefusalKey | undefined; message: string | undefined };
 
 /** Saves the details the official TAL form asks for; the core answers with what is still missing. */
 export async function saveLeaseForm(leaseId: string, form: FormData, language: string): Promise<TalFormOutcome> {
   if (!ID.test(leaseId)) return { status: "invalid", reason: "id" };
   const parsed = parseTalForm(form);
-  if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
+  if (!parsed.ok) return { status: "invalid", reason: parsed.reason, field: parsed.field };
   const result = await postBffAction("lease.form.save", `/actions/set-lease-form/${leaseId}`, parsed.body, language);
   if (!result.ok) return { status: "refused", reason: refusalKey(result.code), message: result.message };
   const view = leaseFormViewSchema.safeParse(result.body);

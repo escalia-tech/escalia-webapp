@@ -8,6 +8,7 @@ import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { CONTROL } from "@/components/forms/control";
 import { FormAlert } from "@/components/forms/form-alert";
+import { FormField } from "@/components/forms/form-field";
 import { useKeptForm } from "@/components/forms/kept-form";
 import { RuleChip } from "@/components/legal/rule-chip";
 import { Button } from "@/components/ui/button";
@@ -30,13 +31,25 @@ import { saveTalFormAction, type TalFormState } from "../server/tal-form.actions
 const LOCKED = ["OUT_FOR_SIGNATURE", "SIGNED", "ACTIVE", "RECORDED", "ENDED", "CANCELLED"];
 
 type Translate = ReturnType<typeof useTranslations>;
+type FieldError = (name: string) => string | undefined;
 
-function Text({ name, label, value, wide }: { name: string; label: string; value?: string | null; wide?: boolean }) {
+function Text({
+  name,
+  label,
+  value,
+  wide,
+  error,
+}: {
+  name: string;
+  label: string;
+  value?: string | null;
+  wide?: boolean;
+  error?: string;
+}) {
   return (
-    <label className={`grid gap-1 text-sm ${wide ? "sm:col-span-2" : ""}`}>
-      {label}
+    <FormField label={label} error={error} className={wide ? "sm:col-span-2" : undefined}>
       <input name={name} defaultValue={value ?? ""} className={CONTROL} />
-    </label>
+    </FormField>
   );
 }
 
@@ -45,17 +58,28 @@ function answerOf(value?: boolean | null): string {
   return value ? "yes" : "no";
 }
 
-function YesNo({ name, label, value, t }: { name: string; label: string; value?: boolean | null; t: Translate }) {
+function YesNo({
+  name,
+  label,
+  value,
+  t,
+  error,
+}: {
+  name: string;
+  label: string;
+  value?: boolean | null;
+  t: Translate;
+  error?: string;
+}) {
   const current = answerOf(value);
   return (
-    <label className="grid gap-1 text-sm">
-      {label}
+    <FormField label={label} error={error}>
       <select name={name} defaultValue={current} className={CONTROL}>
         <option value="">{t("unanswered")}</option>
         <option value="yes">{t("yes")}</option>
         <option value="no">{t("no")}</option>
       </select>
-    </label>
+    </FormField>
   );
 }
 
@@ -103,21 +127,28 @@ function Place({
   label,
   place,
   t,
+  fieldError,
 }: {
   prefix: string;
   label: string;
   place?: { count: number; where?: string | null } | null;
   t: Translate;
+  fieldError: FieldError;
 }) {
   return (
     <>
-      <Text name={`${prefix}Count`} label={`${label} - ${t("places")}`} value={place ? String(place.count) : ""} />
+      <Text
+        name={`${prefix}Count`}
+        label={`${label} - ${t("places")}`}
+        value={place ? String(place.count) : ""}
+        error={fieldError(`${prefix}Count`)}
+      />
       <Text name={`${prefix}Where`} label={`${label} - ${t("where")}`} value={place?.where} />
     </>
   );
 }
 
-function Dwelling({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
+function Dwelling({ form, t, fieldError }: { form: LeaseFormView["form"]; t: Translate; fieldError: FieldError }) {
   const d = form.dwelling;
   return (
     <Section title={t("dwelling")}>
@@ -125,17 +156,18 @@ function Dwelling({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
         name="rooms"
         label={t("rooms")}
         value={d?.rooms === null || d?.rooms === undefined ? "" : String(d.rooms)}
+        error={fieldError("rooms")}
       />
       <YesNo name="habitationOnly" label={t("habitationOnly")} value={d?.habitationOnly} t={t} />
       <Text name="mixedUse" label={t("mixedUse")} value={d?.mixedUse} wide />
       <YesNo name="condo" label={t("condo")} value={d?.condo} t={t} />
-      <Place prefix="outdoor" label={t("outdoor")} place={d?.parkingOutdoor} t={t} />
-      <Place prefix="indoor" label={t("indoor")} place={d?.parkingIndoor} t={t} />
-      <Place prefix="storage" label={t("storage")} place={d?.storage} t={t} />
+      <Place prefix="outdoor" label={t("outdoor")} place={d?.parkingOutdoor} t={t} fieldError={fieldError} />
+      <Place prefix="indoor" label={t("indoor")} place={d?.parkingIndoor} t={t} fieldError={fieldError} />
+      <Place prefix="storage" label={t("storage")} place={d?.storage} t={t} fieldError={fieldError} />
       <Text name="otherAccessories" label={t("otherAccessories")} value={d?.otherAccessories} wide />
       <YesNo name="furnished" label={t("furnished")} value={d?.furnished} t={t} />
-      <div className="grid gap-1 text-sm sm:col-span-2">
-        {t("appliances")}
+      <fieldset className="grid gap-1 text-sm sm:col-span-2">
+        <legend>{t("appliances")}</legend>
         <div className="flex flex-wrap gap-3">
           {APPLIANCE_KEYS.map((key) => (
             <label key={key} className="flex items-center gap-1">
@@ -144,13 +176,14 @@ function Dwelling({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
             </label>
           ))}
         </div>
-      </div>
+      </fieldset>
       {FURNITURE_KEYS.map((key) => (
         <Text
           key={key}
           name={`furniture_${key}`}
           label={`${t("furniture")} - ${key}`}
           value={d?.furniture?.[key] === undefined ? "" : String(d.furniture[key])}
+          error={fieldError(`furniture_${key}`)}
         />
       ))}
       <label className="flex items-center gap-2 text-sm sm:col-span-2">
@@ -161,23 +194,23 @@ function Dwelling({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
   );
 }
 
-function Services({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
+function Services({ form, t, fieldError }: { form: LeaseFormView["form"]; t: Translate; fieldError: FieldError }) {
   const s = form.services;
   const rent = form.rent;
   return (
     <>
       <Section title={t("rent")}>
-        <label className="grid gap-1 text-sm">
-          {t("period")}
+        <FormField label={t("period")}>
           <select name="period" defaultValue={rent?.period ?? "MONTH"} className={CONTROL}>
             <option value="MONTH">{t("month")}</option>
             <option value="WEEK">{t("week")}</option>
           </select>
-        </label>
+        </FormField>
         <Text
           name="servicesCost"
           label={t("servicesCost")}
           value={rent?.servicesCents ? String(rent.servicesCents / 100) : ""}
+          error={fieldError("servicesCost")}
         />
         <YesNo name="subsidy" label={t("subsidy")} value={rent?.subsidy} t={t} />
         <Text name="subsidyNote" label={t("subsidyNote")} value={rent?.subsidyNote} />
@@ -185,17 +218,15 @@ function Services({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
       </Section>
       <Section title={t("services")}>
         {COST_KEYS.map((key) => (
-          <label key={key} className="grid gap-1 text-sm">
-            {`${key} - ${t("cost")}`}
+          <FormField key={key} label={`${key} - ${t("cost")}`}>
             <select name={`cost_${key}`} defaultValue={s?.costs?.[key] ?? ""} className={CONTROL}>
               <option value="">{t("unanswered")}</option>
               <option value="LANDLORD">{t("landlordPays")}</option>
               <option value="TENANT">{t("tenantPays")}</option>
             </select>
-          </label>
+          </FormField>
         ))}
-        <label className="grid gap-1 text-sm">
-          {t("heatingSource")}
+        <FormField label={t("heatingSource")}>
           <select name="heatingSource" defaultValue={s?.heatingSource ?? ""} className={CONTROL}>
             <option value="">{t("unanswered")}</option>
             {HEATING_SOURCES.map((key) => (
@@ -204,7 +235,7 @@ function Services({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
               </option>
             ))}
           </select>
-        </label>
+        </FormField>
         {(["smokeFree", "landAccess", "pets"] as const).map((key) => (
           <div key={key} className="grid gap-1 sm:col-span-2 sm:grid-cols-2">
             <YesNo name={key} label={t(key)} value={s?.[key]?.enabled} t={t} />
@@ -222,25 +253,29 @@ function Services({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
   );
 }
 
-function Clauses({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
+function Clauses({ form, t, fieldError }: { form: LeaseFormView["form"]; t: Translate; fieldError: FieldError }) {
   const f = form.clauseF;
   const g = form.clauseG;
   return (
     <>
       <Section title={t("clauseF")} help="lease.clauseF">
-        <label className="grid gap-1 text-sm">
-          {t("fKind")}
+        <FormField label={t("fKind")}>
           <select name="fKind" defaultValue={f?.kind ?? ""} className={CONTROL}>
             <option value="">{t("fNone")}</option>
             <option value="NEW_BUILDING">{t("newBuilding")}</option>
             <option value="CHANGE_OF_USE">{t("changeOfUse")}</option>
           </select>
-        </label>
-        <Text name="fReady" label={t("fReady")} value={f?.readyOn} />
+        </FormField>
+        <Text name="fReady" label={t("fReady")} value={f?.readyOn} error={fieldError("fReady")} />
       </Section>
       <Section title={t("clauseG")} help="lease.clauseG">
-        <Text name="gLastOn" label={t("gLastOn")} value={g?.lastRentOn} />
-        <Text name="gLast" label={t("gLast")} value={g?.lastRentCents ? String(g.lastRentCents / 100) : ""} />
+        <Text name="gLastOn" label={t("gLastOn")} value={g?.lastRentOn} error={fieldError("gLastOn")} />
+        <Text
+          name="gLast"
+          label={t("gLast")}
+          value={g?.lastRentCents ? String(g.lastRentCents / 100) : ""}
+          error={fieldError("gLast")}
+        />
         <label className="flex items-center gap-2 text-sm sm:col-span-2">
           <input type="checkbox" name="gSenior" defaultChecked={g?.formerSeniorResidence === true} />
           {t("gSenior")}
@@ -249,6 +284,7 @@ function Clauses({ form, t }: { form: LeaseFormView["form"]; t: Translate }) {
           name="gPrevious"
           label={t("gPrevious")}
           value={g?.previousRentCents ? String(g.previousRentCents / 100) : ""}
+          error={fieldError("gPrevious")}
         />
         <YesNo name="unchanged" label={t("unchanged")} value={g?.unchanged} t={t} />
         <Text name="gChanges" label={t("gChanges")} value={g?.changes} wide />
@@ -291,6 +327,11 @@ export function TalFormPanel({ lease, view }: { lease: Lease; view: LeaseFormVie
   const [state, action, pending] = useActionState(saveTalFormAction.bind(null, lease.id), undefined);
   const kept = useKeptForm(action, state);
   const locked = LOCKED.includes(lease.status);
+  const invalid = state?.status === "invalid" && "field" in state ? state : undefined;
+  const fieldError: FieldError = (name) =>
+    invalid?.field === name
+      ? t(`invalid.${invalid.reason}` as "invalid.money" | "invalid.number" | "invalid.date")
+      : undefined;
   const missing = state?.status === "done" && state.view ? state.view.missing : view.missing;
   return (
     <Card>
@@ -328,9 +369,9 @@ export function TalFormPanel({ lease, view }: { lease: Lease; view: LeaseFormVie
                 t={t}
               />
             ))}
-            <Dwelling form={view.form} t={t} />
-            <Services form={view.form} t={t} />
-            <Clauses form={view.form} t={t} />
+            <Dwelling form={view.form} t={t} fieldError={fieldError} />
+            <Services form={view.form} t={t} fieldError={fieldError} />
+            <Clauses form={view.form} t={t} fieldError={fieldError} />
           </fieldset>
           <Outcome state={state} />
           {locked ? null : (

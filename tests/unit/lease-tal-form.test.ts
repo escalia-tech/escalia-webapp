@@ -169,15 +169,32 @@ describe("parseTalForm", () => {
     if (parsed.ok) expect(parsed.body.services).not.toHaveProperty("heatingSource");
   });
 
-  it("names what is wrong: a date, a number or an amount", () => {
-    expect(parseTalForm(form({ fReady: "demain" }))).toEqual({ ok: false, reason: "date" });
-    expect(parseTalForm(form({ gLastOn: "hier" }))).toEqual({ ok: false, reason: "date" });
-    expect(parseTalForm(form({ rooms: "beaucoup" }))).toEqual({ ok: false, reason: "number" });
-    expect(parseTalForm(form({ outdoorCount: "x" }))).toEqual({ ok: false, reason: "number" });
-    expect(parseTalForm(form({ gLast: "cher" }))).toEqual({ ok: false, reason: "money" });
-    expect(parseTalForm(form({ gPrevious: "cher" }))).toEqual({ ok: false, reason: "money" });
-    expect(parseTalForm(form({ extraCost_1: "cher" }))).toEqual({ ok: false, reason: "money" });
-    expect(parseTalForm(form({ servicesCost: "cher" }))).toEqual({ ok: false, reason: "money" });
+  it("associates invalid dates, counts and amounts with the exact input", () => {
+    expect(parseTalForm(form({ fReady: "demain" }))).toEqual({ ok: false, reason: "date", field: "fReady" });
+    expect(parseTalForm(form({ gLastOn: "hier" }))).toEqual({ ok: false, reason: "date", field: "gLastOn" });
+    expect(parseTalForm(form({ rooms: "beaucoup" }))).toEqual({ ok: false, reason: "number", field: "rooms" });
+    expect(parseTalForm(form({ outdoorCount: "x" }))).toEqual({
+      ok: false,
+      reason: "number",
+      field: "outdoorCount",
+    });
+    expect(parseTalForm(form({ furniture_BED: "x" }))).toEqual({
+      ok: false,
+      reason: "number",
+      field: "furniture_BED",
+    });
+    expect(parseTalForm(form({ gLast: "cher" }))).toEqual({ ok: false, reason: "money", field: "gLast" });
+    expect(parseTalForm(form({ gPrevious: "cher" }))).toEqual({ ok: false, reason: "money", field: "gPrevious" });
+    expect(parseTalForm(form({ extraCost_1: "cher" }))).toEqual({
+      ok: false,
+      reason: "money",
+      field: "extraCost_1",
+    });
+    expect(parseTalForm(form({ servicesCost: "cher" }))).toEqual({
+      ok: false,
+      reason: "money",
+      field: "servicesCost",
+    });
   });
 });
 
@@ -221,6 +238,7 @@ describe("the form through the BFF", () => {
     await expect(saveLeaseForm(ID, form({ rooms: "x" }), "fr-CA")).resolves.toEqual({
       status: "invalid",
       reason: "number",
+      field: "rooms",
     });
     expect(fetchMock).not.toHaveBeenCalled();
     await expect(saveLeaseForm(ID, form({}), "fr-CA")).resolves.toMatchObject({
