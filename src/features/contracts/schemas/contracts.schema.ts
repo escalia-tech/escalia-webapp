@@ -65,10 +65,21 @@ export function parseDollars(raw: string): number | undefined {
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export type ContractReason = "category" | "startsOn" | "endsOn" | "amount" | "renewal" | "billing" | "shares";
+export type ContractReason =
+  | "category"
+  | "contractor"
+  | "label"
+  | "startsOn"
+  | "endsOn"
+  | "amount"
+  | "renewal"
+  | "billing"
+  | "shares";
 export type InvalidReason = ContractReason | "id" | "endedOn" | "name";
 export type ContractInlineField =
   | "category"
+  | "contractor"
+  | "label"
   | "startsOn"
   | "endsOn"
   | "amount"
@@ -85,6 +96,8 @@ export function contractFieldProblem(
   if (!reason || reason === "id" || reason === "shares") return undefined;
   const fieldByReason: Partial<Record<InvalidReason, ContractInlineField>> = {
     category: "category",
+    contractor: "contractor",
+    label: "label",
     startsOn: "startsOn",
     endsOn: "endsOn",
     amount: "amount",
@@ -138,6 +151,10 @@ function oneOf<T extends string>(values: readonly T[], raw: string): T | undefin
 export function parseContractForm(form: FormData, buildingId?: string): ContractParse {
   const category = oneOf(CATEGORIES, text(form, "category"));
   if (!category) return { ok: false, reason: "category" };
+  const contractorId = text(form, "contractorId");
+  if (category !== "INSURANCE" && contractorId === "") return { ok: false, reason: "contractor" };
+  const label = text(form, "label");
+  if (category === "OTHER" && label === "") return { ok: false, reason: "label" };
   const startsOn = text(form, "startsOn");
   if (!DATE.test(startsOn)) return { ok: false, reason: "startsOn" };
   const endsOn = text(form, "endsOn");
@@ -150,8 +167,6 @@ export function parseContractForm(form: FormData, buildingId?: string): Contract
   if (!billingPeriod) return { ok: false, reason: "billing" };
   const buildings = parseShares(form, buildingId);
   if (!buildings) return { ok: false, reason: "shares" };
-  const contractorId = text(form, "contractorId");
-  const label = text(form, "label");
   const renewalMonths = Number(text(form, "renewalMonths"));
   const noticeDays = Number(text(form, "noticeDays"));
   return {

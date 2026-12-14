@@ -56,6 +56,8 @@ describe("dollars typed by a person", () => {
 describe("the new-contract form", () => {
   it("maps validation failures to the field that can fix them", () => {
     expect(contractFieldProblem("category", "category")).toBe("category");
+    expect(contractFieldProblem("contractor", "contractor")).toBe("contractor");
+    expect(contractFieldProblem("label", "label")).toBe("label");
     expect(contractFieldProblem("startsOn", "startsOn")).toBe("startsOn");
     expect(contractFieldProblem("endsOn", "endsOn")).toBe("endsOn");
     expect(contractFieldProblem("amount", "amount")).toBe("amount");
@@ -102,6 +104,28 @@ describe("the new-contract form", () => {
     }
     expect(parseContractForm(form({ ...VALID, taxesIncluded: "" }), ID)).toMatchObject({
       body: { taxesIncluded: false },
+    });
+  });
+
+  it("requires a contractor except for insurance contracts", () => {
+    expect(parseContractForm(form({ ...VALID, category: "SNOW_REMOVAL", contractorId: "" }), ID)).toEqual({
+      ok: false,
+      reason: "contractor",
+    });
+    expect(parseContractForm(form({ ...VALID, category: "INSURANCE", contractorId: "" }), ID)).toMatchObject({
+      ok: true,
+    });
+  });
+
+  it("requires a label when the contract category is Other", () => {
+    expect(parseContractForm(form({ ...VALID, category: "OTHER", contractorId: ID, label: "" }), ID)).toEqual({
+      ok: false,
+      reason: "label",
+    });
+    expect(
+      parseContractForm(form({ ...VALID, category: "OTHER", contractorId: ID, label: "Pool service" }), ID),
+    ).toMatchObject({
+      ok: true,
     });
   });
 

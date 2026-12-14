@@ -42,6 +42,65 @@ describe("portfolio server code", () => {
     expect(second).toBe("http://bff.test/pages/buildings?page=1&pageSize=25");
   });
 
+  it("loads all building pages for workflows that edit shared relationships", async () => {
+    const firstPageItems = Array.from({ length: 25 }, (_, index) => ({
+      id: `building-${index + 1}`,
+      code: `B-${index + 1}`,
+      displayName: `Building ${index + 1}`,
+      street: "1 Main Street",
+      city: "Montréal",
+      jurisdiction: "CA-QC/montreal",
+      unitCount: 1,
+      archived: false,
+    }));
+    const fetcher = vi.fn(async (input: URL | RequestInfo) => {
+      const url = new URL(input.toString());
+      const page = Number(url.searchParams.get("page"));
+      const body =
+        page === 1
+          ? { items: firstPageItems, page: 1, pageSize: 25, total: 27 }
+          : {
+              items: [
+                {
+                  id: "building-26",
+                  code: "B-26",
+                  displayName: "Building 26",
+                  street: "1 Main Street",
+                  city: "Montréal",
+                  jurisdiction: "CA-QC/montreal",
+                  unitCount: 1,
+                  archived: false,
+                },
+                {
+                  id: "building-27",
+                  code: "B-27",
+                  displayName: "Building 27",
+                  street: "1 Main Street",
+                  city: "Montréal",
+                  jurisdiction: "CA-QC/montreal",
+                  unitCount: 1,
+                  archived: false,
+                },
+              ],
+              page: 2,
+              pageSize: 25,
+              total: 27,
+            };
+      return new Response(JSON.stringify(body), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const { fetchAllBuildings } = await import("@/features/portfolio/server/portfolio.service");
+
+    const buildings = await fetchAllBuildings("en-CA");
+
+    expect(buildings).toHaveLength(27);
+    expect(buildings.at(-1)?.displayName).toBe("Building 27");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    const secondCall = fetcher.mock.calls[1];
+    if (!secondCall) throw new Error("Expected a request for the second page");
+    expect(new URL(String(secondCall[0])).searchParams.get("page")).toBe("2");
+  });
+
   it("serves command-palette building search from the signed-in portfolio contract", async () => {
     const page = {
       items: [

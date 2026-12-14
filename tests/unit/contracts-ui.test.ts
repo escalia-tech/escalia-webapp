@@ -4,14 +4,26 @@ import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { ContractsManager, contractsPanelReducer } from "@/features/contracts/components/contracts-manager";
+import { AddContractForm, EditContractForm } from "@/features/contracts/components/contract-forms";
+import {
+  ContractsManager,
+  canOpenContractor,
+  contractsPanelReducer,
+} from "@/features/contracts/components/contracts-manager";
 import type { ServiceContract } from "@/features/contracts/schemas/contracts.schema";
 
+import common from "../../messages/en-CA/common.json";
 import englishContracts from "../../messages/en-CA/contracts.json";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/features/contracts/server/contracts.actions", () => ({
+  addContractAction: vi.fn(),
+  addContractorAction: vi.fn(),
+  endContractAction: vi.fn(),
+  updateContractAction: vi.fn(),
+}));
 
-const messages = { contracts: englishContracts };
+const messages = { common, contracts: englishContracts };
 const contract: ServiceContract = {
   id: "contract-1",
   contractorId: null,
@@ -33,7 +45,7 @@ const contract: ServiceContract = {
   buildings: [{ buildingId: "building-1", shareBp: 10000, monthlyCents: 10000 }],
 };
 
-function render(contracts: ServiceContract[]) {
+function render(contracts: ServiceContract[], lookupsAvailable = true) {
   const props = {
     locale: "en-CA",
     timeZone: "America/Toronto",
@@ -48,10 +60,20 @@ function render(contracts: ServiceContract[]) {
         contracts,
         contractors: [],
         buildings: [{ id: "building-1", name: "Maple House" }],
+        lookupsAvailable,
         locale: "en-CA",
       }),
     ),
   );
+}
+
+function renderForm(element: React.ReactNode) {
+  const props = {
+    locale: "en-CA",
+    timeZone: "America/Toronto",
+    messages,
+  } as ComponentProps<typeof NextIntlClientProvider>;
+  return renderToStaticMarkup(createElement(NextIntlClientProvider, props, element));
 }
 
 describe("recurring contracts interaction", () => {
@@ -82,6 +104,16 @@ describe("recurring contracts interaction", () => {
     expect(html).not.toContain('aria-label="Add a contract"');
   });
 
+  it("keeps the contract list and ending action available when lookup data is unavailable", () => {
+    const html = render([contract], false);
+
+    expect(html).toContain("Building insurance");
+    expect(html).toContain(">End contract</button>");
+    expect(html).not.toContain(">Edit</button>");
+    expect(html).not.toContain(">Add a contract</button>");
+    expect(html).not.toContain(">Add a contractor</button>");
+  });
+
   it("keeps add, edit, end and contractor forms mutually exclusive and closes after save", () => {
     const idle = { kind: "idle" } as const;
     const adding = contractsPanelReducer(idle, { type: "open-add" });
@@ -96,5 +128,42 @@ describe("recurring contracts interaction", () => {
     expect(contractsPanelReducer(editing, { type: "open-contractor" })).toEqual({ kind: "contractor" });
     expect(contractsPanelReducer(editing, { type: "saved" })).toEqual(idle);
     expect(contractsPanelReducer(editing, { type: "close" })).toEqual(idle);
+  });
+
+  it("does not let the contractor shortcut replace an in-progress contract form", () => {
+    const idle = { kind: "idle" } as const;
+    const adding = contractsPanelReducer(idle, { type: "open-add" });
+    const editing = contractsPanelReducer(idle, { type: "open-edit", contractId: contract.id });
+
+    expect(canOpenContractor(idle, true)).toBe(true);
+    expect(canOpenContractor(adding, true)).toBe(false);
+    expect(canOpenContractor(editing, true)).toBe(false);
+    expect(canOpenContractor(idle, false)).toBe(false);
+  });
+
+  it("marks contractors as required for non-insurance contracts and explains the insurance exception", () => {
+    const insurance = renderForm(
+      createElement(AddContractForm, {
+        buildingId: "building-1",
+        contractors: [],
+        others: [],
+        onCancel: vi.fn(),
+        onSaved: vi.fn(),
+      }),
+    );
+    const snow = renderForm(
+      createElement(EditContractForm, {
+        contract: { ...contract, category: "SNOW_REMOVAL", contractorId: null },
+        contractors: [],
+        buildings: [{ id: "building-1", name: "Maple House" }],
+        onCancel: vi.fn(),
+        onSaved: vi.fn(),
+      }),
+    );
+    expect(insurance).toContain("For insurance, you can enter the insurer");
+    expect(insurance).toContain("(optional)");
+    expect(snow).toContain('aria-required="true"');
+    expect(snow).toContain(">Contractor</label>");
+    expect(snow).not.toContain("Contractor<span");
   });
 });
