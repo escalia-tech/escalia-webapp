@@ -94,6 +94,8 @@ describe("the rights guide (FR-TEN-06)", () => {
 
   it("links a legal chip to the article on its rule, for the right side (BR-6)", () => {
     expect(articleForRule("entry.notice_hours", "TENANT")).toBe("tenant-access");
+    expect(articleForRule("entry.urgent.max_per_30_days", "LANDLORD")).toBe("landlord-access");
+    expect(articleForRule("works.major.notice_days", "TENANT")).toBe("tenant-access");
     expect(articleForRule("ledger.arrears_interest.allowed", "LANDLORD")).toBe("landlord-late-rent");
     expect(articleForRule("ledger.late_fee.allowed", "TENANT")).toBe("tenant-rent");
     expect(articleForRule("lease.deposit.allowed", "TENANT")).toBe("tenant-rent");

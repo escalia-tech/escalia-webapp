@@ -48,6 +48,16 @@
       "sentence": "The landlord must give at least 24 hours' notice before entering the unit.",
       "alternative": "Send the notice in Escalia."
     },
+    "urgentEntry": {
+      "title": "Repeated urgent entries",
+      "sentence": "More than 2 urgent entries in 30 days may look abusive. Keep proof of the urgency.",
+      "alternative": "Give 24 hours' notice when the entry can wait."
+    },
+    "majorWork": {
+      "title": "Major works: 10 days' notice",
+      "sentence": "The landlord gives 10 days' notice before major works.",
+      "alternative": "Send the notice in Escalia."
+    },
     "deposit": {
       "title": "Deposit not allowed in Quebec",
       "sentence": "In Quebec, a landlord cannot require a security deposit, for example for keys or damage.",

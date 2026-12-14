@@ -48,6 +48,16 @@
       "sentence": "Le locateur doit donner un avis d'au moins 24 heures avant d'entrer dans le logement.",
       "alternative": "Envoyez l'avis dans Escalia."
     },
+    "urgentEntry": {
+      "title": "Entrées d'urgence répétées",
+      "sentence": "Plus de 2 entrées d'urgence en 30 jours peuvent paraître abusives. Gardez la preuve de l'urgence.",
+      "alternative": "Donnez un avis de 24 heures quand l'entrée peut attendre."
+    },
+    "majorWork": {
+      "title": "Travaux majeurs : avis de 10 jours",
+      "sentence": "Le locateur donne un avis de 10 jours avant des travaux majeurs.",
+      "alternative": "Envoyez l'avis dans Escalia."
+    },
     "deposit": {
       "title": "Dépôt interdit au Québec",
       "sentence": "Au Québec, un locateur ne peut pas exiger de dépôt de garantie, par exemple pour les clés ou les dommages.",
