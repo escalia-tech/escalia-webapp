@@ -13,7 +13,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { LeaseReminderSettingsPanel } from "@/features/arrears/components/lease-reminder-settings-panel";
 import { fetchLeaseReminderSettings } from "@/features/arrears/server/arrears.service";
 import { ImportedLeaseSignatures } from "@/features/imports/components/lease-batches-route";
-import { LeaseMoveOutPanel } from "@/features/move-out/components/lease-move-out";
+import { LeaseMoveOutSection } from "@/features/move-out/components/lease-move-out-section";
 import { fetchLeaseMoveOut } from "@/features/move-out/server/move-out.service";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { LeasePaymentMethodsPanel } from "@/features/payment-methods/components/lease-payment-methods-panel";
@@ -276,12 +276,11 @@ export async function LeaseRoute({ id }: { id: string }) {
           balanceCents={ledger.ok ? ledger.value.balanceCents : undefined}
           locale={locale}
         />
-        {moveOut.ok && moveOut.value ? (
-          <LeaseMoveOutPanel
-            view={moveOut.value}
-            today={(signing.ok ? signing.value.businessDate : undefined) ?? new Date().toISOString().slice(0, 10)}
-          />
-        ) : null}
+        <LeaseMoveOutSection
+          loaded={moveOut}
+          title={t("moveOut.sectionTitle")}
+          today={(signing.ok ? signing.value.businessDate : undefined) ?? new Date().toISOString().slice(0, 10)}
+        />
         <LeaseSectionsBar />
         <LeaseSectionBlock id="parties" open={leaseSectionOpen(lease.status, "parties")}>
           {lease.status === "RECORDED" ? <ImportedLeaseSignatures leaseId={lease.id} /> : null}
