@@ -79,12 +79,13 @@ async function TenantLeaseActions() {
 /** The leases the signed-in person joined (FR-TEN-01). */
 export async function TenantLeasesRoute({ all = false }: { all?: boolean } = {}) {
   const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
+  const actions = await TenantLeaseActions();
   const header = (
     <PageHeader
       title={t("tenant.title")}
       description={t("tenant.description")}
       breadcrumbs={await crumbs(t("tenant.title"))}
-      actions={<TenantLeaseActions />}
+      actions={actions}
     />
   );
   let leases: Awaited<ReturnType<typeof fetchTenantLeases>>;
@@ -138,6 +139,7 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
   try {
     const lease = await fetchTenantLease(id, locale);
     const current = parseTenantTab(tab, lease.role);
+    const actions = lease.role === "TENANT" || lease.role === "OCCUPANT" ? await TenantLeaseActions() : <RightsLink />;
     const [
       home,
       language,
@@ -192,7 +194,16 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
           title={home.ok ? t("tenant.yourHome", { address: homeAddress(home.value) }) : t("one.title")}
           description={t(`status.${lease.status}`)}
           breadcrumbs={[{ label: t("tenant.title"), href: "/tenant?all=1" as const }, { label: t("one.title") }]}
-          actions={lease.role === "TENANT" || lease.role === "OCCUPANT" ? <TenantLeaseActions /> : <RightsLink />}
+          actions={actions}
+        />
+        <LinkTabs
+          label={t("tenant.views")}
+          current={current}
+          tabs={tenantTabs(lease.role).map((key) => ({
+            key,
+            href: (key === "home" ? `/tenant/${id}` : `/tenant/${id}?tab=${key}`) as `/${string}`,
+            label: t(`tenant.tabs.${key}`),
+          }))}
         />
         <section aria-label={t("tenant.todo")} className="grid gap-4">
           {moveOut ? (
@@ -219,15 +230,6 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
             : null}
           {part(language, t("choice.title"), (value) => (value ? <LanguageChoice leaseId={id} state={value} /> : null))}
         </section>
-        <LinkTabs
-          label={t("tenant.views")}
-          current={current}
-          tabs={tenantTabs(lease.role).map((key) => ({
-            key,
-            href: (key === "home" ? `/tenant/${id}` : `/tenant/${id}?tab=${key}`) as `/${string}`,
-            label: t(`tenant.tabs.${key}`),
-          }))}
-        />
         {current === "home" ? (
           <>
             {part(home, tHome("title"), (value) => (
