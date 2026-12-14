@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   buildingContractsSchema,
+  contractFieldProblem,
   parseContractForm,
   parseContractorForm,
   parseDollars,
@@ -53,6 +54,20 @@ describe("dollars typed by a person", () => {
 });
 
 describe("the new-contract form", () => {
+  it("maps validation failures to the field that can fix them", () => {
+    expect(contractFieldProblem("category", "category")).toBe("category");
+    expect(contractFieldProblem("startsOn", "startsOn")).toBe("startsOn");
+    expect(contractFieldProblem("endsOn", "endsOn")).toBe("endsOn");
+    expect(contractFieldProblem("amount", "amount")).toBe("amount");
+    expect(contractFieldProblem("renewal", "renewalKind")).toBe("renewal");
+    expect(contractFieldProblem("billing", "billingPeriod")).toBe("billing");
+    expect(contractFieldProblem("endedOn", "endedOn")).toBe("endedOn");
+    expect(contractFieldProblem("name", "name")).toBe("name");
+    expect(contractFieldProblem("shares", "amount")).toBeUndefined();
+    expect(contractFieldProblem("id", "category")).toBeUndefined();
+    expect(contractFieldProblem("amount", "startsOn")).toBeUndefined();
+  });
+
   it("is the body of the core, covering the whole building", () => {
     expect(parseContractForm(form(VALID), ID)).toEqual({
       ok: true,

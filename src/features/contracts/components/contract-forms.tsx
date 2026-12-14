@@ -7,10 +7,21 @@ import { useTranslations } from "next-intl";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { CONTROL } from "@/components/forms/control";
 import { FormAlert } from "@/components/forms/form-alert";
+import { FormField } from "@/components/forms/form-field";
 import { useKeptForm } from "@/components/forms/kept-form";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
-import { BILLINGS, CATEGORIES, type Contractor, RENEWALS, type ServiceContract } from "../schemas/contracts.schema";
+import {
+  BILLINGS,
+  CATEGORIES,
+  type ContractInlineField,
+  type Contractor,
+  contractFieldProblem,
+  type InvalidReason,
+  RENEWALS,
+  type ServiceContract,
+} from "../schemas/contracts.schema";
 import {
   addContractAction,
   addContractorAction,
@@ -21,10 +32,18 @@ import {
 
 function Result({ state }: { state: ContractFormState }) {
   const t = useTranslations("contracts");
+  const reason = state?.status === "invalid" ? state.reason : undefined;
+  const shownInline = reason
+    ? (["category", "startsOn", "endsOn", "amount", "renewalKind", "billingPeriod", "endedOn", "name"] as const).some(
+        (field) => contractFieldProblem(reason, field) !== undefined,
+      )
+    : false;
   return (
     <div aria-live="polite">
       {state?.status === "saved" ? <SuccessToast message={t("saved")} of={state} /> : null}
-      {state?.status === "invalid" ? <FormAlert of={state}>{t(`invalid.${state.reason}`)}</FormAlert> : null}
+      {state?.status === "invalid" && !shownInline ? (
+        <FormAlert of={state}>{t(`invalid.${state.reason}`)}</FormAlert>
+      ) : null}
       {state?.status === "refused" ? <FormAlert of={state}>{state.message ?? t("refused")}</FormAlert> : null}
     </div>
   );
@@ -44,12 +63,23 @@ function percent(shareBp: number): string {
 }
 
 /** The typed fields of a contract, empty for a new one or filled with what the contract says. */
-function ContractFields({ contractors, contract }: { contractors: Contractor[]; contract?: ServiceContract }) {
+function ContractFields({
+  contractors,
+  contract,
+  invalidReason,
+}: {
+  contractors: Contractor[];
+  contract?: ServiceContract;
+  invalidReason?: InvalidReason;
+}) {
   const t = useTranslations("contracts");
+  const errorFor = (field: ContractInlineField) => {
+    const problem = contractFieldProblem(invalidReason, field);
+    return problem ? t(`invalid.${problem}` as never) : undefined;
+  };
   return (
     <div className="grid gap-3 md:grid-cols-2">
-      <label className="grid gap-1 text-sm">
-        {t("fields.category")}
+      <FormField label={t("fields.category")} error={errorFor("category")}>
         <select name="category" required className={CONTROL} defaultValue={contract?.category}>
           {CATEGORIES.map((value) => (
             <option key={value} value={value}>
@@ -57,9 +87,8 @@ function ContractFields({ contractors, contract }: { contractors: Contractor[]; 
             </option>
           ))}
         </select>
-      </label>
-      <label className="grid gap-1 text-sm">
-        {t("fields.contractor")}
+      </FormField>
+      <FormField label={t("fields.contractor")} optional>
         <select name="contractorId" className={CONTROL} defaultValue={contract?.contractorId ?? ""}>
           <option value="">{t("fields.noContractor")}</option>
           {contractors.map((contractor) => (
@@ -68,23 +97,14 @@ function ContractFields({ contractors, contract }: { contractors: Contractor[]; 
             </option>
           ))}
         </select>
-      </label>
-      <label className="grid gap-1 text-sm">
-        {t("fields.label")}
-        <input name="label" maxLength={120} className={CONTROL} defaultValue={contract?.label ?? ""} />
-      </label>
-      <label className="grid gap-1 text-sm">
-        {t("fields.amount")}
-        <input
-          name="amount"
-          inputMode="decimal"
-          required
-          className={CONTROL}
-          defaultValue={dollars(contract?.amountCents)}
-        />
-      </label>
-      <label className="grid gap-1 text-sm">
-        {t("fields.billingPeriod")}
+      </FormField>
+      <FormField label={t("fields.label")} optional>
+        <Input name="label" maxLength={120} defaultValue={contract?.label ?? ""} />
+      </FormField>
+      <FormField label={t("fields.amount")} error={errorFor("amount")}>
+        <Input name="amount" inputMode="decimal" required defaultValue={dollars(contract?.amountCents)} />
+      </FormField>
+      <FormField label={t("fields.billingPeriod")} error={errorFor("billingPeriod")}>
         <select name="billingPeriod" required className={CONTROL} defaultValue={contract?.billingPeriod ?? "MONTHLY"}>
           {BILLINGS.map((value) => (
             <option key={value} value={value}>
@@ -92,21 +112,18 @@ function ContractFields({ contractors, contract }: { contractors: Contractor[]; 
             </option>
           ))}
         </select>
-      </label>
+      </FormField>
       <label className="flex items-center gap-2 pt-6 text-sm">
         <input name="taxesIncluded" type="checkbox" defaultChecked={contract?.taxesIncluded === true} />
         {t("fields.taxesIncluded")}
       </label>
-      <label className="grid gap-1 text-sm">
-        {t("fields.startsOn")}
-        <input name="startsOn" type="date" required className={CONTROL} defaultValue={contract?.startsOn} />
-      </label>
-      <label className="grid gap-1 text-sm">
-        {t("fields.endsOn")}
-        <input name="endsOn" type="date" className={CONTROL} defaultValue={contract?.endsOn ?? ""} />
-      </label>
-      <label className="grid gap-1 text-sm">
-        {t("fields.renewalKind")}
+      <FormField label={t("fields.startsOn")} error={errorFor("startsOn")}>
+        <Input name="startsOn" type="date" required defaultValue={contract?.startsOn} />
+      </FormField>
+      <FormField label={t("fields.endsOn")} error={errorFor("endsOn")} optional>
+        <Input name="endsOn" type="date" defaultValue={contract?.endsOn ?? ""} />
+      </FormField>
+      <FormField label={t("fields.renewalKind")} error={errorFor("renewalKind")}>
         <select name="renewalKind" required className={CONTROL} defaultValue={contract?.renewalKind ?? "NONE"}>
           {RENEWALS.map((value) => (
             <option key={value} value={value}>
@@ -114,21 +131,13 @@ function ContractFields({ contractors, contract }: { contractors: Contractor[]; 
             </option>
           ))}
         </select>
-      </label>
-      <label className="grid gap-1 text-sm">
-        {t("fields.renewalMonths")}
-        <input
-          name="renewalMonths"
-          type="number"
-          min={1}
-          className={CONTROL}
-          defaultValue={contract?.renewalMonths ?? ""}
-        />
-      </label>
-      <label className="grid gap-1 text-sm">
-        {t("fields.noticeDays")}
-        <input name="noticeDays" type="number" min={1} className={CONTROL} defaultValue={contract?.noticeDays ?? ""} />
-      </label>
+      </FormField>
+      <FormField label={t("fields.renewalMonths")} optional>
+        <Input name="renewalMonths" type="number" min={1} defaultValue={contract?.renewalMonths ?? ""} />
+      </FormField>
+      <FormField label={t("fields.noticeDays")} optional>
+        <Input name="noticeDays" type="number" min={1} defaultValue={contract?.noticeDays ?? ""} />
+      </FormField>
     </div>
   );
 }
@@ -149,7 +158,10 @@ export function AddContractForm({
   return (
     <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3 border-t pt-4" aria-label={t("add.title")}>
       <h3 className="text-sm font-medium">{t("add.title")}</h3>
-      <ContractFields contractors={contractors} />
+      <ContractFields
+        contractors={contractors}
+        invalidReason={state?.status === "invalid" ? state.reason : undefined}
+      />
       {others.length > 0 ? (
         <fieldset className="grid gap-2 rounded-md border p-3">
           <legend className="px-1 text-sm font-medium">{t("share.title")}</legend>
@@ -210,7 +222,11 @@ export function EditContractForm({
   const shares = new Map(contract.buildings.map((share) => [share.buildingId, share.shareBp]));
   return (
     <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3 pt-3" aria-label={t("edit.title")}>
-      <ContractFields contractors={contractors} contract={contract} />
+      <ContractFields
+        contractors={contractors}
+        contract={contract}
+        invalidReason={state?.status === "invalid" ? state.reason : undefined}
+      />
       <fieldset className="grid gap-2 rounded-md border p-3">
         <legend className="px-1 text-sm font-medium">{t("edit.buildings")}</legend>
         <p className="text-muted-foreground text-xs">{t("edit.help")}</p>
@@ -256,14 +272,15 @@ export function EndContractForm({ contractId }: { contractId: string }) {
       className="flex flex-wrap items-end gap-2"
       aria-label={t("end.title")}
     >
-      <label className="grid gap-1 text-xs">
-        {t("end.date")}
-        <input name="endedOn" type="date" required className={CONTROL} />
-      </label>
-      <label className="grid gap-1 text-xs">
-        {t("end.note")}
-        <input name="note" maxLength={500} className={CONTROL} />
-      </label>
+      <FormField
+        label={t("end.date")}
+        error={state?.status === "invalid" && state.reason === "endedOn" ? t("invalid.endedOn") : undefined}
+      >
+        <Input name="endedOn" type="date" required />
+      </FormField>
+      <FormField label={t("end.note")} optional>
+        <Input name="note" maxLength={500} />
+      </FormField>
       <Button type="submit" variant="outline" size="sm" pending={pending}>
         {t("end.button")}
       </Button>
@@ -286,18 +303,18 @@ export function AddContractorForm() {
     >
       <h3 className="text-sm font-medium">{t("contractor.title")}</h3>
       <div className="grid gap-3 md:grid-cols-3">
-        <label className="grid gap-1 text-sm">
-          {t("contractor.name")}
-          <input name="name" required maxLength={120} className={CONTROL} />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {t("contractor.phone")}
-          <input name="phone" type="tel" className={CONTROL} />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {t("contractor.email")}
-          <input name="email" type="email" className={CONTROL} />
-        </label>
+        <FormField
+          label={t("contractor.name")}
+          error={state?.status === "invalid" && state.reason === "name" ? t("invalid.name") : undefined}
+        >
+          <Input name="name" required maxLength={120} />
+        </FormField>
+        <FormField label={t("contractor.phone")} optional>
+          <Input name="phone" type="tel" autoComplete="tel" />
+        </FormField>
+        <FormField label={t("contractor.email")} optional>
+          <Input name="email" type="email" autoComplete="email" />
+        </FormField>
       </div>
       <Result state={state} />
       <div>
