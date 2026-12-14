@@ -202,6 +202,7 @@ export const signatureLineSchema = z.object({
   rank: z.number().int(),
   name: z.string().nullish(),
   verdict: z.enum(["MARK", "EMPTY", "UNSURE"]),
+  signedOn: z.string().date().nullish(),
   box: z
     .object({ page: z.number().int(), x: z.number(), y: z.number(), width: z.number(), height: z.number() })
     .nullish(),
