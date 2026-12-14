@@ -2,6 +2,9 @@
   "tab": "Contrats récurrents",
   "title": "Contrats récurrents",
   "empty": "Aucun contrat récurrent pour cet immeuble. Ajoutez l'assurance, le déneigement ou l'entretien pour voir ce qu'ils coûtent par mois.",
+  "emptyHint": "Regroupez les coûts récurrents et les modalités de service de l'immeuble au même endroit.",
+  "tableLabel": "Contrats récurrents de cet immeuble",
+  "cancel": "Annuler",
   "saved": "Enregistré.",
   "refused": "Le contrat n'a pas pu être enregistré.",
   "cost": {
@@ -63,16 +66,19 @@
   },
   "add": {
     "title": "Ajouter un contrat",
+    "open": "Ajouter un contrat",
     "button": "Ajouter le contrat"
   },
   "end": {
     "title": "Terminer le contrat",
+    "open": "Terminer le contrat",
     "date": "Date de fin",
     "note": "Note",
     "button": "Terminer"
   },
   "contractor": {
     "title": "Ajouter un prestataire",
+    "open": "Ajouter un prestataire",
     "name": "Nom",
     "phone": "Téléphone",
     "email": "Courriel",
@@ -106,6 +112,7 @@
   },
   "edit": {
     "title": "Modifier le contrat",
+    "open": "Modifier",
     "summary": "Modifier « {name} »",
     "buildings": "Immeubles couverts",
     "help": "Cochez les immeubles couverts et indiquez la part de chacun ; les parts doivent totaliser 100 %. Un immeuble décoché garde sa part passée dans l'historique.",

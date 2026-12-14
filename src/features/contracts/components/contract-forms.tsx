@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 
 import { useTranslations } from "next-intl";
 
@@ -147,14 +147,21 @@ export function AddContractForm({
   buildingId,
   contractors,
   others,
+  onCancel,
+  onSaved,
 }: {
   buildingId: string;
   contractors: Contractor[];
   others: { id: string; name: string }[];
+  onCancel: () => void;
+  onSaved: () => void;
 }) {
   const t = useTranslations("contracts");
   const [state, action, pending] = useActionState(addContractAction.bind(null, buildingId), undefined);
   const kept = useKeptForm(action, state, (value) => value?.status === "saved");
+  useEffect(() => {
+    if (state?.status === "saved") onSaved();
+  }, [onSaved, state]);
   return (
     <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3 border-t pt-4" aria-label={t("add.title")}>
       <h3 className="text-sm font-medium">{t("add.title")}</h3>
@@ -194,9 +201,12 @@ export function AddContractForm({
         </fieldset>
       ) : null}
       <Result state={state} />
-      <div>
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={pending}>
           {t("add.button")}
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>
+          {t("cancel")}
         </Button>
       </div>
     </form>
@@ -211,14 +221,21 @@ export function EditContractForm({
   contract,
   contractors,
   buildings,
+  onCancel,
+  onSaved,
 }: {
   contract: ServiceContract;
   contractors: Contractor[];
   buildings: { id: string; name: string }[];
+  onCancel: () => void;
+  onSaved: () => void;
 }) {
   const t = useTranslations("contracts");
   const [state, action, pending] = useActionState(updateContractAction.bind(null, contract.id), undefined);
   const kept = useKeptForm(action, state);
+  useEffect(() => {
+    if (state?.status === "saved") onSaved();
+  }, [onSaved, state]);
   const shares = new Map(contract.buildings.map((share) => [share.buildingId, share.shareBp]));
   return (
     <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3 pt-3" aria-label={t("edit.title")}>
@@ -251,9 +268,12 @@ export function EditContractForm({
         })}
       </fieldset>
       <Result state={state} />
-      <div>
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={pending}>
           {t("edit.button")}
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>
+          {t("cancel")}
         </Button>
       </div>
     </form>
@@ -261,10 +281,21 @@ export function EditContractForm({
 }
 
 /** Ends a contract on a date, with an optional note. */
-export function EndContractForm({ contractId }: { contractId: string }) {
+export function EndContractForm({
+  contractId,
+  onCancel,
+  onSaved,
+}: {
+  contractId: string;
+  onCancel: () => void;
+  onSaved: () => void;
+}) {
   const t = useTranslations("contracts");
   const [state, action, pending] = useActionState(endContractAction.bind(null, contractId), undefined);
   const kept = useKeptForm(action, state);
+  useEffect(() => {
+    if (state?.status === "saved") onSaved();
+  }, [onSaved, state]);
   return (
     <form
       ref={kept.ref}
@@ -281,19 +312,27 @@ export function EndContractForm({ contractId }: { contractId: string }) {
       <FormField label={t("end.note")} optional>
         <Input name="note" maxLength={500} />
       </FormField>
-      <Button type="submit" variant="outline" size="sm" pending={pending}>
-        {t("end.button")}
-      </Button>
+      <div className="flex gap-2">
+        <Button type="submit" variant="outline" size="sm" pending={pending}>
+          {t("end.button")}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={pending}>
+          {t("cancel")}
+        </Button>
+      </div>
       <Result state={state} />
     </form>
   );
 }
 
 /** A contractor with just a name, so the first contract does not wait on a long form. */
-export function AddContractorForm() {
+export function AddContractorForm({ onCancel, onSaved }: { onCancel: () => void; onSaved: () => void }) {
   const t = useTranslations("contracts");
   const [state, action, pending] = useActionState(addContractorAction, undefined);
   const kept = useKeptForm(action, state, (value) => value?.status === "saved");
+  useEffect(() => {
+    if (state?.status === "saved") onSaved();
+  }, [onSaved, state]);
   return (
     <form
       ref={kept.ref}
@@ -317,9 +356,12 @@ export function AddContractorForm() {
         </FormField>
       </div>
       <Result state={state} />
-      <div>
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={pending}>
           {t("contractor.button")}
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>
+          {t("cancel")}
         </Button>
       </div>
     </form>

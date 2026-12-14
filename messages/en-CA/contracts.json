@@ -2,6 +2,9 @@
   "tab": "Recurring contracts",
   "title": "Recurring contracts",
   "empty": "No recurring contract for this building yet. Add insurance, snow removal or maintenance to see what they cost a month.",
+  "emptyHint": "Keep recurring building costs and service terms together in one place.",
+  "tableLabel": "Recurring contracts for this building",
+  "cancel": "Cancel",
   "saved": "Saved.",
   "refused": "The contract could not be saved.",
   "cost": {
@@ -63,16 +66,19 @@
   },
   "add": {
     "title": "Add a contract",
+    "open": "Add a contract",
     "button": "Add the contract"
   },
   "end": {
     "title": "End the contract",
+    "open": "End contract",
     "date": "End date",
     "note": "Note",
     "button": "End"
   },
   "contractor": {
     "title": "Add a contractor",
+    "open": "Add a contractor",
     "name": "Name",
     "phone": "Phone",
     "email": "Email",
@@ -106,6 +112,7 @@
   },
   "edit": {
     "title": "Edit the contract",
+    "open": "Edit",
     "summary": "Edit “{name}”",
     "buildings": "Buildings covered",
     "help": "Tick the buildings covered and give each one's share; the shares must total 100 %. A building unticked keeps its past share in the history.",
