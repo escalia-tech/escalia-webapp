@@ -1031,6 +1031,7 @@
   "pageTitle": "Bail · {place}",
   "rows": {
     "balance": "Solde {amount}",
+    "balanceUnavailable": "Solde indisponible",
     "late": "{days, plural, one {# jour} other {# jours}} de retard"
   },
   "lateLink": "{count, plural, one {# en retard} other {# en retard}}",

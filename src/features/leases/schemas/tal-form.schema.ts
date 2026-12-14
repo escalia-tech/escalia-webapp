@@ -95,6 +95,11 @@ export type LeaseForm = z.infer<typeof leaseFormSchema>;
 export const leaseFormViewSchema = z.object({ form: leaseFormSchema, missing: z.array(z.string()) });
 export type LeaseFormView = z.infer<typeof leaseFormViewSchema>;
 
+/** Empty form fields mean no answer; an explicit zero must remain visible as `0`. */
+export function centsFieldValue(cents: number | null | undefined): string {
+  return cents == null ? "" : String(cents / 100);
+}
+
 export type TalFormReason = "money" | "number" | "date";
 export type ParsedTalForm =
   | { ok: true; body: Record<string, unknown> }

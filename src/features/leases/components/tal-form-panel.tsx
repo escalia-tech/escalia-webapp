@@ -20,6 +20,7 @@ import type { Lease } from "../schemas/leases.schema";
 import {
   APPLIANCE_KEYS,
   COST_KEYS,
+  centsFieldValue,
   EXTRA_ROWS,
   FURNITURE_KEYS,
   HEATING_SOURCES,
@@ -209,7 +210,7 @@ function Services({ form, t, fieldError }: { form: LeaseFormView["form"]; t: Tra
         <Text
           name="servicesCost"
           label={t("servicesCost")}
-          value={rent?.servicesCents ? String(rent.servicesCents / 100) : ""}
+          value={centsFieldValue(rent?.servicesCents)}
           error={fieldError("servicesCost")}
         />
         <YesNo name="subsidy" label={t("subsidy")} value={rent?.subsidy} t={t} />
@@ -270,12 +271,7 @@ function Clauses({ form, t, fieldError }: { form: LeaseFormView["form"]; t: Tran
       </Section>
       <Section title={t("clauseG")} help="lease.clauseG">
         <Text name="gLastOn" label={t("gLastOn")} value={g?.lastRentOn} error={fieldError("gLastOn")} />
-        <Text
-          name="gLast"
-          label={t("gLast")}
-          value={g?.lastRentCents ? String(g.lastRentCents / 100) : ""}
-          error={fieldError("gLast")}
-        />
+        <Text name="gLast" label={t("gLast")} value={centsFieldValue(g?.lastRentCents)} error={fieldError("gLast")} />
         <label className="flex items-center gap-2 text-sm sm:col-span-2">
           <input type="checkbox" name="gSenior" defaultChecked={g?.formerSeniorResidence === true} />
           {t("gSenior")}
@@ -283,7 +279,7 @@ function Clauses({ form, t, fieldError }: { form: LeaseFormView["form"]; t: Tran
         <Text
           name="gPrevious"
           label={t("gPrevious")}
-          value={g?.previousRentCents ? String(g.previousRentCents / 100) : ""}
+          value={centsFieldValue(g?.previousRentCents)}
           error={fieldError("gPrevious")}
         />
         <YesNo name="unchanged" label={t("unchanged")} value={g?.unchanged} t={t} />

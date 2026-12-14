@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { parseTalForm } from "@/features/leases/schemas/tal-form.schema";
+import { centsFieldValue, parseTalForm } from "@/features/leases/schemas/tal-form.schema";
 
 const store = {
   toString: () => "ESCALIA_SESSION=abc; XSRF-TOKEN=tok",
@@ -86,6 +86,13 @@ const FULL = {
 };
 
 describe("parseTalForm", () => {
+  it("preserves explicit zero amounts while leaving unanswered amounts blank", () => {
+    expect(centsFieldValue(0)).toBe("0");
+    expect(centsFieldValue(12_500)).toBe("125");
+    expect(centsFieldValue(null)).toBe("");
+    expect(centsFieldValue(undefined)).toBe("");
+  });
+
   it("reads every section of the TAL form", () => {
     const parsed = parseTalForm(form(FULL));
     expect(parsed).toMatchObject({ ok: true });
