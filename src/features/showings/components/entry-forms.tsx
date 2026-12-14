@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
+import type { KnownRule } from "@/components/legal/rule-chip";
 import { RuleChip } from "@/components/legal/rule-chip";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,6 +45,7 @@ function FormDialog({
   submit,
   submitLabel,
   action,
+  legalRule,
   children,
 }: {
   unitId: string;
@@ -54,6 +56,7 @@ function FormDialog({
   submit: string;
   submitLabel: string;
   action: Submit;
+  legalRule?: KnownRule;
   children: (id: string) => ReactNode;
 }) {
   const t = useTranslations("showings");
@@ -68,7 +71,7 @@ function FormDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
           <div>
-            <RuleChip rule="entryNotice" />
+            {legalRule ? <RuleChip rule={legalRule} /> : null}
             <LegalDisclaimer variant="draft" />
           </div>
         </DialogHeader>
@@ -125,6 +128,7 @@ export function NoticeDialog(props: DialogProps) {
       submit={t("title")}
       submitLabel={t("submit")}
       action={sendNoticeAction}
+      legalRule="entryNotice"
     >
       {(id) => (
         <>
@@ -180,6 +184,7 @@ export function UrgentDialog(props: DialogProps) {
       submit={t("title")}
       submitLabel={t("submit")}
       action={recordUrgentAction}
+      legalRule="urgentEntry"
     >
       {(id) => (
         <>
@@ -213,6 +218,7 @@ export function MajorWorkDialog(props: DialogProps) {
       submit={t("title")}
       submitLabel={t("submit")}
       action={sendMajorWorkAction}
+      legalRule="majorWork"
     >
       {(id) => (
         <>

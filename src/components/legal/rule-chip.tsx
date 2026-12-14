@@ -12,6 +12,8 @@ import { LegalChip } from "./legal-chip";
  */
 const KNOWN = {
   entryNotice: { ruleKey: "entry.notice_hours", citation: "C.c.Q., art. 1931" },
+  urgentEntry: { ruleKey: "entry.urgent.max_per_30_days", citation: "C.c.Q., art. 1931, 1934" },
+  majorWork: { ruleKey: "works.major.notice_days", citation: "C.c.Q., art. 1922" },
   deposit: { ruleKey: "lease.deposit.allowed", citation: "C.c.Q., art. 1904" },
   renewalNotice: { ruleKey: "renewal.notice_window.12_months_or_more", citation: "C.c.Q., art. 1942" },
   arrearsTermination: { ruleKey: "arrears.termination_threshold", citation: "C.c.Q., art. 1971" },
