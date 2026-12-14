@@ -423,5 +423,36 @@ describe("FR-REN-04 BR-4: the batch and the lease's form on screen", () => {
     expect(html).toContain(texts.none);
     expect(html).toContain("2027-2028");
     expect(html).toContain('value="1031.00"');
+    expect(html).toContain('name="targetSendDate"');
+    expect(html).toContain(`aria-label="${messages.leases.renewalNotice.calendar}"`);
+    expect(html).toContain(messages.leases.renewalNotice.today);
+  });
+
+  it.each([
+    ["fr-CA", { common: commonFr, leases: leasesFr, signing: signingFr }],
+    ["en-CA", { common: commonEn, leases: leasesEn, signing: signingEn }],
+  ] as const)("offers date pickers when recording delivery and a paper answer in %s", (locale, messages) => {
+    const sentNotice: ModificationNotice = {
+      ...notice,
+      state: "SENT",
+      sentAt: "2027-01-15T12:00:00Z",
+      recipients: [
+        { personId: "tenant-1", legalName: "Camille Tremblay" },
+        { personId: "tenant-2", legalName: "Alex Martin", receivedOn: "2027-01-16" },
+      ],
+    };
+    const html = render(
+      locale,
+      messages,
+      jsx(RenewalNoticePanel, {
+        leaseId: LEASE,
+        currentRentCents: 100_000,
+        notices: [sentNotice],
+      }),
+    );
+    const calendarLabel = `aria-label="${messages.leases.renewalNotice.calendar}"`;
+    expect(html.match(new RegExp(calendarLabel, "g"))).toHaveLength(2);
+    expect(html).toContain('name="date"');
+    expect(html).toContain(messages.leases.renewalNotice.today);
   });
 });

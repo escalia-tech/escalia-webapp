@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RenewalSendDateField } from "@/features/leases/components/renewal-send-date-field";
 import { downloadAction } from "@/features/portfolio/server/documents.actions";
 import { Day, Money } from "@/features/rent-payments/components/shared";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -214,7 +215,14 @@ function PrepareForm({
       <div className="grid items-start gap-3 sm:grid-cols-3">
         <div className="grid gap-1">
           <Label htmlFor={`${id}-date`}>{t("targetSendDate")}</Label>
-          <Input id={`${id}-date`} name="targetSendDate" type="date" required />
+          <RenewalSendDateField
+            id={`${id}-date`}
+            name="targetSendDate"
+            defaultValue=""
+            required
+            calendarLabel={t("calendar")}
+            todayLabel={t("today")}
+          />
         </div>
         <div className="grid gap-1">
           <Label htmlFor={`${id}-rent`}>{t("newRent")}</Label>
@@ -303,7 +311,14 @@ function DeliveryForm({ notice, people }: { notice: ModificationNotice; people: 
             </div>
             <div className="grid gap-1">
               <Label htmlFor={`${id}-date`}>{t("delivery.receivedOn")}</Label>
-              <Input id={`${id}-date`} name="date" type="date" required />
+              <RenewalSendDateField
+                id={`${id}-date`}
+                name="date"
+                defaultValue=""
+                required
+                calendarLabel={t("calendar")}
+                todayLabel={t("today")}
+              />
             </div>
             <div className="grid gap-1 sm:col-span-2">
               <Label htmlFor={`${id}-file`}>{t("delivery.proof")}</Label>
@@ -340,7 +355,14 @@ function PaperAnswerForm({ notice, people }: { notice: ModificationNotice; peopl
             </div>
             <div className="grid gap-1">
               <Label htmlFor={`${id}-date`}>{t("paper.answeredOn")}</Label>
-              <Input id={`${id}-date`} name="date" type="date" required />
+              <RenewalSendDateField
+                id={`${id}-date`}
+                name="date"
+                defaultValue=""
+                required
+                calendarLabel={t("calendar")}
+                todayLabel={t("today")}
+              />
             </div>
             <div className="grid gap-1">
               <Label htmlFor={`${id}-file`}>{t("paper.scan")}</Label>

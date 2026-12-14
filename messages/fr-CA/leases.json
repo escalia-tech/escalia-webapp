@@ -1050,6 +1050,8 @@
     "unavailable": "Le calendrier des renouvellements est indisponible pour le moment."
   },
   "renewalNotice": {
+    "calendar": "Choisir une date dans le calendrier",
+    "today": "Aujourd’hui",
     "title": "Avis de modification du bail",
     "description": "Modifier le loyer au renouvellement : préparer l'avis, le signer, l'envoyer et suivre les réponses des locataires (art. 1942 à 1945 C.c.Q.).",
     "currentRent": "Loyer actuel :",

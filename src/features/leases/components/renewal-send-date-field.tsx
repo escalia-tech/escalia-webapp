@@ -39,8 +39,8 @@ export function RenewalSendDateField({
   defaultValue: string;
   required?: boolean;
   calendarLabel: string;
-  suggestedLabel: string;
-  todayLabel: string;
+  suggestedLabel?: string;
+  todayLabel?: string;
 }) {
   const locale = useLocale();
   const [value, setValue] = useState(defaultValue);
@@ -82,14 +82,20 @@ export function RenewalSendDateField({
           </PopoverContent>
         </Popover>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" variant="outline" onClick={() => setValue(defaultValue)}>
-          {suggestedLabel}
-        </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={() => setValue(toDateInputValue(new Date()))}>
-          {todayLabel}
-        </Button>
-      </div>
+      {suggestedLabel || todayLabel ? (
+        <div className="flex flex-wrap gap-2">
+          {suggestedLabel ? (
+            <Button type="button" size="sm" variant="outline" onClick={() => setValue(defaultValue)}>
+              {suggestedLabel}
+            </Button>
+          ) : null}
+          {todayLabel ? (
+            <Button type="button" size="sm" variant="ghost" onClick={() => setValue(toDateInputValue(new Date()))}>
+              {todayLabel}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }
