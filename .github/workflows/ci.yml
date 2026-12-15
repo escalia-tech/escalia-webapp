@@ -2,7 +2,7 @@ name: webapp
 
 on:
   push:
-    branches: [main, step-1-and-2]
+    branches: [main, step-1-and-2, step-7]
   pull_request:
 
 permissions:
