@@ -150,6 +150,31 @@ describe("portfolio server code", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it("serves global search from the BFF contract and rejects an empty query", async () => {
+    const fetcher = answer(200, {
+      partial: false,
+      items: [{ kind: "UNIT", id: ID, label: "Apartment 4", context: "6-plex Villeray" }],
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const route = await import("@/app/api/bff/search/route");
+
+    const response = await route.GET(new Request("http://web.test/api/bff/search?q=appartement"), {
+      params: Promise.resolve({}),
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      partial: false,
+      items: [{ kind: "UNIT", id: ID, label: "Apartment 4", context: "6-plex Villeray" }],
+    });
+    expect((fetcher.mock.calls[0] as unknown as [URL])[0].pathname).toBe("/pages/search");
+
+    const invalid = await route.GET(new Request("http://web.test/api/bff/search?q=%20"), {
+      params: Promise.resolve({}),
+    });
+    expect(invalid.status).toBe(400);
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
   it("reads one building, and refuses an id that is not a UUID before calling anything", async () => {
     const fetcher = answer(200, {
       id: ID,
