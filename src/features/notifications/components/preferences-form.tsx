@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
@@ -54,7 +55,7 @@ export function PreferencesForm({ preferences }: { preferences: NotificationPref
             <ul className="grid gap-1 text-sm">
               {locked.map((one) => (
                 <li key={one.category} className="flex items-center gap-2">
-                  <input type="checkbox" checked disabled readOnly className="accent-primary size-4" />
+                  <Check aria-hidden="true" className="text-primary size-4 shrink-0" />
                   {t(`categories.${CATEGORY_KEY[one.category]}`)}
                 </li>
               ))}
