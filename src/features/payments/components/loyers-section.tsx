@@ -49,7 +49,7 @@ export async function LoyersSection({ buildingId }: { buildingId: string }) {
             })}
           </Callout>
         ) : null}
-        <Table>
+        <Table scrollLabel={t("caption")}>
           <caption className="sr-only">{t("caption")}</caption>
           <TableHeader>
             <TableRow>
