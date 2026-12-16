@@ -3,14 +3,79 @@ import "server-only";
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import {
+  type DocumentHubCategory,
+  type DocumentHubPage,
+  type DocumentSubjectType,
   type DocumentsPage,
+  documentHubPageSchema,
   documentsPageSchema,
+  type MyDocumentsPage,
+  myDocumentsPageSchema,
   type PanelSubject,
   parseHoldReason,
   parseUploadForm,
 } from "../schemas/documents.schema";
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** Organization-wide, searchable document inventory for the Documents hub (FR-DOC-01). */
+export function fetchDocumentHub(
+  filters: {
+    q?: string;
+    category?: DocumentHubCategory;
+    subjectType?: DocumentSubjectType;
+    createdFrom?: string;
+    createdTo?: string;
+    page: number;
+  },
+  language: string,
+): Promise<DocumentHubPage> {
+  return fetchBffPage("documents.hub", "/pages/documents", documentHubPageSchema, {
+    language,
+    query: {
+      q: filters.q?.trim() || undefined,
+      category: filters.category,
+      subjectType: filters.subjectType,
+      createdFrom: filters.createdFrom,
+      createdTo: filters.createdTo,
+      page: String(filters.page),
+    },
+  });
+}
+
+/** Lease-scoped files visible to the signed-in party; the BFF enforces each lease permission. */
+export function fetchMyDocuments(
+  filters: { q?: string; category?: DocumentHubCategory; createdFrom?: string; createdTo?: string; page: number },
+  language: string,
+): Promise<MyDocumentsPage> {
+  return fetchBffPage("documents.mine", "/pages/my-documents", myDocumentsPageSchema, {
+    language,
+    query: {
+      q: filters.q?.trim() || undefined,
+      category: filters.category,
+      createdFrom: filters.createdFrom,
+      createdTo: filters.createdTo,
+      page: String(filters.page),
+    },
+  });
+}
+
+export async function tenantDownloadLink(
+  leaseId: string,
+  documentId: string,
+  language: string,
+): Promise<DocumentOutcome> {
+  if (!ID.test(leaseId) || !ID.test(documentId)) return { status: "invalid", reason: "id" };
+  const result = await relay(
+    "documents.tenant-download",
+    `/actions/tenant-document-download-url/${leaseId}/${documentId}`,
+    {},
+    language,
+  );
+  if (!result.ok) return { status: "refused", message: result.message };
+  const url = (result.body as { url?: unknown }).url;
+  return typeof url === "string" ? { status: "link", url } : { status: "refused", message: undefined };
+}
 
 /** The documents filed under a building or a unit (FR-DOC-01). */
 export function fetchDocuments(subjectType: PanelSubject, subjectId: string, language: string): Promise<DocumentsPage> {

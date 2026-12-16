@@ -42,7 +42,7 @@ export interface NavItem {
    * `landlord`: owners and co-owners of the organization; `party`: tenants, occupants and guarantors of a lease;
    * `all`: everyone signed in.
    */
-  audience: "landlord" | "party" | "all";
+  audience: "landlord" | "party" | "landlordOrParty" | "all";
 }
 
 export const MAIN_NAV: readonly NavItem[] = [
@@ -51,8 +51,8 @@ export const MAIN_NAV: readonly NavItem[] = [
   { key: "leases", href: "/leases", icon: FileSignature, status: "available", audience: "landlord" },
   { key: "tenant", href: "/tenant", icon: KeyRound, status: "available", audience: "party" },
   { key: "payments", href: "/payments", icon: Wallet, status: "available", audience: "landlord" },
-  { key: "maintenance", href: "/maintenance", icon: Wrench, status: "planned", audience: "landlord" },
-  { key: "documents", href: "/documents", icon: FileText, status: "planned", audience: "landlord" },
+  { key: "maintenance", href: "/maintenance", icon: Wrench, status: "available", audience: "landlord" },
+  { key: "documents", href: "/documents", icon: FileText, status: "available", audience: "landlordOrParty" },
   { key: "reports", href: "/reports", icon: BarChart3, status: "planned", audience: "landlord" },
   { key: "imports", href: "/imports", icon: Upload, status: "available", audience: "landlord" },
   { key: "rules", href: "/rules", icon: Scale, status: "available", audience: "all" },
@@ -101,6 +101,7 @@ export function navFor(items: readonly NavItem[], audience: NavAudience): NavIte
     (item) =>
       item.status === "available" &&
       (item.audience === "all" ||
+        (item.audience === "landlordOrParty" && (audience.landlord || audience.party)) ||
         (item.audience === "landlord" && audience.landlord) ||
         (item.audience === "party" && audience.party)),
   );

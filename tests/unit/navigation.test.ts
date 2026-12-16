@@ -15,7 +15,7 @@ describe("menu by membership (page model section 4)", () => {
 
   it("shows a tenant, an occupant or a guarantor only their leases and the shared entries", () => {
     for (const role of ["TENANT", "OCCUPANT", "GUARANTOR"]) {
-      expect(keys(navFor(MAIN_NAV, navAudience([role])))).toEqual(["tenant", "rules"]);
+      expect(keys(navFor(MAIN_NAV, navAudience([role])))).toEqual(["tenant", "documents", "rules"]);
     }
   });
 
@@ -44,7 +44,9 @@ describe("menu by membership (page model section 4)", () => {
 
   it("keeps modules without a screen out of the menu until they are built", () => {
     const menu = keys(navFor(MAIN_NAV, navAudience(["OWNER"])));
-    for (const key of ["maintenance", "documents", "reports"]) expect(menu).not.toContain(key);
+    expect(menu).toContain("maintenance");
+    expect(menu).not.toContain("reports");
+    expect(menu).toContain("documents");
     expect(keys([...ALL_NAV])).toContain("reports");
   });
 
