@@ -3,6 +3,19 @@ import { z } from "zod";
 /** The documents panel of escalia-bff (`DocumentsPage` in `pages.yaml`); the items are the core's own shape. */
 export const SUBJECT_TYPES = ["BUILDING", "UNIT", "LEASE", "ARREARS_CASE"] as const;
 export type PanelSubject = (typeof SUBJECT_TYPES)[number];
+export const DOCUMENT_SUBJECT_TYPES = [
+  "ORGANIZATION",
+  "BUILDING",
+  "UNIT",
+  "LEASE",
+  "PERSON",
+  "REPAIR_REQUEST",
+  "ARREARS_CASE",
+  "APPLICATION",
+  "EQUIPMENT",
+  "IMPORT_BATCH",
+] as const;
+export type DocumentSubjectType = (typeof DOCUMENT_SUBJECT_TYPES)[number];
 
 /** Categories a landlord can file a building or unit document under (FR-DOC-01 BR-2). */
 export const CATEGORIES = [
@@ -27,6 +40,8 @@ export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
 const documentSummarySchema = z.object({
   id: z.string(),
+  subjectType: z.enum(DOCUMENT_SUBJECT_TYPES),
+  subjectId: z.string(),
   category: z.enum(CATEGORIES),
   title: z.string(),
   origin: z.enum(["UPLOADED", "GENERATED", "SIGNED"]),
@@ -57,6 +72,66 @@ export const documentsPageSchema = z.object({
   holds: z.array(holdSchema),
 });
 export type DocumentsPage = z.infer<typeof documentsPageSchema>;
+
+export const documentHubPageSchema = z.object({
+  subjectType: z.enum(DOCUMENT_SUBJECT_TYPES).nullable().optional(),
+  subjectId: z.string().nullable().optional(),
+  total: z.number().int(),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+  usage: z.object({ usedBytes: z.number(), quotaBytes: z.number(), warning: z.boolean() }),
+  items: z.array(documentSummarySchema),
+  holds: z.array(holdSchema),
+});
+export type DocumentHubPage = z.infer<typeof documentHubPageSchema>;
+
+const tenantDocumentSchema = z.object({
+  id: z.string(),
+  category: z.enum(CATEGORIES),
+  title: z.string(),
+  currentVersion: z.number().int(),
+  sizeBytes: z.number(),
+  createdAt: z.string(),
+  contentDestroyed: z.boolean(),
+});
+
+export const myDocumentsPageSchema = z.object({
+  items: z.array(z.object({ leaseId: z.string(), document: tenantDocumentSchema })),
+  total: z.number().int(),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+});
+export type MyDocumentsPage = z.infer<typeof myDocumentsPageSchema>;
+
+export function parseDocumentHubQuery(raw: Record<string, string | string[] | undefined>) {
+  const value = (key: string) => (Array.isArray(raw[key]) ? raw[key]?.[0] : raw[key]);
+  const category = value("category");
+  const subjectType = value("subjectType");
+  const page = Number(value("page") ?? "1");
+  return {
+    q: (value("q") ?? "").trim().slice(0, 80),
+    category:
+      typeof category === "string" && (CATEGORIES as readonly string[]).includes(category)
+        ? (category as DocumentHubCategory)
+        : undefined,
+    subjectType:
+      typeof subjectType === "string" && (DOCUMENT_SUBJECT_TYPES as readonly string[]).includes(subjectType)
+        ? (subjectType as DocumentSubjectType)
+        : undefined,
+    createdFrom: parseDate(value("createdFrom")),
+    createdTo: parseDate(value("createdTo")),
+    page: Number.isSafeInteger(page) && page > 0 ? page : 1,
+  };
+}
+
+function parseDate(value: string | undefined): string | undefined {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) ? value : undefined;
+}
+
+export const DOCUMENT_CATEGORIES = CATEGORIES;
+export type DocumentHubCategory = DocumentCategory;
 
 export type UploadParse = { ok: true; form: FormData } | { ok: false; reason: "file" | "tooLarge" | "category" };
 

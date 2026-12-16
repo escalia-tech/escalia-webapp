@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   documentsPageSchema,
   MAX_UPLOAD_BYTES,
+  myDocumentsPageSchema,
+  parseDocumentHubQuery,
   parseHoldReason,
   parseUploadForm,
 } from "@/features/portfolio/schemas/documents.schema";
@@ -76,6 +78,8 @@ describe("documents form parsing (FR-DOC-01)", () => {
       items: [
         {
           id: DOC,
+          subjectType: "UNIT",
+          subjectId: ID,
           category: "OTHER",
           title: "a.pdf",
           origin: "UPLOADED",
@@ -90,6 +94,53 @@ describe("documents form parsing (FR-DOC-01)", () => {
       holds: [{ id: DOC, reason: "x", placedAt: "2026-11-26T15:00:00Z", expiresOn: "2029-11-26" }],
     };
     expect(documentsPageSchema.parse(page).items).toHaveLength(1);
+  });
+
+  it("parses hub filters safely and resets invalid pagination", () => {
+    expect(parseDocumentHubQuery({ q: "  plan  ", category: "RECEIPT", subjectType: "LEASE", page: "3" })).toEqual({
+      q: "plan",
+      category: "RECEIPT",
+      subjectType: "LEASE",
+      createdFrom: undefined,
+      createdTo: undefined,
+      page: 3,
+    });
+    expect(parseDocumentHubQuery({ category: "UNKNOWN", subjectType: "UNKNOWN", page: "-2" })).toEqual({
+      q: "",
+      category: undefined,
+      subjectType: undefined,
+      createdFrom: undefined,
+      createdTo: undefined,
+      page: 1,
+    });
+    expect(parseDocumentHubQuery({ createdFrom: "2026-11-26", createdTo: "2026-11-30" })).toMatchObject({
+      createdFrom: "2026-11-26",
+      createdTo: "2026-11-30",
+    });
+    expect(parseDocumentHubQuery({ createdFrom: "2026-02-30" }).createdFrom).toBeUndefined();
+  });
+
+  it("validates lease context on the tenant document page", () => {
+    const page = myDocumentsPageSchema.parse({
+      items: [
+        {
+          leaseId: ID,
+          document: {
+            id: DOC,
+            category: "LEASE",
+            title: "Signed lease",
+            currentVersion: 1,
+            sizeBytes: 45,
+            createdAt: "2026-11-26T15:00:00Z",
+            contentDestroyed: false,
+          },
+        },
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 50,
+    });
+    expect(page.items[0]?.leaseId).toBe(ID);
   });
 });
 
@@ -116,6 +167,77 @@ describe("documents server code (FR-DOC-01)", () => {
     expect((await fetchDocuments("UNIT", ID, "fr-CA")).total).toBe(0);
     const [url] = fetcher.mock.calls[0] as unknown as [URL];
     expect(url.search).toBe(`?subjectType=UNIT&subjectId=${ID}`);
+  });
+
+  it("searches organization-wide documents with the requested filters", async () => {
+    const fetcher = answer(200, {
+      total: 1,
+      page: 2,
+      pageSize: 50,
+      subjectType: null,
+      subjectId: null,
+      usage: { usedBytes: 100, quotaBytes: 1000, warning: false },
+      holds: [],
+      items: [
+        {
+          id: DOC,
+          subjectType: "LEASE",
+          subjectId: ID,
+          category: "LEASE",
+          title: "Signed lease",
+          origin: "SIGNED",
+          visibility: "LEASE_PARTIES",
+          currentVersion: 1,
+          sizeBytes: 100,
+          createdAt: "2026-11-26T15:00:00Z",
+          contentDestroyed: false,
+          onLegalHold: false,
+        },
+      ],
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const { fetchDocumentHub } = await import("@/features/portfolio/server/documents.service");
+
+    const result = await fetchDocumentHub({ q: "lease", category: "LEASE", subjectType: "LEASE", page: 2 }, "en-CA");
+    expect(result.items[0]?.title).toBe("Signed lease");
+    const [url] = fetcher.mock.calls[0] as unknown as [URL];
+    expect(url.searchParams.get("q")).toBe("lease");
+    expect(url.searchParams.get("category")).toBe("LEASE");
+    expect(url.searchParams.get("subjectType")).toBe("LEASE");
+    expect(url.searchParams.get("page")).toBe("2");
+  });
+
+  it("reads the tenant-scoped document hub and passes its filters", async () => {
+    const fetcher = answer(200, {
+      total: 1,
+      page: 1,
+      pageSize: 50,
+      items: [
+        {
+          leaseId: ID,
+          document: {
+            id: DOC,
+            category: "RECEIPT",
+            title: "Receipt",
+            currentVersion: 1,
+            sizeBytes: 45,
+            createdAt: "2026-11-26T15:00:00Z",
+            contentDestroyed: false,
+          },
+        },
+      ],
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const { fetchMyDocuments } = await import("@/features/portfolio/server/documents.service");
+
+    expect(
+      (await fetchMyDocuments({ q: "receipt", category: "RECEIPT", createdFrom: "2026-11-01", page: 1 }, "en-CA"))
+        .total,
+    ).toBe(1);
+    const [url] = fetcher.mock.calls[0] as unknown as [URL];
+    expect(url.pathname).toBe("/pages/my-documents");
+    expect(url.searchParams.get("q")).toBe("receipt");
+    expect(url.searchParams.get("createdFrom")).toBe("2026-11-01");
   });
 
   it("uploads as multipart with the CSRF token and no JSON content type", async () => {

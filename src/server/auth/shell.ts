@@ -8,7 +8,7 @@ import { getServerEnv } from "@/server/config/env";
 const shellSchema = z.object({ user: z.object({ subject: z.string(), roles: z.array(z.string()) }) });
 
 /**
- * The signed-in person's roles from the BFF shell (`GET /pages/shell`), for the menu only. Null when there is no BFF
+ * The signed-in person's roles from the BFF shell (`GET /pages/shell`), used for audience-specific pages and menus. Null when there is no BFF
  * (the labelled demo) or it did not answer: the menu then keeps its default, and every page still checks access on
  * the server.
  */

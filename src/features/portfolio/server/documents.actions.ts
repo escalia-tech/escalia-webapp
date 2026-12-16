@@ -13,6 +13,7 @@ import {
   downloadLink,
   liftHold,
   placeHold,
+  tenantDownloadLink,
   uploadDocument,
 } from "./documents.service";
 
@@ -41,6 +42,10 @@ export async function sharingAction(documentId: string, share: boolean): Promise
 
 export async function downloadAction(documentId: string, version?: number): Promise<DocumentOutcome> {
   return downloadLink(documentId, await getLocale(), version);
+}
+
+export async function tenantDocumentDownloadAction(leaseId: string, documentId: string): Promise<DocumentOutcome> {
+  return tenantDownloadLink(leaseId, documentId, await getLocale());
 }
 
 export async function placeHoldAction(
