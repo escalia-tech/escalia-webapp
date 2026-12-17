@@ -35,6 +35,10 @@ const nextConfig: NextConfig = {
       // FR-TEN-06 BR-9: the guide lives at /droits; /rights is the English alias.
       { source: "/rights", destination: "/droits", permanent: true },
       { source: "/rights/:id", destination: "/droits/:id", permanent: true },
+      // No units or tenants list in Phase 1 (page model): the old addresses go to the buildings and the leases. Done
+      // here, before rendering, so the browser gets one 307 instead of a page that navigates again once loaded.
+      { source: "/units", destination: "/buildings", permanent: false },
+      { source: "/tenants", destination: "/leases", permanent: false },
     ];
   },
   async headers() {
