@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Callout } from "@/components/feedback/callout";
 import { Button } from "@/components/ui/button";
 
+import { shouldProbePush } from "../lib/push-support";
 import { registerPushAction, removePushAction } from "../server/notifications.actions";
 
 type Support = "checking" | "unsupported" | "ready";
@@ -27,7 +28,12 @@ export function PushToggle({ vapidPublicKey }: { vapidPublicKey: string | null |
   const [pending, start] = useTransition();
 
   useEffect(() => {
-    if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window)) {
+    if (
+      !shouldProbePush(
+        vapidPublicKey,
+        () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window,
+      )
+    ) {
       setSupport("unsupported");
       return;
     }
@@ -37,7 +43,7 @@ export function PushToggle({ vapidPublicKey }: { vapidPublicKey: string | null |
       .then((registration) => registration?.pushManager.getSubscription())
       .then((subscription) => setActive(Boolean(subscription)))
       .catch(() => setActive(false));
-  }, []);
+  }, [vapidPublicKey]);
 
   if (!vapidPublicKey) return <p className="text-muted-foreground text-sm">{t("pushUnavailable")}</p>;
   if (support === "unsupported") return <p className="text-muted-foreground text-sm">{t("pushUnsupported")}</p>;
