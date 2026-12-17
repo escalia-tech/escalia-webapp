@@ -241,6 +241,7 @@
       "end_date": "End of the lease",
       "rent": "Rent",
       "due_day": "Payment day",
+      "first_payment_date": "First payment date",
       "heating": "Heating of the dwelling: paid by",
       "hot_water": "Hot water: paid by",
       "gas": "Gas: paid by",
@@ -266,7 +267,8 @@
       "clause_g_previous_rent": "Clause G: rent of the previous lease",
       "clause_g_unchanged": "Clause G: same dwelling, services and conditions",
       "opening_balance": "Opening balance",
-      "opening_date": "Balance as of"
+      "opening_date": "Balance as of",
+      "same_building": "Same building"
     },
     "noAddress": "Address not read",
     "unitLabel": "Unit {unit}",
@@ -286,7 +288,8 @@
       "overlap": "Overlaps the lease of {tenant} ({period}).",
       "refused": "The lease could not be created. Correct the values, then import it again.",
       "no_contact": "The tenant has neither email nor phone. They cannot be invited to their space.",
-      "overlap_lease": "Overlaps the lease of {tenant} already in Escalia ({period})."
+      "overlap_lease": "Overlaps the lease of {tenant} already in Escalia ({period}).",
+      "same_building": "Same landlord as {tenant}, at another address. Are these two leases in the same building?"
     },
     "reviewRefusals": {
       "notFound": "This file does not exist, or it does not belong to your organization.",
@@ -358,6 +361,12 @@
       "openPdf": "Open the PDF in a new tab",
       "confidence": "Reading confidence",
       "verdicts": "Signature verdicts"
+    },
+    "sameBuilding": {
+      "yes": "Yes, same building",
+      "no": "No, two buildings",
+      "yesDone": "This lease will go in the same building.",
+      "noDone": "This lease will have its own building."
     }
   },
   "steps": {

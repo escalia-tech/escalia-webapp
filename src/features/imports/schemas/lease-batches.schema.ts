@@ -100,6 +100,7 @@ export const FIELD_PATHS = [
   "end_date",
   "rent",
   "due_day",
+  "first_payment_date",
   "heating",
   "hot_water",
   "gas",
@@ -126,6 +127,7 @@ export const FIELD_PATHS = [
   "clause_g_unchanged",
   "opening_balance",
   "opening_date",
+  "same_building",
 ] as const;
 export type FieldPath = (typeof FIELD_PATHS)[number];
 
@@ -305,7 +307,10 @@ export const REVIEW_GROUPS = [
       "tenant_2_address",
     ],
   },
-  { key: "term", paths: ["start_date", "end_date", "rent", "due_day", "opening_balance", "opening_date"] },
+  {
+    key: "term",
+    paths: ["start_date", "end_date", "rent", "due_day", "first_payment_date", "opening_balance", "opening_date"],
+  },
   {
     key: "services",
     paths: [
@@ -407,6 +412,7 @@ const CHECK_CODES = [
   "uncertain",
   "overlap",
   "overlap_lease",
+  "same_building",
 ] as const;
 export type CheckKey = `checks.${(typeof CHECK_CODES)[number] | "refused"}`;
 

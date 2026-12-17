@@ -241,6 +241,7 @@
       "end_date": "Fin du bail",
       "rent": "Loyer",
       "due_day": "Jour du paiement",
+      "first_payment_date": "Date du premier paiement",
       "heating": "Chauffage du logement : assumé par",
       "hot_water": "Eau chaude : assumée par",
       "gas": "Gaz : assumé par",
@@ -266,7 +267,8 @@
       "clause_g_previous_rent": "Clause G : loyer du bail précédent",
       "clause_g_unchanged": "Clause G : logement, services et conditions identiques",
       "opening_balance": "Solde d’ouverture",
-      "opening_date": "Solde au"
+      "opening_date": "Solde au",
+      "same_building": "Même immeuble"
     },
     "noAddress": "Adresse non lue",
     "unitLabel": "Logement {unit}",
@@ -286,7 +288,8 @@
       "overlap": "Chevauche le bail de {tenant} ({period}).",
       "refused": "Le bail n’a pas pu être créé. Corrigez les valeurs, puis importez-le de nouveau.",
       "no_contact": "Le locataire n’a ni courriel ni téléphone. Il ne pourra pas être invité à son espace.",
-      "overlap_lease": "Chevauche le bail de {tenant} déjà dans Escalia ({period})."
+      "overlap_lease": "Chevauche le bail de {tenant} déjà dans Escalia ({period}).",
+      "same_building": "Même locateur que {tenant}, à une autre adresse. Ces deux baux sont-ils dans le même immeuble ?"
     },
     "reviewRefusals": {
       "notFound": "Ce fichier n’existe pas, ou il n’appartient pas à votre organisation.",
@@ -358,6 +361,12 @@
       "openPdf": "Ouvrir le PDF dans un nouvel onglet",
       "confidence": "Confiance de lecture",
       "verdicts": "Verdicts de signature"
+    },
+    "sameBuilding": {
+      "yes": "Oui, même immeuble",
+      "no": "Non, deux immeubles",
+      "yesDone": "Ce bail ira dans le même immeuble.",
+      "noDone": "Ce bail aura son propre immeuble."
     }
   },
   "steps": {
