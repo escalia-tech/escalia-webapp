@@ -93,6 +93,8 @@ export const tenantNoticeSchema = z.object({
   withdrawn: z.boolean().nullish(),
 });
 export type TenantNotice = z.infer<typeof tenantNoticeSchema>;
+/** FR-TEN-01 AC-5: the notices the tenant still has to answer, nearest deadline first (the core's order). */
+export const tenantNoticesToAnswerSchema = z.object({ items: z.array(tenantNoticeSchema) });
 
 /** The form fields the panel can name when it refuses a value before asking the core. */
 export const INVALID_FIELDS = [
