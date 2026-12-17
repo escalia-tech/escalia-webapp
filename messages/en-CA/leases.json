@@ -406,6 +406,7 @@
     "tenantTitle": "Lease signature",
     "myState": "Your signature: {state}",
     "sign": "Sign the lease",
+    "bylawsFirst": "Read the building's by-laws before signing.",
     "signHint": "Read and confirm the annexes above first: signing is refused until that is done.",
     "signed": "You signed this lease.",
     "waiting": "The lease is not open for signature yet.",

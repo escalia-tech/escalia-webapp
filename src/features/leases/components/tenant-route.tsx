@@ -29,6 +29,7 @@ import { failureState } from "@/server/bff-pages/failure";
 import { type Loaded, settle } from "@/server/bff-pages/sections";
 
 import { homeAddress, parseTenantTab, tenantTabs } from "../schemas/tenant-tabs";
+import { bylawsUnacknowledged } from "../schemas/bylaws.schema";
 import { fetchTenantAnnexes, fetchTenantDocuments } from "../server/bylaws.service";
 import { fetchInvitationPreview } from "../server/invitation-preview";
 import { fetchTenantHome, fetchTenantLanguage, fetchTenantLease, fetchTenantLeases } from "../server/leases.service";
@@ -193,21 +194,20 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
         </>
       );
     } else if (current === "lease") {
-      const [language, signing, split] = await Promise.all([
+      const signable = lease.role !== "OCCUPANT" && lease.status === "OUT_FOR_SIGNATURE";
+      const [language, signing, split, signingAnnexes] = await Promise.all([
         settle(lease.role === "OCCUPANT" ? undefined : fetchTenantLanguage(id, locale)),
-        settle(
-          lease.role === "OCCUPANT" || lease.status !== "OUT_FOR_SIGNATURE"
-            ? undefined
-            : fetchTenantSigning(id, locale),
-        ),
+        settle(signable ? fetchTenantSigning(id, locale) : undefined),
         settle(lease.role === "TENANT" ? fetchRentSplit(id, locale, true) : undefined),
+        settle(signable ? fetchTenantAnnexes(id, locale) : undefined),
       ]);
+      const bylawsPending = signingAnnexes.ok && bylawsUnacknowledged(signingAnnexes.value);
       const [tSplit] = await Promise.all([getTranslations("leases.split")]);
       tabContent = (
         <>
           <TenantLeaseCard lease={lease} />
           {lease.status === "OUT_FOR_SIGNATURE"
-            ? part(signing, t("signing.tenantTitle"), (value) => (value ? <TenantSigning view={value} /> : null))
+            ? part(signing, t("signing.tenantTitle"), (value) => (value ? <TenantSigning view={value} bylawsPending={bylawsPending} /> : null))
             : null}
           {part(language, t("choice.title"), (value) => (value ? <LanguageChoice leaseId={id} state={value} /> : null))}
           {part(split, tSplit("title"), (value) =>

@@ -1,4 +1,4 @@
-import type { PaymentsPage } from "../schemas/payments.schema";
+import { monthTotal, type PaymentsPage } from "../schemas/payments.schema";
 
 type MonthRow = PaymentsPage["months"][number];
 
@@ -21,11 +21,7 @@ export function monthCsv(
   vacant: string,
 ) {
   const lines = [headers.map(cell).join(",")];
-  let charged = 0;
-  let received = 0;
   for (const row of rows) {
-    charged += row.chargedCents ?? 0;
-    received += row.receivedCents ?? 0;
     lines.push(
       [
         cell(row.buildingName),
@@ -39,6 +35,10 @@ export function monthCsv(
       ].join(","),
     );
   }
-  lines.push(["", "", dollars(charged), dollars(received), dollars(charged - received), "", "", ""].join(","));
+  // The total line is the screen's: a figure the screen cannot add up (a ledger that did not answer) stays empty.
+  const totals = (["chargedCents", "receivedCents", "differenceCents"] as const).map((field) =>
+    dollars(monthTotal(rows, field)),
+  );
+  lines.push(["", "", ...totals, "", "", ""].join(","));
   return `﻿${lines.join("\r\n")}\r\n`;
 }

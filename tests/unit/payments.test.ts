@@ -69,8 +69,39 @@ describe("the month view as a CSV", () => {
       "Vacant",
     );
     expect(csv).toBe(
-      "﻿Immeuble,Logement,Facturé,Reçu,Écart,Dû le,Payé le,Jours de retard\r\n6-plex,1,1000.00,500.00,500.00,2026-11-01,2026-11-06,5\r\n6-plex,2 (Vacant),,,,,,\r\n6-plex,3,,,,,,\r\n,,1000.00,500.00,500.00,,,\r\n",
+      "﻿Immeuble,Logement,Facturé,Reçu,Écart,Dû le,Payé le,Jours de retard\r\n6-plex,1,1000.00,500.00,500.00,2026-11-01,2026-11-06,5\r\n6-plex,2 (Vacant),,,,,,\r\n6-plex,3,,,,,,\r\n,,,,,,,\r\n",
     );
+  });
+
+  it("FR-LEDG-06 AC-8: has the same rows and totals as the screen, plus Dû le, Payé le and Jours de retard", () => {
+    const rows = [
+      {
+        buildingName: "6-plex",
+        unitLabel: "1",
+        vacant: false,
+        chargedCents: 100_000,
+        receivedCents: 100_000,
+        differenceCents: 0,
+        settled: { dueOn: "2026-11-01", paidOn: "2026-11-06", lateDays: 5 },
+      },
+      { buildingName: "6-plex", unitLabel: "2", vacant: false, chargedCents: 120_000, receivedCents: 20_000, differenceCents: 100_000 },
+      { buildingName: "6-plex", unitLabel: "3", vacant: true },
+    ];
+    const lines = monthCsv(rows, headers, "Vacant").replace("\uFEFF", "").trimEnd().split("\r\n");
+    expect(lines[0]).toBe(headers.join(","));
+    expect(lines.slice(1, -1).map((line) => line.split(",").slice(0, 2))).toEqual(
+      rows.map((row) => [row.buildingName, row.vacant ? `${row.unitLabel} (Vacant)` : row.unitLabel]),
+    );
+    const total = lines.at(-1)?.split(",") ?? [];
+    const screen = (["chargedCents", "receivedCents", "differenceCents"] as const).map((field) =>
+      (Number(monthTotal(rows, field)) / 100).toFixed(2),
+    );
+    expect(total.slice(2, 5)).toEqual(screen);
+    expect(lines[1]?.split(",").slice(5)).toEqual(["2026-11-01", "2026-11-06", "5"]);
+
+    const unavailable = monthCsv([...rows, { buildingName: "6-plex", unitLabel: "4", vacant: false }], headers, "Vacant");
+    expect(monthTotal([...rows, { buildingName: "6-plex", unitLabel: "4", vacant: false }], "chargedCents")).toBeNull();
+    expect(unavailable.trimEnd().split("\r\n").at(-1)).toBe(",,,,,,,");
   });
 
   it("writes a cell that could run as a formula as text, and quotes what needs it", () => {

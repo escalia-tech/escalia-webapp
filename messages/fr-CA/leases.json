@@ -406,6 +406,7 @@
     "tenantTitle": "Signature du bail",
     "myState": "Votre signature : {state}",
     "sign": "Signer le bail",
+    "bylawsFirst": "Lisez le règlement de l'immeuble avant de signer.",
     "signHint": "Lisez et confirmez d'abord les annexes ci-dessus : la signature est refusée tant que ce n'est pas fait.",
     "signed": "Vous avez signé ce bail.",
     "waiting": "Le bail n'est pas encore ouvert à la signature.",

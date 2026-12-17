@@ -144,3 +144,8 @@ export function parseBylawsForm(form: FormData): BylawsParse {
     },
   };
 }
+
+/** FR-LEASE-03 AC-3: the by-laws this party still has to acknowledge before signing. */
+export function bylawsUnacknowledged(items: TenantAnnex[] | undefined): boolean {
+  return (items ?? []).some((annex) => annex.kind === "BYLAWS" && annex.canAcknowledge && !annex.acknowledged);
+}
