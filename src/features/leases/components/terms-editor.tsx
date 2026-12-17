@@ -215,7 +215,7 @@ function CancelButton({ leaseId }: { leaseId: string }) {
   );
 }
 
-/** The terms of the lease (FR-LEASE-01): the landlord fills, the rules answer with findings, the draft is previewed. */
+/** The terms of the lease (FR-LEASE-01): the landlord fills and the rules answer with findings. */
 export function TermsEditor({ lease }: { lease: Lease }) {
   const t = useTranslations("leases");
   const [state, action, pending] = useActionState<LeaseFormState, FormData>(
@@ -378,16 +378,7 @@ export function TermsEditor({ lease }: { lease: Lease }) {
                 {t("terms.save")}
               </Button>
             )}
-            {terms ? (
-              <a
-                className="text-sm underline"
-                href={`/api/bff/leases/preview?leaseId=${lease.id}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t("terms.preview")}
-              </a>
-            ) : null}
+            {/* The draft preview (PROJET watermark) is parked with lease generation (FR-LEASE-01 section 17). */}
           </div>
         </form>
         {terms && !locked ? <CancelButton leaseId={lease.id} /> : null}
