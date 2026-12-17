@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { TenantLeaseCard } from "@/features/leases/components/tenant-lease-card";
 import { TenantNoticesToAnswer } from "@/features/leases/components/tenant-notices-to-answer";
-import { tenantLeasePageSchema, type TenantLease } from "@/features/leases/schemas/leases.schema";
+import { type TenantLease, tenantLeasePageSchema } from "@/features/leases/schemas/leases.schema";
 import { type TenantNotice, tenantNoticesToAnswerSchema } from "@/features/leases/schemas/renewal-notices.schema";
 
 import leasesEn from "../../messages/en-CA/leases.json";
@@ -34,6 +34,11 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 const LEASE = "0197a000-0000-7000-8000-0000000000c1";
+async function markup(notices: TenantNotice[]): Promise<string> {
+  const element = await TenantNoticesToAnswer({ leaseId: LEASE, notices });
+  if (!element) throw new Error("nothing rendered");
+  return renderToStaticMarkup(element);
+}
 const notice = (over: Partial<TenantNotice>): TenantNotice => ({
   id: "0197a000-0000-7000-8000-0000000000d1",
   number: "AV-2027-0001",
@@ -50,15 +55,13 @@ const notice = (over: Partial<TenantNotice>): TenantNotice => ({
   ...over,
 });
 
-describe("FR-TEN-01 AC-5: a notice of modification to answer comes first in \"À faire\"", () => {
+describe('FR-TEN-01 AC-5: a notice of modification to answer comes first in "À faire"', () => {
   it("lists each notice with the proposed rent, its date, the deadline and a link to answer it", async () => {
     language = "fr";
-    const html = renderToStaticMarkup(
-      (await TenantNoticesToAnswer({
-        leaseId: LEASE,
-        notices: [notice({}), notice({ id: "0197a000-0000-7000-8000-0000000000d2", replyDeadline: null })],
-      }))!,
-    );
+    const html = await markup([
+      notice({}),
+      notice({ id: "0197a000-0000-7000-8000-0000000000d2", replyDeadline: null }),
+    ]);
     expect(html).toContain("Avis de modification à répondre");
     expect(html).toContain("Avis AV-2027-0001");
     expect(html).toContain("Loyer proposé : 1550.00 $, en vigueur le 2027-07-01");
@@ -75,7 +78,7 @@ describe("FR-TEN-01 AC-5: a notice of modification to answer comes first in \"À
 
   it("says it in English too", async () => {
     language = "en";
-    const html = renderToStaticMarkup((await TenantNoticesToAnswer({ leaseId: LEASE, notices: [notice({})] }))!);
+    const html = await markup([notice({})]);
     expect(html).toContain("Notices of modification to answer");
     expect(html).toContain("Answer by 2027-02-16");
   });

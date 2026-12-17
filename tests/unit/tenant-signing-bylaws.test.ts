@@ -21,7 +21,12 @@ vi.mock("@/i18n/navigation", () => ({
     createElement("a", { href, className }, children),
 }));
 
-const view: View = { requestId: "0197a000-0000-7000-8000-0000000000a1", state: "OPEN", myState: "INVITED", signers: [] };
+const view: View = {
+  requestId: "0197a000-0000-7000-8000-0000000000a1",
+  state: "OPEN",
+  myState: "INVITED",
+  signers: [],
+};
 const annex = (over: Partial<TenantAnnex>): TenantAnnex => ({
   id: "0197a000-0000-7000-8000-0000000000b1",
   kind: "BYLAWS",
