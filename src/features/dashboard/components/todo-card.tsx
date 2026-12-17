@@ -36,12 +36,16 @@ export async function TodoCard({ real }: { real: RealFigures }) {
               <li key={item.key}>
                 <Link
                   href={item.href}
-                  className="hover:bg-muted/60 flex min-h-14 items-center justify-between gap-3 px-3 py-2 text-sm"
+                  aria-label={`${t(`items.${item.key}`, { count: item.count, amount: formatMoney(item.cents ?? 0, locale) ?? "" })} — ${t("openDetails")}`}
+                  className="hover:bg-muted/60 flex min-h-14 items-center justify-between gap-3 px-3 py-2 text-sm transition-colors"
                 >
                   <span className="min-w-0">
                     {t(`items.${item.key}`, { count: item.count, amount: formatMoney(item.cents ?? 0, locale) ?? "" })}
                   </span>
-                  <ArrowRight className="text-muted-foreground size-4 shrink-0" aria-hidden />
+                  <span className="text-muted-foreground inline-flex shrink-0 items-center gap-1 text-xs">
+                    {t("openDetails")}
+                    <ArrowRight className="size-4" aria-hidden />
+                  </span>
                 </Link>
               </li>
             ))}

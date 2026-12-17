@@ -5,11 +5,57 @@
   "empty": "Ce logement n'a pas d'annonce.",
   "create": "Créer une annonce",
   "save": "Enregistrer",
+  "updated": "Annonce mise à jour.",
   "publish": "Publier",
   "resume": "Republier",
   "pause": "Mettre en pause",
   "closeRented": "Fermer : logement loué",
+  "confirm": {
+    "cancel": "Annuler",
+    "pause": {
+      "title": "Mettre l'annonce en pause ?",
+      "description": "Le lien public cessera d'afficher l'annonce. Vous pourrez la republier plus tard.",
+      "action": "Mettre en pause"
+    },
+    "rented": {
+      "title": "Confirmer que le logement est loué",
+      "description": "L'annonce sera fermée et ne sera plus visible publiquement. Les candidatures et visites en cours ne pourront plus être gérées depuis cette annonce.",
+      "action": "Fermer : logement loué"
+    },
+    "withdrawn": {
+      "title": "Retirer cette annonce ?",
+      "description": "L'annonce sera fermée et ne sera plus visible publiquement. Vous ne pourrez plus gérer ses candidatures et visites.",
+      "action": "Fermer l'annonce"
+    }
+  },
   "closeWithdrawn": "Fermer : annonce retirée",
+  "edit": "Modifier l'annonce",
+  "cancelEdit": "Fermer la modification",
+  "copyLink": "Copier le lien",
+  "copied": "Lien copié",
+  "summary": {
+    "noDescription": "Ajoutez une description pour présenter le logement.",
+    "rent": "Loyer :",
+    "availableOn": "Disponible le :"
+  },
+  "statusDetails": {
+    "DRAFT": {
+      "title": "Brouillon — non visible au public",
+      "description": "Complétez les détails, ajoutez des photos si utile, puis publiez lorsque l'annonce est prête."
+    },
+    "PUBLISHED": {
+      "title": "Annonce publiée",
+      "description": "Le lien est public. Vous pouvez le copier, mettre l'annonce en pause ou la fermer lorsque le logement est loué."
+    },
+    "PAUSED": {
+      "title": "Annonce en pause",
+      "description": "Le public ne peut pas consulter l'annonce. Republiez-la pour reprendre les candidatures et les visites."
+    },
+    "CLOSED": {
+      "title": "Annonce fermée",
+      "description": "L'annonce n'est plus visible et ne peut plus être modifiée."
+    }
+  },
   "closed": "Cette annonce est fermée.",
   "link": "Lien public :",
   "views": "{count, plural, one {# visite} other {# visites}}",

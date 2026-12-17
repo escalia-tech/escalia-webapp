@@ -159,9 +159,24 @@
       "close": "Close"
     }
   },
+  "vacancies": {
+    "title": "Vacant units",
+    "description": "Filter by building, then open a unit's listing to publish or update it.",
+    "building": "Building",
+    "allBuildings": "All buildings",
+    "vacantFor": "Vacant for",
+    "unknown": "Not specified",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "lastRent": "Last known rent",
+    "manageListing": "Manage listing",
+    "unitUnavailable": "This unit's record is not available.",
+    "empty": "No vacant units match this building.",
+    "unavailable": "Vacant units are not available right now."
+  },
   "todo": {
     "title": "To do",
     "description": "What needs your attention, most urgent first.",
+    "openDetails": "View details and actions",
     "none": "Nothing is waiting on you.",
     "caughtUp": "You're all caught up for now.",
     "items": {
