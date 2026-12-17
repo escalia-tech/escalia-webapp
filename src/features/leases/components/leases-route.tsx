@@ -42,10 +42,8 @@ import { fetchLeaseCalculations, fetchLeaseNotices } from "../server/renewal-not
 import { fetchRentSplit } from "../server/rent-split.service";
 import { fetchLeaseSchedule } from "../server/schedule.service";
 import { fetchLeaseSigning } from "../server/signing.service";
-import { fetchLeaseForm } from "../server/tal-form.service";
 import { AnnexesPanel } from "./annexes-panel";
 import { AnonymizedTotalsCard } from "./anonymized-totals-card";
-import { CreateLeaseButton } from "./create-lease-button";
 import { InvitationsPanel } from "./invitations-panel";
 import { InviteAllTenants } from "./invite-all-tenants";
 import { LanguagePanel } from "./language-panel";
@@ -62,7 +60,6 @@ import { RenewalsSection } from "./renewals-section";
 import { RentSplitPanel } from "./rent-split-panel";
 import { SchedulePanel } from "./schedule-panel";
 import { SigningPanel } from "./signing-panel";
-import { TalFormPanel } from "./tal-form-panel";
 import { TermsEditor } from "./terms-editor";
 
 async function crumbs(title: string) {
@@ -221,7 +218,6 @@ export async function LeaseRoute({ id }: { id: string }) {
       annexes,
       signing,
       ledger,
-      talForm,
       schedule,
       events,
       letters,
@@ -241,7 +237,6 @@ export async function LeaseRoute({ id }: { id: string }) {
       settle(fetchLeaseAnnexes(id, locale)),
       settle(fetchLeaseSigning(id, locale)),
       settle(fetchLeaseLedger(id, locale)),
-      settle(fetchLeaseForm(id, locale)),
       settle(fetchLeaseSchedule(id, locale)),
       settle(fetchLeaseEvents(id, locale)),
       settle(fetchLeaseLetters(id, locale)),
@@ -286,7 +281,6 @@ export async function LeaseRoute({ id }: { id: string }) {
           {lease.status === "RECORDED" ? <ImportedLeaseSignatures leaseId={lease.id} /> : null}
           <PartiesEditor lease={lease} />
           <TermsEditor lease={lease} />
-          {talForm.ok ? <TalFormPanel lease={lease} view={talForm.value} /> : failed(t("tal.title"))}
         </LeaseSectionBlock>
         <LeaseSectionBlock id="signature" open={leaseSectionOpen(lease.status, "signature")}>
           {signing.ok ? <SigningPanel lease={lease} signing={signing.value} /> : failed(t("signing.title"))}
@@ -378,7 +372,12 @@ export async function UnitLeases({ unitId }: { unitId: string }) {
               </li>
             ))}
           </ul>
-          <CreateLeaseButton unitId={unitId} />
+          <Callout tone="info">
+            <p>{t("phaseOneImportOnly")}</p>
+            <Link href="/imports/leases" className="mt-2 inline-flex underline">
+              {t("goToLeaseImports")}
+            </Link>
+          </Callout>
         </CardContent>
       </Card>
     );

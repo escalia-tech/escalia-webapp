@@ -159,9 +159,24 @@
       "close": "Fermer"
     }
   },
+  "vacancies": {
+    "title": "Logements vacants",
+    "description": "Filtrez par immeuble et ouvrez l'annonce d'un logement pour la publier ou la mettre à jour.",
+    "building": "Immeuble",
+    "allBuildings": "Tous les immeubles",
+    "vacantFor": "Vacant depuis",
+    "unknown": "Non précisé",
+    "days": "{count, plural, one {# jour} other {# jours}}",
+    "lastRent": "Dernier loyer connu",
+    "manageListing": "Gérer l'annonce",
+    "unitUnavailable": "La fiche de ce logement n'est pas disponible.",
+    "empty": "Aucun logement ne correspond à cet immeuble.",
+    "unavailable": "Les logements vacants ne sont pas disponibles pour le moment."
+  },
   "todo": {
     "title": "À faire",
     "description": "Ce qui demande votre attention, le plus urgent en premier.",
+    "openDetails": "Voir les détails et les actions",
     "none": "Rien n'attend votre action.",
     "caughtUp": "Tout est à jour pour le moment.",
     "items": {

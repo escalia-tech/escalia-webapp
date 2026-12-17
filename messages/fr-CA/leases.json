@@ -1,10 +1,12 @@
 {
   "title": "Baux",
   "description": "Les baux de votre organisation. Un bail commence à partir d'un logement.",
-  "unitDescription": "Les baux de ce logement. Un nouveau bail commence en brouillon.",
+  "unitDescription": "Les baux de ce logement. En phase 1, ajoutez un bail existant en important son PDF signé.",
   "empty": "Aucun bail pour l'instant.",
   "noTenant": "Sans locataire",
   "create": "Commencer un bail",
+  "phaseOneImportOnly": "Pour cette phase, les baux sont créés à partir de baux existants signés. Importez le PDF signé pour démarrer le dossier; la génération de bail TAL est retirée en attendant le contrat TAL.",
+  "goToLeaseImports": "Importer un bail signé",
   "save": "Enregistrer les parties",
   "saved": "C'est enregistré.",
   "refused": "L'action n'a pas pu être effectuée.",
