@@ -40,7 +40,7 @@ export const leaseFormSchema = z.object({
   otherLandlords: z.array(contactSchema).nullish(),
   dwelling: z
     .object({
-      rooms: z.number().int().nullish(),
+      rooms: z.number().nullish(),
       habitationOnly: z.boolean().nullish(),
       mixedUse: text,
       condo: z.boolean().nullish(),
@@ -135,6 +135,29 @@ function count(form: FormData, name: string): number | undefined | null {
   return COUNT.test(value) ? Number(value) : null;
 }
 
+const ROOMS = /^(\d{1,2})(?:\s*(?:1\/2|½)|[.,]5)?$/;
+
+/**
+ * The number of rooms as Quebec writes it: "4 1/2", "4½", "4.5" or "4,5" is 4.5 (the bathroom is the half); a whole
+ * number stays whole. Null when it is not a count of rooms from 1 to 30.
+ */
+export function parseRooms(text: string): number | null {
+  const match = ROOMS.exec(text.trim());
+  if (!match) return null;
+  const rooms = Number(match[1]) + (match[0].length > (match[1] ?? "").length ? 0.5 : 0);
+  return rooms >= 1 && rooms <= 30 ? rooms : null;
+}
+
+/** 4.5 as "4 1/2", 4 as "4". */
+export function formatRooms(rooms: number): string {
+  return Number.isInteger(rooms) ? String(rooms) : `${Math.floor(rooms)} 1/2`;
+}
+
+function roomsOf(form: FormData): number | undefined | null {
+  const value = field(form, "rooms");
+  return value === "" ? undefined : parseRooms(value);
+}
+
 function money(form: FormData, name: string): number | undefined | null {
   const value = field(form, name);
   if (value === "") return undefined;
@@ -184,7 +207,7 @@ function furniture(form: FormData): { values: Record<string, number>; invalidFie
 }
 
 function dwelling(form: FormData): { body: Record<string, unknown>; invalidField?: string } {
-  const rooms = count(form, "rooms");
+  const rooms = roomsOf(form);
   const places = (["outdoor", "indoor", "storage"] as const).map((prefix) => placeOf(form, prefix));
   const [outdoor, indoor, storage] = places;
   const furnitureCounts = furniture(form);

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { leaseFormSchema } from "./tal-form.schema";
+import { formatRooms, leaseFormSchema } from "./tal-form.schema";
 
 /** "Mon logement" (FR-TEN-01 BR-13, BR-14): the unit as the lease holds it; an occupant gets no costs (BR-16). */
 export const tenantHomeSchema = z.object({
@@ -42,7 +42,7 @@ function toggle(key: string, value: { enabled: boolean; note?: string | null } |
 function dwellingFacts(dwelling: TenantHome["dwelling"]): HomeFact[] {
   if (!dwelling) return [];
   const facts: HomeFact[] = [];
-  if (dwelling.rooms) facts.push({ key: "rooms", values: { rooms: dwelling.rooms } });
+  if (dwelling.rooms) facts.push({ key: "rooms", values: { rooms: formatRooms(dwelling.rooms) } });
   if (dwelling.habitationOnly === true) facts.push({ key: "habitationOnly" });
   const mixed = present(dwelling.mixedUse);
   if (dwelling.habitationOnly === false && mixed) facts.push({ key: "mixedUse", note: mixed });

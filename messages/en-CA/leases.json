@@ -559,7 +559,7 @@
     "lEmail": "Email",
     "lRep": "Represented by",
     "dwelling": "Dwelling (section B)",
-    "rooms": "Number of rooms",
+    "rooms": "Number of rooms (e.g. 4 1/2)",
     "habitationOnly": "Rented for housing only",
     "mixedUse": "Other use (at most a third of the area)",
     "condo": "Unit in a divided co-ownership",

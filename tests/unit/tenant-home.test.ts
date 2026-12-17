@@ -59,7 +59,8 @@ describe("Mon logement (FR-TEN-01 BR-13, BR-14)", () => {
       "appliances",
       "furniture",
     ]);
-    expect(facts.dwelling[0]?.values).toEqual({ rooms: 4 });
+    expect(facts.dwelling[0]?.values).toEqual({ rooms: "4" });
+    expect(homeFacts({ ...bare, dwelling: { rooms: 4.5 } }).dwelling[0]?.values).toEqual({ rooms: "4 1/2" });
     expect(facts.dwelling[3]).toEqual({ key: "parkingOutdoor", values: { count: 1 }, note: "Cour arrière" });
     expect(facts.dwelling[4]?.note).toBeUndefined();
     expect(facts.dwelling[7]?.items).toEqual(["STOVE", "WASHER"]);

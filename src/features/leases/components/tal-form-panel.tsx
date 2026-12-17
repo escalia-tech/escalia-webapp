@@ -23,6 +23,7 @@ import {
   centsFieldValue,
   EXTRA_ROWS,
   FURNITURE_KEYS,
+  formatRooms,
   HEATING_SOURCES,
   type LeaseFormView,
   OTHER_LANDLORDS,
@@ -156,7 +157,7 @@ function Dwelling({ form, t, fieldError }: { form: LeaseFormView["form"]; t: Tra
       <Text
         name="rooms"
         label={t("rooms")}
-        value={d?.rooms === null || d?.rooms === undefined ? "" : String(d.rooms)}
+        value={d?.rooms === null || d?.rooms === undefined ? "" : formatRooms(d.rooms)}
         error={fieldError("rooms")}
       />
       <YesNo name="habitationOnly" label={t("habitationOnly")} value={d?.habitationOnly} t={t} />
