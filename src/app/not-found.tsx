@@ -4,6 +4,9 @@
 export default function RootNotFound() {
   return (
     <html lang="fr-CA">
+      <head>
+        <title>Page introuvable · Page not found | Escalia</title>
+      </head>
       <body style={{ margin: 0, fontFamily: "system-ui, sans-serif", background: "#ffffff", color: "#1a1a1a" }}>
         <main
           style={{ minHeight: "100svh", display: "grid", placeItems: "center", padding: "2rem", textAlign: "center" }}
