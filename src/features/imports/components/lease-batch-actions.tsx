@@ -355,3 +355,36 @@ export function InviteTenantsButton({ batchId, confirmed }: { batchId: string; c
     </div>
   );
 }
+
+/**
+ * FR-PORT-03 BR-9: the landlord of this file also signed another file of the batch at another address. Nothing joins
+ * until the landlord answers: "Oui" puts both leases in one building, each its own unit; "Non" keeps two buildings.
+ */
+export function SameBuildingAnswer({ fileId, answer }: { fileId: string; answer: string | null | undefined }) {
+  const t = useTranslations("imports.leases.sameBuilding");
+  const { pending, failure, run } = useReview();
+  const tFailure = useTranslations("imports.leases");
+  return (
+    <div className="mt-2 grid gap-2" data-testid="same-building">
+      <div className="flex flex-wrap gap-2">
+        {(["yes", "no"] as const).map((choice) => (
+          <Button
+            key={choice}
+            type="button"
+            size="sm"
+            variant={answer === choice ? "default" : "outline"}
+            aria-pressed={answer === choice}
+            disabled={pending}
+            onClick={() => run(() => changeExtractedFieldAction(fileId, { path: "same_building", value: choice }))}
+          >
+            {t(choice)}
+          </Button>
+        ))}
+      </div>
+      {answer === "yes" || answer === "no" ? (
+        <p className="text-muted-foreground text-sm">{t(answer === "yes" ? "yesDone" : "noDone")}</p>
+      ) : null}
+      {failure ? <p className="text-destructive text-sm">{tFailure(failure)}</p> : null}
+    </div>
+  );
+}

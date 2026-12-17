@@ -33,6 +33,7 @@ import {
   LeaseDropZone,
   OpenBatchButton,
   RefreshWhileReading,
+  SameBuildingAnswer,
 } from "./lease-batch-actions";
 import { LeaseReview } from "./lease-review";
 import { ConfirmSignedButton, SignaturePanel } from "./signature-panel";
@@ -233,6 +234,12 @@ export async function LeaseFileRoute({ id }: { id: string }) {
               tenant: check.overlap?.tenant ?? "?",
               period: check.overlap ? period(check.overlap) : "",
             })}
+            {check.code === "same_building" && editable(file.state) ? (
+              <SameBuildingAnswer
+                fileId={file.fileId}
+                answer={file.fields.find((field) => field.path === "same_building")?.value}
+              />
+            ) : null}
             {check.overlap && overlapHref(check.overlap) ? (
               <>
                 {" "}
