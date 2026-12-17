@@ -4,6 +4,7 @@ import { Callout } from "@/components/feedback/callout";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { formatCalendarDate } from "@/lib/dates";
+import { groupBy } from "@/lib/utils";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 
 import { monthOf } from "../schemas/preventive.schema";
@@ -17,7 +18,7 @@ export async function MaintenanceCalendarSection() {
   const [t, locale] = await Promise.all([getTranslations("repairs.preventive"), getLocale()]);
   try {
     const calendar = await fetchMaintenanceCalendar(locale);
-    const groups = Map.groupBy(calendar.items, (item) =>
+    const groups = groupBy(calendar.items, (item) =>
       item.occurrence.dueOn <= calendar.today ? "today" : monthOf(item.occurrence.dueOn),
     );
     return (

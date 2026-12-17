@@ -28,15 +28,15 @@ import { hasBffSession } from "@/server/auth/bff-session";
 import { failureState } from "@/server/bff-pages/failure";
 import { type Loaded, settle } from "@/server/bff-pages/sections";
 
-import { homeAddress, parseTenantTab, tenantTabs } from "../schemas/tenant-tabs";
 import { bylawsUnacknowledged } from "../schemas/bylaws.schema";
+import { homeAddress, parseTenantTab, tenantTabs } from "../schemas/tenant-tabs";
 import { fetchTenantAnnexes, fetchTenantDocuments } from "../server/bylaws.service";
 import { fetchInvitationPreview } from "../server/invitation-preview";
 import { fetchTenantHome, fetchTenantLanguage, fetchTenantLease, fetchTenantLeases } from "../server/leases.service";
 import { fetchTenantLedger } from "../server/ledger.service";
-import { fetchTenantNoticesToAnswer } from "../server/renewal-notices.service";
 import { fetchMessageThread } from "../server/messages.service";
 import { fetchTenantReceipts, fetchTenantStatements } from "../server/receipts.service";
+import { fetchTenantNoticesToAnswer } from "../server/renewal-notices.service";
 import { fetchRentSplit } from "../server/rent-split.service";
 import { fetchTenantSchedule } from "../server/schedule.service";
 import { fetchTenantSigning } from "../server/signing.service";
@@ -214,7 +214,9 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
         <>
           <TenantLeaseCard lease={lease} />
           {lease.status === "OUT_FOR_SIGNATURE"
-            ? part(signing, t("signing.tenantTitle"), (value) => (value ? <TenantSigning view={value} bylawsPending={bylawsPending} /> : null))
+            ? part(signing, t("signing.tenantTitle"), (value) =>
+                value ? <TenantSigning view={value} bylawsPending={bylawsPending} /> : null,
+              )
             : null}
           {part(language, t("choice.title"), (value) => (value ? <LanguageChoice leaseId={id} state={value} /> : null))}
           {part(split, tSplit("title"), (value) =>
