@@ -7,12 +7,12 @@ import { ApplicationError } from "@/lib/observability/errors/application-error";
 
 import { getServerEnv, isDemoModeEnabled } from "../config/env";
 import { verifyDemoSessionToken } from "../session/demo-session";
-import { devSignInAvailable } from "./dev-sign-in-core";
+import { demoEntryAvailable, devSignInAvailable } from "./dev-sign-in-core";
 
 /**
- * Authentication seam. No identity provider (IdP) has been selected, so the only session that can
- * exist is the explicit DEMO session (local / development / test with the demo flag). Everything
- * else fails closed. When an IdP is integrated, replace the body of `getSession` with the opaque
+ * Authentication seam. No identity provider (IdP) is wired yet, so the only session that can exist is the webapp
+ * session opened beside a BFF dev-mode sign-in: the demo entry (the seeded demo organization) or the local sign-in
+ * as a fixture user. Everything else fails closed. When an IdP is integrated, replace the body of `getSession` with the opaque
  * server-side session lookup; callers and the BFF wrapper do not change.
  */
 
@@ -27,7 +27,7 @@ export interface Session {
 export interface AuthProviderStatus {
   /** A real identity provider is configured. Always false until an IdP is selected. */
   providerConfigured: boolean;
-  /** The explicit demo entry is available (non-production + flag). */
+  /** The explicit demo entry is available (demo flag and a BFF to sign in to). */
   demoAvailable: boolean;
   /** One-click local sign-in as a fixture user (BFF dev mode, local environments only). */
   devSignInAvailable: boolean;
@@ -36,7 +36,7 @@ export interface AuthProviderStatus {
 export function getAuthProviderStatus(): AuthProviderStatus {
   return {
     providerConfigured: false,
-    demoAvailable: isDemoModeEnabled(),
+    demoAvailable: demoEntryAvailable(getServerEnv()),
     devSignInAvailable: devSignInAvailable(getServerEnv()),
   };
 }

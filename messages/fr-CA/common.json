@@ -51,7 +51,7 @@
   },
   "demo": {
     "badge": "Données fictives",
-    "description": "Données de démonstration fictives, disponibles uniquement hors production.",
+    "description": "Organisation de démonstration fictive, partagée par les visiteurs. N’y saisissez aucune donnée réelle.",
     "environmentLabel": "Mode démonstration"
   },
   "status": {
