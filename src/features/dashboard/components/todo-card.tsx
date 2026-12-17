@@ -36,12 +36,13 @@ export async function TodoCard({ real }: { real: RealFigures }) {
               <li key={item.key}>
                 <Link
                   href={item.href}
-                  aria-label={`${t(`items.${item.key}`, { count: item.count, amount: formatMoney(item.cents ?? 0, locale) ?? "" })} — ${t("openDetails")}`}
                   className="hover:bg-muted/60 flex min-h-14 items-center justify-between gap-3 px-3 py-2 text-sm transition-colors"
                 >
                   <span className="min-w-0">
                     {t(`items.${item.key}`, { count: item.count, amount: formatMoney(item.cents ?? 0, locale) ?? "" })}
                   </span>
+                  {/* The name comes from the visible text, so speech input can say what it sees (WCAG 2.5.3). */}
+                  <span className="sr-only"> — </span>
                   <span className="text-muted-foreground inline-flex shrink-0 items-center gap-1 text-xs">
                     {t("openDetails")}
                     <ArrowRight className="size-4" aria-hidden />
