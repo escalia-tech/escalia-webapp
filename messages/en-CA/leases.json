@@ -1,10 +1,12 @@
 {
   "title": "Leases",
   "description": "The leases of your organization. A lease starts from a unit.",
-  "unitDescription": "The leases of this unit. A new lease starts as a draft.",
+  "unitDescription": "The leases of this unit. In phase 1, add an existing lease by importing its signed PDF.",
   "empty": "No lease yet.",
   "noTenant": "No tenant",
   "create": "Start a lease",
+  "phaseOneImportOnly": "In this phase, leases start from existing signed agreements. Import the signed PDF to create the record; TAL lease generation is retired until the TAL contract is available.",
+  "goToLeaseImports": "Import a signed lease",
   "save": "Save the parties",
   "saved": "Saved.",
   "refused": "The action could not be completed.",

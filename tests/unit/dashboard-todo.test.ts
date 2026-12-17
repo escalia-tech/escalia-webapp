@@ -40,7 +40,7 @@ describe("the home page's to-do list", () => {
       ["lateRent", 1, 6000],
       ["endingSoon", 2, undefined],
     ]);
-    expect(todoItems(real)[0]?.href).toBe("/payments");
+    expect(todoItems(real)[0]?.href).toBe("/payments?late=true");
   });
 
   it("lists what waits on other people and the vacant units", () => {
@@ -51,10 +51,10 @@ describe("the home page's to-do list", () => {
       }),
     );
     expect(items.map((item) => [item.key, item.count, item.href])).toEqual([
-      ["outForSignature", 1, "/leases"],
+      ["outForSignature", 1, "/leases?status=OUT_FOR_SIGNATURE"],
       ["invitationsPending", 2, "/leases"],
       ["neverInvited", 3, "/leases"],
-      ["vacant", 1, "/buildings"],
+      ["vacant", 1, "/vacancies"],
     ]);
   });
 

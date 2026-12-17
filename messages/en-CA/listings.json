@@ -5,11 +5,54 @@
   "empty": "This unit has no listing.",
   "create": "Create a listing",
   "save": "Save",
+  "updated": "Listing updated.",
   "publish": "Publish",
   "resume": "Publish again",
   "pause": "Pause",
   "closeRented": "Close: unit rented",
+  "confirm": {
+    "cancel": "Cancel",
+    "pause": {
+      "title": "Pause this listing?",
+      "description": "The public link will stop showing the listing. You can publish it again later.",
+      "action": "Pause listing"
+    },
+    "rented": {
+      "title": "Confirm the unit is rented",
+      "description": "The listing will close and will no longer be public. Applications and visits in progress can no longer be managed from this listing.",
+      "action": "Close: unit rented"
+    },
+    "withdrawn": {
+      "title": "Withdraw this listing?",
+      "description": "The listing will close and will no longer be public. You can no longer manage its applications or visits.",
+      "action": "Close listing"
+    }
+  },
   "closeWithdrawn": "Close: listing withdrawn",
+  "edit": "Edit listing",
+  "cancelEdit": "Close editor",
+  "copyLink": "Copy link",
+  "copied": "Link copied",
+  "summary": {
+    "noDescription": "Add a description to introduce the unit.",
+    "rent": "Rent:",
+    "availableOn": "Available on:"
+  },
+  "statusDetails": {
+    "DRAFT": {
+      "title": "Draft — not public",
+      "description": "Complete the details, add photos if useful, then publish when the listing is ready."
+    },
+    "PUBLISHED": {
+      "title": "Listing is published",
+      "description": "The link is public. Copy it, pause the listing, or close it when the unit is rented."
+    },
+    "PAUSED": {
+      "title": "Listing is paused",
+      "description": "The public cannot view it. Publish again to resume applications and visits."
+    },
+    "CLOSED": { "title": "Listing is closed", "description": "The listing is no longer visible and cannot be edited." }
+  },
   "closed": "This listing is closed.",
   "link": "Public link:",
   "views": "{count, plural, one {# view} other {# views}}",

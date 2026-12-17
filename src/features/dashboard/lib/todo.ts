@@ -8,7 +8,7 @@ export interface TodoItem {
   /** How many things wait (units, leases, invitations); for late rent, the amount is `cents` and this is 1. */
   count: number;
   cents?: number;
-  href: "/payments" | "/leases" | "/buildings";
+  href: `/${string}`;
 }
 
 /**
@@ -21,15 +21,19 @@ export function todoItems(real: RealFigures): TodoItem[] {
     ? 0
     : ageing.days1to7Cents + ageing.days8to21Cents + ageing.days22PlusCents;
   const items: TodoItem[] = [];
-  if (lateCents > 0) items.push({ key: "lateRent", count: 1, cents: lateCents, href: "/payments" });
+  if (lateCents > 0) items.push({ key: "lateRent", count: 1, cents: lateCents, href: "/payments?late=true" });
   if (real.endingSoon && real.endingSoon.within60 > 0)
     items.push({ key: "endingSoon", count: real.endingSoon.within60, href: "/leases" });
   if (real.waiting && real.waiting.outForSignature > 0)
-    items.push({ key: "outForSignature", count: real.waiting.outForSignature, href: "/leases" });
+    items.push({
+      key: "outForSignature",
+      count: real.waiting.outForSignature,
+      href: "/leases?status=OUT_FOR_SIGNATURE",
+    });
   if (real.waiting && real.waiting.invitationsPending > 0)
     items.push({ key: "invitationsPending", count: real.waiting.invitationsPending, href: "/leases" });
   if (real.waiting && real.waiting.neverInvited > 0)
     items.push({ key: "neverInvited", count: real.waiting.neverInvited, href: "/leases" });
-  if (real.vacantUnits.length > 0) items.push({ key: "vacant", count: real.vacantUnits.length, href: "/buildings" });
+  if (real.vacantUnits.length > 0) items.push({ key: "vacant", count: real.vacantUnits.length, href: "/vacancies" });
   return items;
 }

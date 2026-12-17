@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 
 import { useFormatter, useTranslations } from "next-intl";
 
@@ -65,6 +65,7 @@ function AddWindow({
 }) {
   const t = useTranslations("showings");
   const id = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const [pending, start] = useTransition();
   const [problem, setProblem] = useState<ShowingOutcome>();
   const key = problem ? showingProblem(problem) : undefined;
@@ -76,6 +77,7 @@ function AddWindow({
           <DialogDescription>{t("add.description")}</DialogDescription>
         </DialogHeader>
         <form
+          ref={formRef}
           className="grid gap-3"
           action={(data) =>
             start(async () => {
@@ -83,6 +85,7 @@ function AddWindow({
               setProblem(outcome);
               if (outcome.status === "done") {
                 onOutcome(outcome);
+                formRef.current?.reset();
                 onOpenChange(false);
               }
             })

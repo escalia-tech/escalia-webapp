@@ -1,11 +1,21 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { RuleChip } from "@/components/legal/rule-chip";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,10 +42,12 @@ import {
   removePhotoAction,
   updateListingAction,
 } from "../server/listings.actions";
+import { PublicListingLink } from "./public-listing-link";
 
 function Photos({ listing, onOutcome }: { listing: Listing; onOutcome: (outcome: ListingOutcome) => void }) {
   const t = useTranslations("listings");
   const [pending, start] = useTransition();
+  const formRef = useRef<HTMLFormElement>(null);
   const locked = listing.state === "CLOSED";
   return (
     <section className="grid gap-2">
@@ -62,8 +74,15 @@ function Photos({ listing, onOutcome }: { listing: Listing; onOutcome: (outcome:
       </ul>
       {locked ? null : (
         <form
+          ref={formRef}
           className="grid gap-2"
-          action={(data) => start(async () => onOutcome(await addPhotoAction(listing.id, data)))}
+          action={(data) =>
+            start(async () => {
+              const outcome = await addPhotoAction(listing.id, data);
+              onOutcome(outcome);
+              if (outcome.status === "done") formRef.current?.reset();
+            })
+          }
         >
           <input
             type="file"
@@ -91,14 +110,28 @@ function Photos({ listing, onOutcome }: { listing: Listing; onOutcome: (outcome:
   );
 }
 
-function Offer({ listing, onOutcome }: { listing: Listing; onOutcome: (outcome: ListingOutcome) => void }) {
+function Offer({
+  listing,
+  onOutcome,
+  onSaved,
+}: {
+  listing: Listing;
+  onOutcome: (outcome: ListingOutcome) => void;
+  onSaved: () => void;
+}) {
   const t = useTranslations("listings");
   const id = useId();
   const [pending, start] = useTransition();
   return (
     <form
       className="grid gap-3"
-      action={(data) => start(async () => onOutcome(await updateListingAction(listing.id, data)))}
+      action={(data) =>
+        start(async () => {
+          const outcome = await updateListingAction(listing.id, data);
+          onOutcome(outcome);
+          if (outcome.status === "done") onSaved();
+        })
+      }
     >
       <label htmlFor={`${id}-titleFr`} className="text-sm">
         {t("form.titleFr")}
@@ -186,6 +219,8 @@ function Publishing({ listing, onOutcome }: { listing: Listing; onOutcome: (outc
   const t = useTranslations("listings");
   const [pending, start] = useTransition();
   const [acknowledged, setAcknowledged] = useState(false);
+  const [intent, setIntent] = useState<"pause" | "rented" | "withdrawn" | null>(null);
+  const selectedIntent = intent ?? "rented";
   const live = listing.state === "PUBLISHED";
   return (
     <section className="grid gap-3">
@@ -207,12 +242,7 @@ function Publishing({ listing, onOutcome }: { listing: Listing; onOutcome: (outc
       ) : null}
       <div className="flex flex-wrap gap-2">
         {live ? (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={pending}
-            onClick={() => start(async () => onOutcome(await pauseListingAction(listing.id)))}
-          >
+          <Button type="button" variant="outline" disabled={pending} onClick={() => setIntent("pause")}>
             {t("pause")}
           </Button>
         ) : (
@@ -224,23 +254,44 @@ function Publishing({ listing, onOutcome }: { listing: Listing; onOutcome: (outc
             {listing.state === "PAUSED" ? t("resume") : t("publish")}
           </Button>
         )}
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending}
-          onClick={() => start(async () => onOutcome(await closeListingAction(listing.id, true)))}
-        >
+        <Button type="button" variant="outline" disabled={pending} onClick={() => setIntent("rented")}>
           {t("closeRented")}
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          disabled={pending}
-          onClick={() => start(async () => onOutcome(await closeListingAction(listing.id, false)))}
-        >
+        <Button type="button" variant="ghost" disabled={pending} onClick={() => setIntent("withdrawn")}>
           {t("closeWithdrawn")}
         </Button>
       </div>
+      <AlertDialog
+        open={Boolean(intent)}
+        onOpenChange={(open) => {
+          if (!open) setIntent(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t(`confirm.${selectedIntent}.title` as never)}</AlertDialogTitle>
+            <AlertDialogDescription>{t(`confirm.${selectedIntent}.description` as never)}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("confirm.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={pending}
+              onClick={() =>
+                start(async () => {
+                  const outcome =
+                    selectedIntent === "pause"
+                      ? await pauseListingAction(listing.id)
+                      : await closeListingAction(listing.id, selectedIntent === "rented");
+                  onOutcome(outcome);
+                  if (outcome.status === "done") setIntent(null);
+                })
+              }
+            >
+              {t(`confirm.${selectedIntent}.action` as never)}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }
@@ -251,9 +302,15 @@ function Publishing({ listing, onOutcome }: { listing: Listing; onOutcome: (outc
  */
 export function ListingCard({ unitId, listing }: { unitId: string; listing: Listing | null | undefined }) {
   const t = useTranslations("listings");
+  const format = useFormatter();
   const [pending, start] = useTransition();
   const [problem, setProblem] = useState<ListingOutcome>();
-  const onOutcome = (outcome: ListingOutcome) => setProblem(outcome);
+  const [editing, setEditing] = useState(false);
+  const [updated, setUpdated] = useState(false);
+  const onOutcome = (outcome: ListingOutcome) => {
+    setProblem(outcome.status === "done" ? undefined : outcome);
+    setUpdated(outcome.status === "done");
+  };
   const key = problem ? listingProblem(problem) : undefined;
   const message = problem ? refusalMessage(problem) : undefined;
   return (
@@ -269,6 +326,11 @@ export function ListingCard({ unitId, listing }: { unitId: string; listing: List
       <CardContent className="grid gap-4">
         {listing === undefined ? <Callout tone="warning">{t("unavailable")}</Callout> : null}
         {key ? <Callout tone="danger">{message ?? t(`problems.${key}` as never)}</Callout> : null}
+        {updated ? (
+          <Callout tone="success" role="status">
+            {t("updated")}
+          </Callout>
+        ) : null}
         {listing === null ? (
           <div className="grid gap-2">
             <p className="text-muted-foreground text-sm">{t("empty")}</p>
@@ -285,18 +347,52 @@ export function ListingCard({ unitId, listing }: { unitId: string; listing: List
         ) : null}
         {listing ? (
           <>
+            <div className="bg-muted/20 grid gap-3 rounded-lg border p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+              <div className="min-w-0">
+                <p className="font-semibold">{listing.titleFr || listing.unitLabel}</p>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  {listing.descriptionFr || t("summary.noDescription")}
+                </p>
+                <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                  {listing.rentCents == null ? null : (
+                    <div className="flex gap-1">
+                      <dt className="text-muted-foreground">{t("summary.rent")}</dt>
+                      <dd className="tabular-nums">
+                        {format.number(listing.rentCents / 100, { style: "currency", currency: "CAD" })}
+                      </dd>
+                    </div>
+                  )}
+                  {listing.availableOn == null ? null : (
+                    <div className="flex gap-1">
+                      <dt className="text-muted-foreground">{t("summary.availableOn")}</dt>
+                      <dd>{format.dateTime(new Date(`${listing.availableOn}T12:00:00`), { dateStyle: "medium" })}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+              {listing.state === "CLOSED" ? null : (
+                <Button type="button" variant="outline" onClick={() => setEditing((open) => !open)}>
+                  {editing ? t("cancelEdit") : t("edit")}
+                </Button>
+              )}
+            </div>
+            <Callout tone={listing.state === "PUBLISHED" ? "success" : "info"}>
+              <p className="font-medium">{t(`statusDetails.${listing.state}.title` as never)}</p>
+              <p className="mt-1 text-sm">{t(`statusDetails.${listing.state}.description` as never)}</p>
+            </Callout>
+            {listing.state === "PUBLISHED" ? <PublicListingLink slug={listing.slug} /> : null}
             {listing.state === "PUBLISHED" ? (
-              <p className="text-sm">
-                {t("link")} <code className="break-all">{`/l/${listing.slug}`}</code> ·{" "}
-                {t("views", { count: listing.views })}
-              </p>
+              <p className="text-muted-foreground text-sm">{t("views", { count: listing.views })}</p>
             ) : null}
             {listing.state === "CLOSED" ? <Callout tone="info">{t("closed")}</Callout> : null}
-            <Offer
-              key={`${listing.id}-${listing.photos.length}-${listing.titleFr}`}
-              listing={listing}
-              onOutcome={onOutcome}
-            />
+            {editing ? (
+              <Offer
+                key={`${listing.id}-${listing.photos.length}-${listing.titleFr}`}
+                listing={listing}
+                onOutcome={onOutcome}
+                onSaved={() => setEditing(false)}
+              />
+            ) : null}
             <Photos listing={listing} onOutcome={onOutcome} />
             {listing.state === "CLOSED" ? null : <Publishing listing={listing} onOutcome={onOutcome} />}
           </>
