@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import type { InfoTip } from "@/components/ui/info-tip";

@@ -84,7 +84,14 @@ describe("the month view as a CSV", () => {
         differenceCents: 0,
         settled: { dueOn: "2026-11-01", paidOn: "2026-11-06", lateDays: 5 },
       },
-      { buildingName: "6-plex", unitLabel: "2", vacant: false, chargedCents: 120_000, receivedCents: 20_000, differenceCents: 100_000 },
+      {
+        buildingName: "6-plex",
+        unitLabel: "2",
+        vacant: false,
+        chargedCents: 120_000,
+        receivedCents: 20_000,
+        differenceCents: 100_000,
+      },
       { buildingName: "6-plex", unitLabel: "3", vacant: true },
     ];
     const lines = monthCsv(rows, headers, "Vacant").replace("\uFEFF", "").trimEnd().split("\r\n");
@@ -99,7 +106,11 @@ describe("the month view as a CSV", () => {
     expect(total.slice(2, 5)).toEqual(screen);
     expect(lines[1]?.split(",").slice(5)).toEqual(["2026-11-01", "2026-11-06", "5"]);
 
-    const unavailable = monthCsv([...rows, { buildingName: "6-plex", unitLabel: "4", vacant: false }], headers, "Vacant");
+    const unavailable = monthCsv(
+      [...rows, { buildingName: "6-plex", unitLabel: "4", vacant: false }],
+      headers,
+      "Vacant",
+    );
     expect(monthTotal([...rows, { buildingName: "6-plex", unitLabel: "4", vacant: false }], "chargedCents")).toBeNull();
     expect(unavailable.trimEnd().split("\r\n").at(-1)).toBe(",,,,,,,");
   });

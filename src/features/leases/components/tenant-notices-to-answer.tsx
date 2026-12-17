@@ -30,7 +30,10 @@ export async function TenantNoticesToAnswer({ leaseId, notices }: { leaseId: str
       <CardContent>
         <ul className="grid gap-3">
           {notices.map((notice) => (
-            <li key={notice.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm">
+            <li
+              key={notice.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm"
+            >
               <div className="grid gap-1">
                 <div className="font-medium">{t("title", { number: notice.number })}</div>
                 <div>

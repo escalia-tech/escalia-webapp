@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Callout } from "@/components/feedback/callout";
 import { Badge } from "@/components/ui/badge";
 import { formatCalendarDate } from "@/lib/dates";
+import { groupBy } from "@/lib/utils";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 
 import { monthOf, type Task } from "../schemas/preventive.schema";
@@ -35,7 +36,7 @@ export async function PreventiveSection({
     const dueNow = page.open.filter((occurrence) => occurrence.dueOn <= page.today).length;
     const name = (task: Task | undefined) =>
       task?.title ?? (task?.templateCode ? t(`templates.${task.templateCode}` as Parameters<typeof t>[0]) : t("todo"));
-    const months = Map.groupBy(page.open, (occurrence) =>
+    const months = groupBy(page.open, (occurrence) =>
       occurrence.dueOn <= page.today ? "today" : monthOf(occurrence.dueOn),
     );
     return (
