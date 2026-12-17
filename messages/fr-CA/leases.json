@@ -218,7 +218,14 @@
       "documents": "Documents",
       "rules": "Règlement"
     },
-    "emptyHint": "Ouvrez le lien d'invitation reçu par courriel pour joindre votre bail. Pas de courriel ? Demandez à votre locateur de vous inviter."
+    "emptyHint": "Ouvrez le lien d'invitation reçu par courriel pour joindre votre bail. Pas de courriel ? Demandez à votre locateur de vous inviter.",
+    "guarantee": {
+      "title": "Votre cautionnement",
+      "of": "Caution de {names}",
+      "all": "tous les locataires",
+      "terms": "{scope} · {duration}",
+      "max": "Montant maximal : {amount}"
+    }
   },
   "terms": {
     "title": "Conditions du bail",
@@ -1206,7 +1213,15 @@
     "answerSubmit": "Continuer vers la signature",
     "error": "Cela n'a pas fonctionné. Réessayez dans un instant.",
     "receivedOn": "Reçu le",
-    "receivedRule": "Votre délai d'un mois pour répondre commence le jour où vous avez reçu l'avis. Un avis transmis par Escalia est réputé reçu le jour de son envoi."
+    "receivedRule": "Votre délai d'un mois pour répondre commence le jour où vous avez reçu l'avis. Un avis transmis par Escalia est réputé reçu le jour de son envoi.",
+    "toAnswer": {
+      "title": "Avis de modification à répondre",
+      "description": "Votre locateur propose de modifier votre bail au renouvellement. Répondez avant la date limite.",
+      "summary": "Loyer proposé : {rent}, en vigueur le {date}",
+      "deadline": "Répondre au plus tard le {date}",
+      "notReceived": "Ouvrez l'avis pour en confirmer la réception : votre mois pour répondre commence ce jour-là.",
+      "open": "Ouvrir l'avis"
+    }
   },
   "renewalBatch": {
     "title": "Préparer les avis de modification",

@@ -240,6 +240,14 @@ describe("FR-REN-04: BFF calls", () => {
     expect(urlOf(one).searchParams.get("confirmReceipt")).toBe("false");
   });
 
+  it("FR-TEN-01 AC-5: reads the tenant's notices to answer for \"À faire\"", async () => {
+    const { fetchTenantNoticesToAnswer } = await import("@/features/leases/server/renewal-notices.service");
+    const list = answer(200, { items: [tenantNotice] });
+    vi.stubGlobal("fetch", list);
+    expect(await fetchTenantNoticesToAnswer(LEASE, "fr-CA")).toEqual([tenantNotice]);
+    expect(urlOf(list).pathname).toBe(`/pages/my-renewal-notices/${LEASE}`);
+  });
+
   it("prepares, signs, sends and withdraws, refreshing the lease page", async () => {
     const actions = await import("@/features/leases/server/renewal-notices.actions");
     const prepared = answer(201, { items: [notice] });
