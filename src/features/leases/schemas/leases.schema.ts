@@ -218,6 +218,15 @@ const tenantLeaseSchema = z.object({
   access: z.enum(["ACTIVE", "PENDING"]),
   solidaritySummary: z.object({ fr: z.string(), en: z.string() }).nullish(),
   shareBasisPoints: z.number().int().nullish(),
+  /** FR-LEASE-05 AC-7: guarantors only, once the lease is signed: whom the guarantee covers and its terms. */
+  guarantee: z
+    .object({
+      guaranteedTenants: z.array(z.string()),
+      scope: z.enum(["ALL_OBLIGATIONS", "RENT_ONLY"]),
+      duration: z.enum(["INITIAL_TERM", "INITIAL_TERM_AND_RENEWALS"]),
+      maxAmountCents: z.number().int().nullish(),
+    })
+    .nullish(),
 });
 export type TenantLease = z.infer<typeof tenantLeaseSchema>;
 export const tenantLeasePageSchema = z.object({ lease: tenantLeaseSchema });

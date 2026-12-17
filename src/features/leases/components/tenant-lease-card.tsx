@@ -23,6 +23,32 @@ export async function TenantLeaseCard({ lease }: { lease: TenantLease }) {
             <p>{summary}</p>
           </div>
         ) : null}
+        {lease.guarantee ? (
+          <div data-testid="tenant-guarantee">
+            <div className="text-muted-foreground">{t("tenant.guarantee.title")}</div>
+            <p className="font-medium">
+              {t("tenant.guarantee.of", {
+                names:
+                  lease.guarantee.guaranteedTenants.length > 0
+                    ? format.list(lease.guarantee.guaranteedTenants, { type: "conjunction" })
+                    : t("tenant.guarantee.all"),
+              })}
+            </p>
+            <p>
+              {t("tenant.guarantee.terms", {
+                scope: t(`guarantee.scopes.${lease.guarantee.scope}`),
+                duration: t(`guarantee.durations.${lease.guarantee.duration}`),
+              })}
+            </p>
+            {lease.guarantee.maxAmountCents !== null && lease.guarantee.maxAmountCents !== undefined ? (
+              <p>
+                {t("tenant.guarantee.max", {
+                  amount: format.number(lease.guarantee.maxAmountCents / 100, { style: "currency", currency: "CAD" }),
+                })}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         {lease.shareBasisPoints !== null && lease.shareBasisPoints !== undefined ? (
           <div>
             <div className="text-muted-foreground">{t("tenant.share")}</div>

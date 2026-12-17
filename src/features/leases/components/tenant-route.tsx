@@ -34,6 +34,7 @@ import { fetchTenantAnnexes, fetchTenantDocuments } from "../server/bylaws.servi
 import { fetchInvitationPreview } from "../server/invitation-preview";
 import { fetchTenantHome, fetchTenantLanguage, fetchTenantLease, fetchTenantLeases } from "../server/leases.service";
 import { fetchTenantLedger } from "../server/ledger.service";
+import { fetchTenantNoticesToAnswer } from "../server/renewal-notices.service";
 import { fetchMessageThread } from "../server/messages.service";
 import { fetchTenantReceipts, fetchTenantStatements } from "../server/receipts.service";
 import { fetchRentSplit } from "../server/rent-split.service";
@@ -50,6 +51,7 @@ import { TenantDocuments } from "./tenant-documents";
 import { TenantHome } from "./tenant-home";
 import { TenantLeaseCard } from "./tenant-lease-card";
 import { TenantLedger } from "./tenant-ledger";
+import { TenantNoticesToAnswer } from "./tenant-notices-to-answer";
 import { TenantReceipts } from "./tenant-receipts";
 import { TenantSigning } from "./tenant-signing";
 
@@ -150,22 +152,27 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
     const home = await settle(fetchTenantHome(id, locale));
     let tabContent: ReactNode;
     if (current === "home") {
-      const [thread, notices, entryNotices, moveOut, ledger] = await Promise.all([
+      const [thread, notices, entryNotices, moveOut, ledger, toAnswer] = await Promise.all([
         settle(lease.role === "TENANT" ? fetchMessageThread(id, locale, true) : undefined),
         settle(fetchTenantNotices(locale)),
         settle(fetchEntryNotices(locale)),
         settle(lease.role === "GUARANTOR" ? undefined : fetchTenantMoveOut(id, locale)),
         settle(lease.role === "TENANT" ? fetchTenantLedger(id, locale) : undefined),
+        settle(lease.role === "TENANT" ? fetchTenantNoticesToAnswer(id, locale) : undefined),
       ]);
-      const [tHome, tEntries, tNotices, tMessages] = await Promise.all([
+      const [tHome, tEntries, tNotices, tMessages, tRenewal] = await Promise.all([
         getTranslations("leases.home"),
         getTranslations("showings.tenant"),
         getTranslations("notices"),
         getTranslations("leases.messages"),
+        getTranslations("leases.tenantRenewalNotice"),
       ]);
       tabContent = (
         <>
           <section aria-label={t("tenant.todo")} className="grid gap-4">
+            {part(toAnswer, tRenewal("toAnswer.title"), (value) =>
+              value ? <TenantNoticesToAnswer leaseId={id} notices={value} /> : null,
+            )}
             {moveOut?.ok && moveOut.value ? (
               <TenantMoveOutCard
                 view={moveOut.value}

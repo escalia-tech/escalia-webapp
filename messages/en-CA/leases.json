@@ -218,7 +218,14 @@
       "documents": "Documents",
       "rules": "By-laws"
     },
-    "emptyHint": "Open the invitation link you received by email to join your lease. No email? Ask your landlord to invite you."
+    "emptyHint": "Open the invitation link you received by email to join your lease. No email? Ask your landlord to invite you.",
+    "guarantee": {
+      "title": "Your guarantee",
+      "of": "Guarantor of {names}",
+      "all": "all tenants",
+      "terms": "{scope} · {duration}",
+      "max": "Maximum amount: {amount}"
+    }
   },
   "terms": {
     "title": "Lease terms",
@@ -1206,7 +1213,15 @@
     "answerSubmit": "Continue to sign",
     "error": "This did not work. Try again in a moment.",
     "receivedOn": "Received on",
-    "receivedRule": "Your month to answer starts on the day you received the notice. A notice sent through Escalia counts as received on the day it was sent."
+    "receivedRule": "Your month to answer starts on the day you received the notice. A notice sent through Escalia counts as received on the day it was sent.",
+    "toAnswer": {
+      "title": "Notices of modification to answer",
+      "description": "Your landlord proposes to change your lease at renewal. Answer before the deadline.",
+      "summary": "Proposed rent: {rent}, effective {date}",
+      "deadline": "Answer by {date}",
+      "notReceived": "Open the notice to confirm you received it: your month to answer starts that day.",
+      "open": "Open the notice"
+    }
   },
   "renewalBatch": {
     "title": "Prepare the notices of modification",

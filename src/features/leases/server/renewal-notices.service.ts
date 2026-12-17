@@ -20,6 +20,7 @@ import {
   parseProof,
   type TenantNotice,
   tenantNoticeSchema,
+  tenantNoticesToAnswerSchema,
 } from "../schemas/renewal-notices.schema";
 import { savedRentCalculationSchema } from "../schemas/rent-calculator.schema";
 import { fetchLeasesByBuilding } from "./leases.service";
@@ -146,6 +147,17 @@ export function fetchTenantNotice(
     language,
     query: { confirmReceipt: String(confirmReceipt) },
   });
+}
+
+/** FR-TEN-01 AC-5: the notices of modification this tenant still has to answer; reading them confirms no receipt. */
+export async function fetchTenantNoticesToAnswer(leaseId: string, language: string): Promise<TenantNotice[]> {
+  const list = await fetchBffPage(
+    "renewals.tenant-notices",
+    `/pages/my-renewal-notices/${leaseId}`,
+    tenantNoticesToAnswerSchema,
+    { language },
+  );
+  return list.items;
 }
 
 /** "Open the notice": confirms the receipt; false when the core refused or the ids are not valid. */
