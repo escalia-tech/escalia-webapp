@@ -7,17 +7,18 @@
   "upload": {
     "title": "1. File",
     "description": "Up to 2 MB of transmitted data and 1,000 rows. For CSV or Excel, use one row per unit with its lease and as many tenants and landlords as the lease names (20 at most).",
-    "label": "CSV, XLSX or TAL lease PDF",
-    "hint": "The columns of the TAL form (address, term, rent, services, rooms, pets) are recognised. What is missing stays to complete on the lease. You can also drop a TAL lease PDF (sections A to D are read); scanned copies are read by text recognition (OCR), so check what was read.",
+    "label": "CSV or XLSX file",
+    "hint": "The columns of the TAL form (address, term, rent, services, rooms, pets) are recognised. What is missing stays to complete on the lease. For signed leases as PDFs or photos, use “Import my signed leases” above.",
     "submit": "Read the file",
-    "reading": "Reading your file. Scanned PDFs can take longer.",
+    "reading": "Reading your file.",
     "unknown": "We could not confirm that the file was read. Check previous imports before uploading it again.",
     "review": "Refresh previous imports"
   },
   "invalid": {
-    "file": "Choose a CSV, XLSX or TAL lease PDF.",
+    "file": "Choose a CSV or XLSX file.",
     "size": "The file is larger than 2 MB.",
-    "id": "This import was not found."
+    "id": "This import was not found.",
+    "pdf": "For a signed lease PDF, use “Import my signed leases” higher up on this page."
   },
   "refusals": {
     "fileEmpty": "We cannot read this file. Use the Escalia template.",
@@ -27,7 +28,8 @@
     "notChecked": "Check the columns before importing.",
     "mapping": "Map at least the address, the unit, the start of the lease and the rent, each field once.",
     "finished": "This import is finished.",
-    "notFound": "This import does not exist, or it does not belong to your organization."
+    "notFound": "This import does not exist, or it does not belong to your organization.",
+    "pdf": "For a signed lease PDF, use “Import my signed leases” higher up on this page."
   },
   "status": {
     "UPLOADED": "File read",

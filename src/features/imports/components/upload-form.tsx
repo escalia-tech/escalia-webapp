@@ -13,7 +13,7 @@ import { useRouter } from "@/i18n/navigation";
 import { uploadImportAction } from "../server/imports.actions";
 import type { UploadOutcome } from "../server/imports.service";
 
-/** Picks a CSV, Excel or TAL lease PDF file; the core reads it, and the page of the import opens on the columns. */
+/** Picks a CSV or Excel file (a signed lease PDF goes to the batch import above); the core reads it, and the page of the import opens on the columns. */
 export function UploadForm() {
   const t = useTranslations("imports");
   const router = useRouter();
@@ -44,7 +44,7 @@ export function UploadForm() {
           name="file"
           aria-describedby={hint}
           type="file"
-          accept=".csv,.xlsx,.pdf,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           required
           className="border-input bg-background rounded-md border p-2 text-sm"
         />
