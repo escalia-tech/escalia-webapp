@@ -57,7 +57,7 @@ export const importListSchema = z.object({
 });
 export type ImportList = z.infer<typeof importListSchema>;
 
-export type UploadReason = "file" | "size";
+export type UploadReason = "file" | "size" | "pdf";
 
 export type ParsedUpload =
   | { ok: true; body: { fileName: string; content: string; base64?: true } }
@@ -77,9 +77,11 @@ export async function parseUpload(form: FormData): Promise<ParsedUpload> {
   if (!(file instanceof File) || file.size === 0) return { ok: false, reason: "file" };
   if (file.size > MAX_FILE_BYTES) return { ok: false, reason: "size" };
   const fileName = file.name.slice(0, 200);
+  // A signed lease PDF goes to the batch import, which reads it in the background (FR-PORT-03 BR-25).
+  if (/\.pdf$/i.test(fileName) || file.type === "application/pdf") return { ok: false, reason: "pdf" };
   const bytes = await file.arrayBuffer();
-  if (/\.(xlsx|pdf)$/i.test(fileName)) {
-    // An Excel file or a TAL lease PDF travels as base64, which is a third larger than the file itself.
+  if (/\.xlsx$/i.test(fileName)) {
+    // An Excel file travels as base64, which is a third larger than the file itself.
     const content = Buffer.from(bytes).toString("base64");
     if (content.length > MAX_FILE_BYTES) return { ok: false, reason: "size" };
     return { ok: true, body: { fileName, content, base64: true } };
@@ -107,6 +109,7 @@ const REFUSALS = {
   "imports.file.too_many_rows": "tooManyRows",
   "imports.file.too_big": "tooBig",
   "imports.file.purged": "purged",
+  "imports.file.pdf": "pdf",
   "imports.not_checked": "notChecked",
   "imports.mapping.invalid": "mapping",
   "imports.finished": "finished",
