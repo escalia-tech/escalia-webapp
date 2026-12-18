@@ -4,12 +4,16 @@ import { Callout } from "@/components/feedback/callout";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { fetchPaymentInstructions } from "@/features/payment-methods/server/payment-methods.service";
+import { fetchDepositEmails } from "@/features/rent-payments/server/rent-payments.service";
 import { Link } from "@/i18n/navigation";
 import { failureState } from "@/server/bff-pages/failure";
 
 import {
+  type BatchCounts,
   byAddress,
   checkKey,
+  collectSteps,
   confirmedCount,
   editable,
   fieldLabel,
@@ -34,6 +38,7 @@ import {
   OpenBatchButton,
   RefreshWhileReading,
   SameBuildingAnswer,
+  UseSuggestion,
 } from "./lease-batch-actions";
 import { LeaseReview } from "./lease-review";
 import { ConfirmSignedButton, SignaturePanel } from "./signature-panel";
@@ -115,6 +120,59 @@ async function FileLine({ file }: { file: ImportFile }) {
   );
 }
 
+/**
+ * FR-PORT-03 BR-30 "Prêt à percevoir les loyers": on the batch itself, every step left between the import and the first
+ * rent paid through Escalia, each marked done or to do, with the way to do it.
+ */
+async function ReadyToCollect({ batchId, counts }: { batchId: string; counts: BatchCounts }) {
+  const [t, locale] = await Promise.all([getTranslations("imports.leases.collect"), getLocale()]);
+  const [deposits, instructions] = await Promise.all([fetchDepositEmails(locale), fetchPaymentInstructions(locale)]);
+  const deposit = deposits?.organization;
+  const steps = collectSteps({
+    counts,
+    depositVerified: Boolean(deposit?.email && deposit.verifiedAt),
+    interacInstructions: (instructions ?? []).some(
+      (one) => one.method === "INTERAC" && Boolean(one.textFr?.trim() || one.textEn?.trim()),
+    ),
+  });
+  const confirmed = confirmedCount(counts);
+  const settings = new Set(["depositEmail", "instructions"]);
+  return (
+    <Card data-testid="ready-to-collect">
+      <CardHeader>
+        <CardTitle>{t("title")}</CardTitle>
+        <CardDescription>{t("description")}</CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        <ol className="grid gap-2 text-sm">
+          {steps.map((one, index) => (
+            <li key={one.step} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+              <span>
+                {index + 1}. {t(`steps.${one.step}`)}
+                {settings.has(one.step) && !one.done ? (
+                  <>
+                    {" · "}
+                    <Link href={"/settings/organization#payments" as `/${string}`} className="underline">
+                      {t("settings")}
+                    </Link>
+                  </>
+                ) : null}
+              </span>
+              {one.step === "invite" ? null : (
+                <Badge variant={one.done ? "secondary" : "outline"}>{one.done ? t("done") : t("todo")}</Badge>
+              )}
+            </li>
+          ))}
+        </ol>
+        <InviteTenantsButton batchId={batchId} confirmed={confirmed} />
+        {steps.filter((one) => one.step !== "invite").every((one) => one.done) ? (
+          <Callout tone="success">{t("ready")}</Callout>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
 /** One batch: the drop zone, then each file with its state chip and what is left to complete. */
 export async function LeaseBatchRoute({ id }: { id: string }) {
   const [t, tCommon, locale] = await Promise.all([
@@ -129,6 +187,7 @@ export async function LeaseBatchRoute({ id }: { id: string }) {
       <>
         <PageHeader title={t("title")} description={t("steps")} breadcrumbs={await crumbs(t("batch"))} />
         <RefreshWhileReading reading={stillReading(batch)} />
+        {counts.files > 0 ? <ReadyToCollect batchId={batch.id} counts={counts} /> : null}
         {batch.state === "OPEN" ? (
           <Card>
             <CardHeader>
@@ -158,7 +217,6 @@ export async function LeaseBatchRoute({ id }: { id: string }) {
               batchId={batch.id}
               count={batch.files.filter((file) => file.confirmable === true).length}
             />
-            <InviteTenantsButton batchId={batch.id} confirmed={confirmedCount(counts)} />
             {batch.files.length === 0 ? (
               <p className="text-muted-foreground text-sm">{t("empty")}</p>
             ) : (
@@ -233,7 +291,11 @@ export async function LeaseFileRoute({ id }: { id: string }) {
             {t(checkKey(check), {
               tenant: check.overlap?.tenant ?? "?",
               period: check.overlap ? period(check.overlap) : "",
+              suggestion: check.suggestion ?? "",
             })}
+            {check.code === "email_slip" && check.path && check.suggestion && editable(file.state) ? (
+              <UseSuggestion fileId={file.fileId} path={check.path} suggestion={check.suggestion} />
+            ) : null}
             {check.code === "same_building" && editable(file.state) ? (
               <SameBuildingAnswer
                 fileId={file.fileId}
