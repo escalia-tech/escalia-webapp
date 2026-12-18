@@ -9,6 +9,7 @@ import { SuccessToast } from "@/components/feedback/success-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { inviteAction } from "@/features/leases/server/leases.actions";
@@ -18,9 +19,11 @@ import { useRouter } from "@/i18n/navigation";
 import {
   CONFIRM_REASONS,
   type ConfirmReason,
+  centsText,
   fileContentHref,
   lineTitleKey,
   needsReason,
+  openingBalanceCents,
   reviewFailureKey,
   type SignatureCheck,
   signatureCropStyle,
@@ -93,6 +96,9 @@ export function SignaturePanel({ check }: { check: SignatureCheck }) {
   const [statement, setStatement] = useState(false);
   const [reason, setReason] = useState<ConfirmReason | "">("");
   const [reasonText, setReasonText] = useState("");
+  const [balance, setBalance] = useState(centsText(check.openingBalanceCents));
+  const [balanceOn, setBalanceOn] = useState(check.openingDate ?? "");
+  const balanceCents = openingBalanceCents(balance);
   const recorded = check.leaseStatus === "RECORDED";
   const anyway = needsReason(check.lines, verified);
   return (
@@ -146,6 +152,8 @@ export function SignaturePanel({ check }: { check: SignatureCheck }) {
                 verifiedLines: verified,
                 reason: anyway && reason ? reason : null,
                 reasonText: anyway && reason === "OTHER" ? reasonText : null,
+                openingBalanceCents: balanceCents ?? null,
+                openingDate: balanceOn || null,
               }),
             );
           }}
@@ -179,6 +187,41 @@ export function SignaturePanel({ check }: { check: SignatureCheck }) {
               ) : null}
             </div>
           ) : null}
+          <fieldset className="grid gap-2 rounded-md border p-3" data-testid="opening-balance">
+            <legend className="px-1 font-medium">{t("balance.title")}</legend>
+            <p className="text-muted-foreground text-xs">{t("balance.hint")}</p>
+            <div className="flex flex-wrap items-end gap-3">
+              <span className="grid gap-1">
+                <label htmlFor="opening-balance">{t("balance.amount")}</label>
+                <Input
+                  id="opening-balance"
+                  inputMode="decimal"
+                  className="w-36"
+                  value={balance}
+                  disabled={pending}
+                  aria-invalid={balanceCents === undefined}
+                  aria-describedby={balanceCents === undefined ? "opening-balance-error" : undefined}
+                  onChange={(event) => setBalance(event.currentTarget.value)}
+                />
+              </span>
+              <span className="grid gap-1">
+                <label htmlFor="opening-date">{t("balance.date")}</label>
+                <Input
+                  id="opening-date"
+                  type="date"
+                  className="w-44"
+                  value={balanceOn}
+                  disabled={pending}
+                  onChange={(event) => setBalanceOn(event.currentTarget.value)}
+                />
+              </span>
+            </div>
+            {balanceCents === undefined ? (
+              <p id="opening-balance-error" className="text-destructive text-xs">
+                {t("balance.invalid")}
+              </p>
+            ) : null}
+          </fieldset>
           <span className="flex items-center gap-2">
             <Checkbox
               id="confirm-statement"
@@ -189,7 +232,10 @@ export function SignaturePanel({ check }: { check: SignatureCheck }) {
             <label htmlFor="confirm-statement">{t("statement")}</label>
           </span>
           <div>
-            <Button type="submit" disabled={pending || !statement || (anyway && reason === "")}>
+            <Button
+              type="submit"
+              disabled={pending || !statement || (anyway && reason === "") || balanceCents === undefined}
+            >
               {anyway ? t("confirmAnyway") : t("confirm")}
             </Button>
           </div>
@@ -270,6 +316,7 @@ export function ConfirmSignedButton({ batchId, count }: { batchId: string; count
         />
         <label htmlFor="confirm-all-statement">{t("statementAll")}</label>
       </span>
+      <p className="text-muted-foreground text-xs">{t("balance.batch")}</p>
       <div>
         <Button
           type="button"

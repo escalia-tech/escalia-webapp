@@ -15,8 +15,10 @@ import {
   type BatchRefusalKey,
   type ExtractedField,
   type FileState,
+  LEASE_PAY_METHODS,
   type LeaseFileReason,
   MAX_LEASE_FILES,
+  payMethods,
   reviewFailureKey,
 } from "../schemas/lease-batches.schema";
 import {
@@ -220,22 +222,34 @@ export function FieldEditor({
       }}
     >
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={inputId} className="font-medium">
+        <label id={`${inputId}-label`} htmlFor={inputId} className="font-medium">
           {label}
         </label>
         <span className="text-muted-foreground text-xs">{status}</span>
       </div>
       <div className="flex gap-2">
-        <Input
-          id={inputId}
-          value={value}
-          disabled={!editable || pending}
-          onChange={(event) => {
-            const typed = event.currentTarget.value;
-            setValue(typed);
-            onDraft?.(typed === (field.value ?? "") ? undefined : typed);
-          }}
-        />
+        {field.path === "payment_methods" ? (
+          <PayMethodsInput
+            id={inputId}
+            value={value}
+            disabled={!editable || pending}
+            onChange={(typed) => {
+              setValue(typed);
+              onDraft?.(typed === (field.value ?? "") ? undefined : typed);
+            }}
+          />
+        ) : (
+          <Input
+            id={inputId}
+            value={value}
+            disabled={!editable || pending}
+            onChange={(event) => {
+              const typed = event.currentTarget.value;
+              setValue(typed);
+              onDraft?.(typed === (field.value ?? "") ? undefined : typed);
+            }}
+          />
+        )}
         {editable && value !== (field.value ?? "") ? (
           <Button type="submit" size="sm" pending={pending}>
             {t("save")}
@@ -261,6 +275,66 @@ export function FieldEditor({
       ) : null}
       {failure ? <Callout tone="danger">{t(failure)}</Callout> : null}
     </form>
+  );
+}
+
+/** Section D: the ways to pay, one box each, written back as the core reads them ("CASH,ELECTRONIC_TRANSFER"). */
+function PayMethodsInput({
+  id,
+  value,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  const t = useTranslations("imports.leases.payMethods");
+  const chosen = payMethods(value);
+  return (
+    <fieldset id={id} className="grid gap-1" aria-labelledby={`${id}-label`} aria-describedby={`${id}-hint`}>
+      {LEASE_PAY_METHODS.map((method) => (
+        <span key={method} className="flex items-center gap-2">
+          <Checkbox
+            id={`${id}-${method}`}
+            checked={chosen.includes(method)}
+            disabled={disabled}
+            onCheckedChange={(checked) =>
+              onChange(
+                LEASE_PAY_METHODS.filter((one) => (one === method ? checked === true : chosen.includes(one))).join(","),
+              )
+            }
+          />
+          <label htmlFor={`${id}-${method}`}>{t(method)}</label>
+        </span>
+      ))}
+      <span id={`${id}-hint`} className="text-muted-foreground text-xs">
+        {t("hint")}
+      </span>
+    </fieldset>
+  );
+}
+
+/** BR-14b: puts the address a slip most likely stands for in the field, in one click. */
+export function UseSuggestion({ fileId, path, suggestion }: { fileId: string; path: string; suggestion: string }) {
+  const t = useTranslations("imports.leases");
+  const { pending, failure, run } = useReview();
+  return (
+    <span className="mt-2 grid gap-1">
+      <span>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={pending}
+          onClick={() => run(() => changeExtractedFieldAction(fileId, { path, value: suggestion }))}
+        >
+          {t("useSuggestion", { suggestion })}
+        </Button>
+      </span>
+      {failure ? <span className="text-destructive text-sm">{t(failure)}</span> : null}
+    </span>
   );
 }
 
