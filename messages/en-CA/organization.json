@@ -51,5 +51,19 @@
     "expired": "This invitation has expired or was already used. Ask the owner for a new one.",
     "notFound": "This invitation cannot be found.",
     "refused": "The invitation could not be accepted."
+  },
+  "cloudOcr": {
+    "title": "Reading signed leases",
+    "description": "Escalia reads the leases you import with its own engines, on its servers in Canada. Pages they read badly can be read again by Amazon Textract.",
+    "label": "Allow cloud reading (AWS, Canada)",
+    "help": "Only the pages read badly are sent: a missing or unsure required field (address, tenant, start date, rent, payment day), the check boxes of section E, the signatures and the initials.",
+    "notice": "Law 25: these pages hold personal information of your tenants, such as names and signatures. They are processed by Amazon Web Services in the Canada (Central) region. Leave this off to keep every page on Escalia's servers. You can change your choice at any time; it applies to the next files you import.",
+    "on": "Cloud reading is allowed.",
+    "off": "Cloud reading is off.",
+    "allowed": "Cloud reading is now allowed.",
+    "stopped": "Cloud reading is now off.",
+    "refused": "Your choice could not be saved.",
+    "unavailable": "Cloud reading is not offered on this server yet.",
+    "ownerOnly": "Only the owner can change this choice."
   }
 }
