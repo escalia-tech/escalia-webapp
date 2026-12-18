@@ -13,6 +13,7 @@ import { useRouter } from "@/i18n/navigation";
 
 import {
   acceptance,
+  boxAt,
   boxesOnPage,
   boxPercent,
   boxTone,
@@ -70,34 +71,52 @@ export function SourcePage({
   const page = shownPage(fields, current);
   if (page === undefined) return <p className="text-muted-foreground text-sm">{t("sourceHint")}</p>;
   const loaded = size !== null && size.page === page ? size : undefined;
+  const measure = (image: HTMLImageElement) => {
+    if (size?.page === page && size.width === image.naturalWidth && size.height === image.naturalHeight) return;
+    setSize({ page, width: image.naturalWidth, height: image.naturalHeight });
+  };
   return (
     <figure className="grid gap-2">
       <figcaption className="text-muted-foreground text-xs">{t("sourcePage", { page })}</figcaption>
-      <div className="relative overflow-hidden rounded-md border bg-white">
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: a mouse shortcut only; the field list and the check strip open every field from the keyboard (WCAG 2.5.8 equivalent control) */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: as above, the keyboard path is the field list */}
+      <div
+        className={`relative overflow-hidden rounded-md border bg-white ${loaded ? "cursor-pointer" : ""}`}
+        onClick={(event) => {
+          if (!loaded) return;
+          const frame = event.currentTarget.getBoundingClientRect();
+          const path = boxAt(fields, page, {
+            x: ((event.clientX - frame.left) * loaded.width) / frame.width,
+            y: ((event.clientY - frame.top) * loaded.height) / frame.height,
+          });
+          if (path) onPick(path);
+        }}
+      >
         {/* biome-ignore lint/performance/noImgElement: a page rendered for this request, never optimized nor cached */}
         <img
           key={page}
           src={fileContentHref(fileId, page)}
           alt={t("sourceAlt", { page })}
           className="block h-auto w-full"
-          onLoad={(event) =>
-            setSize({ page, width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })
-          }
+          // An image loaded before hydration fires no load event: it is measured as soon as it is mounted.
+          ref={(image) => {
+            if (image?.complete && image.naturalWidth > 0 && loaded === undefined) measure(image);
+          }}
+          onLoad={(event) => measure(event.currentTarget)}
         />
         {loaded
           ? boxesOnPage(fields, page).map((field) => {
               const tone = boxTone(field, current);
               return (
-                <button
+                <span
                   key={field.path}
-                  type="button"
-                  data-testid={tone === "current" ? "source-box" : undefined}
+                  aria-hidden="true"
+                  title={label(field.path)}
+                  data-testid={tone === "current" ? "source-box" : "source-outline"}
+                  data-path={field.path}
                   data-tone={tone}
-                  aria-label={t("boxLabel", { label: label(field.path) })}
-                  aria-current={tone === "current" ? "true" : undefined}
-                  className={`absolute cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${TONE[tone]}`}
+                  className={`pointer-events-none absolute rounded-sm ${TONE[tone]}`}
                   style={boxPercent(field.source, loaded)}
-                  onClick={() => onPick(field.path)}
                 />
               );
             })

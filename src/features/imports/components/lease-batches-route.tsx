@@ -269,7 +269,10 @@ export async function LeaseFileRoute({ id }: { id: string }) {
           breadcrumbs={await crumbs(t("batch"))}
         />
         <p className="text-sm">
-          <Link href={`/imports/leases/${file.batchId}` as `/${string}`} className="underline">
+          <Link
+            href={`/imports/leases/${file.batchId}` as `/${string}`}
+            className="inline-flex min-h-6 items-center underline"
+          >
             {t("back")}
           </Link>
         </p>
@@ -279,7 +282,10 @@ export async function LeaseFileRoute({ id }: { id: string }) {
         {file.state === "READING" ? <Callout tone="info">{t("states.READING")}</Callout> : null}
         {file.state === "IMPORTED" && file.leaseId ? (
           <Callout tone="success">
-            <Link href={`/leases/${file.leaseId}` as `/${string}`} className="underline">
+            <Link
+              href={`/leases/${file.leaseId}` as `/${string}`}
+              className="inline-flex min-h-6 items-center underline"
+            >
               {t("openLease")}
             </Link>
           </Callout>

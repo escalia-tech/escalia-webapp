@@ -387,8 +387,7 @@
         "empty": "To fill in",
         "signaturesAfter": "Once the lease is imported, the signature confirmation and the opening balance are done here."
       },
-      "legend": "Green: read with confidence · orange: to check · blue: the field in hand. Click a value on the lease to open its field.",
-      "boxLabel": "{label}: open the field"
+      "legend": "Green: read with confidence · orange: to check · blue: the field in hand. Click a value on the lease to open its field."
     },
     "sameBuilding": {
       "yes": "Yes, same building",

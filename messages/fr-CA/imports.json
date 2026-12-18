@@ -387,8 +387,7 @@
         "empty": "À compléter",
         "signaturesAfter": "Une fois le bail importé, la confirmation des signatures et le solde d’ouverture se font ici."
       },
-      "legend": "Vert : lu avec confiance · orange : à vérifier · bleu : le champ en cours. Cliquez une valeur sur le bail pour ouvrir son champ.",
-      "boxLabel": "{label} : ouvrir le champ"
+      "legend": "Vert : lu avec confiance · orange : à vérifier · bleu : le champ en cours. Cliquez une valeur sur le bail pour ouvrir son champ."
     },
     "sameBuilding": {
       "yes": "Oui, même immeuble",
