@@ -704,6 +704,30 @@ export function boxesOnPage(fields: ExtractedField[], page: number): Array<Extra
   );
 }
 
+/**
+ * The value under a click on the page image (a point in the image's own pixels): the smallest box holding it, a few
+ * pixels of slack around each box, so a click lands on a value however small its box is drawn.
+ */
+export function boxAt(
+  fields: ExtractedField[],
+  page: number,
+  point: { x: number; y: number },
+  slack = 4,
+): string | undefined {
+  const holding = boxesOnPage(fields, page).filter(({ source }) => {
+    const left = source.x * PAGE_SCALE - slack;
+    const top = source.y * PAGE_SCALE - slack;
+    return (
+      point.x >= left &&
+      point.x <= left + source.width * PAGE_SCALE + 2 * slack &&
+      point.y >= top &&
+      point.y <= top + source.height * PAGE_SCALE + 2 * slack
+    );
+  });
+  holding.sort((a, b) => a.source.width * a.source.height - b.source.width * b.source.height);
+  return holding[0]?.path;
+}
+
 /** The page the lease opens on beside the review: where the value in hand was read, else the first page read. */
 export function shownPage(fields: ExtractedField[], current?: string): number | undefined {
   const own = fields.find((field) => field.path === current)?.source?.page;

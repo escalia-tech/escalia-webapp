@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   acceptance,
   batchRefusalKey,
+  boxAt,
   boxesOnPage,
   boxPercent,
   boxTone,
@@ -707,5 +708,23 @@ describe("the combined review: check strip, outlines on the lease, summary (Kevo
     expect(shownPage(fields, "address")).toBe(1);
     expect(shownPage(fields)).toBe(1);
     expect(shownPage([field("address", "MISSING")])).toBeUndefined();
+  });
+
+  it("finds the value under a click on the page image: the smallest box holding it, with a little slack", () => {
+    const page = [
+      field("address", "EXTRACTED", {
+        value: "10 rue Main",
+        source: { page: 1, x: 10, y: 20, width: 200, height: 12 },
+      }),
+      field("unit", "EXTRACTED", { value: "3", source: { page: 1, x: 150, y: 20, width: 20, height: 12 } }),
+      field("rent", "EXTRACTED", { value: "1550,00", source: { page: 2, x: 10, y: 20, width: 40, height: 12 } }),
+    ];
+    // Image pixels are the page's points times 1.5.
+    expect(boxAt(page, 1, { x: 30, y: 35 })).toBe("address");
+    expect(boxAt(page, 1, { x: 240, y: 35 })).toBe("unit");
+    expect(boxAt(page, 1, { x: 12, y: 27 })).toBe("address");
+    expect(boxAt(page, 1, { x: 12, y: 27 }, 0)).toBeUndefined();
+    expect(boxAt(page, 1, { x: 30, y: 200 })).toBeUndefined();
+    expect(boxAt(page, 2, { x: 30, y: 35 })).toBe("rent");
   });
 });
