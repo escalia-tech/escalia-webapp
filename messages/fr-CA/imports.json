@@ -358,13 +358,13 @@
       "sent": "{count, plural, =0 {Aucune invitation à envoyer : les locataires ont déjà un compte ou une invitation en cours.} one {# invitation envoyée.} other {# invitations envoyées.}}"
     },
     "reviewPane": {
-      "nextField": "Champ suivant à compléter",
       "saveNext": "Enregistrer et passer au suivant",
       "noneLeft": "Aucun champ ne reste à compléter dans ce bail.",
       "tabCount": "{title} ({count})",
       "tabs": {
         "signatures": "Signatures",
-        "document": "Document"
+        "document": "Document",
+        "summary": "Récapitulatif"
       },
       "sourceHint": "Placez-vous sur un champ pour voir où il a été lu dans le bail.",
       "sourcePage": "Page {page} du bail",
@@ -372,7 +372,23 @@
       "documentTitle": "Le bail importé : {name}",
       "openPdf": "Ouvrir le PDF dans un nouvel onglet",
       "confidence": "Confiance de lecture",
-      "verdicts": "Verdicts de signature"
+      "verdicts": "Verdicts de signature",
+      "strip": {
+        "label": "Valeurs à vérifier",
+        "progress": "À vérifier : {at} sur {total}",
+        "read": "{count, plural, one {# valeur lue automatiquement} other {# valeurs lues automatiquement}}",
+        "skip": "Passer",
+        "accept": "C’est bon, suivant",
+        "done": "Tout est vérifié.",
+        "toSummary": "Voir le récapitulatif"
+      },
+      "summary": {
+        "description": "Le bail tel qu’Escalia le créera. Les valeurs surlignées restent à vérifier : cliquez une valeur pour ouvrir son champ.",
+        "empty": "À compléter",
+        "signaturesAfter": "Une fois le bail importé, la confirmation des signatures et le solde d’ouverture se font ici."
+      },
+      "legend": "Vert : lu avec confiance · orange : à vérifier · bleu : le champ en cours. Cliquez une valeur sur le bail pour ouvrir son champ.",
+      "boxLabel": "{label} : ouvrir le champ"
     },
     "sameBuilding": {
       "yes": "Oui, même immeuble",

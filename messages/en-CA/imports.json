@@ -358,13 +358,13 @@
       "sent": "{count, plural, =0 {No invitation to send: the tenants already have an account or an open invitation.} one {# invitation sent.} other {# invitations sent.}}"
     },
     "reviewPane": {
-      "nextField": "Next field to complete",
       "saveNext": "Save and go to the next one",
       "noneLeft": "No field is left to complete in this lease.",
       "tabCount": "{title} ({count})",
       "tabs": {
         "signatures": "Signatures",
-        "document": "Document"
+        "document": "Document",
+        "summary": "Summary"
       },
       "sourceHint": "Put the cursor on a field to see where it was read in the lease.",
       "sourcePage": "Page {page} of the lease",
@@ -372,7 +372,23 @@
       "documentTitle": "The imported lease: {name}",
       "openPdf": "Open the PDF in a new tab",
       "confidence": "Reading confidence",
-      "verdicts": "Signature verdicts"
+      "verdicts": "Signature verdicts",
+      "strip": {
+        "label": "Values to check",
+        "progress": "To check: {at} of {total}",
+        "read": "{count, plural, one {# value read automatically} other {# values read automatically}}",
+        "skip": "Skip",
+        "accept": "Looks good, next",
+        "done": "Everything is checked.",
+        "toSummary": "See the summary"
+      },
+      "summary": {
+        "description": "The lease as Escalia will create it. Highlighted values still need a check: click a value to open its field.",
+        "empty": "To fill in",
+        "signaturesAfter": "Once the lease is imported, the signature confirmation and the opening balance are done here."
+      },
+      "legend": "Green: read with confidence · orange: to check · blue: the field in hand. Click a value on the lease to open its field.",
+      "boxLabel": "{label}: open the field"
     },
     "sameBuilding": {
       "yes": "Yes, same building",

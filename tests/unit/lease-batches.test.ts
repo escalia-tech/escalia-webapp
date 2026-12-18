@@ -1,11 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  acceptance,
   batchRefusalKey,
+  boxesOnPage,
   boxPercent,
+  boxTone,
   byAddress,
   centsText,
   checkKey,
+  checkQueue,
   collectSteps,
   confirmationProblem,
   confirmedCount,
@@ -26,6 +30,7 @@ import {
   nextFileToReview,
   nextToComplete,
   openingBalanceCents,
+  orderedFields,
   overlapHref,
   parseLeaseFile,
   payMethods,
@@ -35,6 +40,7 @@ import {
   reviewPaths,
   reviewRefusalKey,
   type SignatureLine,
+  shownPage,
   signatureCropStyle,
   stillReading,
   toComplete,
@@ -652,5 +658,54 @@ describe("ready to collect rent (FR-PORT-03 BR-23, BR-30)", () => {
 
   it("lets a slipped e-mail address be named with its likely fix", () => {
     expect(checkKey({ code: "email_slip" })).toBe("checks.email_slip");
+  });
+});
+
+describe("the combined review: check strip, outlines on the lease, summary (Kevo 2026-12-18)", () => {
+  const at = (page: number) => ({ page, x: 10, y: 20, width: 30, height: 8 });
+  const fields = [
+    field("tenant_1_email", "UNCERTAIN", { value: "alex@gmial.com", source: at(1) }),
+    field("address", "MISSING", { required: true }),
+    field("unit", "EXTRACTED", { value: "3", source: at(1) }),
+    field("rent", "UNCERTAIN", { value: "1550,00", verified: true, source: at(2) }),
+    field("tenant_2_name", "UNCERTAIN", { value: "Sam", source: at(1) }),
+  ];
+
+  it("walks the values to look at in the order of the tabs, and counts those read", () => {
+    expect(orderedFields(fields).map((one) => one.field.path)).toEqual([
+      "address",
+      "unit",
+      "tenant_1_email",
+      "tenant_2_name",
+      "rent",
+    ]);
+    const strip = checkQueue(fields, "tenant_1_email");
+    expect(strip.queue.map((one) => one.field.path)).toEqual(["address", "tenant_1_email", "tenant_2_name"]);
+    expect(strip.at).toBe(1);
+    expect(strip.read).toBe(2);
+    expect(checkQueue(fields).at).toBe(0);
+    expect(checkQueue(fields, "unit").at).toBe(0);
+    expect(checkQueue([field("unit", "EXTRACTED", { value: "3" })]).queue).toEqual([]);
+  });
+
+  it("keeps the text typed, else marks the value read as verified, else takes nothing", () => {
+    const email = fields[0] as ExtractedField;
+    expect(acceptance(email, "alex@gmail.com")).toEqual({ path: "tenant_1_email", value: "alex@gmail.com" });
+    expect(acceptance(email, "  ")).toEqual({ path: "tenant_1_email", verified: true });
+    expect(acceptance(email, undefined)).toEqual({ path: "tenant_1_email", verified: true });
+    expect(acceptance(fields[1] as ExtractedField, undefined)).toBeUndefined();
+    expect(acceptance(field("unit", "EXTRACTED", { value: "3" }), undefined)).toBeUndefined();
+  });
+
+  it("outlines each value on its page, blue in hand, amber to look at, green read, and opens the page in hand", () => {
+    expect(boxesOnPage(fields, 1).map((one) => one.path)).toEqual(["tenant_1_email", "unit", "tenant_2_name"]);
+    expect(boxesOnPage(fields, 3)).toEqual([]);
+    expect(boxTone(fields[0] as ExtractedField, "tenant_1_email")).toBe("current");
+    expect(boxTone(fields[0] as ExtractedField, "unit")).toBe("look");
+    expect(boxTone(fields[2] as ExtractedField)).toBe("read");
+    expect(shownPage(fields, "rent")).toBe(2);
+    expect(shownPage(fields, "address")).toBe(1);
+    expect(shownPage(fields)).toBe(1);
+    expect(shownPage([field("address", "MISSING")])).toBeUndefined();
   });
 });

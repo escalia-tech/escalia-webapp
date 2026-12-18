@@ -284,7 +284,6 @@ export async function LeaseFileRoute({ id }: { id: string }) {
             </Link>
           </Callout>
         ) : null}
-        {file.state === "IMPORTED" && file.leaseId ? <ImportedLeaseSignatures leaseId={file.leaseId} /> : null}
         {file.checks.map((check, index) => (
           <Callout key={`${check.code}-${check.path ?? index}`} tone={check.level === "BLOCK" ? "warning" : "info"}>
             {check.path ? <strong>{fieldLabel(t as never, check.path)} </strong> : null}
@@ -313,7 +312,14 @@ export async function LeaseFileRoute({ id }: { id: string }) {
           </Callout>
         ))}
         {editable(file.state) ? <FileActions fileId={file.fileId} state={file.state} /> : null}
-        <LeaseReview file={file} editable={editable(file.state)} nextHref={await nextHref(file, locale)} />
+        <LeaseReview
+          file={file}
+          editable={editable(file.state)}
+          nextHref={await nextHref(file, locale)}
+          signatures={
+            file.state === "IMPORTED" && file.leaseId ? <ImportedLeaseSignatures leaseId={file.leaseId} /> : undefined
+          }
+        />
       </>
     );
   } catch (error) {

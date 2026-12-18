@@ -652,3 +652,62 @@ export function confirmedCount(counts: Pick<BatchCounts, "imported" | "toConfirm
 }
 
 export const batchInvitationsSchema = z.object({ sent: z.number().int() });
+
+/** One value of the review in the order of the tabs, with the tab it sits on. */
+export type QueuedField = { group: (typeof REVIEW_GROUPS)[number]["key"]; field: ExtractedField };
+
+/** Every field of the review, tab after tab, in the order of the form (FR-PORT-03 section 7). */
+export function orderedFields(fields: ExtractedField[]): QueuedField[] {
+  return REVIEW_GROUPS.flatMap((group) =>
+    groupFields(fields, reviewPaths(group, fields)).map((field) => ({ group: group.key, field })),
+  );
+}
+
+/**
+ * The check strip (FR-PORT-03 section 7, Kevo 2026-12-18): the values left to look at, in the order of the tabs; where
+ * the landlord stands among them; and how many values were read without a doubt.
+ */
+export function checkQueue(
+  fields: ExtractedField[],
+  current?: string,
+): { queue: QueuedField[]; at: number; read: number } {
+  const queue = orderedFields(fields).filter((one) => needsLook(one.field));
+  const index = queue.findIndex((one) => one.field.path === current);
+  return {
+    queue,
+    at: Math.max(index, 0),
+    read: fields.filter((field) => field.status === "EXTRACTED" || (field.status === "UNCERTAIN" && field.verified))
+      .length,
+  };
+}
+
+/** What "C'est bon, suivant" sends for a value: the text typed, its check as verified, or nothing it could take. */
+export function acceptance(
+  field: ExtractedField,
+  typed: string | undefined,
+): { path: string; value: string } | { path: string; verified: true } | undefined {
+  if (typed !== undefined && typed.trim() !== "") return { path: field.path, value: typed };
+  if (field.status === "UNCERTAIN" && field.value) return { path: field.path, verified: true };
+  return undefined;
+}
+
+/** The colour of a value's box on the lease page: the one in hand, one to look at, or one read. */
+export function boxTone(field: ExtractedField, current?: string): "current" | "look" | "read" {
+  if (field.path === current) return "current";
+  return needsLook(field) ? "look" : "read";
+}
+
+/** The values read on one page of the lease, each with its box, for the outlines over the page image. */
+export function boxesOnPage(fields: ExtractedField[], page: number): Array<ExtractedField & { source: SourceBox }> {
+  return fields.filter(
+    (field): field is ExtractedField & { source: SourceBox } => field.source?.page === page && Boolean(field.value),
+  );
+}
+
+/** The page the lease opens on beside the review: where the value in hand was read, else the first page read. */
+export function shownPage(fields: ExtractedField[], current?: string): number | undefined {
+  const own = fields.find((field) => field.path === current)?.source?.page;
+  if (own !== undefined) return own;
+  const pages = fields.flatMap((field) => (field.source ? [field.source.page] : []));
+  return pages.length > 0 ? Math.min(...pages) : undefined;
+}
