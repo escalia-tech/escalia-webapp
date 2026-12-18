@@ -69,6 +69,43 @@ describe("organization (FR-PORT-01)", () => {
     expect(await createOrganizationAction(undefined, form({ name: "" }))).toMatchObject({ status: "refused" });
   });
 
+  it("hybrid OCR: reads the cloud OCR choice, off when the page does not say", async () => {
+    const { fetchOrganization } = await import("@/features/organization/server/organization.service");
+    vi.stubGlobal("fetch", answer(200, { id: "o1", name: "Gestion Fictive", role: "OWNER", members: [] }));
+    expect(await fetchOrganization("fr-CA")).toMatchObject({ cloudOcr: false, cloudOcrAvailable: false });
+    vi.stubGlobal(
+      "fetch",
+      answer(200, {
+        id: "o1",
+        name: "Gestion Fictive",
+        role: "OWNER",
+        members: [],
+        cloudOcr: true,
+        cloudOcrAvailable: true,
+      }),
+    );
+    expect(await fetchOrganization("fr-CA")).toMatchObject({ cloudOcr: true, cloudOcrAvailable: true });
+  });
+
+  it("hybrid OCR: the owner allows and stops cloud OCR; a refusal keeps the core's message", async () => {
+    const { setCloudOcrAction } = await import("@/features/organization/server/organization.actions");
+    const fetcher = answer(200, { id: "o1", name: "Gestion Fictive", role: "OWNER", cloudOcr: true });
+    vi.stubGlobal("fetch", fetcher);
+
+    expect(await setCloudOcrAction(undefined, form({ allowed: "true" }))).toEqual({ status: "saved", allowed: true });
+    expect(sentBody(fetcher)).toEqual({ allowed: true });
+    expect(String((fetcher.mock.calls[0] as unknown as [string])[0])).toContain("/actions/set-cloud-ocr");
+    expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/settings/organization", "page");
+    expect(await setCloudOcrAction(undefined, form({ allowed: "false" }))).toEqual({ status: "saved", allowed: false });
+    expect(sentBody(fetcher, 1)).toEqual({ allowed: false });
+
+    vi.stubGlobal("fetch", answer(403, { code: "portfolio.organization.cloud_ocr_owner_only", message: "Seul." }));
+    expect(await setCloudOcrAction(undefined, form({ allowed: "true" }))).toMatchObject({
+      status: "refused",
+      allowed: true,
+    });
+  });
+
   it("renames with a valid name only", async () => {
     const { renameOrganizationAction } = await import("@/features/organization/server/organization.actions");
     const fetcher = answer(200, { id: "o1", name: "Nouveau", role: "OWNER" });

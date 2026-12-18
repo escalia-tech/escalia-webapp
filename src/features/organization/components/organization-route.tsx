@@ -15,6 +15,7 @@ import { failureState, isMissingOrganization } from "@/server/bff-pages/failure"
 import { settle } from "@/server/bff-pages/sections";
 
 import { fetchOrganization } from "../server/organization.service";
+import { CloudOcrSetting } from "./cloud-ocr-setting";
 import { CreateOrganizationCard } from "./create-organization-card";
 import { InviteCoOwnerForm } from "./invite-co-owner-form";
 import { RenameOrganizationForm } from "./rename-organization-form";
@@ -73,6 +74,11 @@ export async function OrganizationRoute() {
             {organization.role === "OWNER" ? <InviteCoOwnerForm /> : null}
           </CardContent>
         </Card>
+        <CloudOcrSetting
+          allowed={organization.cloudOcr}
+          available={organization.cloudOcrAvailable}
+          owner={organization.role === "OWNER"}
+        />
         <section id="payments" aria-labelledby="organization-payments" className="grid scroll-mt-24 gap-4">
           <h2 id="organization-payments" className="text-lg font-semibold">
             {t("payments")}

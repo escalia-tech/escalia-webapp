@@ -43,6 +43,12 @@ export async function renameOrganization(name: string, language: string): Promis
   return result.ok ? { status: "saved" } : { status: "refused", message: result.message };
 }
 
+/** Hybrid OCR: the owner allows or stops cloud OCR for the organization's lease imports (Law 25 consent). */
+export async function setCloudOcr(allowed: boolean, language: string): Promise<OrganizationOutcome> {
+  const result = await postBffAction("organization.cloudOcr", "/actions/set-cloud-ocr", { allowed }, language);
+  return result.ok ? { status: "saved" } : { status: "refused", message: result.message };
+}
+
 export type InviteCoOwnerOutcome =
   | { status: "sent"; email: string; expiresAt: string | undefined }
   | { status: "invalid" }

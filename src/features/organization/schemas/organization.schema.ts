@@ -13,6 +13,10 @@ export const organizationPageSchema = z.object({
       acceptedAt: z.string().nullish(),
     }),
   ),
+  /** Hybrid OCR: the organization allows cloud OCR (Amazon Textract, Canada) for lease pages read badly. */
+  cloudOcr: z.boolean().default(false),
+  /** Whether this server can send pages to cloud OCR at all. */
+  cloudOcrAvailable: z.boolean().default(false),
 });
 
 export type OrganizationPage = z.infer<typeof organizationPageSchema>;

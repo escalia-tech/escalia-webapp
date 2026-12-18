@@ -51,5 +51,19 @@
     "expired": "Cette invitation a expiré ou a déjà été utilisée. Demandez-en une nouvelle au propriétaire.",
     "notFound": "Cette invitation est introuvable.",
     "refused": "L'invitation n'a pas pu être acceptée."
+  },
+  "cloudOcr": {
+    "title": "Lecture des baux signés",
+    "description": "Escalia lit les baux que vous importez avec ses propres moteurs, sur ses serveurs au Canada. Les pages mal lues peuvent être relues par Amazon Textract.",
+    "label": "Autoriser la lecture infonuagique (AWS, Canada)",
+    "help": "Seules les pages mal lues sont envoyées : un champ obligatoire manquant ou incertain (adresse, locataire, date de début, loyer, jour de paiement), les cases de la section E, les signatures et les initiales.",
+    "notice": "Loi 25 : ces pages contiennent des renseignements personnels de vos locataires, comme leurs noms et leurs signatures. Elles sont traitées par Amazon Web Services dans la région Canada (Centre). Laissez cette option désactivée pour garder toutes les pages sur les serveurs d'Escalia. Vous pouvez changer d'avis en tout temps; votre choix s'applique aux prochains fichiers importés.",
+    "on": "La lecture infonuagique est autorisée.",
+    "off": "La lecture infonuagique est désactivée.",
+    "allowed": "La lecture infonuagique est maintenant autorisée.",
+    "stopped": "La lecture infonuagique est maintenant désactivée.",
+    "refused": "Votre choix n'a pas pu être enregistré.",
+    "unavailable": "La lecture infonuagique n'est pas encore offerte sur ce serveur.",
+    "ownerOnly": "Seul le propriétaire peut changer ce choix."
   }
 }

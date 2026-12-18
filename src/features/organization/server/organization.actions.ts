@@ -15,6 +15,7 @@ import {
   inviteCoOwner,
   type OrganizationOutcome,
   renameOrganization,
+  setCloudOcr,
 } from "./organization.service";
 
 export type OrganizationFormState = OrganizationOutcome | undefined;
@@ -36,6 +37,16 @@ export async function renameOrganizationAction(
   const outcome = await renameOrganization(String(form.get("name") ?? ""), await getLocale());
   if (outcome.status === "saved") revalidatePath(appPage("/settings/organization"), "page");
   return outcome;
+}
+
+export type CloudOcrState = (OrganizationOutcome & { allowed: boolean }) | undefined;
+
+/** The owner turns cloud OCR on or off; the form sends `allowed` as "true" or "false". */
+export async function setCloudOcrAction(_previous: CloudOcrState, form: FormData): Promise<CloudOcrState> {
+  const allowed = form.get("allowed") === "true";
+  const outcome = await setCloudOcr(allowed, await getLocale());
+  if (outcome.status === "saved") revalidatePath(appPage("/settings/organization"), "page");
+  return { ...outcome, allowed };
 }
 
 export type InviteCoOwnerState = InviteCoOwnerOutcome | undefined;
