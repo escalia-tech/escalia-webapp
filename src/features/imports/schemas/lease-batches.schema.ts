@@ -101,6 +101,7 @@ export const FIELD_PATHS = [
   "rent",
   "due_day",
   "first_payment_date",
+  "payment_methods",
   "heating",
   "hot_water",
   "gas",
@@ -185,6 +186,7 @@ export const extractionCheckSchema = z.object({
   level: z.enum(["BLOCK", "WARN"]),
   code: z.string(),
   path: z.string().nullish(),
+  suggestion: z.string().nullish(),
   overlap: z
     .object({
       fileId: z.string().nullish(),
@@ -228,6 +230,8 @@ export const signatureCheckSchema = z.object({
   confirmedBy: z.string().nullish(),
   reason: z.enum(CONFIRM_REASONS).nullish(),
   reasonText: z.string().nullish(),
+  openingBalanceCents: z.number().int().nullish(),
+  openingDate: z.string().nullish(),
 });
 export type SignatureCheck = z.infer<typeof signatureCheckSchema>;
 
@@ -252,7 +256,72 @@ export type Confirmation = {
   verifiedLines: string[];
   reason?: ConfirmReason | null;
   reasonText?: string | null;
+  /** BR-23: what the tenant owes as of openingDate (negative for a credit); undefined keeps the review's. */
+  openingBalanceCents?: number | null;
+  openingDate?: string | null;
 };
+
+const MONEY = /^(-)?\s*(\d{1,7})(?:[.,](\d{1,2}))?\s*\$?$/;
+
+/** BR-23: the opening balance typed at confirmation, in cents; "" is 0, anything else unreadable is undefined. */
+export function openingBalanceCents(typed: string): number | undefined {
+  const clean = typed.replace(/[\s\u00a0]/g, "");
+  if (clean === "") return 0;
+  const match = MONEY.exec(clean);
+  if (!match) return undefined;
+  const cents = Number(match[2]) * 100 + Number((match[3] ?? "0").padEnd(2, "0"));
+  return match[1] ? -cents : cents;
+}
+
+/** The amount in cents as the landlord types it back ("120,50"). */
+export function centsText(cents: number | null | undefined): string {
+  const value = cents ?? 0;
+  const sign = value < 0 ? "-" : "";
+  const abs = Math.abs(value);
+  return `${sign}${Math.floor(abs / 100)},${String(abs % 100).padStart(2, "0")}`;
+}
+
+/** Section D: the ways to pay a lease may tick, and how the core writes them in the field payment_methods. */
+export const LEASE_PAY_METHODS = ["CASH", "CHEQUE", "ELECTRONIC_TRANSFER"] as const;
+export type LeasePayMethod = (typeof LEASE_PAY_METHODS)[number];
+
+/** The ways to pay a value of payment_methods names, in the order of the form; unknown words are left out. */
+export function payMethods(value: string | null | undefined): LeasePayMethod[] {
+  const named = (value ?? "").split(/[,;/]/).map((part) =>
+    part
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, "_"),
+  );
+  const alias: Record<string, LeasePayMethod> = { INTERAC: "ELECTRONIC_TRANSFER" };
+  return LEASE_PAY_METHODS.filter((method) => named.some((name) => (alias[name] ?? name) === method));
+}
+
+/** The steps of "Prêt à percevoir les loyers" (FR-PORT-03 BR-30), in the order the landlord takes them. */
+export type CollectStep = "imported" | "confirmed" | "depositEmail" | "instructions" | "invite";
+
+/**
+ * FR-PORT-03 BR-30: what still stands between the batch and the first rent paid through Escalia. The leases are
+ * created, then confirmed signed (with their opening balances), the Interac deposit email is verified, the Interac
+ * instructions are written, and the tenants are invited.
+ */
+export function collectSteps(input: {
+  counts: Pick<BatchCounts, "files" | "imported" | "toConfirm" | "ready" | "needsReview" | "reading" | "failed">;
+  depositVerified: boolean;
+  interacInstructions: boolean;
+}): Array<{ step: CollectStep; done: boolean }> {
+  const { counts } = input;
+  const open = counts.ready + counts.needsReview + counts.reading + counts.failed;
+  const imported = counts.imported > 0 && open === 0;
+  const confirmed = counts.imported > 0 && counts.toConfirm === 0;
+  return [
+    { step: "imported", done: imported },
+    { step: "confirmed", done: confirmed },
+    { step: "depositEmail", done: input.depositVerified },
+    { step: "instructions", done: input.interacInstructions },
+    { step: "invite", done: false },
+  ];
+}
 
 /** What the form may send: the statement ticked, and "Autre" with at least 10 characters (BR-17, BR-18). */
 export function confirmationProblem(confirmation: Confirmation): "statement" | "reasonText" | undefined {
@@ -309,7 +378,16 @@ export const REVIEW_GROUPS = [
   },
   {
     key: "term",
-    paths: ["start_date", "end_date", "rent", "due_day", "first_payment_date", "opening_balance", "opening_date"],
+    paths: [
+      "start_date",
+      "end_date",
+      "rent",
+      "due_day",
+      "first_payment_date",
+      "payment_methods",
+      "opening_balance",
+      "opening_date",
+    ],
   },
   {
     key: "services",
@@ -413,6 +491,7 @@ const CHECK_CODES = [
   "overlap",
   "overlap_lease",
   "same_building",
+  "email_slip",
 ] as const;
 export type CheckKey = `checks.${(typeof CHECK_CODES)[number] | "refused"}`;
 

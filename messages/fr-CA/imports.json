@@ -270,7 +270,8 @@
       "clause_g_unchanged": "Clause G : logement, services et conditions identiques",
       "opening_balance": "Solde d’ouverture",
       "opening_date": "Solde au",
-      "same_building": "Même immeuble"
+      "same_building": "Même immeuble",
+      "payment_methods": "Modes de paiement acceptés"
     },
     "noAddress": "Adresse non lue",
     "unitLabel": "Logement {unit}",
@@ -291,7 +292,8 @@
       "refused": "Le bail n’a pas pu être créé. Corrigez les valeurs, puis importez-le de nouveau.",
       "no_contact": "Le locataire n’a ni courriel ni téléphone. Il ne pourra pas être invité à son espace.",
       "overlap_lease": "Chevauche le bail de {tenant} déjà dans Escalia ({period}).",
-      "same_building": "Même locateur que {tenant}, à une autre adresse. Ces deux baux sont-ils dans le même immeuble ?"
+      "same_building": "Même locateur que {tenant}, à une autre adresse. Ces deux baux sont-ils dans le même immeuble ?",
+      "email_slip": "cette adresse ressemble à une faute de frappe de {suggestion}. Vérifiez-la avant d’inviter le locataire."
     },
     "reviewRefusals": {
       "notFound": "Ce fichier n’existe pas, ou il n’appartient pas à votre organisation.",
@@ -340,7 +342,15 @@
       "inviteHint": "Le bail est confirmé. Aucune invitation n’est envoyée d’office : ce bouton envoie aux locataires qui n’ont pas encore rejoint Escalia leur lien d’accès.",
       "unavailable": "Les signatures de ce bail ne peuvent pas être affichées pour l’instant.",
       "proof": "Escalia vérifie la présence d’une signature, pas l’identité du signataire.",
-      "noLinesRead": "Aucune ligne de signature n’a été lue dans ce fichier."
+      "noLinesRead": "Aucune ligne de signature n’a été lue dans ce fichier.",
+      "balance": {
+        "title": "Solde d’ouverture",
+        "hint": "Ce que le locataire doit aujourd’hui (0 s’il est à jour; un montant négatif pour un crédit). Les loyers suivants sont planifiés à partir de cette date.",
+        "amount": "Montant dû ($)",
+        "date": "En date du (aujourd’hui si vide)",
+        "invalid": "Entrez un montant comme 0, 850 ou 120,50.",
+        "batch": "Chaque bail est confirmé avec un solde d’ouverture de 0 $ en date d’aujourd’hui, ou celui saisi à la révision. Pour un autre montant, confirmez ce bail sur sa page."
+      }
     },
     "invite": {
       "button": "Inviter les locataires",
@@ -369,6 +379,28 @@
       "no": "Non, deux immeubles",
       "yesDone": "Ce bail ira dans le même immeuble.",
       "noDone": "Ce bail aura son propre immeuble."
+    },
+    "useSuggestion": "Utiliser {suggestion}",
+    "payMethods": {
+      "CASH": "Argent comptant",
+      "CHEQUE": "Chèque",
+      "ELECTRONIC_TRANSFER": "Virement bancaire électronique (Interac)",
+      "hint": "Cochez les modes indiqués à la section D du bail. Aucun coché : Interac, comme dans Escalia."
+    },
+    "collect": {
+      "title": "Prêt à percevoir les loyers",
+      "description": "Les étapes qui restent avant le premier loyer payé par Escalia.",
+      "done": "Fait",
+      "todo": "À faire",
+      "steps": {
+        "imported": "Créer les baux de ce lot",
+        "confirmed": "Confirmer les baux signés, avec le solde d’ouverture de chaque locataire",
+        "depositEmail": "Vérifier le courriel de dépôt Interac de l’organisation",
+        "instructions": "Écrire les instructions de paiement Interac pour les locataires",
+        "invite": "Inviter les locataires à leur espace"
+      },
+      "settings": "Ouvrir les paramètres de paiement",
+      "ready": "Tout est prêt : vos locataires peuvent payer leur loyer par Escalia."
     }
   },
   "steps": {

@@ -171,6 +171,12 @@ export function confirmImportedLease(
     verifiedLines: confirmation.verifiedLines,
     reason: confirmation.reason ?? null,
     reasonText: confirmation.reason ? confirmation.reasonText?.trim() || null : null,
+    ...(confirmation.openingBalanceCents === undefined || confirmation.openingBalanceCents === null
+      ? {}
+      : {
+          openingBalanceCents: confirmation.openingBalanceCents,
+          openingDate: confirmation.openingDate ? confirmation.openingDate : null,
+        }),
   };
   return review(
     "imports.confirm-lease",

@@ -4,7 +4,9 @@ import {
   batchRefusalKey,
   boxPercent,
   byAddress,
+  centsText,
   checkKey,
+  collectSteps,
   confirmationProblem,
   confirmedCount,
   type ExtractedField,
@@ -23,8 +25,10 @@ import {
   needsReason,
   nextFileToReview,
   nextToComplete,
+  openingBalanceCents,
   overlapHref,
   parseLeaseFile,
+  payMethods,
   period,
   REVIEW_GROUPS,
   reviewFailureKey,
@@ -407,6 +411,25 @@ describe("the confirmation of an imported lease (FR-PORT-03 BR-16 to BR-20)", ()
       reasonText: null,
     });
 
+    const balance = answer(200, { ...check, leaseStatus: "SIGNED" });
+    vi.stubGlobal("fetch", balance);
+    await actions.confirmImportedLeaseAction(LEASE, {
+      statement: true,
+      verifiedLines: [],
+      openingBalanceCents: 45_000,
+      openingDate: "",
+    });
+    const [, withBalance] = balance.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(JSON.parse(String(withBalance.body))).toMatchObject({ openingBalanceCents: 45_000, openingDate: null });
+    await actions.confirmImportedLeaseAction(LEASE, {
+      statement: true,
+      verifiedLines: [],
+      openingBalanceCents: 0,
+      openingDate: "2027-06-30",
+    });
+    const [, dated] = balance.mock.calls[1] as unknown as [URL, RequestInit];
+    expect(JSON.parse(String(dated.body))).toMatchObject({ openingBalanceCents: 0, openingDate: "2027-06-30" });
+
     const anyway = answer(200, { ...check, leaseStatus: "SIGNED", reason: "OTHER", reasonText: "Signé au bureau" });
     vi.stubGlobal("fetch", anyway);
     await actions.confirmImportedLeaseAction(LEASE, {
@@ -584,5 +607,50 @@ describe("further landlords and tenants", () => {
     );
     expect(fieldLabel(t, "rent")).toBe("fields.rent");
     expect(fieldLabel(t, "parking")).toBe("parking");
+  });
+});
+
+describe("ready to collect rent (FR-PORT-03 BR-23, BR-30)", () => {
+  it("reads the opening balance typed at confirmation, and writes it back", () => {
+    expect(openingBalanceCents("")).toBe(0);
+    expect(openingBalanceCents("850")).toBe(85_000);
+    expect(openingBalanceCents("120,5")).toBe(12_050);
+    expect(openingBalanceCents("1 200.75 $")).toBe(120_075);
+    expect(openingBalanceCents("-50")).toBe(-5_000);
+    expect(openingBalanceCents("douze")).toBeUndefined();
+    expect(centsText(12_050)).toBe("120,50");
+    expect(centsText(-5_000)).toBe("-50,00");
+    expect(centsText(null)).toBe("0,00");
+  });
+
+  it("names the ways to pay a lease ticks, Interac as the electronic transfer", () => {
+    expect(payMethods("CASH,ELECTRONIC_TRANSFER")).toEqual(["CASH", "ELECTRONIC_TRANSFER"]);
+    expect(payMethods("interac; cheque")).toEqual(["CHEQUE", "ELECTRONIC_TRANSFER"]);
+    expect(payMethods("electronic transfer / bitcoin")).toEqual(["ELECTRONIC_TRANSFER"]);
+    expect(payMethods(null)).toEqual([]);
+  });
+
+  it("marks each step done once the batch, the deposit email and the instructions allow it", () => {
+    const counts = { files: 3, imported: 0, toConfirm: 0, ready: 2, needsReview: 1, reading: 0, failed: 0 };
+    expect(collectSteps({ counts, depositVerified: false, interacInstructions: false })).toEqual([
+      { step: "imported", done: false },
+      { step: "confirmed", done: false },
+      { step: "depositEmail", done: false },
+      { step: "instructions", done: false },
+      { step: "invite", done: false },
+    ]);
+    const imported = { ...counts, imported: 3, toConfirm: 1, ready: 0, needsReview: 0 };
+    expect(
+      collectSteps({ counts: imported, depositVerified: true, interacInstructions: false }).map((one) => one.done),
+    ).toEqual([true, false, true, false, false]);
+    expect(
+      collectSteps({ counts: { ...imported, toConfirm: 0 }, depositVerified: true, interacInstructions: true }).map(
+        (one) => one.done,
+      ),
+    ).toEqual([true, true, true, true, false]);
+  });
+
+  it("lets a slipped e-mail address be named with its likely fix", () => {
+    expect(checkKey({ code: "email_slip" })).toBe("checks.email_slip");
   });
 });
