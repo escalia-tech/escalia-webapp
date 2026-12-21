@@ -331,7 +331,17 @@ export async function LeaseRoute({ id }: { id: string }) {
         <LeaseSectionBlock id="communication" open={leaseSectionOpen(lease.status, "communication")}>
           <InvitationsPanel lease={lease} />
           {thread.ok ? <MessagesPanel leaseId={lease.id} thread={thread.value} /> : failed(t("messages.title"))}
-          {events.ok ? <LeaseEventsPanel leaseId={lease.id} events={events.value} /> : failed(t("events.title"))}
+          {events.ok ? (
+            <LeaseEventsPanel
+              leaseId={lease.id}
+              events={events.value}
+              assignors={lease.parties
+                .filter((one) => one.role === "TENANT" && !one.leftOn)
+                .map((one) => ({ personId: one.personId, legalName: one.legalName }))}
+            />
+          ) : (
+            failed(t("events.title"))
+          )}
         </LeaseSectionBlock>
         <LeaseSectionBlock id="settings" open={leaseSectionOpen(lease.status, "settings")}>
           {language.ok ? <LanguagePanel leaseId={lease.id} language={language.value} /> : failed(t("language.title"))}

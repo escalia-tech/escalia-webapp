@@ -17,6 +17,13 @@ export async function TenantLeaseCard({ lease }: { lease: TenantLease }) {
       </CardHeader>
       <CardContent className="grid gap-3 text-sm">
         {lease.access === "PENDING" ? <Callout tone="info">{t("tenant.pending")}</Callout> : null}
+        {lease.leftOn ? (
+          <Callout tone="info" data-testid="tenant-left-on">
+            {t("tenant.leftOn", {
+              on: format.dateTime(new Date(`${lease.leftOn}T12:00:00Z`), { dateStyle: "long", timeZone: "UTC" }),
+            })}
+          </Callout>
+        ) : null}
         {summary ? (
           <div>
             <div className="text-muted-foreground">{t("tenant.summary")}</div>

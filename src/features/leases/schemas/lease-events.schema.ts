@@ -34,6 +34,17 @@ export const leaseEventSchema = z.object({
   outcomeReason: z.string().nullish(),
   expensesCents: z.number().int().nullish(),
   notes: z.string().nullish(),
+  /** FR-LEASE-06 BR-5: OUTSIDE_NOTICE_WINDOW on a tenant's non-renewal given late. */
+  warning: z.string().nullish(),
+  /** FR-LEASE-06 BR-4: who assigns and who takes the lease, when recorded. */
+  assignment: z
+    .object({
+      assignorPersonId: z.string(),
+      assigneeName: z.string(),
+      assigneeEmail: z.string(),
+      assigneeLanguage: z.enum(["fr", "en"]).nullish(),
+    })
+    .nullish(),
 });
 export type LeaseEvent = z.infer<typeof leaseEventSchema>;
 
@@ -60,8 +71,25 @@ export function endsLease(type: RecordableEventType): boolean {
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-export type EventProblem = "type" | "received" | "effective" | "person" | "reason" | "expenses" | "id";
-export type EventField = "type" | "receivedOn" | "effectiveOn" | "proposedPerson" | "reason" | "expenses";
+export type EventProblem =
+  | "type"
+  | "received"
+  | "effective"
+  | "person"
+  | "assignor"
+  | "assigneeEmail"
+  | "reason"
+  | "expenses"
+  | "id";
+export type EventField =
+  | "type"
+  | "receivedOn"
+  | "effectiveOn"
+  | "proposedPerson"
+  | "assignorPersonId"
+  | "assigneeEmail"
+  | "reason"
+  | "expenses";
 
 /** Which form control can fix a validation problem, when one exists. */
 export function eventFieldProblem(problem: EventProblem | undefined, field: EventField): EventProblem | undefined {
@@ -71,6 +99,8 @@ export function eventFieldProblem(problem: EventProblem | undefined, field: Even
     received: "receivedOn",
     effective: "effectiveOn",
     person: "proposedPerson",
+    assignor: "assignorPersonId",
+    assigneeEmail: "assigneeEmail",
     reason: "reason",
     expenses: "expenses",
     id: undefined,
@@ -87,6 +117,12 @@ export type RecordingParse =
         effectiveOn?: string;
         proposedPerson?: string;
         notes?: string;
+        assignment?: {
+          assignorPersonId: string;
+          assigneeName: string;
+          assigneeEmail: string;
+          assigneeLanguage: "fr" | "en";
+        };
       };
     }
   | { ok: false; reason: EventProblem };
@@ -108,6 +144,8 @@ export function parseRecording(form: FormData): RecordingParse {
   const proposedPerson = text(form, "proposedPerson");
   if (isRequest(type) && !proposedPerson) return { ok: false, reason: "person" };
   const notes = text(form, "notes");
+  const assignment = type === "ASSIGNMENT_REQUEST" ? parseAssignment(form, proposedPerson) : undefined;
+  if (assignment && "problem" in assignment) return { ok: false, reason: assignment.problem };
   return {
     ok: true,
     body: {
@@ -116,8 +154,32 @@ export function parseRecording(form: FormData): RecordingParse {
       ...(effectiveOn ? { effectiveOn } : {}),
       ...(proposedPerson ? { proposedPerson } : {}),
       ...(notes ? { notes } : {}),
+      ...(assignment ? { assignment } : {}),
     },
   };
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/**
+ * FR-LEASE-06 BR-4: the assignee's email makes the assignment take effect on its day (the assignee becomes a tenant
+ * with the assignor's share). Without an email the request is only recorded, as before.
+ */
+function parseAssignment(
+  form: FormData,
+  assigneeName: string,
+):
+  | { assignorPersonId: string; assigneeName: string; assigneeEmail: string; assigneeLanguage: "fr" | "en" }
+  | { problem: EventProblem }
+  | undefined {
+  const assigneeEmail = text(form, "assigneeEmail");
+  if (!assigneeEmail) return undefined;
+  if (assigneeEmail.length > 254 || !EMAIL.test(assigneeEmail)) return { problem: "assigneeEmail" };
+  const assignorPersonId = text(form, "assignorPersonId");
+  if (!ID.test(assignorPersonId)) return { problem: "assignor" };
+  const assigneeLanguage = text(form, "assigneeLanguage") === "en" ? "en" : "fr";
+  return { assignorPersonId, assigneeName, assigneeEmail, assigneeLanguage };
 }
 
 export type AnswerParse =
@@ -151,8 +213,16 @@ export type EventOutcome =
 export function eventProblem(outcome: EventOutcome): string | undefined {
   if (outcome.status === "done") return undefined;
   if (outcome.status === "refused") return "refused";
-  const hasField = (["type", "receivedOn", "effectiveOn", "proposedPerson", "reason", "expenses"] as const).some(
-    (field) => eventFieldProblem(outcome.reason, field) !== undefined,
-  );
+  const fields = [
+    "type",
+    "receivedOn",
+    "effectiveOn",
+    "proposedPerson",
+    "assignorPersonId",
+    "assigneeEmail",
+    "reason",
+    "expenses",
+  ] as const;
+  const hasField = fields.some((field) => eventFieldProblem(outcome.reason, field) !== undefined);
   return hasField ? undefined : outcome.reason;
 }

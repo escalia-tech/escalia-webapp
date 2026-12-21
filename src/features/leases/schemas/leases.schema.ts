@@ -28,6 +28,8 @@ const partySchema = z.object({
     })
     .nullish(),
   invitedAt: z.string().nullish(),
+  /** FR-LEASE-06 AC-4: the day this tenant left by an assignment; kept for the history. */
+  leftOn: z.string().nullish(),
   joinedAt: z.string().nullish(),
 });
 export type LeaseParty = z.infer<typeof partySchema>;
@@ -218,6 +220,8 @@ const tenantLeaseSchema = z.object({
   access: z.enum(["ACTIVE", "PENDING"]),
   solidaritySummary: z.object({ fr: z.string(), en: z.string() }).nullish(),
   shareBasisPoints: z.number().int().nullish(),
+  /** FR-LEASE-06 AC-4: the day this person left the lease by an assignment; from then on they only read. */
+  leftOn: z.string().nullish(),
   /** FR-LEASE-05 AC-7: guarantors only, once the lease is signed: whom the guarantee covers and its terms. */
   guarantee: z
     .object({

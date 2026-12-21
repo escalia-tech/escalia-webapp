@@ -2,13 +2,14 @@
 
 import { useState, useTransition } from "react";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
+import { formatCalendarDate } from "@/lib/dates";
 
 import { type InvitationState, invitationState, type Lease } from "../schemas/leases.schema";
 import { inviteAction } from "../server/leases.actions";
@@ -36,12 +37,14 @@ function Status({ state }: { state: InvitationState }) {
  */
 export function InvitationsPanel({ lease }: { lease: Lease }) {
   const t = useTranslations("leases");
+  const locale = useLocale();
   const [pending, start] = useTransition();
   const [outcome, setOutcome] = useState<InviteOutcome | undefined>();
   const now = new Date();
   const parties = lease.parties.map((party) => ({ party, state: invitationState(party, now) }));
   const waiting = parties.some(
-    ({ party, state }) => party.role !== "OCCUPANT" && state.kind !== "joined" && state.kind !== "noEmail",
+    ({ party, state }) =>
+      party.role !== "OCCUPANT" && !party.leftOn && state.kind !== "joined" && state.kind !== "noEmail",
   );
   const again = parties.some(({ state }) => state.kind === "invited" || state.kind === "expired");
   const send = (personId?: string) => start(async () => setOutcome(await inviteAction(lease.id, personId)));
@@ -81,8 +84,14 @@ export function InvitationsPanel({ lease }: { lease: Lease }) {
                 </Link>
               </span>
               <span className="text-muted-foreground flex items-center gap-2">
-                <Status state={state} />
-                {recorded || state.kind === "joined" || state.kind === "noEmail" ? null : (
+                {party.leftOn ? (
+                  <span data-testid="party-left">
+                    {t("events.left", { date: formatCalendarDate(party.leftOn, locale) })}
+                  </span>
+                ) : (
+                  <Status state={state} />
+                )}
+                {party.leftOn || recorded || state.kind === "joined" || state.kind === "noEmail" ? null : (
                   <Button
                     type="button"
                     size="sm"

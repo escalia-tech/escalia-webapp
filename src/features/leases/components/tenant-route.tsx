@@ -14,6 +14,8 @@ import { LinkTabs } from "@/components/ui/link-tabs";
 import { TenantMoveOutCard } from "@/features/move-out/components/tenant-move-out";
 import { finalBalance } from "@/features/move-out/schemas/move-out.schema";
 import { fetchTenantMoveOut } from "@/features/move-out/server/move-out.service";
+import { TenantNonRenewalCard } from "@/features/non-renewal/components/tenant-non-renewal";
+import { fetchTenantNonRenewal } from "@/features/non-renewal/server/non-renewal.service";
 import { TenantNotices } from "@/features/notices/components/tenant-notices";
 import { fetchTenantNotices } from "@/features/notices/server/notices.service";
 import { fetchTenantPaymentMethod } from "@/features/payment-methods/server/payment-methods.service";
@@ -202,14 +204,20 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
       );
     } else if (current === "lease") {
       const signable = lease.role !== "OCCUPANT" && lease.status === "OUT_FOR_SIGNATURE";
-      const [language, signing, split, signingAnnexes] = await Promise.all([
+      const renewable =
+        lease.role === "TENANT" && !lease.leftOn && ["SIGNED", "ACTIVE", "RECORDED"].includes(lease.status);
+      const [language, signing, split, signingAnnexes, nonRenewal] = await Promise.all([
         settle(lease.role === "OCCUPANT" ? undefined : fetchTenantLanguage(id, locale)),
         settle(signable ? fetchTenantSigning(id, locale) : undefined),
         settle(lease.role === "TENANT" ? fetchRentSplit(id, locale, true) : undefined),
         settle(signable ? fetchTenantAnnexes(id, locale) : undefined),
+        settle(renewable ? fetchTenantNonRenewal(id, locale) : undefined),
       ]);
       const bylawsPending = signingAnnexes.ok && bylawsUnacknowledged(signingAnnexes.value);
-      const [tSplit] = await Promise.all([getTranslations("leases.split")]);
+      const [tSplit, tNonRenewal] = await Promise.all([
+        getTranslations("leases.split"),
+        getTranslations("leases.nonRenewal"),
+      ]);
       tabContent = (
         <>
           <TenantLeaseCard lease={lease} />
@@ -222,6 +230,7 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
           {part(split, tSplit("title"), (value) =>
             value !== undefined ? <RentSplitPanel leaseId={id} split={value} tenant /> : null,
           )}
+          {part(nonRenewal, tNonRenewal("title"), (value) => (value ? <TenantNonRenewalCard view={value} /> : null))}
         </>
       );
     } else if (current === "payments") {

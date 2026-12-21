@@ -225,7 +225,8 @@
       "all": "all tenants",
       "terms": "{scope} · {duration}",
       "max": "Maximum amount: {amount}"
-    }
+    },
+    "leftOn": "You left this lease on {on} (assignment). You can still read its history but can no longer change anything."
   },
   "terms": {
     "title": "Lease terms",
@@ -863,7 +864,15 @@
       "notes": "Notes (optional)",
       "counsel": "These situations need legal advice: Escalia keeps the record and decides nothing. See a lawyer.",
       "submit": "Record",
-      "close": "Close"
+      "close": "Close",
+      "assignment": "For the assignment to take effect on its date, say who assigns and give the new tenant's email. On that day they become a tenant with the assignor's share; you then invite them.",
+      "assignor": "Tenant assigning the lease",
+      "assigneeEmail": "New tenant's email (optional)",
+      "assigneeLanguage": "New tenant's language",
+      "languages": {
+        "fr": "French",
+        "en": "English"
+      }
     },
     "problems": {
       "type": "Choose a type of event.",
@@ -873,8 +882,13 @@
       "reason": "Give a reason.",
       "expenses": "The expenses must be a valid amount.",
       "id": "Reload the page and try again.",
-      "refused": "The lease refused this action. Check the details."
-    }
+      "refused": "The lease refused this action. Check the details.",
+      "assignor": "Choose the tenant who assigns the lease.",
+      "assigneeEmail": "Enter a valid email for the new tenant."
+    },
+    "late": "Late: given after the notice period, the lease could renew anyway.",
+    "assignedTo": "Assignment to {name} ({email})",
+    "left": "Left the lease on {date}"
   },
   "letters": {
     "title": "Letters",
@@ -1062,7 +1076,8 @@
       "dateRequired": "Date needed"
     },
     "source": "Dates computed from the Québec rules (version {version}). General information, not legal advice.",
-    "unavailable": "The renewal calendar is unavailable right now."
+    "unavailable": "The renewal calendar is unavailable right now.",
+    "ics": "Add to my calendar (.ics)"
   },
   "renewalNotice": {
     "calendar": "Choose date from calendar",
@@ -1385,6 +1400,22 @@
       "CO_TENANT_DEPARTURE": "A co-tenant leaves",
       "TAL_DECISION": "TAL decision",
       "RENEWAL": "Renewal"
+    }
+  },
+  "nonRenewal": {
+    "title": "Don't renew my lease",
+    "window": "Your lease ends on {end}. To not renew it, give notice from {from} to {to}.",
+    "indeterminate": "Your lease has no end date, so there is nothing to not renew. Talk to your landlord.",
+    "give": "Don't renew my lease",
+    "lateBefore": "Late: the lease could renew anyway. Talk to your landlord.",
+    "late": "Late: the lease could renew anyway. Talk to your landlord.",
+    "given": "Notice of non-renewal given on {on}. The lease ends on {end}.",
+    "refused": "The notice could not be sent. Try again.",
+    "confirm": {
+      "title": "Give notice of non-renewal?",
+      "description": "Your landlord will be told you are leaving at the end of the lease, on {end}. This notice cannot be withdrawn here.",
+      "cancel": "Cancel",
+      "action": "Give notice"
     }
   }
 }

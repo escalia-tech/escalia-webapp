@@ -33,7 +33,12 @@ export async function RenewalsSection() {
         <span className="text-muted-foreground font-normal">{t("count", { open: openCount, total: rows.length })}</span>
       </summary>
       <div className="grid gap-2 p-4 pt-0">
-        <p className="text-muted-foreground text-sm">{t("hint")}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-muted-foreground text-sm">{t("hint")}</p>
+          <a className="text-sm underline" href="/api/bff/renewals/calendar" download data-testid="renewals-ics">
+            {t("ics")}
+          </a>
+        </div>
         <ul className="grid gap-2">
           {rows.map((row) => (
             <li key={row.leaseId}>

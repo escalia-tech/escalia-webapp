@@ -141,7 +141,18 @@ function Deadline({ event }: { event: LeaseEvent }) {
   );
 }
 
-function Recording({ leaseId, onOutcome }: { leaseId: string; onOutcome: (o: EventOutcome) => void }) {
+/** A current tenant who can assign the lease (FR-LEASE-06 BR-4). */
+export type Assignor = { personId: string; legalName: string };
+
+function Recording({
+  leaseId,
+  assignors,
+  onOutcome,
+}: {
+  leaseId: string;
+  assignors: readonly Assignor[];
+  onOutcome: (o: EventOutcome) => void;
+}) {
   const t = useTranslations("leases.events");
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<RecordableEventType>("ASSIGNMENT_REQUEST");
@@ -201,6 +212,34 @@ function Recording({ leaseId, onOutcome }: { leaseId: string; onOutcome: (o: Eve
           <Input name="proposedPerson" required />
         </FormField>
       ) : null}
+      {type === "ASSIGNMENT_REQUEST" && assignors.length > 0 ? (
+        <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-2" data-testid="assignment-fields">
+          <p className="text-muted-foreground text-xs sm:col-span-2">{t("record.assignment")}</p>
+          <FormField label={t("record.assignor")} error={errorFor("assignorPersonId")}>
+            <select
+              name="assignorPersonId"
+              className={CONTROL}
+              defaultValue={assignors.length === 1 ? assignors[0]?.personId : ""}
+            >
+              {assignors.length > 1 ? <option value="" /> : null}
+              {assignors.map((one) => (
+                <option key={one.personId} value={one.personId}>
+                  {one.legalName}
+                </option>
+              ))}
+            </select>
+          </FormField>
+          <FormField label={t("record.assigneeEmail")} error={errorFor("assigneeEmail")}>
+            <Input name="assigneeEmail" type="email" autoComplete="off" maxLength={254} />
+          </FormField>
+          <FormField label={t("record.assigneeLanguage")}>
+            <select name="assigneeLanguage" className={CONTROL} defaultValue="fr">
+              <option value="fr">{t("record.languages.fr")}</option>
+              <option value="en">{t("record.languages.en")}</option>
+            </select>
+          </FormField>
+        </fieldset>
+      ) : null}
       <FormField label={t("record.notes")} className="sm:col-span-2">
         <Input name="notes" />
       </FormField>
@@ -222,7 +261,15 @@ function Recording({ leaseId, onOutcome }: { leaseId: string; onOutcome: (o: Eve
 }
 
 /** FR-LEASE-06 section 6: "Événements du bail", the timeline of the lease with the days left on each open deadline. */
-export function LeaseEventsPanel({ leaseId, events }: { leaseId: string; events: LeaseEventList | null }) {
+export function LeaseEventsPanel({
+  leaseId,
+  events,
+  assignors = [],
+}: {
+  leaseId: string;
+  events: LeaseEventList | null;
+  assignors?: readonly Assignor[];
+}) {
   const t = useTranslations("leases.events");
   const locale = useLocale();
   const [problem, setProblem] = useState<string>();
@@ -252,7 +299,15 @@ export function LeaseEventsPanel({ leaseId, events }: { leaseId: string; events:
                   ? ` · ${t("effectiveOn", { date: formatCalendarDate(event.effectiveOn, locale) })}`
                   : ""}
               </p>
-              {event.proposedPerson ? <p>{event.proposedPerson}</p> : null}
+              {event.assignment ? (
+                <p>{t("assignedTo", { name: event.assignment.assigneeName, email: event.assignment.assigneeEmail })}</p>
+              ) : null}
+              {!event.assignment && event.proposedPerson ? <p>{event.proposedPerson}</p> : null}
+              {event.warning === "OUTSIDE_NOTICE_WINDOW" ? (
+                <Callout tone="warning" data-testid="lease-event-late">
+                  {t("late")}
+                </Callout>
+              ) : null}
               {event.outcomeReason ? <p className="text-muted-foreground">{event.outcomeReason}</p> : null}
               {event.state === "DEEMED_ACCEPTED" ? <p className="text-xs">{t("deemed")}</p> : null}
               <Deadline event={event} />
@@ -265,7 +320,7 @@ export function LeaseEventsPanel({ leaseId, events }: { leaseId: string; events:
             </li>
           ))}
         </ul>
-        <Recording leaseId={leaseId} onOutcome={outcome} />
+        <Recording leaseId={leaseId} assignors={assignors} onOutcome={outcome} />
       </CardContent>
     </Card>
   );

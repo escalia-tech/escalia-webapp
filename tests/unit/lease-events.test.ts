@@ -6,6 +6,7 @@ import {
   eventProblem,
   isRequest,
   leaseEventListSchema,
+  leaseEventSchema,
   parseAnswer,
   parseRecording,
 } from "@/features/leases/schemas/lease-events.schema";
@@ -81,6 +82,62 @@ describe("the lease events (FR-LEASE-06)", () => {
     expect(parseRecording(new FormData())).toEqual({ ok: false, reason: "type" });
   });
 
+  it("FR-LEASE-06 AC-4, BR-4: an assignee's email makes the assignment take effect; without it only the request is kept", () => {
+    const base = { type: "ASSIGNMENT_REQUEST", receivedOn: "2027-03-03", proposedPerson: "Sam Roy" };
+    const assignor = "0197a000-0000-7000-8000-0000000000a1";
+    expect(
+      parseRecording(
+        form({ ...base, assignorPersonId: assignor, assigneeEmail: " sam@example.test ", assigneeLanguage: "en" }),
+      ),
+    ).toEqual({
+      ok: true,
+      body: {
+        ...base,
+        assignment: {
+          assignorPersonId: assignor,
+          assigneeName: "Sam Roy",
+          assigneeEmail: "sam@example.test",
+          assigneeLanguage: "en",
+        },
+      },
+    });
+    expect(
+      parseRecording(form({ ...base, assignorPersonId: assignor, assigneeEmail: "sam@example.test" })),
+    ).toMatchObject({
+      ok: true,
+      body: { assignment: { assigneeLanguage: "fr" } },
+    });
+    expect(parseRecording(form({ ...base, assignorPersonId: assignor }))).toEqual({ ok: true, body: base });
+    expect(parseRecording(form({ ...base, assigneeEmail: "sam@example.test" }))).toEqual({
+      ok: false,
+      reason: "assignor",
+    });
+    expect(parseRecording(form({ ...base, assignorPersonId: assignor, assigneeEmail: "sam" }))).toEqual({
+      ok: false,
+      reason: "assigneeEmail",
+    });
+    expect(
+      parseRecording(form({ ...base, assignorPersonId: assignor, assigneeEmail: `${"a".repeat(250)}@x.test` })),
+    ).toEqual({ ok: false, reason: "assigneeEmail" });
+    expect(
+      parseRecording(form({ ...base, type: "SUBLET_REQUEST", assignorPersonId: assignor, assigneeEmail: "s@x.test" })),
+    ).toEqual({ ok: true, body: { ...base, type: "SUBLET_REQUEST" } });
+  });
+
+  it("FR-LEASE-06 AC-5: reads the late warning and the assignment of an event", () => {
+    const event = leaseEventSchema.parse({
+      id: "e",
+      leaseId: "l",
+      type: "NON_RENEWAL_BY_TENANT",
+      state: "OPEN",
+      receivedOn: "2027-04-30",
+      warning: "OUTSIDE_NOTICE_WINDOW",
+      assignment: { assignorPersonId: "a", assigneeName: "Sam", assigneeEmail: "s@x.test" },
+    });
+    expect(event.warning).toBe("OUTSIDE_NOTICE_WINDOW");
+    expect(event.assignment?.assigneeLanguage).toBeUndefined();
+  });
+
   it("reads the answer: a consent may carry expenses, a refusal needs a reason", () => {
     expect(parseAnswer(form({ answer: "consent", expenses: "50,00" }))).toEqual({
       ok: true,
@@ -112,6 +169,9 @@ describe("the lease events (FR-LEASE-06)", () => {
     expect(eventFieldProblem("expenses", "expenses")).toBe("expenses");
     expect(eventFieldProblem("reason", "reason")).toBe("reason");
     expect(eventFieldProblem("type", "type")).toBe("type");
+    expect(eventFieldProblem("assignor", "assignorPersonId")).toBe("assignor");
+    expect(eventFieldProblem("assigneeEmail", "assigneeEmail")).toBe("assigneeEmail");
+    expect(eventProblem({ status: "invalid", reason: "assignor" })).toBeUndefined();
     expect(eventFieldProblem("id", "type")).toBeUndefined();
     expect(eventFieldProblem("received", "effectiveOn")).toBeUndefined();
   });
