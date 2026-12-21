@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatCalendarDate } from "@/lib/dates";
+import { formatMoney } from "@/lib/format";
 
 import {
   type Forwarding,
@@ -20,7 +21,7 @@ import {
   type MoveOutOutcome,
   NOTE_MAX,
 } from "../schemas/move-out.schema";
-import { recordKeysAction } from "../server/move-out.actions";
+import { recordCreditRefundAction, recordKeysAction } from "../server/move-out.actions";
 
 function KeysForm({ view, today, onDone }: { view: LeaseMoveOut; today: string; onDone: () => void }) {
   const t = useTranslations("leases.moveOut.landlord");
@@ -100,8 +101,103 @@ function AddressLine({ forwarding }: { forwarding: Forwarding | null | undefined
   return t("address", { address: forwarding.address ?? "" });
 }
 
+function CreditRefundForm({ view, creditCents, today }: { view: LeaseMoveOut; creditCents: number; today: string }) {
+  const t = useTranslations("leases.moveOut.landlord.refund");
+  const problems = useTranslations("leases.moveOut.problems");
+  const id = useId();
+  const locale = useLocale();
+  const key = `credit-refund-${id}`;
+  const [outcome, setOutcome] = useState<MoveOutOutcome | undefined>(undefined);
+  const [pending, start] = useTransition();
+  const [submitted, setSubmitted] = useState(false);
+  return (
+    <section className="bg-muted/30 grid gap-3 rounded-lg border p-4" aria-labelledby={`${id}-title`}>
+      <div className="grid gap-1">
+        <h3 id={`${id}-title`} className="font-medium">
+          {t("title", { amount: formatMoney(creditCents, locale) ?? "" })}
+        </h3>
+        <p className="text-muted-foreground">{t("description")}</p>
+      </div>
+      {submitted ? (
+        <p role="status" className="text-sm font-medium">
+          {t("done")}
+        </p>
+      ) : (
+        <form
+          className="grid gap-3 sm:grid-cols-2"
+          action={(form) =>
+            start(async () => {
+              const result = await recordCreditRefundAction(view.leaseId, key, form);
+              setOutcome(result);
+              if (result.status === "done") setSubmitted(true);
+            })
+          }
+        >
+          <div className="grid gap-1">
+            <label htmlFor={`${id}-date`} className="text-sm">
+              {t("date")}
+            </label>
+            <Input id={`${id}-date`} name="date" type="date" max={today} required defaultValue={today} />
+          </div>
+          <div className="grid gap-1">
+            <label htmlFor={`${id}-amount`} className="text-sm">
+              {t("amount")}
+            </label>
+            <Input
+              id={`${id}-amount`}
+              name="amount"
+              type="number"
+              inputMode="decimal"
+              min="0.01"
+              step="0.01"
+              max={(creditCents / 100).toFixed(2)}
+              required
+              defaultValue={(creditCents / 100).toFixed(2)}
+            />
+          </div>
+          <div className="grid gap-1">
+            <label htmlFor={`${id}-method`} className="text-sm">
+              {t("method")}
+            </label>
+            <select
+              id={`${id}-method`}
+              name="method"
+              defaultValue="INTERAC"
+              className="border-input bg-background ring-offset-background focus-visible:ring-ring h-10 rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              {(["INTERAC", "CHEQUE", "CASH", "BANK_TRANSFER", "OTHER"] as const).map((method) => (
+                <option key={method} value={method}>
+                  {t(`methods.${method}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          {outcome && outcome.status !== "done" ? (
+            <Callout tone="danger" role="alert" className="sm:col-span-2">
+              {outcome.status === "refused" ? (outcome.message ?? problems("refused")) : problems(outcome.reason)}
+            </Callout>
+          ) : null}
+          <div className="sm:col-span-2">
+            <Button type="submit" disabled={pending}>
+              {pending ? t("pending") : t("submit")}
+            </Button>
+          </div>
+        </form>
+      )}
+    </section>
+  );
+}
+
 /** FR-TEN-07 BR-1, BR-9: the move-out case on the lease page, for the landlord. */
-export function LeaseMoveOutPanel({ view, today }: { view: LeaseMoveOut; today: string }) {
+export function LeaseMoveOutPanel({
+  view,
+  today,
+  creditCents,
+}: {
+  view: LeaseMoveOut;
+  today: string;
+  creditCents?: number;
+}) {
   const t = useTranslations("leases.moveOut.landlord");
   const causes = useTranslations("leases.moveOut.causes");
   const locale = useLocale();
@@ -156,6 +252,9 @@ export function LeaseMoveOutPanel({ view, today }: { view: LeaseMoveOut; today: 
             <KeysForm view={view} today={today} onDone={() => setEditing(false)} />
           )}
         </section>
+        {creditCents && creditCents > 0 ? (
+          <CreditRefundForm view={view} creditCents={creditCents} today={today} />
+        ) : null}
         <p className="text-muted-foreground text-xs">{t("readOnly", { date: day(view.dates.accessUntil) })}</p>
       </CardContent>
     </Card>

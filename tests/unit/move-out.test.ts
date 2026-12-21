@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   finalBalance,
   leaseMoveOutSchema,
+  parseCreditRefund,
   parseForwarding,
   parseKeys,
   tenantMoveOutSchema,
@@ -74,6 +75,25 @@ describe("FR-TEN-07 BR-1: the move-out checklist", () => {
     expect(finalBalance(-10_000, 0)).toEqual({ kind: "credit", cents: 10_000 });
   });
 
+  it("parses a credit refund in cents and rejects invalid dates, amounts, and methods", () => {
+    expect(parseCreditRefund(form({ date: "2027-03-31", amount: "125.50", method: "INTERAC" }))).toEqual({
+      ok: true,
+      body: { date: "2027-03-31", amountCents: 12_550, method: "INTERAC", note: null },
+    });
+    expect(parseCreditRefund(form({ date: "bad", amount: "125.50", method: "INTERAC" }))).toEqual({
+      ok: false,
+      reason: "date",
+    });
+    expect(parseCreditRefund(form({ date: "2027-03-31", amount: "0", method: "INTERAC" }))).toEqual({
+      ok: false,
+      reason: "amount",
+    });
+    expect(parseCreditRefund(form({ date: "2027-03-31", amount: "125.50", method: "CRYPTO" }))).toEqual({
+      ok: false,
+      reason: "method",
+    });
+  });
+
   it("reads the core's views", () => {
     expect(tenantMoveOutSchema.parse(TENANT).dates.endDate).toBe("2027-03-31");
     expect(
@@ -126,6 +146,29 @@ describe("FR-TEN-07 through the BFF", () => {
     expect(await recordKeysAction(LEASE, form({ returnedOn: "x", count: "2" }))).toEqual({
       status: "invalid",
       reason: "date",
+    });
+  });
+
+  it("records a credit refund with the same idempotency key on retry", async () => {
+    const { recordCreditRefund } = await import("@/features/move-out/server/move-out.service");
+    const sent = answer(201, { leaseId: LEASE });
+    vi.stubGlobal("fetch", sent);
+    const fields = form({ date: "2027-03-31", amount: "125.50", method: "INTERAC" });
+
+    expect(await recordCreditRefund(LEASE, "credit-refund-abc-123", fields, "fr-CA")).toEqual({ status: "done" });
+    expect(String(sent.mock.calls[0]?.[0])).toBe(`http://bff.test/actions/record-credit-refund/${LEASE}`);
+    const request = sent.mock.calls[0]?.[1] as RequestInit | undefined;
+    expect(request?.headers).toMatchObject({ "idempotency-key": "credit-refund-abc-123" });
+    expect(JSON.parse(String(request?.body))).toEqual({
+      date: "2027-03-31",
+      amountCents: 12_550,
+      method: "INTERAC",
+      note: null,
+    });
+
+    vi.stubGlobal("fetch", answer(409, { code: "ledger.credit.exceeds" }));
+    expect(await recordCreditRefund(LEASE, "credit-refund-abc-123", fields, "fr-CA")).toMatchObject({
+      status: "refused",
     });
   });
 });

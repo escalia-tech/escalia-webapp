@@ -274,6 +274,7 @@ export async function LeaseRoute({ id }: { id: string }) {
         <LeaseMoveOutSection
           loaded={moveOut}
           title={t("moveOut.sectionTitle")}
+          creditCents={ledger.ok ? ledger.value.creditCents : undefined}
           today={(signing.ok ? signing.value.businessDate : undefined) ?? new Date().toISOString().slice(0, 10)}
         />
         <LeaseSectionsBar />

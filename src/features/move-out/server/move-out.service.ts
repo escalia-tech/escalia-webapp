@@ -1,5 +1,6 @@
 import "server-only";
 
+import { validKey } from "@/features/leases/schemas/ledger.schema";
 import { isApplicationError } from "@/lib/observability/errors/application-error";
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
@@ -8,6 +9,7 @@ import {
   type LeaseMoveOut,
   leaseMoveOutSchema,
   type MoveOutOutcome,
+  parseCreditRefund,
   parseForwarding,
   parseKeys,
   type TenantMoveOut,
@@ -45,8 +47,9 @@ async function send(
   path: `/actions/${string}`,
   body: unknown,
   language: string,
+  idempotencyKey?: string,
 ): Promise<MoveOutOutcome> {
-  const result = await postBffAction(operation, path, body, language);
+  const result = await postBffAction(operation, path, body, language, idempotencyKey);
   return result.ok ? { status: "done" } : { status: "refused", message: result.message };
 }
 
@@ -67,4 +70,18 @@ export async function recordKeys(leaseId: string, form: FormData, language: stri
   const parsed = parseKeys(form);
   if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
   return send("lease.move-out.keys", `/actions/record-keys-returned/${leaseId}`, parsed.body, language);
+}
+
+/** FR-TEN-07 AC-3: record only the refund event; Escalia does not move money. */
+export async function recordCreditRefund(
+  leaseId: string,
+  key: string,
+  form: FormData,
+  language: string,
+): Promise<MoveOutOutcome> {
+  if (!isId(leaseId)) return { status: "invalid", reason: "id" };
+  if (!validKey(key)) return { status: "invalid", reason: "key" };
+  const parsed = parseCreditRefund(form);
+  if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
+  return send("lease.move-out.credit-refund", `/actions/record-credit-refund/${leaseId}`, parsed.body, language, key);
 }

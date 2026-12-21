@@ -9,12 +9,14 @@ export function LeaseMoveOutSection({
   loaded,
   today,
   title,
+  creditCents,
 }: {
   loaded: Loaded<LeaseMoveOut | undefined>;
   today: string;
   title: string;
+  creditCents?: number;
 }) {
   if (!loaded.ok) return <SectionError title={title} />;
   if (!loaded.value) return null;
-  return <LeaseMoveOutPanel view={loaded.value} today={today} />;
+  return <LeaseMoveOutPanel view={loaded.value} today={today} creditCents={creditCents} />;
 }

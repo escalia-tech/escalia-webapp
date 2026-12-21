@@ -1377,14 +1377,34 @@
       "notePlaceholder": "Ex. : une clé de boîte aux lettres manquante",
       "save": "Enregistrer la remise des clés",
       "change": "Modifier",
-      "readOnly": "Après le départ, les locataires gardent un accès en lecture jusqu'au {date}."
+      "readOnly": "Après le départ, les locataires gardent un accès en lecture jusqu'au {date}.",
+      "refund": {
+        "title": "Crédit à rembourser : {amount}",
+        "description": "Consignez le remboursement effectué au locataire. Escalia ne déplace pas l'argent.",
+        "date": "Date du remboursement",
+        "amount": "Montant ($)",
+        "method": "Mode de remboursement",
+        "methods": {
+          "INTERAC": "Virement Interac",
+          "CHEQUE": "Chèque",
+          "CASH": "Comptant",
+          "BANK_TRANSFER": "Virement bancaire",
+          "OTHER": "Autre"
+        },
+        "submit": "Consigner le remboursement",
+        "pending": "Enregistrement…",
+        "done": "Remboursement consigné. Le solde du bail a été actualisé."
+      }
     },
     "problems": {
       "id": "Ce bail est introuvable.",
+      "key": "La demande ne peut pas être reprise. Actualisez la page et réessayez.",
       "address": "Indiquez votre adresse après le départ, ou choisissez de ne pas la donner.",
       "addressLong": "L'adresse fait 300 caractères au plus.",
       "date": "Indiquez une date valide.",
       "count": "Indiquez entre 0 et 99 clés.",
+      "amount": "Indiquez un montant valide.",
+      "method": "Choisissez un mode de remboursement.",
       "note": "La note fait 500 caractères au plus.",
       "refused": "L'action n'a pas pu être faite. Réessayez."
     },

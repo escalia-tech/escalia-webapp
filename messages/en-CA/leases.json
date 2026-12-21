@@ -1377,14 +1377,34 @@
       "notePlaceholder": "E.g. a mailbox key is missing",
       "save": "Record the keys returned",
       "change": "Change",
-      "readOnly": "After the move, the tenants keep read access until {date}."
+      "readOnly": "After the move, the tenants keep read access until {date}.",
+      "refund": {
+        "title": "Credit to refund: {amount}",
+        "description": "Record the refund paid to the tenant. Escalia does not move the money.",
+        "date": "Refund date",
+        "amount": "Amount ($)",
+        "method": "Refund method",
+        "methods": {
+          "INTERAC": "Interac e-Transfer",
+          "CHEQUE": "Cheque",
+          "CASH": "Cash",
+          "BANK_TRANSFER": "Bank transfer",
+          "OTHER": "Other"
+        },
+        "submit": "Record refund",
+        "pending": "Saving…",
+        "done": "Refund recorded. The lease balance has been refreshed."
+      }
     },
     "problems": {
       "id": "This lease cannot be found.",
+      "key": "This request cannot be resumed. Refresh the page and try again.",
       "address": "Give your address after you leave, or choose not to give it.",
       "addressLong": "The address is 300 characters at most.",
       "date": "Give a valid date.",
       "count": "Give between 0 and 99 keys.",
+      "amount": "Enter a valid amount.",
+      "method": "Choose a refund method.",
       "note": "The note is 500 characters at most.",
       "refused": "The action could not be done. Try again."
     },
