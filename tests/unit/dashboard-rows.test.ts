@@ -8,7 +8,12 @@ import type { RealFigures } from "@/features/dashboard/lib/dashboard-view";
 
 vi.mock("next-intl/server", () => ({
   getLocale: async () => "en-CA",
-  getTranslations: async () => (key: string) => key,
+  getTranslations: async () => (key: string, values?: { owed?: string }) =>
+    key === "arrears.description" ? `${key}:${values?.owed}` : key,
+}));
+vi.mock("next-intl", () => ({
+  useLocale: () => "en-CA",
+  useTranslations: () => (key: string) => key,
 }));
 vi.mock("@/i18n/navigation", () => ({
   Link: (props: AnchorHTMLAttributes<HTMLAnchorElement>) => createElement("a", props),
@@ -45,6 +50,26 @@ async function renderRows() {
 }
 
 describe("dashboard detail rows", () => {
+  it("FR-DASH-01 AC-3: exposes the 1-to-7 and 22-plus arrears buckets and total owed", async () => {
+    const html = renderToStaticMarkup(
+      await RealMetrics({
+        real: {
+          ...real,
+          arrears: {
+            ageing: { currentCents: 0, days1to7Cents: 50_000, days8to21Cents: 0, days22PlusCents: 30_000 },
+            receivableCents: 80_000,
+            creditCents: 0,
+            ledgersMissing: false,
+          },
+        },
+      }),
+    );
+
+    expect(html).toContain("500");
+    expect(html).toContain("300");
+    expect(html).toContain("800");
+  });
+
   it.each([
     ["Maple, 101", "/leases/lease-id", "ending.days"],
     ["Cedar, 201", "/units/unit-id", "vacant.daysValue"],
