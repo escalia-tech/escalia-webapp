@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
@@ -11,25 +11,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Link } from "@/i18n/navigation";
 import { formatCalendarDate } from "@/lib/dates";
 
-import { type InvitationState, invitationState, type Lease } from "../schemas/leases.schema";
+import { invitationState, type Lease } from "../schemas/leases.schema";
 import { inviteAction } from "../server/leases.actions";
 import type { InviteOutcome } from "../server/leases.service";
-
-function Status({ state }: { state: InvitationState }) {
-  const t = useTranslations("leases.invitations.status");
-  const format = useFormatter();
-  const date = (value: Date) => format.dateTime(value, { dateStyle: "medium" });
-  switch (state.kind) {
-    case "joined":
-      return <span>{t("joined", { date: date(state.at) })}</span>;
-    case "invited":
-      return <span>{t("invited", { date: date(state.at), until: date(state.until) })}</span>;
-    case "expired":
-      return <span className="text-destructive">{t("expired", { date: date(state.at) })}</span>;
-    default:
-      return <span>{t(state.kind)}</span>;
-  }
-}
+import { InvitationStatus } from "./invitation-status";
 
 /**
  * FR-TEN-01 BR-11: who was invited, who joined, whose link expired, and the way to send the links. The lease-wide
@@ -89,7 +74,7 @@ export function InvitationsPanel({ lease }: { lease: Lease }) {
                     {t("events.left", { date: formatCalendarDate(party.leftOn, locale) })}
                   </span>
                 ) : (
-                  <Status state={state} />
+                  <InvitationStatus state={state} />
                 )}
                 {party.leftOn || recorded || state.kind === "joined" || state.kind === "noEmail" ? null : (
                   <Button
