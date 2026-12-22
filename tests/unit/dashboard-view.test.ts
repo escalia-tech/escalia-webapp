@@ -51,6 +51,28 @@ describe("the setup checklist (FR-PORT-05)", () => {
 });
 
 describe("fromBff", () => {
+  it("FR-DASH-01 AC-1: shows 4 of 6 occupied units as 67 percent", () => {
+    const view = fromBff({ ...page, unitCount: 6, occupiedUnitCount: 4 }, "2026-11");
+
+    expect(view.real?.occupancy).toEqual({ occupied: 4, total: 6, ratePercent: 67 });
+  });
+
+  it("FR-DASH-01 AC-2: calculates collection from the latest month's charged and received rent", () => {
+    const view = fromBff(
+      {
+        ...page,
+        monthly: [
+          { month: "2026-10", dueCents: 200_000, receivedCents: 200_000 },
+          { month: "2026-11", dueCents: 100_000, receivedCents: 60_000 },
+        ],
+      },
+      "2026-11",
+    );
+
+    expect(view.kpis).toMatchObject({ rentDueCents: 100_000, rentReceivedCents: 60_000 });
+    expect(view.real?.collectionPercent).toBe(60);
+  });
+
   it("shows the latest month as the rent due and received from the BFF", () => {
     const view = fromBff(page, "2026-11");
 
@@ -60,7 +82,7 @@ describe("fromBff", () => {
     });
   });
 
-  it("keeps a figure the BFF could not give unavailable, never zero", () => {
+  it("FR-DASH-01 AC-8: keeps figures with an unavailable source null, never zero", () => {
     const view = fromBff({ ...page, buildingCount: null, unitCount: undefined, monthly: [] }, "2026-11");
 
     expect(view.period).toBe("2026-11");
