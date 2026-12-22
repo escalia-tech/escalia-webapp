@@ -30,7 +30,7 @@ describe("FR-ARR-05: the legal disclaimer on every BR-3 screen", () => {
     });
   }
 
-  it("FR-ARR-05 AC-4: every current BR-3 screen renders the shared disclaimer", () => {
+  it("FR-ARR-05 AC-4, FR-REN-04 AC-8: every current BR-3 screen renders the shared disclaimer", () => {
     for (const file of Object.values(SCREENS)) {
       expect(readFileSync(join(process.cwd(), file), "utf8")).toMatch(
         /<LegalDisclaimer variant="(draft|information|long)"/,
