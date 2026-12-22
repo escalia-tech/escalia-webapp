@@ -1052,7 +1052,7 @@
     "exporting": "Préparation du PDF…",
     "exported": "Le PDF du fil est prêt. Il est aussi conservé dans les documents du bail.",
     "openExport": "Ouvrir le PDF",
-    "exportHint": "Le PDF/A reprend chaque message avec son heure, qui l’a lu et son empreinte SHA-256.",
+    "exportHint": "Le PDF/A reprend chaque message avec son heure et les noms et empreintes SHA-256 des fichiers joints.",
     "report": "Signaler",
     "reportTitle": "Signaler ce message à Escalia",
     "reportHint": "Le support d’Escalia reçoit seulement l’identifiant du message. L’auteur n’est pas averti.",

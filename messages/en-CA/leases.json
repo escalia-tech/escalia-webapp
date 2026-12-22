@@ -1052,7 +1052,7 @@
     "exporting": "Preparing the PDF…",
     "exported": "The thread's PDF is ready. It is also kept in the lease's documents.",
     "openExport": "Open the PDF",
-    "exportHint": "The PDF/A lists every message with its time, who read it and its SHA-256 fingerprint.",
+    "exportHint": "The PDF/A lists every message with its time and each attachment's name and SHA-256 fingerprint.",
     "report": "Report",
     "reportTitle": "Report this message to Escalia",
     "reportHint": "Escalia support receives only the message's identifier. The author is not told.",
