@@ -72,7 +72,10 @@ describe("building notices (FR-COM-03)", () => {
   it("reads the lists of the landlord and of the tenant", () => {
     expect(noticeListSchema.parse({ items: [notice] }).items[0]?.readCount).toBe(1);
     expect(tenantNoticeListSchema.safeParse({ items: [{ id: NOTICE }] }).success).toBe(false);
-    expect(tenantNoticeListSchema.parse({ items: [{ ...tenantNotice(false), entryNoticeId: NOTICE }] }).items[0]?.entryNoticeId).toBe(NOTICE);
+    expect(
+      tenantNoticeListSchema.parse({ items: [{ ...tenantNotice(false), entryNoticeId: NOTICE }] }).items[0]
+        ?.entryNoticeId,
+    ).toBe(NOTICE);
     expect(isId(NOTICE)).toBe(true);
     expect(isId("nope")).toBe(false);
   });
@@ -98,16 +101,20 @@ describe("building notices (FR-COM-03)", () => {
     expect(parsed.ok && parsed.body.publishAt).toMatch(/^2027-02-01T/);
   });
 
-  it("requires per-unit entry notices when selected, and infers them for pest and safety visits", () => {
-    const selected = parseNotice(form({ ...valid, entryRequired: "on", periodStart: "2027-02-01T10:00", periodEnd: "2027-02-01T11:00" }));
+  it("FR-COM-03 AC-2: requires per-unit entry notices when selected, and infers them for pest and safety visits", () => {
+    const selected = parseNotice(
+      form({ ...valid, entryRequired: "on", periodStart: "2027-02-01T10:00", periodEnd: "2027-02-01T11:00" }),
+    );
     expect(selected.ok && selected.body.entryRequired).toBe(true);
     expect(parseNotice(form({ ...valid, entryRequired: "on" }))).toEqual({ ok: false, reason: "period" });
-    const pest = parseNotice(form({
-      ...valid,
-      type: "PEST_TREATMENT",
-      periodStart: "2027-02-01T10:00",
-      periodEnd: "2027-02-01T11:00",
-    }));
+    const pest = parseNotice(
+      form({
+        ...valid,
+        type: "PEST_TREATMENT",
+        periodStart: "2027-02-01T10:00",
+        periodEnd: "2027-02-01T11:00",
+      }),
+    );
     expect(pest.ok && pest.body.entryRequired).toBe(true);
   });
 
