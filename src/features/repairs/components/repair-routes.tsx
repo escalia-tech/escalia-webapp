@@ -11,6 +11,8 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LiveRefresh } from "@/features/leases/components/live-refresh";
+import { MessagesPanel } from "@/features/leases/components/messages-panel";
+import { fetchThreadConversation } from "@/features/leases/server/messages.service";
 import { EmergencyContacts } from "@/features/rights/components/emergency-contacts";
 import { fetchRightsGuide } from "@/features/rights/server/rights.service";
 import { TenantEntryNotices } from "@/features/showings/components/tenant-entry-notices";
@@ -302,6 +304,9 @@ export async function RepairDetailRoute({ view, id }: { view: RepairView; id: st
     petNotes,
     accessNotes,
   } = result.value;
+  const conversation = result.value.threadId
+    ? await fetchThreadConversation(result.value.threadId, locale, view === "tenant")
+    : null;
   const notices = view === "tenant" ? await settle(fetchEntryNotices(locale)) : null;
   const linkedNotices =
     notices?.ok === true ? notices.value.filter((notice) => notice.repairRequestId === summary.id) : [];
@@ -386,6 +391,9 @@ export async function RepairDetailRoute({ view, id }: { view: RepairView; id: st
           </section>
         ) : null}
         {linkedNotices.length ? <TenantEntryNotices notices={linkedNotices} /> : null}
+        {result.value.threadId ? (
+          <MessagesPanel leaseId={result.value.threadId} thread={conversation} tenant={view === "tenant"} threadId />
+        ) : null}
         {entryNoticeUnavailable ? (
           <Callout tone="warning">
             {t("entryNoticeUnavailable")}{" "}

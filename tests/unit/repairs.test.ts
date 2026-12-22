@@ -59,6 +59,11 @@ vi.mock("next/navigation", async (importOriginal) => {
   return { ...navigation, useRouter: () => ({ refresh: vi.fn() }) };
 });
 vi.mock("@/components/layout/page-header", () => ({ PageHeader: () => null }));
+vi.mock("@/features/leases/components/messages-panel", () => ({
+  MessagesPanel: ({ leaseId }: { leaseId: string }) => createElement("section", { "data-thread-id": leaseId }),
+}));
+vi.mock("@/features/leases/server/messages.service", () => ({ fetchThreadConversation: vi.fn(async () => null) }));
+vi.mock("@/features/leases/components/live-refresh", () => ({ LiveRefresh: () => null }));
 vi.mock("@/features/leases/server/leases.service", () => ({ fetchTenantHome: vi.fn(), fetchTenantLeases: vi.fn() }));
 vi.mock("@/features/rights/components/emergency-contacts", async () => {
   const { createElement } = await import("react");
@@ -161,6 +166,11 @@ describe("maintenance pages", () => {
     ]);
     expect(repairDetailSchema.parse(detail)).toEqual(detail);
     expect(repairDetailSchema.safeParse({ ...detail, allowedActions: undefined }).success).toBe(false);
+  });
+
+  it("shows the participant conversation returned with an authorized repair detail", async () => {
+    const html = await renderDetail("tenant", repairDetailSchema.parse({ ...detail, threadId: id }));
+    expect(html).toContain(`data-thread-id="${id}"`);
   });
 
   it("keeps the original video URL while exposing playback state and an optional ready copy", () => {

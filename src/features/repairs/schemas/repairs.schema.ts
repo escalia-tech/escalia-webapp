@@ -102,6 +102,7 @@ const repairEvent = z.object({
 });
 export const repairDetailSchema = z.object({
   summary: repairSummary,
+  threadId: repairId.nullish(),
   description: z.string(),
   entryPermission: z.boolean(),
   availability: z.string().nullish(),
