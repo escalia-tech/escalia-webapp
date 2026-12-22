@@ -88,7 +88,7 @@ describe("fetchShellRoles", () => {
 });
 
 describe("homePath", () => {
-  it("sends a lease party to Mes baux and everyone else to the dashboard", () => {
+  it("FR-DASH-01 AC-10: sends a tenant-only audience to the portal and other audiences to the dashboard", () => {
     expect(homePath(navAudience(["TENANT"]))).toBe("/tenant");
     expect(homePath(navAudience(["OWNER"]))).toBe("/dashboard");
     expect(homePath(navAudience(["OWNER", "TENANT"]))).toBe("/dashboard");
