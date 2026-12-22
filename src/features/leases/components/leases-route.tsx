@@ -31,6 +31,7 @@ import { filterLeaseGroups, LEASE_STATUSES, parseLeasesQuery } from "../schemas/
 import { renewable } from "../schemas/renewal-notices.schema";
 import { fetchAnonymizedTotals } from "../server/anonymized-totals.service";
 import { fetchLeaseAnnexes } from "../server/bylaws.service";
+import { fetchInbox } from "../server/inbox.service";
 import { fetchLeaseEvents } from "../server/lease-events.service";
 import { fetchLeaseLetters } from "../server/lease-letters.service";
 import { fetchLeaseWithPlace } from "../server/lease-place";
@@ -44,6 +45,7 @@ import { fetchLeaseSchedule } from "../server/schedule.service";
 import { fetchLeaseSigning } from "../server/signing.service";
 import { AnnexesPanel } from "./annexes-panel";
 import { AnonymizedTotalsCard } from "./anonymized-totals-card";
+import { GeneralThreadsPanel } from "./general-threads-panel";
 import { InvitationsPanel } from "./invitations-panel";
 import { InviteAllTenants } from "./invite-all-tenants";
 import { LanguagePanel } from "./language-panel";
@@ -225,6 +227,7 @@ export async function LeaseRoute({ id }: { id: string }) {
       receipts,
       statements,
       thread,
+      generalThreads,
       paymentMethods,
       reminderSettings,
       tPayments,
@@ -244,6 +247,7 @@ export async function LeaseRoute({ id }: { id: string }) {
       settle(fetchLeaseReceipts(id, locale)),
       settle(fetchLeaseStatements(id, locale)),
       settle(fetchMessageThread(id, locale)),
+      settle(fetchInbox(false, locale, { leaseId: id, type: "GENERAL", page: 1, pageSize: 100 })),
       settle(fetchLeasePaymentMethods(id, locale)),
       settle(fetchLeaseReminderSettings(id, locale)),
       getTranslations("payments.arrears.leaseSettings"),
@@ -332,6 +336,17 @@ export async function LeaseRoute({ id }: { id: string }) {
         <LeaseSectionBlock id="communication" open={leaseSectionOpen(lease.status, "communication")}>
           <InvitationsPanel lease={lease} />
           {thread.ok ? <MessagesPanel leaseId={lease.id} thread={thread.value} /> : failed(t("messages.title"))}
+          {generalThreads.ok ? (
+            <GeneralThreadsPanel
+              leaseId={lease.id}
+              threads={generalThreads.value.items}
+              tenants={lease.parties
+                .filter((party) => party.role === "TENANT" && !party.leftOn)
+                .map((party) => ({ personId: party.personId, legalName: party.legalName }))}
+            />
+          ) : (
+            failed(t("messages.general.title"))
+          )}
           {events.ok ? (
             <LeaseEventsPanel
               leaseId={lease.id}

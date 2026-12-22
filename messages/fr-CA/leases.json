@@ -1005,6 +1005,20 @@
     "unavailable": "Non disponible"
   },
   "messages": {
+    "general": {
+      "title": "Autres conversations",
+      "description": "Échangez sur une question précise sans la mélanger au fil principal du bail.",
+      "empty": "Aucune autre conversation pour l’instant.",
+      "noMessages": "Aucun message pour l’instant.",
+      "untitled": "Conversation",
+      "add": "Nouvelle conversation",
+      "cancel": "Annuler",
+      "subject": "Sujet",
+      "recipients": "Locataires pouvant participer",
+      "create": "Créer la conversation",
+      "creating": "Création en cours…",
+      "failed": "La conversation n’a pas pu être créée. Vérifiez le sujet et les destinataires, puis réessayez."
+    },
     "title": "Messages",
     "description": "Écrivez aux locataires de ce bail. Ils reçoivent un avis et peuvent vous répondre ici.",
     "tenantDescription": "Écrivez à votre propriétaire. Vous recevez un avis quand il répond.",

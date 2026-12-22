@@ -59,6 +59,36 @@ export async function fetchThreadConversation(
   }
 }
 
+export type GeneralThreadOutcome = { status: "created"; threadId: string } | { status: "invalid" | "refused" };
+
+/** Creates a landlord conversation for the selected lease tenants (FR-COM-01 I1). */
+export async function createGeneralThread(
+  leaseId: string,
+  subject: string,
+  tenantIds: string[],
+  language: string,
+): Promise<GeneralThreadOutcome> {
+  const normalizedSubject = subject.trim();
+  if (
+    !isId(leaseId) ||
+    normalizedSubject.length < 1 ||
+    normalizedSubject.length > 120 ||
+    tenantIds.length < 1 ||
+    tenantIds.some((id) => !isId(id)) ||
+    new Set(tenantIds).size !== tenantIds.length
+  )
+    return { status: "invalid" };
+  const result = await postBffAction(
+    "lease.messages.create-general-thread",
+    `/actions/leases/${leaseId}/threads`,
+    { subject: normalizedSubject, tenantIds },
+    language,
+  );
+  if (!result.ok) return { status: "refused" };
+  const threadId = (result.body as { id?: unknown } | undefined)?.id;
+  return typeof threadId === "string" && isId(threadId) ? { status: "created", threadId } : { status: "refused" };
+}
+
 function outcomeOf(result: Awaited<ReturnType<typeof postBffAction>>): MessageOutcome {
   if (result.ok) return { status: "done" };
   return isSelfHelpBlocked(result.code)

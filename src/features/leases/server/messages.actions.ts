@@ -8,6 +8,7 @@ import { appPage } from "@/server/routes";
 
 import type { MessageOutcome, MessageThread } from "../schemas/messages.schema";
 import {
+  createGeneralThread,
   editMessage,
   exportMessages,
   fetchMessageThread,
@@ -97,4 +98,14 @@ export async function searchMessagesAction(
 
 export async function uploadThreadAttachmentAction(threadId: string, tenant: boolean, form: FormData) {
   return uploadThreadAttachment(threadId, form, await getLocale(), tenant);
+}
+
+/** Starts a general landlord-to-tenant conversation from the lease page. */
+export async function createGeneralThreadAction(leaseId: string, form: FormData) {
+  const subject = form.get("subject");
+  if (typeof subject !== "string") return { status: "invalid" as const };
+  const tenantIds = form.getAll("tenantIds").filter((value): value is string => typeof value === "string");
+  const outcome = await createGeneralThread(leaseId, subject, tenantIds, await getLocale());
+  if (outcome.status === "created") revalidatePath(LANDLORD_PAGE, "page");
+  return outcome;
 }

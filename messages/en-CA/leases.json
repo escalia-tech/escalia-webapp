@@ -1005,6 +1005,20 @@
     "unavailable": "Not available"
   },
   "messages": {
+    "general": {
+      "title": "Other conversations",
+      "description": "Separate conversations for a specific question, without mixing them with the main lease thread.",
+      "empty": "No other conversations yet.",
+      "noMessages": "No messages yet.",
+      "untitled": "Conversation",
+      "add": "New conversation",
+      "cancel": "Cancel",
+      "subject": "Subject",
+      "recipients": "Tenants who can join",
+      "create": "Create conversation",
+      "creating": "Creating…",
+      "failed": "The conversation could not be created. Check the subject and recipients, then try again."
+    },
     "title": "Messages",
     "description": "Write to the tenants of this lease. They are notified and can answer you here.",
     "tenantDescription": "Write to your landlord. You are notified when they answer.",

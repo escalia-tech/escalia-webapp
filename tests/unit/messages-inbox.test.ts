@@ -94,7 +94,7 @@ describe("message inbox (FR-COM-01 I4)", () => {
   });
 
   it("fetches landlord and tenant inboxes using the role-specific BFF page and filters", async () => {
-    const cookie = { toString: () => "ESCALIA_SESSION=abc" };
+    const cookie = { toString: () => "ESCALIA_SESSION=abc", get: () => undefined };
     vi.doMock("next/headers", () => ({ cookies: async () => cookie }));
     vi.doMock("@/server/config/env", () => ({ getServerEnv: () => ({ bffBaseUrl: "http://bff.test" }) }));
     const fetcher = vi.fn(
@@ -106,9 +106,33 @@ describe("message inbox (FR-COM-01 I4)", () => {
     );
     vi.stubGlobal("fetch", fetcher);
     const { fetchInbox } = await import("@/features/leases/server/inbox.service");
-    await fetchInbox(false, "en-CA", { unread: true, pageSize: 5 });
+    await fetchInbox(false, "en-CA", { unread: true, leaseId, pageSize: 5 });
     await fetchInbox(true, "en-CA", { leaseId, unread: true });
-    expect(String(fetcher.mock.calls[0]?.[0])).toContain("/pages/inbox?unread=true&pageSize=5");
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain(`/pages/inbox?unread=true&leaseId=${leaseId}&pageSize=5`);
     expect(String(fetcher.mock.calls[1]?.[0])).toContain(`/pages/my-messages?leaseId=${leaseId}&unread=true`);
+  });
+
+  it("creates a general conversation only with valid lease, subject, and selected tenant ids", async () => {
+    const cookie = { toString: () => "ESCALIA_SESSION=abc", get: () => undefined };
+    vi.doMock("next/headers", () => ({ cookies: async () => cookie }));
+    vi.doMock("@/server/config/env", () => ({ getServerEnv: () => ({ bffBaseUrl: "http://bff.test" }) }));
+    const fetcher = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ id: threadId, type: "GENERAL" }), {
+          status: 201,
+          headers: { "content-type": "application/json" },
+        }),
+    );
+    vi.stubGlobal("fetch", fetcher);
+    const { createGeneralThread } = await import("@/features/leases/server/messages.service");
+    await expect(createGeneralThread(leaseId, "  Question  ", [repairId], "en-CA")).resolves.toEqual({
+      status: "created",
+      threadId,
+    });
+    await expect(createGeneralThread(leaseId, "", [repairId], "en-CA")).resolves.toEqual({ status: "invalid" });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    const [url, request] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
+    expect(String(url)).toContain(`/actions/leases/${leaseId}/threads`);
+    expect(request.body).toBe(JSON.stringify({ subject: "Question", tenantIds: [repairId] }));
   });
 });
