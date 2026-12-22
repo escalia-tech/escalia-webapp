@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useId, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState, useTransition } from "react";
 
 import { useFormatter, useTranslations } from "next-intl";
 
@@ -30,6 +30,7 @@ import {
   reportMessageAction,
   searchMessagesAction,
   sendMessageAction,
+  uploadThreadAttachmentAction,
   withdrawMessageAction,
 } from "../server/messages.actions";
 
@@ -180,6 +181,17 @@ function Bubble({
         <span>{when}</span>
       </div>
       {content}
+      {message.attachments?.length ? (
+        <ul className="grid gap-1" aria-label={t("attachments")}>
+          {message.attachments.map((attachment) => (
+            <li key={attachment.documentId}>
+              <a href={attachment.downloadUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                {t("attachmentOpen")}: {attachment.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {message.editedAt && !message.withdrawn ? (
         <span className="text-muted-foreground text-xs">{t("edited")}</span>
       ) : null}
@@ -219,10 +231,12 @@ function Bubble({
 function ExportThread({
   leaseId,
   tenant,
+  threadId = false,
   onProblem,
 }: {
   leaseId: string;
   tenant: boolean;
+  threadId?: boolean;
   onProblem: (problem: string | undefined) => void;
 }) {
   const t = useTranslations("leases.messages");
@@ -238,8 +252,16 @@ function ExportThread({
           pending={pending}
           onClick={() =>
             start(async () => {
-              const outcome = await exportMessagesAction(leaseId, tenant);
+              const outcome = await exportMessagesAction(leaseId, tenant, threadId);
               setUrl(outcome.status === "link" ? outcome.url : undefined);
+              if (outcome.status === "download") {
+                const url = URL.createObjectURL(new Blob([new Uint8Array(outcome.bytes)], { type: "application/pdf" }));
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = outcome.filename;
+                link.click();
+                URL.revokeObjectURL(url);
+              }
               onProblem(messageProblem(outcome));
             })
           }
@@ -281,6 +303,7 @@ export function MessagesPanel({
   const [pending, start] = useTransition();
   // Optimistic: the message shows at once while it is sent; it goes if the server refuses it.
   const [optimistic, setOptimistic] = useState<string>();
+  const formRef = useRef<HTMLFormElement>(null);
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchedThread, setSearchedThread] = useState<MessageThread>();
@@ -360,7 +383,7 @@ export function MessagesPanel({
               ) : null}
             </form>
             {searchError ? <Callout tone="warning">{t("searchUnavailable")}</Callout> : null}
-            <ExportThread leaseId={leaseId} tenant={tenant} onProblem={setProblem} />
+            <ExportThread leaseId={leaseId} tenant={tenant} threadId={threadId} onProblem={setProblem} />
             {displayed?.messages.length === 0 ? (
               <p className="text-muted-foreground text-sm">{searchQuery ? t("searchEmpty") : t("empty")}</p>
             ) : (
@@ -388,14 +411,36 @@ export function MessagesPanel({
               <Callout tone="info">{t("readOnly")}</Callout>
             ) : (
               <form
+                ref={formRef}
                 className="grid gap-2"
                 action={(data) => {
                   const body = String(data.get("body") ?? "").trim();
+                  const files = data
+                    .getAll("attachments")
+                    .filter((value): value is File => value instanceof File && value.size > 0);
+                  if (files.length > 5) {
+                    setProblem("attachments");
+                    return;
+                  }
                   if (body) setOptimistic(body);
                   start(async () => {
-                    const outcome = await sendMessageAction(leaseId, tenant, data, threadId);
+                    const draft = new FormData();
+                    draft.set("body", body);
+                    for (const file of files) {
+                      const upload = new FormData();
+                      upload.set("file", file, file.name);
+                      const attachment = await uploadThreadAttachmentAction(leaseId, tenant, upload);
+                      if (!attachment) {
+                        setOptimistic(undefined);
+                        setProblem("attachments");
+                        return;
+                      }
+                      draft.append("attachmentDocumentIds", attachment.documentId);
+                    }
+                    const outcome = await sendMessageAction(leaseId, tenant, draft, threadId);
                     setOptimistic(undefined);
                     setProblem(messageProblem(outcome));
+                    if (outcome.status === "done") formRef.current?.reset();
                   });
                 }}
               >
@@ -403,6 +448,20 @@ export function MessagesPanel({
                   {t("write")}
                 </label>
                 <Textarea id={`${id}-body`} name="body" maxLength={BODY_MAX} required rows={3} />
+                {threadId ? (
+                  <div className="grid gap-1">
+                    <label htmlFor={`${id}-attachments`} className="text-sm">
+                      {t("attachments")}
+                    </label>
+                    <Input
+                      id={`${id}-attachments`}
+                      name="attachments"
+                      type="file"
+                      multiple
+                      accept="application/pdf,image/jpeg,image/png"
+                    />
+                  </div>
+                ) : null}
                 <div>
                   <Button type="submit" pending={pending}>
                     {t("send")}

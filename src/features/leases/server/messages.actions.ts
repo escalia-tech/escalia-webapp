@@ -15,6 +15,7 @@ import {
   markMessagesRead,
   reportMessage,
   sendMessage,
+  uploadThreadAttachment,
   withdrawMessage,
 } from "./messages.service";
 
@@ -63,8 +64,12 @@ export async function withdrawMessageAction(
 }
 
 /** The thread as a PDF/A, kept in the documents; the page is not revalidated since the thread did not change. */
-export async function exportMessagesAction(leaseId: string, tenant: boolean): Promise<MessageOutcome> {
-  return exportMessages(leaseId, await getLocale(), tenant);
+export async function exportMessagesAction(
+  leaseId: string,
+  tenant: boolean,
+  threadId = false,
+): Promise<MessageOutcome> {
+  return exportMessages(leaseId, await getLocale(), tenant, threadId);
 }
 
 export async function reportMessageAction(
@@ -88,4 +93,8 @@ export async function searchMessagesAction(
   return threadId
     ? fetchThreadConversation(leaseId, await getLocale(), tenant, query)
     : fetchMessageThread(leaseId, await getLocale(), tenant, query);
+}
+
+export async function uploadThreadAttachmentAction(threadId: string, tenant: boolean, form: FormData) {
+  return uploadThreadAttachment(threadId, form, await getLocale(), tenant);
 }

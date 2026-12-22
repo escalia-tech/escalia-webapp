@@ -1019,13 +1019,17 @@
     "save": "Enregistrer",
     "cancel": "Annuler",
     "write": "Votre message",
+    "attachments": "Joindre des fichiers (PDF, JPEG ou PNG; 5 fichiers, 10 Mo chacun au maximum)",
+    "attachmentPending": "Téléversement des pièces jointes…",
+    "attachmentOpen": "Ouvrir",
     "send": "Envoyer",
     "readOnly": "Le bail est terminé : vous pouvez relire les messages, mais plus en écrire.",
     "problems": {
       "body": "Écrivez un message de 1 à 5 000 caractères.",
       "id": "Ce bail est introuvable.",
       "refused": "Le message a été refusé. Un message ne peut être modifié ou retiré que par son auteur, dans les 5 minutes et tant que personne ne l’a lu.",
-      "reason": "La raison doit faire 500 caractères au plus."
+      "reason": "La raison doit faire 500 caractères au plus.",
+      "attachments": "Choisissez jusqu’à 5 fichiers PDF, JPEG ou PNG, de 10 Mo chacun au maximum."
     },
     "withdrawing": "Retrait du message…",
     "sending": "Envoi en cours…",

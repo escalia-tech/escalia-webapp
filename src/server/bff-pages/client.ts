@@ -31,6 +31,37 @@ export async function fetchBffPage<T>(
   );
 }
 
+/** Posts a download action and returns the unmodified binary response for server-side delivery. */
+export async function postBffDownloadAction(
+  operation: string,
+  path: `/actions/${string}`,
+  body: unknown,
+  language: string,
+): Promise<{ bytes: Uint8Array; filename: string }> {
+  const store = await cookies();
+  const baseUrl = getServerEnv().bffBaseUrl;
+  return withTimeout(operation, async (signal) => {
+    if (!baseUrl) throw new Error("The BFF is not configured");
+    const response = await fetch(new URL(path, baseUrl), {
+      method: "POST",
+      headers: {
+        accept: "application/pdf, application/problem+json",
+        "accept-language": language,
+        cookie: store.toString(),
+        "content-type": "application/json",
+        ...(store.get("XSRF-TOKEN")?.value ? { "x-xsrf-token": store.get("XSRF-TOKEN")?.value } : {}),
+      },
+      body: JSON.stringify(body),
+      cache: "no-store",
+      signal,
+    });
+    if (!response.ok) throw new Error(`The BFF answered ${response.status}`);
+    const disposition = response.headers.get("content-disposition") ?? "";
+    const filename = disposition.match(/filename="?([^";]+)"?/i)?.[1] ?? "conversation.pdf";
+    return { bytes: new Uint8Array(await response.arrayBuffer()), filename };
+  });
+}
+
 /** Sends an action to the BFF for the current request: session cookie, CSRF token and page language. */
 export async function postBffAction(
   operation: string,

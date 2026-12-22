@@ -2,12 +2,14 @@ import "server-only";
 
 import { downloadLink, tenantDownloadLink } from "@/features/portfolio/server/documents.service";
 import { isSelfHelpBlocked } from "@/lib/self-help";
-import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
+import { fetchBffPage, postBffAction, postBffDownloadAction } from "@/server/bff-pages/client";
 
 import {
   isId,
+  type MessageAttachment,
   type MessageOutcome,
   type MessageThread,
+  messageAttachmentSchema,
   messageThreadSchema,
   parseDraft,
   parseReportReason,
@@ -82,6 +84,31 @@ function route(
   }
   const name = tenant ? verb.replace("-", "-tenant-") : verb;
   return `/actions/${name}/${leaseId}${messageId ? `/${messageId}` : ""}` as `/actions/${string}`;
+}
+
+/** Uploads one finished participant-visible correspondence document before it is attached to a message. */
+export async function uploadThreadAttachment(
+  threadId: string,
+  form: FormData,
+  language: string,
+  tenant: boolean,
+): Promise<MessageAttachment | null> {
+  if (!isId(threadId)) return null;
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size <= 0 || file.size > 10 * 1024 * 1024) return null;
+  if (!["application/pdf", "image/jpeg", "image/png"].includes(file.type)) return null;
+  const multipart = new FormData();
+  multipart.append("file", file, file.name);
+  const prefix = tenant ? "/actions/tenant/threads/" : "/actions/threads/";
+  const result = await postBffAction(
+    "lease.messages.upload-attachment",
+    `${prefix}${threadId}/attachments` as `/actions/${string}`,
+    multipart,
+    language,
+  );
+  if (!result.ok) return null;
+  const attachment = messageAttachmentSchema.safeParse(result.body);
+  return attachment.success ? attachment.data : null;
 }
 
 /** "Envoyer": a message in the thread of the lease. */
@@ -168,8 +195,23 @@ export async function withdrawMessage(
  * "Exporter en PDF" (FR-COM-01 BR-8, AC-9): the thread becomes a PDF/A kept in the caller's documents, and the caller
  * gets a short-lived link to open it at once.
  */
-export async function exportMessages(leaseId: string, language: string, tenant: boolean): Promise<MessageOutcome> {
+export async function exportMessages(
+  leaseId: string,
+  language: string,
+  tenant: boolean,
+  threadId = false,
+): Promise<MessageOutcome> {
   if (!isId(leaseId)) return { status: "invalid", reason: "id" };
+  if (threadId) {
+    const prefix = tenant ? "/actions/tenant/threads/" : "/actions/threads/";
+    const file = await postBffDownloadAction(
+      "lease.messages.export-thread",
+      `${prefix}${leaseId}/export` as `/actions/${string}`,
+      {},
+      language,
+    );
+    return { status: "download", bytes: Array.from(file.bytes), filename: file.filename };
+  }
   const result = await postBffAction("lease.messages.export", route("export-messages", tenant, leaseId), {}, language);
   if (!result.ok) return outcomeOf(result);
   const documentId = (result.body as { documentId?: unknown } | undefined)?.documentId;

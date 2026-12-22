@@ -1019,13 +1019,17 @@
     "save": "Save",
     "cancel": "Cancel",
     "write": "Your message",
+    "attachments": "Attach files (PDF, JPEG or PNG; up to 5 files, 10 MB each)",
+    "attachmentPending": "Uploading attachments…",
+    "attachmentOpen": "Open",
     "send": "Send",
     "readOnly": "The lease has ended: you can read the messages but no longer write.",
     "problems": {
       "body": "Write a message of 1 to 5,000 characters.",
       "id": "This lease could not be found.",
       "refused": "The message was refused. A message can be edited or withdrawn only by its author, within 5 minutes and while no one has read it.",
-      "reason": "The reason must be 500 characters or fewer."
+      "reason": "The reason must be 500 characters or fewer.",
+      "attachments": "Choose up to 5 PDF, JPEG or PNG files, each no larger than 10 MB."
     },
     "withdrawing": "Withdrawing the message…",
     "sending": "Sending…",

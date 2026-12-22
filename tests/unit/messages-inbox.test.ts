@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { highlightMatches } from "@/features/leases/lib/highlight-match";
 import { threadHref } from "@/features/leases/lib/inbox-route";
 import { inboxSchema } from "@/features/leases/schemas/inbox.schema";
+import { messageSchema, parseDraft } from "@/features/leases/schemas/messages.schema";
 
 const leaseId = "0197a000-0000-7000-8000-000000000001";
 const threadId = "0197a000-0000-7000-8000-000000000002";
@@ -46,6 +47,43 @@ describe("message inbox (FR-COM-01 I4)", () => {
     expect(threadHref({ ...base, type: "ARREARS", arrearsCaseId: repairId }, false)).toBe(
       `/messages/threads/${threadId}`,
     );
+  });
+
+  it("accepts up to five validated attachment ids in a message draft", () => {
+    const draft = new FormData();
+    draft.set("body", "Please see the repair photos.");
+    draft.append("attachmentDocumentIds", repairId);
+    expect(parseDraft(draft)).toEqual({
+      ok: true,
+      body: { body: "Please see the repair photos.", attachmentDocumentIds: [repairId] },
+    });
+    for (let index = 0; index < 5; index += 1) draft.append("attachmentDocumentIds", threadId);
+    expect(parseDraft(draft)).toEqual({ ok: false, reason: "attachments" });
+  });
+
+  it("parses participant-visible message attachment download metadata", () => {
+    const parsed = messageSchema.parse({
+      id: threadId,
+      authorId: leaseId,
+      authorName: "Tenant",
+      authorSide: "TENANT",
+      createdAt: "2026-12-21T12:00:00Z",
+      withdrawn: false,
+      mine: false,
+      editable: false,
+      readBy: [],
+      attachments: [
+        {
+          documentId: repairId,
+          name: "repair-photo.jpg",
+          mimeType: "image/jpeg",
+          sizeBytes: 2048,
+          sha256: "a".repeat(64),
+          downloadUrl: "https://files.example.test/repair-photo",
+        },
+      ],
+    });
+    expect(parsed.attachments?.[0]?.name).toBe("repair-photo.jpg");
   });
 
   it("highlights accent-insensitive matches in the original message text", () => {
