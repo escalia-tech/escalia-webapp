@@ -58,6 +58,7 @@
     "searchContractors": "Search contractors…",
     "noContractorsFound": "No contractors match that search.",
     "label": "Label",
+    "requiredBy": "Required by (your note)",
     "amount": "Amount ($)",
     "billingPeriod": "Billing",
     "taxesIncluded": "Taxes included",
@@ -72,6 +73,7 @@
     "open": "Add a contract",
     "button": "Add the contract"
   },
+  "requiredBy": "Required by: {text}",
   "end": {
     "title": "End the contract",
     "open": "End contract",
@@ -92,6 +94,7 @@
     "category": "Choose a category.",
     "contractor": "Choose a contractor for this contract.",
     "label": "Enter a label for this other contract.",
+    "requiredByText": "Keep this note to 160 characters or fewer.",
     "startsOn": "Enter the start date.",
     "endsOn": "The end date is invalid.",
     "amount": "Enter an amount above zero.",

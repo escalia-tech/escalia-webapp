@@ -38,6 +38,7 @@ const VALID = {
   noticeDays: "60",
   taxesIncluded: "on",
   label: " Police ",
+  requiredByText: "Règlement municipal 2020-12",
   contractorId: ID,
   endsOn: "2027-10-31",
 };
@@ -83,6 +84,7 @@ describe("the new-contract form", () => {
         buildings: [{ buildingId: ID, shareBp: 10000 }],
         contractorId: ID,
         label: "Police",
+        requiredByText: "Règlement municipal 2020-12",
         endsOn: "2027-10-31",
         renewalMonths: 12,
         noticeDays: 60,
@@ -126,6 +128,16 @@ describe("the new-contract form", () => {
       parseContractForm(form({ ...VALID, category: "OTHER", contractorId: ID, label: "Pool service" }), ID),
     ).toMatchObject({
       ok: true,
+    });
+  });
+
+  it("keeps the landlord's required-by note as plain text and refuses more than 160 characters", () => {
+    expect(parseContractForm(form({ ...VALID, requiredByText: "  règlement municipal  " }), ID)).toMatchObject({
+      body: { requiredByText: "règlement municipal" },
+    });
+    expect(parseContractForm(form({ ...VALID, requiredByText: "x".repeat(161) }), ID)).toEqual({
+      ok: false,
+      reason: "requiredByText",
     });
   });
 
@@ -285,6 +297,7 @@ describe("the contracts of a building", () => {
     const contract = {
       id: ID,
       category: "SNOW_REMOVAL",
+      requiredByText: "Règlement municipal 2020-12",
       startsOn: "2026-11-01",
       renewalKind: "NONE",
       amountCents: 100,
@@ -294,7 +307,9 @@ describe("the contracts of a building", () => {
       buildings: [{ buildingId: ID, shareBp: 10000, monthlyCents: 100 }],
     };
     stubFetch(200, { items: [contract], costs: { monthlyCents: 100, contracts: 1 } });
-    expect((await fetchBuildingContracts(ID, "fr-CA")).costs.contracts).toBe(1);
+    const page = await fetchBuildingContracts(ID, "fr-CA");
+    expect(page.costs.contracts).toBe(1);
+    expect(page.items[0]?.requiredByText).toBe("Règlement municipal 2020-12");
     expect(buildingContractsSchema.safeParse({ items: [], costs: { monthlyCents: 0, contracts: 0 } }).success).toBe(
       true,
     );

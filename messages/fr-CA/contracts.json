@@ -58,6 +58,7 @@
     "searchContractors": "Rechercher un prestataire…",
     "noContractorsFound": "Aucun prestataire ne correspond à cette recherche.",
     "label": "Libellé",
+    "requiredBy": "Exigé par (votre note)",
     "amount": "Montant ($)",
     "billingPeriod": "Facturation",
     "taxesIncluded": "Taxes incluses",
@@ -72,6 +73,7 @@
     "open": "Ajouter un contrat",
     "button": "Ajouter le contrat"
   },
+  "requiredBy": "Exigé par : {text}",
   "end": {
     "title": "Terminer le contrat",
     "open": "Terminer le contrat",
@@ -92,6 +94,7 @@
     "category": "Choisissez une catégorie.",
     "contractor": "Choisissez un prestataire pour ce contrat.",
     "label": "Saisissez un libellé pour ce contrat de type Autre.",
+    "requiredByText": "Limitez cette note à 160 caractères.",
     "startsOn": "Indiquez la date de début.",
     "endsOn": "La date de fin est invalide.",
     "amount": "Indiquez un montant supérieur à zéro.",

@@ -127,6 +127,11 @@ export function ContractsManager({
                     <div className="text-muted-foreground text-xs">
                       {[t(`category.${contract.category}`), contract.contractorName].filter(Boolean).join(" · ")}
                     </div>
+                    {contract.requiredByText ? (
+                      <div className="text-muted-foreground text-xs">
+                        {t("requiredBy", { text: contract.requiredByText })}
+                      </div>
+                    ) : null}
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-2">

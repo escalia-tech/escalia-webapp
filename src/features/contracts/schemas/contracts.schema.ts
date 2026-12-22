@@ -23,6 +23,7 @@ export const serviceContractSchema = z.object({
   contractorName: z.string().nullish(),
   category: z.enum(CATEGORIES),
   label: z.string().nullish(),
+  requiredByText: z.string().nullish(),
   startsOn: z.string(),
   endsOn: z.string().nullish(),
   renewalKind: z.enum(RENEWALS),
@@ -69,6 +70,7 @@ export type ContractReason =
   | "category"
   | "contractor"
   | "label"
+  | "requiredByText"
   | "startsOn"
   | "endsOn"
   | "amount"
@@ -80,6 +82,7 @@ export type ContractInlineField =
   | "category"
   | "contractor"
   | "label"
+  | "requiredByText"
   | "startsOn"
   | "endsOn"
   | "amount"
@@ -98,6 +101,7 @@ export function contractFieldProblem(
     category: "category",
     contractor: "contractor",
     label: "label",
+    requiredByText: "requiredByText",
     startsOn: "startsOn",
     endsOn: "endsOn",
     amount: "amount",
@@ -155,6 +159,8 @@ export function parseContractForm(form: FormData, buildingId?: string): Contract
   if (category !== "INSURANCE" && contractorId === "") return { ok: false, reason: "contractor" };
   const label = text(form, "label");
   if (category === "OTHER" && label === "") return { ok: false, reason: "label" };
+  const requiredByText = text(form, "requiredByText");
+  if (requiredByText.length > 160) return { ok: false, reason: "requiredByText" };
   const startsOn = text(form, "startsOn");
   if (!DATE.test(startsOn)) return { ok: false, reason: "startsOn" };
   const endsOn = text(form, "endsOn");
@@ -181,6 +187,7 @@ export function parseContractForm(form: FormData, buildingId?: string): Contract
       buildings,
       ...(contractorId === "" ? {} : { contractorId }),
       ...(label === "" ? {} : { label }),
+      ...(requiredByText === "" ? {} : { requiredByText }),
       ...(endsOn === "" ? {} : { endsOn }),
       ...(renewalKind === "AUTOMATIC" && renewalMonths > 0 ? { renewalMonths } : {}),
       ...(renewalKind === "AUTOMATIC" && noticeDays > 0 ? { noticeDays } : {}),

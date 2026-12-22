@@ -30,6 +30,7 @@ const contract: ServiceContract = {
   contractorName: null,
   category: "INSURANCE",
   label: "Building insurance",
+  requiredByText: "Règlement municipal 2020-12",
   startsOn: "2026-01-01",
   endsOn: null,
   renewalKind: "NONE",
@@ -94,6 +95,8 @@ describe("recurring contracts interaction", () => {
 
     expect(html).toContain("<table");
     expect(html).toContain("Building insurance");
+    expect(html).toContain("Required by: Règlement municipal 2020-12");
+    expect(html).not.toContain("required by law");
     expect(html).toContain('aria-label="Recurring contracts for this building"');
     expect(html).toContain(">Edit</button>");
     expect(html).toContain(">End contract</button>");
@@ -164,6 +167,7 @@ describe("recurring contracts interaction", () => {
     expect(insurance).toContain("(optional)");
     expect(snow).toContain('aria-required="true"');
     expect(snow).toContain(">Contractor</label>");
+    expect(snow).toContain('name="requiredByText"');
     expect(snow).not.toContain("Contractor<span");
   });
 });

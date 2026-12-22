@@ -127,6 +127,9 @@ function ContractFields({
       <FormField label={t("fields.label")} optional={!labelRequired} error={errorFor("label")}>
         <Input name="label" maxLength={120} defaultValue={contract?.label ?? ""} />
       </FormField>
+      <FormField label={t("fields.requiredBy")} error={errorFor("requiredByText")} optional>
+        <Input name="requiredByText" maxLength={160} defaultValue={contract?.requiredByText ?? ""} />
+      </FormField>
       <FormField label={t("fields.amount")} error={errorFor("amount")}>
         <Input name="amount" inputMode="decimal" required defaultValue={dollars(contract?.amountCents)} />
       </FormField>
