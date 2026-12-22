@@ -92,7 +92,7 @@ describe("FR-PORT-02 AC-8: the unit occupant view shows the lease parties and in
     expect(fetchRepairs).toHaveBeenCalledWith("landlord", 1, "fr-CA", "unit-1");
   });
 
-  it("shows unit repair requests with a link and state instead of the empty state", async () => {
+  it("FR-PORT-02 AC-10: shows unit repair requests with a link and state instead of the empty state", async () => {
     fetchRepairs.mockResolvedValue({
       items: [
         {
