@@ -9,19 +9,28 @@ import { failureState } from "@/server/bff-pages/failure";
 import { invitationState } from "../schemas/leases.schema";
 import { fetchLeases } from "../server/leases.service";
 import { InvitationStatus } from "./invitation-status";
+import { fetchRepairs } from "@/features/repairs/server/repairs.service";
 
 /** The people on the leases in force of one unit, including portal invitation status (FR-PORT-02 AC-8). */
 export async function UnitOccupants({ unitId }: { unitId: string }) {
-  const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
+  const [t, tCommon, tRepairs, locale] = await Promise.all([
+    getTranslations("leases"),
+    getTranslations("common"),
+    getTranslations("repairs"),
+    getLocale(),
+  ]);
   try {
-    const inForce = (await fetchLeases(locale, unitId)).filter((lease) =>
-      ["SIGNED", "ACTIVE", "RECORDED"].includes(lease.status),
-    );
+    const [leases, repairPage] = await Promise.all([
+      fetchLeases(locale, unitId),
+      fetchRepairs("landlord", 1, locale, unitId),
+    ]);
+    const inForce = leases.filter((lease) => ["SIGNED", "ACTIVE", "RECORDED"].includes(lease.status));
     const now = new Date();
     const people = inForce.flatMap((lease) =>
       lease.parties.map((party) => ({ leaseId: lease.id, party, invitation: invitationState(party, now) })),
     );
     return (
+      <>
       <Card>
         <CardHeader>
           <CardTitle>{t("unitOccupants.title")}</CardTitle>
@@ -54,6 +63,29 @@ export async function UnitOccupants({ unitId }: { unitId: string }) {
           )}
         </CardContent>
       </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("unitOccupants.repairsTitle")}</CardTitle>
+          <CardDescription>{t("unitOccupants.repairsDescription")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {repairPage.items.length === 0 ? (
+            <p className="text-muted-foreground text-sm">{t("unitOccupants.noRepairs")}</p>
+          ) : (
+            <ul className="grid gap-2 text-sm">
+              {repairPage.items.map((repair) => (
+                <li key={repair.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
+                  <Link href={`/repairs/${repair.id}` as `/${string}`} className="font-medium underline">
+                    {repair.reference} · {repair.locationLabel}
+                  </Link>
+                  <span className="text-muted-foreground">{tRepairs(`state.${repair.state}`)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+      </>
     );
   } catch (error) {
     return <Callout tone="warning">{tCommon(`states.${failureState(error)}`)}</Callout>;

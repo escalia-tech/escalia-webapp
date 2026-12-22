@@ -807,7 +807,10 @@
     "description": "Les personnes inscrites aux baux en vigueur de ce logement.",
     "none": "Aucun bail en vigueur : aucun occupant pour l'instant.",
     "noContact": "Aucun courriel ni téléphone",
-    "noneHint": "Elles apparaissent ici dès qu'un bail du logement est signé."
+    "noneHint": "Elles apparaissent ici dès qu'un bail du logement est signé.",
+    "repairsTitle": "Travaux",
+    "repairsDescription": "Demandes de réparation pour ce logement.",
+    "noRepairs": "Aucune demande de réparation pour ce logement."
   },
   "events": {
     "title": "Événements du bail",

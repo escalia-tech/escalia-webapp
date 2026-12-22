@@ -807,7 +807,10 @@
     "description": "The people named on the leases in force for this unit.",
     "none": "No lease in force: no occupant yet.",
     "noContact": "No email or phone",
-    "noneHint": "They show here as soon as a lease of the unit is signed."
+    "noneHint": "They show here as soon as a lease of the unit is signed.",
+    "repairsTitle": "Maintenance",
+    "repairsDescription": "Repair requests for this unit.",
+    "noRepairs": "There are no repair requests for this unit."
   },
   "events": {
     "title": "Lease events",

@@ -24,8 +24,11 @@ import {
 
 const pagePath = (view: RepairView) => (view === "tenant" ? "/pages/my-repairs" : "/pages/repairs");
 
-export function fetchRepairs(view: RepairView, page: number, language: string) {
-  return fetchBffPage("repairs.list", pagePath(view), repairPageSchema, { language, query: { page: String(page) } });
+export function fetchRepairs(view: RepairView, page: number, language: string, unitId?: string) {
+  return fetchBffPage("repairs.list", pagePath(view), repairPageSchema, {
+    language,
+    query: { page: String(page), pageSize: unitId ? "100" : "20", ...(unitId ? { unitId } : {}) },
+  });
 }
 
 export function fetchRepairLocations(language: string) {

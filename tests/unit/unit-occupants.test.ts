@@ -3,7 +3,7 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { fetchLeases } = vi.hoisted(() => ({ fetchLeases: vi.fn() }));
+const { fetchLeases, fetchRepairs } = vi.hoisted(() => ({ fetchLeases: vi.fn(), fetchRepairs: vi.fn() }));
 
 vi.mock("next-intl/server", () => ({
   getLocale: async () => "fr-CA",
@@ -14,6 +14,9 @@ vi.mock("next-intl/server", () => ({
       "unitOccupants.none": "Aucun occupant.",
       "unitOccupants.noneHint": "Les occupants apparaîtront ici.",
       "unitOccupants.noContact": "Aucun moyen de contact",
+      "unitOccupants.repairsTitle": "Travaux",
+      "unitOccupants.repairsDescription": "Demandes de réparation pour ce logement.",
+      "unitOccupants.noRepairs": "Aucune demande de réparation pour ce logement.",
       "roles.TENANT": "Locataire",
       "roles.OCCUPANT": "Occupant",
       "roles.GUARANTOR": "Caution",
@@ -22,6 +25,7 @@ vi.mock("next-intl/server", () => ({
   },
 }));
 vi.mock("@/features/leases/server/leases.service", () => ({ fetchLeases }));
+vi.mock("@/features/repairs/server/repairs.service", () => ({ fetchRepairs }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children }: { href: string; children: ReactNode }) => createElement("a", { href }, children),
 }));
@@ -32,6 +36,7 @@ vi.mock("@/features/leases/components/invitation-status", () => ({
 vi.mock("@/server/bff-pages/failure", () => ({ failureState: () => "unavailable" }));
 
 beforeEach(() => {
+  fetchRepairs.mockResolvedValue({ items: [], page: { page: 1, pageSize: 100, totalCount: 0 } });
   fetchLeases.mockResolvedValue([
     {
       id: "lease-1",
@@ -82,5 +87,28 @@ describe("FR-PORT-02 AC-8: the unit occupant view shows the lease parties and in
     expect(html).toContain('data-invitation="noEmail"');
     expect(html).not.toContain("Draft");
     expect(fetchLeases).toHaveBeenCalledWith("fr-CA", "unit-1");
+    expect(html).toContain("Travaux");
+    expect(html).toContain("Aucune demande de réparation pour ce logement.");
+    expect(fetchRepairs).toHaveBeenCalledWith("landlord", 1, "fr-CA", "unit-1");
+  });
+
+  it("shows unit repair requests with a link and state instead of the empty state", async () => {
+    fetchRepairs.mockResolvedValue({
+      items: [
+        {
+          id: "repair-1",
+          reference: "RP-00001",
+          locationLabel: "Appartement 2",
+          state: "RECEIVED",
+        },
+      ],
+      page: { page: 1, pageSize: 100, totalCount: 1 },
+    });
+    const { UnitOccupants } = await import("@/features/leases/components/unit-occupants");
+    const html = renderToStaticMarkup(await UnitOccupants({ unitId: "unit-1" }));
+
+    expect(html).toContain("RP-00001");
+    expect(html).toContain('href="/repairs/repair-1"');
+    expect(html).not.toContain("Aucune demande de réparation pour ce logement.");
   });
 });
