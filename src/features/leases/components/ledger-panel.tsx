@@ -16,6 +16,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { useRouter } from "@/i18n/navigation";
 import { formatCalendarDate } from "@/lib/dates";
 
+import { subscribeLiveEvent } from "../lib/live-thread";
 import {
   correctable,
   type LeaseLedger,
@@ -440,6 +441,8 @@ export function LedgerPanel({
   businessDate?: string;
 }) {
   const t = useTranslations("leases.ledger");
+  const router = useRouter();
+  useEffect(() => subscribeLiveEvent("ledger", () => router.refresh(), leaseId), [leaseId, router]);
   const [message, setMessage] = useState<Message | undefined>();
   const outcome = useOutcome(setMessage);
   const ageing = [

@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
 
 import { Bell } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -8,9 +8,10 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { subscribeLiveEvent } from "@/features/leases/lib/live-thread";
 import { markAllReadAction, markReadAction } from "@/features/notifications/server/notifications.actions";
 import type { NotificationsState } from "@/features/notifications/types";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,6 +21,8 @@ import { cn } from "@/lib/utils";
 export function NotificationsMenu({ state }: { state: NotificationsState }) {
   const t = useTranslations("shell.header.notifications");
   const format = useFormatter();
+  const router = useRouter();
+  useEffect(() => subscribeLiveEvent("notification", () => router.refresh()), [router]);
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   // UX audit PR-14: a notification looks read at once; the server's answer then refreshes the list.

@@ -58,6 +58,33 @@ describe("shared live updates (FR-COM-01 BR-12)", () => {
     expect(source.close).toHaveBeenCalledOnce();
   });
 
+  it("routes repair, ledger, and notification signals to the matching views on the shared stream", () => {
+    const source = fakeSource();
+    const open = vi.fn(() => source as unknown as EventSource);
+    const stream = createLiveEvents({ open });
+    const repairChanged = vi.fn();
+    const otherRepairChanged = vi.fn();
+    const ledgerChanged = vi.fn();
+    const notificationChanged = vi.fn();
+    const unsubscribers = [
+      stream.subscribe("repair", repairChanged, "repair-1"),
+      stream.subscribe("repair", otherRepairChanged, "repair-2"),
+      stream.subscribe("ledger", ledgerChanged, LEASE),
+      stream.subscribe("notification", notificationChanged, "notice-1"),
+    ];
+
+    source.emit("repair", JSON.stringify({ repairId: "repair-1" }));
+    source.emit("ledger", JSON.stringify({ leaseId: LEASE }));
+    source.emit("notification", JSON.stringify({ notificationId: "notice-1" }));
+    expect(repairChanged).toHaveBeenCalledOnce();
+    expect(otherRepairChanged).not.toHaveBeenCalled();
+    expect(ledgerChanged).toHaveBeenCalledOnce();
+    expect(notificationChanged).toHaveBeenCalledOnce();
+    expect(open).toHaveBeenCalledOnce();
+
+    for (const unsubscribe of unsubscribers) unsubscribe();
+  });
+
   it("polls all live views every 30 seconds after stream failure and stops when it recovers", () => {
     const source = fakeSource();
     const timer = fakeTimer();

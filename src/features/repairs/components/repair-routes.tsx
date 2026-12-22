@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LiveRefresh } from "@/features/leases/components/live-refresh";
 import { EmergencyContacts } from "@/features/rights/components/emergency-contacts";
 import { fetchRightsGuide } from "@/features/rights/server/rights.service";
 import { TenantEntryNotices } from "@/features/showings/components/tenant-entry-notices";
@@ -158,6 +159,7 @@ export async function RepairListRoute({ view, page }: { view: RepairView; page: 
   const date = repairDate(locale);
   return (
     <>
+      <LiveRefresh type="repair" />
       <PageHeader
         title={title}
         description={t(view === "tenant" ? "tenantDescription" : "landlordDescription")}
@@ -317,6 +319,7 @@ export async function RepairDetailRoute({ view, id }: { view: RepairView; id: st
   }));
   return (
     <>
+      <LiveRefresh type="repair" id={summary.id} />
       <PageHeader
         title={summary.reference}
         description={summary.locationLabel}
