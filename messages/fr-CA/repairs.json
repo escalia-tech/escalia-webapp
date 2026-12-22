@@ -55,7 +55,10 @@
     "visitStart": "Début de la visite",
     "visitEnd": "Fin de la visite",
     "who": "Personne ou entreprise qui fera la visite",
-    "confirmEntryNotice": "Confirmation de l’envoi de l’avis d’accès"
+    "confirmEntryNotice": "Confirmation de l’envoi de l’avis d’accès",
+    "media": "Photos et vidéo",
+    "petNotes": "Animaux dans le logement",
+    "accessNotes": "Instructions d’accès"
   },
   "category": {
     "PLUMBING": "Plomberie",
@@ -284,5 +287,40 @@
       "visit": "Indiquez une date, une heure de début et une heure de fin après le début.",
       "who": "Indiquez qui viendra."
     }
+  },
+  "media": {
+    "title": "Photos et vidéo (facultatif)",
+    "hint": "Jusqu’à 6 photos JPEG ou PNG (10 Mo chacune) et une vidéo MP4 ou MOV de 60 secondes au plus (100 Mo). Sur iPhone, choisissez une photo depuis la galerie : elle est convertie automatiquement. Si la connexion coupe, l’envoi reprend où il s’était arrêté.",
+    "addPhotos": "Ajouter des photos",
+    "addVideo": "Ajouter une vidéo",
+    "sending": "Envoi de {name} : {percent} %",
+    "sent": "{name} : envoyé",
+    "failed": "{name} : {reason}",
+    "retry": "Réessayer",
+    "remove": "Retirer {name}",
+    "waitForUploads": "Attendez la fin des envois avant d’envoyer la demande.",
+    "refusal": {
+      "type": "Envoyez une photo JPEG ou PNG. Sur iPhone, choisissez-la depuis la galerie : elle est convertie automatiquement. Pour une vidéo, envoyez un fichier MP4 ou MOV.",
+      "tooLarge": "ce fichier est trop volumineux.",
+      "tooMany": "le nombre maximal de fichiers de ce type est atteint.",
+      "tooLong": "la vidéo doit durer 60 secondes au plus.",
+      "unreadable": "impossible de lire ce fichier.",
+      "infected": "ce fichier a été refusé par l’analyse antivirus.",
+      "other": "l’envoi a échoué."
+    },
+    "shown": "Photos et vidéo jointes",
+    "photo": "Photo {number}",
+    "video": "Vidéo",
+    "playbackPending": "Vidéo en préparation…",
+    "playbackFailed": "La version de lecture n’a pas pu être préparée. Vous pouvez télécharger la vidéo originale.",
+    "downloadVideo": "Télécharger la vidéo",
+    "open": "Ouvrir",
+    "unavailable": "Fichier joint (lien non disponible)"
+  },
+  "notes": {
+    "title": "Notes privées pour le locateur",
+    "hint": "Seul votre locateur les verra; elles ne paraissent pas dans le fil de la demande. Les instructions d’accès sont chiffrées.",
+    "shownTitle": "Notes privées du locataire",
+    "auditHint": "Chaque consultation de ces notes est journalisée."
   }
 }

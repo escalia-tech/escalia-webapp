@@ -1,0 +1,40 @@
+{
+  "inbox": {
+    "landlordTitle": "Messages",
+    "landlordDescription": "Vos conversations avec les locataires, au même endroit.",
+    "landlordEmpty": "Aucun message pour l'instant. Vos échanges avec les locataires apparaîtront ici.",
+    "tenantTitle": "Mes messages",
+    "tenantDescription": "Vos conversations avec vos locateurs pour tous vos baux.",
+    "tenantEmpty": "Vos conversations avec votre locateur apparaîtront ici.",
+    "landlordCardTitle": "À répondre",
+    "tenantCardTitle": "Messages à lire",
+    "viewAll": "Tout voir",
+    "table": {
+      "conversation": "Conversation",
+      "latest": "Dernier message",
+      "unread": "Non lus",
+      "readOnly": "Lecture seule",
+      "open": "Ouvrir"
+    },
+    "filters": {
+      "unread": "Non lus seulement",
+      "scope": "Immeuble ou bail",
+      "building": "Immeuble",
+      "lease": "Bail",
+      "chooseBuilding": "Choisir un immeuble",
+      "chooseLease": "Choisir un bail",
+      "allBuildings": "Tous les immeubles",
+      "allLeases": "Tous les baux",
+      "leaseOption": "Bail · logement {unit}",
+      "search": "Rechercher",
+      "noMatches": "Aucun résultat",
+      "type": "Type de conversation",
+      "typePlaceholder": "Tous les types",
+      "allTypes": "Tous les types",
+      "repair": "Réparation",
+      "arrears": "Solde de loyer",
+      "general": "Générale",
+      "apply": "Appliquer les filtres"
+    }
+  }
+}

@@ -1024,10 +1024,27 @@
     "problems": {
       "body": "Écrivez un message de 1 à 5 000 caractères.",
       "id": "Ce bail est introuvable.",
-      "refused": "Le message a été refusé. Un message ne peut être modifié ou retiré que par son auteur, dans les 5 minutes et tant que personne ne l’a lu."
+      "refused": "Le message a été refusé. Un message ne peut être modifié ou retiré que par son auteur, dans les 5 minutes et tant que personne ne l’a lu.",
+      "reason": "La raison doit faire 500 caractères au plus."
     },
     "withdrawing": "Retrait du message…",
-    "sending": "Envoi en cours…"
+    "sending": "Envoi en cours…",
+    "export": "Exporter en PDF",
+    "exporting": "Préparation du PDF…",
+    "exported": "Le PDF du fil est prêt. Il est aussi conservé dans les documents du bail.",
+    "openExport": "Ouvrir le PDF",
+    "exportHint": "Le PDF/A reprend chaque message avec son heure, qui l’a lu et son empreinte SHA-256.",
+    "report": "Signaler",
+    "reportTitle": "Signaler ce message à Escalia",
+    "reportHint": "Le support d’Escalia reçoit seulement l’identifiant du message. L’auteur n’est pas averti.",
+    "reportReason": "Raison (facultatif)",
+    "reportSend": "Envoyer le signalement",
+    "reported": "Signalé à Escalia",
+    "searchLabel": "Rechercher dans la conversation",
+    "search": "Rechercher",
+    "clearSearch": "Effacer la recherche",
+    "searchUnavailable": "La recherche n’a pas pu être effectuée. Réessayez.",
+    "searchEmpty": "Aucun message ne correspond à cette recherche."
   },
   "emptyHint": "Importez vos baux signés pour créer vos immeubles, logements et locataires d'un coup.",
   "emptyAction": "Importer des baux",

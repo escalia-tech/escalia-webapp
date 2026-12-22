@@ -86,6 +86,8 @@ describe("notification schemas (FR-COM-02)", () => {
     ["SIGNING_COMPLETED", {}, "/documents"],
     ["MESSAGE_RECEIVED", { leaseId: ID, side: "TENANT" }, `/tenant/${ID}#tenant-messages`],
     ["MESSAGE_RECEIVED", { leaseId: ID, side: "LANDLORD" }, `/leases/${ID}`],
+    ["MESSAGE_UNREAD", { leaseId: ID, side: "TENANT" }, `/tenant/${ID}#tenant-messages`],
+    ["MESSAGE_UNREAD", { leaseId: ID, side: "LANDLORD" }, `/leases/${ID}`],
     ["PAYMENT_METHOD_REQUEST_DECIDED", { leaseId: ID, side: "TENANT" }, `/tenant/${ID}?tab=payments`],
     ["MODIFICATION_NOTICE_RECEIVED", { leaseId: ID, noticeId: ID }, `/tenant/${ID}/notices/${ID}`],
     ["MODIFICATION_DEEMED_ACCEPTED", { leaseId: ID, noticeId: ID, side: "LANDLORD" }, `/leases/${ID}`],

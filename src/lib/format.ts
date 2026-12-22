@@ -24,6 +24,14 @@ export function formatPercent(ratio: number | null, locale: string): string | nu
   return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(ratio);
 }
 
+export function formatDateTime(value: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC",
+  }).format(new Date(value));
+}
+
 /** `YYYY-MM` -> "oct. 2026" / "Oct 2026". Dates are parsed as UTC so the day never shifts. */
 export function formatMonth(month: string, locale: string, style: "short" | "long" = "short"): string {
   const [year, monthIndex] = month.split("-").map(Number);

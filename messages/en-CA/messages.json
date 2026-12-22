@@ -1,0 +1,40 @@
+{
+  "inbox": {
+    "landlordTitle": "Messages",
+    "landlordDescription": "Conversations with your tenants, all in one place.",
+    "landlordEmpty": "No messages yet. Your conversations with tenants will appear here.",
+    "tenantTitle": "My messages",
+    "tenantDescription": "Conversations with your landlords across your leases.",
+    "tenantEmpty": "Your conversations with your landlord will appear here.",
+    "landlordCardTitle": "Needs a reply",
+    "tenantCardTitle": "Messages to read",
+    "viewAll": "View all",
+    "table": {
+      "conversation": "Conversation",
+      "latest": "Latest message",
+      "unread": "Unread",
+      "readOnly": "Read only",
+      "open": "Open"
+    },
+    "filters": {
+      "unread": "Unread only",
+      "scope": "Building or lease",
+      "building": "Building",
+      "lease": "Lease",
+      "chooseBuilding": "Choose a building",
+      "chooseLease": "Choose a lease",
+      "allBuildings": "All buildings",
+      "allLeases": "All leases",
+      "leaseOption": "Lease · unit {unit}",
+      "search": "Search",
+      "noMatches": "No matches",
+      "type": "Conversation type",
+      "typePlaceholder": "All types",
+      "allTypes": "All types",
+      "repair": "Repair",
+      "arrears": "Rent balance",
+      "general": "General",
+      "apply": "Apply filters"
+    }
+  }
+}

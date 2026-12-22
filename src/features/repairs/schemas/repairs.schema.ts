@@ -76,6 +76,9 @@ const repairMedia = z.object({
   documentId: repairId,
   kind: z.enum(["PHOTO", "VIDEO"]),
   sha256: z.string().regex(/^[0-9a-f]{64}$/i),
+  playbackState: z.enum(["NONE", "PENDING", "READY", "FAILED"]).default("NONE"),
+  playbackUrl: z.url().nullish(),
+  downloadUrl: z.url().nullish(),
 });
 export const REPAIR_VISITOR_MAX = 200;
 const repairVisitor = z.string().trim().min(1).max(REPAIR_VISITOR_MAX);
@@ -102,6 +105,8 @@ export const repairDetailSchema = z.object({
   description: z.string(),
   entryPermission: z.boolean(),
   availability: z.string().nullish(),
+  petNotes: z.string().nullish(),
+  accessNotes: z.string().nullish(),
   media: z.array(repairMedia),
   timeline: z.array(repairEvent),
   allowedActions: z.array(z.string()),
@@ -168,13 +173,33 @@ const intakeSchema = z.object({
     .transform((value) => value === "yes"),
   room: optionalText,
   availability: optionalText,
+  petNotes: z
+    .string()
+    .trim()
+    .max(2000)
+    .optional()
+    .transform((value) => value || undefined),
+  accessNotes: z
+    .string()
+    .trim()
+    .max(2000)
+    .optional()
+    .transform((value) => value || undefined),
 });
-export type IntakeField = keyof z.input<typeof intakeSchema>;
+export type IntakeField = keyof z.input<typeof intakeSchema> | "media";
+
+/** At most six photos and one video, each a finished upload of the caller (FR-MNT-01 BR-6). */
+export const REPAIR_MEDIA_MAX = 7;
+const mediaIds = z.array(repairId).max(REPAIR_MEDIA_MAX);
 
 export function parseIntake(form: FormData) {
-  return intakeSchema.safeParse(
+  const fields = intakeSchema.safeParse(
     Object.fromEntries(Object.keys(intakeSchema.shape).map((key) => [key, form.get(key) ?? undefined])),
   );
+  const media = mediaIds.safeParse([...new Set(form.getAll("media"))]);
+  if (!fields.success) return fields;
+  if (!media.success) return { success: false, error: { issues: [{ path: ["media"] }] } } as const;
+  return { success: true, data: { ...fields.data, media: media.data } } as const;
 }
 
 export function parseRepairUrgencyChange(form: FormData) {

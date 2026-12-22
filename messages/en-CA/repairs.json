@@ -55,7 +55,10 @@
     "visitStart": "Visit starts",
     "visitEnd": "Visit ends",
     "who": "Person or company visiting",
-    "confirmEntryNotice": "Entry notice confirmation"
+    "confirmEntryNotice": "Entry notice confirmation",
+    "media": "Photos and video",
+    "petNotes": "Pets in the unit",
+    "accessNotes": "Access instructions"
   },
   "category": {
     "PLUMBING": "Plumbing",
@@ -284,5 +287,40 @@
       "visit": "Enter a date, a start time and an end time after the start.",
       "who": "Say who will come."
     }
+  },
+  "media": {
+    "title": "Photos and video (optional)",
+    "hint": "Up to 6 JPEG or PNG photos (10 MB each) and one MP4 or MOV video of 60 seconds or less (100 MB). On iPhone, choose a photo from your library and it will be converted automatically. If the connection drops, the upload resumes where it stopped.",
+    "addPhotos": "Add photos",
+    "addVideo": "Add a video",
+    "sending": "Sending {name}: {percent}%",
+    "sent": "{name}: sent",
+    "failed": "{name}: {reason}",
+    "retry": "Try again",
+    "remove": "Remove {name}",
+    "waitForUploads": "Wait for the uploads to finish before sending the request.",
+    "refusal": {
+      "type": "Send a JPEG or PNG photo. On iPhone, choose it from your photo library and it will be converted automatically. For video, send an MP4 or MOV file.",
+      "tooLarge": "this file is too large.",
+      "tooMany": "the maximum number of files of this kind is reached.",
+      "tooLong": "the video must be 60 seconds or less.",
+      "unreadable": "this file could not be read.",
+      "infected": "this file was refused by the virus scan.",
+      "other": "the upload failed."
+    },
+    "shown": "Attached photos and video",
+    "photo": "Photo {number}",
+    "video": "Video",
+    "playbackPending": "Preparing video for playback…",
+    "playbackFailed": "The playback copy could not be prepared. You can download the original video.",
+    "downloadVideo": "Download the video",
+    "open": "Open",
+    "unavailable": "Attached file (link unavailable)"
+  },
+  "notes": {
+    "title": "Private notes for the landlord",
+    "hint": "Only your landlord sees them; they are not shown in the request’s timeline. Access instructions are encrypted.",
+    "shownTitle": "Tenant’s private notes",
+    "auditHint": "Every view of these notes is logged."
   }
 }

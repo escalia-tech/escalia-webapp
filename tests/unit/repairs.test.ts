@@ -54,6 +54,10 @@ vi.mock("next-intl/server", () => ({
       ? createTranslator({ locale: locale.current, messages: repairs[locale.current] })
       : () => "",
 }));
+vi.mock("next/navigation", async (importOriginal) => {
+  const navigation = await importOriginal<typeof import("next/navigation")>();
+  return { ...navigation, useRouter: () => ({ refresh: vi.fn() }) };
+});
 vi.mock("@/components/layout/page-header", () => ({ PageHeader: () => null }));
 vi.mock("@/features/leases/server/leases.service", () => ({ fetchTenantHome: vi.fn(), fetchTenantLeases: vi.fn() }));
 vi.mock("@/features/rights/components/emergency-contacts", async () => {
@@ -157,6 +161,37 @@ describe("maintenance pages", () => {
     ]);
     expect(repairDetailSchema.parse(detail)).toEqual(detail);
     expect(repairDetailSchema.safeParse({ ...detail, allowedActions: undefined }).success).toBe(false);
+  });
+
+  it("keeps the original video URL while exposing playback state and an optional ready copy", () => {
+    const pending = repairDetailSchema.parse({
+      ...detail,
+      media: [
+        {
+          documentId: id,
+          kind: "VIDEO",
+          sha256: "a".repeat(64),
+          downloadUrl: "https://files.test/original",
+          playbackState: "PENDING",
+        },
+      ],
+    });
+    expect(pending.media[0]).toMatchObject({ downloadUrl: "https://files.test/original", playbackState: "PENDING" });
+    expect(pending.media[0]?.playbackUrl).toBeUndefined();
+    const ready = repairDetailSchema.parse({
+      ...detail,
+      media: [
+        {
+          documentId: id,
+          kind: "VIDEO",
+          sha256: "a".repeat(64),
+          downloadUrl: "https://files.test/original",
+          playbackState: "READY",
+          playbackUrl: "https://files.test/playback",
+        },
+      ],
+    });
+    expect(ready.media[0]?.playbackUrl).toBe("https://files.test/playback");
   });
 
   it("preserves only supported actions and keeps their server order", () => {
@@ -316,6 +351,26 @@ describe("repair intake and transitions", () => {
       },
       "fr-CA",
     );
+  });
+
+  it("FR-MNT-01 AC-4, AC-8: sends the finished uploads once each, and the private notes of a unit", async () => {
+    vi.mocked(fetchBffPage).mockResolvedValueOnce({
+      items: [{ kind: "UNIT", id: unitId, buildingId: id, label: "Unit B" }],
+    });
+    const input = form({ ...intake, petNotes: " Un chat ", accessNotes: " Code 4512 " });
+    input.append("media", id);
+    input.append("media", id);
+    input.append("media", unitId);
+    expect(await createRepair(input, "fr-CA")).toEqual({ status: "done", id });
+    expect(postBffAction).toHaveBeenCalledWith(
+      "repairs.create",
+      "/actions/create-repair-request",
+      expect.objectContaining({ petNotes: "Un chat", accessNotes: "Code 4512", mediaDocumentIds: [id, unitId] }),
+      "fr-CA",
+    );
+    const tooMany = form(intake);
+    for (let index = 0; index < 8; index++) tooMany.append("media", `00000000-0000-4000-8000-00000000001${index}`);
+    expect(await createRepair(tooMany, "fr-CA")).toEqual({ status: "invalid", field: "media" });
   });
 
   it("rejects an invalid description, unknown unit, and missing reason without posting", async () => {
@@ -666,6 +721,7 @@ describe("repair intake rendering", () => {
       .mockReturnValueOnce(["", vi.fn()])
       .mockReturnValueOnce([false, vi.fn()])
       .mockReturnValueOnce([false, vi.fn()])
+      .mockReturnValueOnce([false, vi.fn()])
       .mockReturnValueOnce([suggestion, vi.fn()]);
     const html = renderIntake([unitLocation], lang);
     expect(html).toContain('role="status"');
@@ -697,6 +753,7 @@ describe("repair intake rendering", () => {
       .mockReturnValueOnce(["PLUMBING", vi.fn()])
       .mockReturnValueOnce(["", vi.fn()])
       .mockReturnValueOnce([false, vi.fn()])
+      .mockReturnValueOnce([false, vi.fn()])
       .mockReturnValueOnce([false, vi.fn()]);
     renderIntake([unitLocation, commonAreaLocation], "en-CA", suggest);
     expect(suggest).not.toHaveBeenCalled();
@@ -706,6 +763,7 @@ describe("repair intake rendering", () => {
         .mockReturnValueOnce([`${location.kind}:${location.id}`, vi.fn()])
         .mockReturnValueOnce([category, vi.fn()])
         .mockReturnValueOnce(["", vi.fn()])
+        .mockReturnValueOnce([false, vi.fn()])
         .mockReturnValueOnce([false, vi.fn()])
         .mockReturnValueOnce([false, vi.fn()])
         .mockReturnValueOnce([null, setter]);
@@ -782,6 +840,37 @@ describe("repair urgency rendering", () => {
       }
     },
   );
+
+  it("uses a ready playback copy but keeps the original video download while conversion is pending", async () => {
+    locale.current = "en-CA";
+    const pending = repairDetailSchema.parse({
+      ...detail,
+      media: [
+        {
+          documentId: id,
+          kind: "VIDEO",
+          sha256: "a".repeat(64),
+          downloadUrl: "https://files.test/original",
+          playbackState: "PENDING",
+        },
+      ],
+    });
+    const html = await renderDetail("tenant", pending);
+    expect(html).toContain("Preparing video for playback…");
+    expect(html).toContain('src="https://files.test/original"');
+    expect(html).toContain('href="https://files.test/original" download=""');
+    const ready = repairDetailSchema.parse({
+      ...pending,
+      media: [
+        {
+          ...pending.media[0],
+          playbackState: "READY",
+          playbackUrl: "https://files.test/playback",
+        },
+      ],
+    });
+    expect(await renderDetail("tenant", ready)).toContain('src="https://files.test/playback"');
+  });
 
   it("does not offer an urgency change when the backend omits it", async () => {
     locale.current = "en-CA";

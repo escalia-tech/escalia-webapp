@@ -191,6 +191,7 @@ function notificationHref(code: string, data: Data): Href {
   }
   switch (code) {
     case "MESSAGE_RECEIVED":
+    case "MESSAGE_UNREAD":
       return leaseFor(data, (lease) => `/tenant/${lease}#tenant-messages`);
     case "PAYMENT_METHOD_REQUEST_DECIDED":
       return leaseFor(data, (lease) => tenantLease(lease, "payments"));

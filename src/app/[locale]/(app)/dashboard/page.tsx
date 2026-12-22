@@ -19,6 +19,7 @@ import { TodoCard } from "@/features/dashboard/components/todo-card";
 import { UnitsBarChart } from "@/features/dashboard/components/units-bar-chart";
 import { type DashboardView, fromBff } from "@/features/dashboard/lib/dashboard-view";
 import { fetchDashboard } from "@/features/dashboard/server/dashboard.service";
+import { UnreadMessagesCard } from "@/features/leases/components/unread-messages-card";
 import { CreateOrganizationCard } from "@/features/organization/components/create-organization-card";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -90,6 +91,10 @@ export default async function DashboardPage() {
       />
 
       {view.setup ? <SetupCard setup={view.setup} /> : null}
+
+      <Suspense>
+        <UnreadMessagesCard />
+      </Suspense>
 
       {view.real ? <TodoCard real={view.real} /> : null}
       {view.real ? (

@@ -1024,10 +1024,27 @@
     "problems": {
       "body": "Write a message of 1 to 5,000 characters.",
       "id": "This lease could not be found.",
-      "refused": "The message was refused. A message can be edited or withdrawn only by its author, within 5 minutes and while no one has read it."
+      "refused": "The message was refused. A message can be edited or withdrawn only by its author, within 5 minutes and while no one has read it.",
+      "reason": "The reason must be 500 characters or fewer."
     },
     "withdrawing": "Withdrawing the message…",
-    "sending": "Sending…"
+    "sending": "Sending…",
+    "export": "Export to PDF",
+    "exporting": "Preparing the PDF…",
+    "exported": "The thread's PDF is ready. It is also kept in the lease's documents.",
+    "openExport": "Open the PDF",
+    "exportHint": "The PDF/A lists every message with its time, who read it and its SHA-256 fingerprint.",
+    "report": "Report",
+    "reportTitle": "Report this message to Escalia",
+    "reportHint": "Escalia support receives only the message's identifier. The author is not told.",
+    "reportReason": "Reason (optional)",
+    "reportSend": "Send the report",
+    "reported": "Reported to Escalia",
+    "searchLabel": "Search messages",
+    "search": "Search",
+    "clearSearch": "Clear search",
+    "searchUnavailable": "The search could not be completed. Try again.",
+    "searchEmpty": "No messages match this search."
   },
   "emptyHint": "Import your signed leases to create your buildings, units and tenants in one go.",
   "emptyAction": "Import leases",

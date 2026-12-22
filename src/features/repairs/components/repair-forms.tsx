@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useActionState, useEffect, useState } from "react";
+import { type ReactNode, useActionState, useEffect, useMemo, useState } from "react";
 
 import { useTranslations } from "next-intl";
 
@@ -14,6 +14,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 
+import { placeOf } from "../lib/repair-media";
 import {
   type IntakeField,
   needsEmergencyGuidance,
@@ -27,6 +28,7 @@ import {
   repairUrgency,
 } from "../schemas/repairs.schema";
 import type { RepairFormState } from "../server/repairs.actions";
+import { RepairMediaField } from "./repair-media-field";
 
 type Submit = (previous: RepairFormState, form: FormData) => Promise<RepairFormState>;
 type Suggest = (query: unknown) => Promise<RepairSuggestion | null>;
@@ -108,6 +110,8 @@ export function RepairIntakeForm({
   const [category, setCategory] = useState("");
   const [urgency, setUrgency] = useState("");
   const selectedLocation = locations.find((option) => `${option.kind}:${option.id}` === location);
+  const [uploading, setUploading] = useState(false);
+  const place = useMemo(() => (selectedLocation ? placeOf(selectedLocation) : null), [selectedLocation]);
   const form = useKeptForm(dispatch, state);
   function fieldError(field: IntakeField) {
     const invalid = state.status === "invalid" && state.field === field;
@@ -223,11 +227,32 @@ export function RepairIntakeForm({
               {t("intake.optional", { field: t("fields.availability") })}
               <Input id="repair-availability" name="availability" {...fieldError("availability")} />
             </label>
+            <fieldset className="grid gap-3 rounded-md border p-3" aria-describedby="repair-notes-hint">
+              <legend className="px-1 text-sm font-medium">{t("notes.title")}</legend>
+              <p id="repair-notes-hint" className="text-muted-foreground text-sm">
+                {t("notes.hint")}
+              </p>
+              <label className={labelClass} htmlFor="repair-pet-notes">
+                {t("intake.optional", { field: t("fields.petNotes") })}
+                <Textarea id="repair-pet-notes" name="petNotes" maxLength={2000} {...fieldError("petNotes")} />
+              </label>
+              <label className={labelClass} htmlFor="repair-access-notes">
+                {t("intake.optional", { field: t("fields.accessNotes") })}
+                <Textarea
+                  id="repair-access-notes"
+                  name="accessNotes"
+                  maxLength={2000}
+                  autoComplete="off"
+                  {...fieldError("accessNotes")}
+                />
+              </label>
+            </fieldset>
           </>
         ) : null}
+        {place ? <RepairMediaField key={location} place={place} onBusyChange={setUploading} /> : null}
       </fieldset>
       <Feedback state={state} />
-      <Button type="submit" className="min-h-11 justify-self-start" pending={pending}>
+      <Button type="submit" className="min-h-11 justify-self-start" pending={pending} disabled={uploading}>
         {t("intake.submit")}
       </Button>
     </form>

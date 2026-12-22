@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { notFound } from "next/navigation";
 
 import { WrenchIcon } from "lucide-react";
@@ -19,10 +21,17 @@ import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState } from "@/server/bff-pages/failure";
 import { settle } from "@/server/bff-pages/sections";
 
-import { type RepairSummary, type RepairView, repairPath, supportedActions } from "../schemas/repairs.schema";
+import {
+  type RepairDetail,
+  type RepairSummary,
+  type RepairView,
+  repairPath,
+  supportedActions,
+} from "../schemas/repairs.schema";
 import { createRepairAction, findRepairSuggestionAction, updateRepairAction } from "../server/repairs.actions";
 import { fetchRepair, fetchRepairLocations, fetchRepairs } from "../server/repairs.service";
 import { RepairIntakeForm, RepairTransitions } from "./repair-forms";
+import { RepairPlaybackRefresh } from "./repair-playback-refresh";
 
 async function routeLabels(view: RepairView) {
   const [t, parentLabel] = await Promise.all([
@@ -208,6 +217,66 @@ export async function RepairListRoute({ view, page }: { view: RepairView; page: 
   );
 }
 
+function RepairMediaList({
+  media,
+  t,
+}: {
+  media: RepairDetail["media"];
+  t: Awaited<ReturnType<typeof routeLabels>>["t"];
+}) {
+  let photo = 0;
+  return (
+    <section className="bg-card grid gap-3 rounded-lg border p-5" aria-labelledby="repair-media-title">
+      <h2 id="repair-media-title">{t("media.shown")}</h2>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {media.map((item) => {
+          const label = item.kind === "VIDEO" ? t("media.video") : t("media.photo", { number: ++photo });
+          const videoUrl = item.playbackState === "READY" && item.playbackUrl ? item.playbackUrl : item.downloadUrl;
+          let downloadLink: ReactNode;
+          if (!item.downloadUrl) {
+            downloadLink = <span className="text-muted-foreground">{t("media.unavailable")}</span>;
+          } else if (item.kind === "VIDEO") {
+            downloadLink = (
+              <a href={item.downloadUrl} download className="underline underline-offset-4">
+                {t("media.downloadVideo")}
+              </a>
+            );
+          } else {
+            downloadLink = (
+              <a href={item.downloadUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                {t("media.open")} — {label}
+              </a>
+            );
+          }
+          return (
+            <li key={item.documentId} className="grid gap-1 text-sm">
+              {videoUrl && item.kind === "VIDEO" ? (
+                // biome-ignore lint/a11y/useMediaCaption: a tenant's phone video of a repair has no captions to offer.
+                <video controls preload="metadata" src={videoUrl} className="w-full rounded-md border" />
+              ) : null}
+              {item.kind === "VIDEO" && item.playbackState === "PENDING" ? (
+                <p className="text-muted-foreground text-sm">{t("media.playbackPending")}</p>
+              ) : null}
+              {item.kind === "VIDEO" && item.playbackState === "FAILED" ? (
+                <p className="text-muted-foreground text-sm">{t("media.playbackFailed")}</p>
+              ) : null}
+              {item.downloadUrl && item.kind === "PHOTO" ? (
+                // biome-ignore lint/performance/noImgElement: a short-lived signed link, not an optimisable asset.
+                <img
+                  src={item.downloadUrl}
+                  alt={label}
+                  className="aspect-square w-full rounded-md border object-cover"
+                />
+              ) : null}
+              {downloadLink}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 export async function RepairDetailRoute({ view, id }: { view: RepairView; id: string }) {
   const [locale, { t, title, parent }] = await Promise.all([getLocale(), routeLabels(view)]);
   const base = repairPath(view);
@@ -220,7 +289,17 @@ export async function RepairDetailRoute({ view, id }: { view: RepairView; id: st
         <ReadFailure error={result.error} locale={locale} href={`${base}/${id}`} detail />
       </>
     );
-  const { summary, description, entryPermission, availability, timeline, allowedActions } = result.value;
+  const {
+    summary,
+    description,
+    entryPermission,
+    availability,
+    timeline,
+    allowedActions,
+    media,
+    petNotes,
+    accessNotes,
+  } = result.value;
   const notices = view === "tenant" ? await settle(fetchEntryNotices(locale)) : null;
   const linkedNotices =
     notices?.ok === true ? notices.value.filter((notice) => notice.repairRequestId === summary.id) : [];
@@ -277,6 +356,32 @@ export async function RepairDetailRoute({ view, id }: { view: RepairView; id: st
             ) : null}
           </dl>
         </section>
+        {media.length ? (
+          <>
+            <RepairPlaybackRefresh pending={media.some((item) => item.playbackState === "PENDING")} />
+            <RepairMediaList media={media} t={t} />
+          </>
+        ) : null}
+        {view === "landlord" && (petNotes || accessNotes) ? (
+          <section className="bg-card grid gap-3 rounded-lg border p-5" aria-labelledby="repair-notes-title">
+            <h2 id="repair-notes-title">{t("notes.shownTitle")}</h2>
+            <p className="text-muted-foreground text-sm">{t("notes.auditHint")}</p>
+            <dl className="grid gap-2 text-sm">
+              {petNotes ? (
+                <div>
+                  <dt className="font-medium">{t("fields.petNotes")}</dt>
+                  <dd className="wrap-break-word whitespace-pre-wrap">{petNotes}</dd>
+                </div>
+              ) : null}
+              {accessNotes ? (
+                <div>
+                  <dt className="font-medium">{t("fields.accessNotes")}</dt>
+                  <dd className="wrap-break-word whitespace-pre-wrap">{accessNotes}</dd>
+                </div>
+              ) : null}
+            </dl>
+          </section>
+        ) : null}
         {linkedNotices.length ? <TenantEntryNotices notices={linkedNotices} /> : null}
         {entryNoticeUnavailable ? (
           <Callout tone="warning">

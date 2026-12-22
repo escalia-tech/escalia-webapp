@@ -9,23 +9,53 @@ import { SelfHelpBlocked } from "@/components/feedback/self-help-blocked";
 import { withUndo } from "@/components/feedback/undo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useRouter } from "@/i18n/navigation";
 
+import { highlightMatches } from "../lib/highlight-match";
+import { subscribeLiveThread } from "../lib/live-thread";
 import {
   BODY_MAX,
   type LeaseMessage,
   type MessageOutcome,
   type MessageThread,
   messageProblem,
+  REPORT_REASON_MAX,
 } from "../schemas/messages.schema";
 import {
   editMessageAction,
+  exportMessagesAction,
   markMessagesReadAction,
+  reportMessageAction,
+  searchMessagesAction,
   sendMessageAction,
   withdrawMessageAction,
 } from "../server/messages.actions";
 
-function Bubble({
+function HighlightedBody({ body, query }: { body: string; query: string }) {
+  let offset = 0;
+  const parts = highlightMatches(body, query);
+  return (
+    <p className="whitespace-pre-wrap">
+      {parts.map((part) => {
+        const start = offset;
+        offset += part.text.length;
+        const key = `${start}-${part.match ? "match" : "text"}`;
+        return part.match ? (
+          <mark className="bg-primary/20 text-foreground rounded-sm px-0.5" key={key}>
+            {part.text}
+          </mark>
+        ) : (
+          <span key={key}>{part.text}</span>
+        );
+      })}
+    </p>
+  );
+}
+
+/** "Signaler" (FR-COM-01 BR-10): someone else's message goes to Escalia support; the author is not told. */
+function ReportMessage({
   leaseId,
   message,
   tenant,
@@ -34,6 +64,67 @@ function Bubble({
   leaseId: string;
   message: LeaseMessage;
   tenant: boolean;
+  onOutcome: (outcome: MessageOutcome) => void;
+}) {
+  const t = useTranslations("leases.messages");
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [pending, start] = useTransition();
+  if (message.reportedByMe) {
+    return <span className="text-muted-foreground text-xs">{t("reported")}</span>;
+  }
+  if (!open) {
+    return (
+      <div>
+        <Button type="button" size="xs" variant="ghost" onClick={() => setOpen(true)}>
+          {t("report")}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <form
+      className="grid gap-2 rounded-md border p-2"
+      aria-labelledby={`${id}-title`}
+      action={(data) =>
+        start(async () => {
+          const outcome = await reportMessageAction(leaseId, message.id, tenant, data);
+          onOutcome(outcome);
+          if (outcome.status === "done") setOpen(false);
+        })
+      }
+    >
+      <p id={`${id}-title`} className="text-sm font-medium">
+        {t("reportTitle")}
+      </p>
+      <p className="text-muted-foreground text-xs">{t("reportHint")}</p>
+      <label htmlFor={`${id}-reason`} className="text-xs">
+        {t("reportReason")}
+      </label>
+      <Textarea id={`${id}-reason`} name="reason" maxLength={REPORT_REASON_MAX} rows={2} />
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" variant="destructive" pending={pending}>
+          {t("reportSend")}
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
+          {t("cancel")}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function Bubble({
+  leaseId,
+  message,
+  tenant,
+  searchQuery,
+  onOutcome,
+}: {
+  leaseId: string;
+  message: LeaseMessage;
+  tenant: boolean;
+  searchQuery: string;
   onOutcome: (outcome: MessageOutcome) => void;
 }) {
   const t = useTranslations("leases.messages");
@@ -69,7 +160,11 @@ function Bubble({
       </form>
     );
   } else {
-    content = <p className="whitespace-pre-wrap">{message.body}</p>;
+    content = searchQuery ? (
+      <HighlightedBody body={message.body ?? ""} query={searchQuery} />
+    ) : (
+      <p className="whitespace-pre-wrap">{message.body}</p>
+    );
   }
   return (
     <li
@@ -89,6 +184,9 @@ function Bubble({
           {t("readBy", { names: message.readBy.map((one) => one.name).join(", ") })}
         </span>
       ) : null}
+      {message.mine ? null : (
+        <ReportMessage leaseId={leaseId} message={message} tenant={tenant} onOutcome={onOutcome} />
+      )}
       {message.editable && !editing ? (
         <div className="flex gap-2">
           <Button type="button" size="sm" variant="outline" onClick={() => setEditing(true)}>
@@ -113,6 +211,51 @@ function Bubble({
   );
 }
 
+/** "Exporter en PDF" (FR-COM-01 AC-9): the thread as a PDF/A kept in the documents, opened from a short-lived link. */
+function ExportThread({
+  leaseId,
+  tenant,
+  onProblem,
+}: {
+  leaseId: string;
+  tenant: boolean;
+  onProblem: (problem: string | undefined) => void;
+}) {
+  const t = useTranslations("leases.messages");
+  const [pending, start] = useTransition();
+  const [url, setUrl] = useState<string>();
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          pending={pending}
+          onClick={() =>
+            start(async () => {
+              const outcome = await exportMessagesAction(leaseId, tenant);
+              setUrl(outcome.status === "link" ? outcome.url : undefined);
+              onProblem(messageProblem(outcome));
+            })
+          }
+        >
+          {pending ? t("exporting") : t("export")}
+        </Button>
+        <span className="text-muted-foreground text-xs">{t("exportHint")}</span>
+      </div>
+      {url ? (
+        <Callout tone="success">
+          {t("exported")}{" "}
+          <a href={url} target="_blank" rel="noopener noreferrer" className="underline">
+            {t("openExport")}
+          </a>
+        </Callout>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * FR-COM-01: "Messages", the thread of a lease between its landlords and its tenants, a card of the lease for the
  * landlord and of the tenant's lease for a tenant. Opening it marks what was received as read.
@@ -132,7 +275,17 @@ export function MessagesPanel({
   const [pending, start] = useTransition();
   // Optimistic: the message shows at once while it is sent; it goes if the server refuses it.
   const [optimistic, setOptimistic] = useState<string>();
+  const [searchInput, setSearchInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchedThread, setSearchedThread] = useState<MessageThread>();
+  const [searchError, setSearchError] = useState(false);
+  const [searchPending, startSearch] = useTransition();
+  const displayed = searchQuery && searchedThread ? searchedThread : thread;
+  const displayedQuery = searchedThread ? searchQuery : "";
   const unread = thread?.unreadCount ?? 0;
+  const router = useRouter();
+  // BR-12: a new message, an edit or a read receipt shows within a second, without reloading the page.
+  useEffect(() => subscribeLiveThread({ leaseId, onChange: () => router.refresh() }), [leaseId, router]);
   useEffect(() => {
     if (unread > 0) void markMessagesReadAction(leaseId, tenant);
   }, [unread, leaseId, tenant]);
@@ -150,16 +303,69 @@ export function MessagesPanel({
         ) : null}
         {thread ? (
           <>
-            {thread.messages.length === 0 ? (
-              <p className="text-muted-foreground text-sm">{t("empty")}</p>
+            <form
+              className="grid gap-2 sm:grid-cols-[1fr_auto_auto]"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const query = searchInput.trim();
+                if (query.length > 200) return;
+                if (!query) {
+                  setSearchQuery("");
+                  setSearchedThread(undefined);
+                  setSearchError(false);
+                  return;
+                }
+                setSearchQuery(query);
+                setSearchedThread(undefined);
+                setSearchError(false);
+                startSearch(async () => {
+                  const result = await searchMessagesAction(leaseId, tenant, query);
+                  setSearchedThread(result ?? undefined);
+                  setSearchError(result === null);
+                });
+              }}
+            >
+              <label className="sr-only" htmlFor={`${id}-search`}>
+                {t("searchLabel")}
+              </label>
+              <Input
+                id={`${id}-search`}
+                maxLength={200}
+                onChange={(event) => setSearchInput(event.currentTarget.value)}
+                placeholder={t("searchLabel")}
+                value={searchInput}
+              />
+              <Button type="submit" variant="outline" pending={searchPending}>
+                {t("search")}
+              </Button>
+              {searchQuery ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setSearchInput("");
+                    setSearchQuery("");
+                    setSearchedThread(undefined);
+                    setSearchError(false);
+                  }}
+                >
+                  {t("clearSearch")}
+                </Button>
+              ) : null}
+            </form>
+            {searchError ? <Callout tone="warning">{t("searchUnavailable")}</Callout> : null}
+            <ExportThread leaseId={leaseId} tenant={tenant} onProblem={setProblem} />
+            {displayed?.messages.length === 0 ? (
+              <p className="text-muted-foreground text-sm">{searchQuery ? t("searchEmpty") : t("empty")}</p>
             ) : (
               <ul className="grid gap-2">
-                {thread.messages.map((message) => (
+                {displayed?.messages.map((message) => (
                   <Bubble
                     key={message.id}
                     leaseId={leaseId}
                     message={message}
                     tenant={tenant}
+                    searchQuery={displayedQuery}
                     onOutcome={(next) => setProblem(messageProblem(next))}
                   />
                 ))}

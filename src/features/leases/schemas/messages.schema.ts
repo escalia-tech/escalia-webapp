@@ -18,6 +18,7 @@ const messageSchema = z.object({
   mine: z.boolean(),
   editable: z.boolean(),
   readBy: z.array(readerSchema),
+  reportedByMe: z.boolean().nullish(),
 });
 export type LeaseMessage = z.infer<typeof messageSchema>;
 
@@ -35,10 +36,13 @@ export function messagesFromThread(thread: MessageThread | null): LeaseMessage[]
   return thread?.messages ?? [];
 }
 
-export type MessageProblem = "body" | "id";
+export type MessageProblem = "body" | "id" | "reason";
+
+export const REPORT_REASON_MAX = 500;
 
 export type MessageOutcome =
   | { status: "done" }
+  | { status: "link"; url: string }
   | { status: "invalid"; reason: MessageProblem }
   | { status: "refused"; message: string | undefined; selfHelp?: true };
 
@@ -59,7 +63,15 @@ export function isId(value: string): boolean {
 
 /** The translation key (under `leases.messages.problems`) of what went wrong, or undefined when nothing did. */
 export function messageProblem(outcome: MessageOutcome): string | undefined {
-  if (outcome.status === "done") return undefined;
+  if (outcome.status === "done" || outcome.status === "link") return undefined;
   if (outcome.status === "invalid") return outcome.reason;
   return outcome.selfHelp ? "selfHelp" : "refused";
+}
+
+/** BR-10: the optional reason of a report, 500 characters at most once stripped; empty means none. */
+export function parseReportReason(form: FormData): { ok: true; reason: string | null } | { ok: false } {
+  const raw = form.get("reason");
+  const reason = typeof raw === "string" ? raw.trim() : "";
+  if (reason.length > REPORT_REASON_MAX) return { ok: false };
+  return { ok: true, reason: reason || null };
 }

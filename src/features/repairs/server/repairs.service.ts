@@ -106,14 +106,15 @@ export async function createRepair(form: FormData, language: string) {
   }
   const location = locations.items.find((option) => `${option.kind}:${option.id}` === parsed.data.location);
   if (!location) return { status: "invalid", field: "location" } satisfies RepairFailure;
-  const { location: _location, room, availability, ...intake } = parsed.data;
+  const { location: _location, room, availability, petNotes, accessNotes, media, ...intake } = parsed.data;
   const body = {
     ...(location.kind === "UNIT"
-      ? { unitId: location.id, room, availability, entryPermission: intake.entryPermission }
+      ? { unitId: location.id, room, availability, entryPermission: intake.entryPermission, petNotes, accessNotes }
       : { commonAreaId: location.id, entryPermission: false }),
     category: intake.category,
     urgency: intake.urgency,
     description: intake.description,
+    ...(media.length ? { mediaDocumentIds: media } : {}),
   };
   return send("repairs.create", "/actions/create-repair-request", body, language);
 }
