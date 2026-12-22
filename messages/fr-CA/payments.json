@@ -113,6 +113,12 @@
       "vacant": "{count, plural, =0 {Aucun logement vacant} one {# logement vacant} other {# logements vacants}}",
       "ending": "{count, plural, =0 {Aucun bail ne se termine d'ici 6 mois} one {# bail se termine d'ici 6 mois} other {# baux se terminent d'ici 6 mois}}"
     },
+    "recurring": {
+      "title": "Contrats récurrents",
+      "monthlyCost": "Coût mensuel estimé",
+      "netEstimate": "Estimation nette",
+      "note": "Estimation : loyers reçus ce mois-ci − coût mensuel des contrats récurrents."
+    },
     "latest": {
       "title": "Derniers retards",
       "none": "Aucun retard pour l'instant.",

@@ -113,6 +113,12 @@
       "vacant": "{count, plural, =0 {No vacant unit} one {# vacant unit} other {# vacant units}}",
       "ending": "{count, plural, =0 {No lease ends within 6 months} one {# lease ends within 6 months} other {# leases end within 6 months}}"
     },
+    "recurring": {
+      "title": "Recurring contracts",
+      "monthlyCost": "Estimated monthly cost",
+      "netEstimate": "Estimated net",
+      "note": "Estimate: rent received this month − monthly recurring contract cost."
+    },
     "latest": {
       "title": "Latest late payments",
       "none": "Nothing is late right now.",

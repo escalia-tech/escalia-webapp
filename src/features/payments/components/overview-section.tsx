@@ -1,12 +1,15 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
+import { SectionError } from "@/components/feedback/section-error";
 import { InfoTooltip } from "@/components/shared/info-tooltip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { fetchBuildingContracts } from "@/features/contracts/server/contracts.service";
 import { Link } from "@/i18n/navigation";
 import { formatMoney, formatMonth } from "@/lib/format";
 import { redirectIfUnauthenticated } from "@/server/auth/sign-in-redirect";
 import { failureState } from "@/server/bff-pages/failure";
+import { settle } from "@/server/bff-pages/sections";
 
 import { fetchOverview } from "../server/payments.service";
 
@@ -28,7 +31,10 @@ export async function OverviewSection({ buildingId }: { buildingId: string }) {
   ]);
   const money = (cents: number) => formatMoney(cents, locale) ?? "";
   try {
-    const page = await fetchOverview(buildingId, locale);
+    const [page, contracts] = await Promise.all([
+      fetchOverview(buildingId, locale),
+      settle(fetchBuildingContracts(buildingId, locale)),
+    ]);
     return (
       <section aria-labelledby="overview-title" className="grid gap-4">
         <div>
@@ -101,6 +107,25 @@ export async function OverviewSection({ buildingId }: { buildingId: string }) {
             </CardContent>
           </Card>
         </div>
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("recurring.title")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {contracts.ok ? (
+              <dl className="grid gap-3 sm:grid-cols-2">
+                <Figure label={t("recurring.monthlyCost")} value={money(contracts.value.costs.monthlyCents)} />
+                <Figure
+                  label={t("recurring.netEstimate")}
+                  value={page.rent ? money(page.rent.receivedCents - contracts.value.costs.monthlyCents) : t("empty")}
+                />
+              </dl>
+            ) : (
+              <SectionError title={t("recurring.title")} />
+            )}
+            {contracts.ok ? <p className="text-muted-foreground mt-2 text-sm">{t("recurring.note")}</p> : null}
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader>
             <CardTitle>{t("latest.title")}</CardTitle>
