@@ -1020,8 +1020,9 @@
     "cancel": "Cancel",
     "write": "Your message",
     "attachments": "Attach files (PDF, JPEG or PNG; up to 5 files, 10 MB each)",
-    "attachmentPending": "Uploading attachments…",
+    "attachmentPending": "Uploading attachments: {done} of {total}",
     "attachmentOpen": "Open",
+    "attachmentRemove": "Remove",
     "send": "Send",
     "readOnly": "The lease has ended: you can read the messages but no longer write.",
     "problems": {

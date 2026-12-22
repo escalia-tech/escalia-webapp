@@ -1020,8 +1020,9 @@
     "cancel": "Annuler",
     "write": "Votre message",
     "attachments": "Joindre des fichiers (PDF, JPEG ou PNG; 5 fichiers, 10 Mo chacun au maximum)",
-    "attachmentPending": "Téléversement des pièces jointes…",
+    "attachmentPending": "Téléversement des pièces jointes : {done} sur {total}",
     "attachmentOpen": "Ouvrir",
+    "attachmentRemove": "Retirer",
     "send": "Envoyer",
     "readOnly": "Le bail est terminé : vous pouvez relire les messages, mais plus en écrire.",
     "problems": {

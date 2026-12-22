@@ -303,6 +303,8 @@ export function MessagesPanel({
   const [pending, start] = useTransition();
   // Optimistic: the message shows at once while it is sent; it goes if the server refuses it.
   const [optimistic, setOptimistic] = useState<string>();
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [uploadedFiles, setUploadedFiles] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -415,32 +417,41 @@ export function MessagesPanel({
                 className="grid gap-2"
                 action={(data) => {
                   const body = String(data.get("body") ?? "").trim();
-                  const files = data
-                    .getAll("attachments")
-                    .filter((value): value is File => value instanceof File && value.size > 0);
+                  const files = selectedFiles;
                   if (files.length > 5) {
                     setProblem("attachments");
                     return;
                   }
                   if (body) setOptimistic(body);
                   start(async () => {
+                    setUploadedFiles(0);
                     const draft = new FormData();
                     draft.set("body", body);
-                    for (const file of files) {
+                    for (const [index, file] of files.entries()) {
                       const upload = new FormData();
                       upload.set("file", file, file.name);
-                      const attachment = await uploadThreadAttachmentAction(leaseId, tenant, upload);
+                      const attachment = await uploadThreadAttachmentAction(
+                        thread?.threadId ?? leaseId,
+                        tenant,
+                        upload,
+                      );
                       if (!attachment) {
                         setOptimistic(undefined);
                         setProblem("attachments");
+                        setUploadedFiles(0);
                         return;
                       }
                       draft.append("attachmentDocumentIds", attachment.documentId);
+                      setUploadedFiles(index + 1);
                     }
                     const outcome = await sendMessageAction(leaseId, tenant, draft, threadId);
                     setOptimistic(undefined);
                     setProblem(messageProblem(outcome));
-                    if (outcome.status === "done") formRef.current?.reset();
+                    if (outcome.status === "done") {
+                      formRef.current?.reset();
+                      setSelectedFiles([]);
+                      setUploadedFiles(0);
+                    }
                   });
                 }}
               >
@@ -448,7 +459,7 @@ export function MessagesPanel({
                   {t("write")}
                 </label>
                 <Textarea id={`${id}-body`} name="body" maxLength={BODY_MAX} required rows={3} />
-                {threadId ? (
+                {thread?.threadId ? (
                   <div className="grid gap-1">
                     <label htmlFor={`${id}-attachments`} className="text-sm">
                       {t("attachments")}
@@ -459,7 +470,45 @@ export function MessagesPanel({
                       type="file"
                       multiple
                       accept="application/pdf,image/jpeg,image/png"
+                      onChange={(event) => {
+                        const files = Array.from(event.currentTarget.files ?? []);
+                        if (files.length > 5) {
+                          setProblem("attachments");
+                          setSelectedFiles([]);
+                          return;
+                        }
+                        setSelectedFiles(files);
+                        setProblem(undefined);
+                      }}
                     />
+                    {selectedFiles.length > 0 ? (
+                      <ul className="flex flex-wrap gap-2" aria-label={t("attachments")}>
+                        {selectedFiles.map((file, index) => (
+                          <li
+                            className="bg-muted flex items-center gap-2 rounded-md px-2 py-1 text-xs"
+                            key={`${file.name}-${file.lastModified}-${file.size}`}
+                          >
+                            <span className="max-w-56 truncate">{file.name}</span>
+                            <Button
+                              type="button"
+                              size="xs"
+                              variant="ghost"
+                              aria-label={`${t("attachmentRemove")} ${file.name}`}
+                              onClick={() =>
+                                setSelectedFiles((previous) => previous.filter((_, position) => position !== index))
+                              }
+                            >
+                              ×
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {pending && selectedFiles.length > 0 ? (
+                      <p aria-live="polite" className="text-muted-foreground text-xs">
+                        {t("attachmentPending", { done: uploadedFiles, total: selectedFiles.length })}
+                      </p>
+                    ) : null}
                   </div>
                 ) : null}
                 <div>
