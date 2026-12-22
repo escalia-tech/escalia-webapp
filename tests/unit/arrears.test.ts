@@ -208,11 +208,13 @@ describe("the arrears calls to the BFF (FR-ARR-01)", () => {
 
 describe("arrears escalation preparation (FR-ARR-01 BR-9, FR-ARR-02 BR-2)", () => {
   it("uses exact cents, preserves the due day, and keeps instalments within the outstanding balance", () => {
-    expect(paymentPlanDraft("100,01", 3, "2027-01-31", "2027-01-30", 10_001)).toEqual([
+    const instalments = paymentPlanDraft("100,01", 3, "2027-01-31", "2027-01-30", 10_001);
+    expect(instalments).toEqual([
       { dueOn: "2027-01-31", amountCents: 3334 },
       { dueOn: "2027-02-28", amountCents: 3334 },
       { dueOn: "2027-03-31", amountCents: 3333 },
     ]);
+    expect(instalments.reduce((total, line) => total + line.amountCents, 0)).toBe(10_001);
     expect(paymentPlanDraft("100", 1, "2029-02-28", "2028-02-29", 10_000)).toHaveLength(1);
     expect(paymentPlanDraft("100", 1, "2029-03-01", "2028-02-29", 10_000)).toEqual([]);
     for (const [amount, count, date] of [
@@ -225,6 +227,13 @@ describe("arrears escalation preparation (FR-ARR-01 BR-9, FR-ARR-02 BR-2)", () =
     ] as const) {
       expect(paymentPlanDraft(amount, count, date, "2027-01-30", 10_001)).toEqual([]);
     }
+  });
+
+  it("FR-ARR-02 AC-2: the equal-instalment helper preserves the plan total to the cent", () => {
+    const instalments = paymentPlanDraft("100,01", 3, "2027-01-31", "2027-01-30", 10_001);
+    expect(instalments).toHaveLength(3);
+    expect(instalments.every((line) => line.amountCents > 0)).toBe(true);
+    expect(instalments.reduce((total, line) => total + line.amountCents, 0)).toBe(10_001);
   });
 
   it("loads the Today queue and the exact case preparation through the BFF", async () => {
