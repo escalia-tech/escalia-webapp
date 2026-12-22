@@ -30,6 +30,14 @@ describe("FR-ARR-05: the legal disclaimer on every BR-3 screen", () => {
     });
   }
 
+  it("FR-ARR-05 AC-4: every current BR-3 screen renders the shared disclaimer", () => {
+    for (const file of Object.values(SCREENS)) {
+      expect(readFileSync(join(process.cwd(), file), "utf8")).toMatch(
+        /<LegalDisclaimer variant="(draft|information|long)"/,
+      );
+    }
+  });
+
   it("FR-ARR-03 AC-7: the demand draft and signed-workflow screens start with the disclaimer", () => {
     for (const [file, nextContent] of [
       ["src/features/arrears/components/arrears-preparation.tsx", "<Card>"],
