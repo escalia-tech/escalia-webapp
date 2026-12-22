@@ -107,6 +107,14 @@ describe("recurring contracts interaction", () => {
     expect(html).not.toContain('aria-label="Add a contract"');
   });
 
+  it("FR-PORT-06 AC-8: shows the landlord's required-by note verbatim without a legal-rule badge", () => {
+    const html = render([contract]);
+
+    expect(html).toContain("Required by: Règlement municipal 2020-12");
+    expect(html).not.toContain("required by law");
+    expect(html).not.toContain("Legal requirement");
+  });
+
   it("keeps the contract list and ending action available when lookup data is unavailable", () => {
     const html = render([contract], false);
 
