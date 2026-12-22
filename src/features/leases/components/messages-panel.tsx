@@ -59,11 +59,13 @@ function ReportMessage({
   leaseId,
   message,
   tenant,
+  threadId = false,
   onOutcome,
 }: {
   leaseId: string;
   message: LeaseMessage;
   tenant: boolean;
+  threadId?: boolean;
   onOutcome: (outcome: MessageOutcome) => void;
 }) {
   const t = useTranslations("leases.messages");
@@ -88,7 +90,7 @@ function ReportMessage({
       aria-labelledby={`${id}-title`}
       action={(data) =>
         start(async () => {
-          const outcome = await reportMessageAction(leaseId, message.id, tenant, data);
+          const outcome = await reportMessageAction(leaseId, message.id, tenant, data, threadId);
           onOutcome(outcome);
           if (outcome.status === "done") setOpen(false);
         })
@@ -118,12 +120,14 @@ function Bubble({
   leaseId,
   message,
   tenant,
+  threadId,
   searchQuery,
   onOutcome,
 }: {
   leaseId: string;
   message: LeaseMessage;
   tenant: boolean;
+  threadId: boolean;
   searchQuery: string;
   onOutcome: (outcome: MessageOutcome) => void;
 }) {
@@ -142,7 +146,7 @@ function Bubble({
         className="grid gap-2"
         action={(data) =>
           start(async () => {
-            const outcome = await editMessageAction(leaseId, message.id, tenant, data);
+            const outcome = await editMessageAction(leaseId, message.id, tenant, data, threadId);
             onOutcome(outcome);
             if (outcome.status === "done") setEditing(false);
           })
@@ -185,7 +189,7 @@ function Bubble({
         </span>
       ) : null}
       {message.mine ? null : (
-        <ReportMessage leaseId={leaseId} message={message} tenant={tenant} onOutcome={onOutcome} />
+        <ReportMessage leaseId={leaseId} message={message} tenant={tenant} threadId={threadId} onOutcome={onOutcome} />
       )}
       {message.editable && !editing ? (
         <div className="flex gap-2">
@@ -199,7 +203,7 @@ function Bubble({
             disabled={pending}
             onClick={() =>
               withUndo(t("withdrawing"), tCommon("undo"), () =>
-                start(async () => onOutcome(await withdrawMessageAction(leaseId, message.id, tenant))),
+                start(async () => onOutcome(await withdrawMessageAction(leaseId, message.id, tenant, threadId))),
               )
             }
           >
@@ -264,10 +268,12 @@ export function MessagesPanel({
   leaseId,
   thread,
   tenant = false,
+  threadId = false,
 }: {
   leaseId: string;
   thread: MessageThread | null;
   tenant?: boolean;
+  threadId?: boolean;
 }) {
   const t = useTranslations("leases.messages");
   const id = useId();
@@ -287,8 +293,8 @@ export function MessagesPanel({
   // BR-12: a new message, an edit or a read receipt shows within a second, without reloading the page.
   useEffect(() => subscribeLiveThread({ leaseId, onChange: () => router.refresh() }), [leaseId, router]);
   useEffect(() => {
-    if (unread > 0) void markMessagesReadAction(leaseId, tenant);
-  }, [unread, leaseId, tenant]);
+    if (unread > 0) void markMessagesReadAction(leaseId, tenant, threadId);
+  }, [unread, leaseId, tenant, threadId]);
   return (
     <Card className="max-w-3xl">
       <CardHeader>
@@ -319,7 +325,7 @@ export function MessagesPanel({
                 setSearchedThread(undefined);
                 setSearchError(false);
                 startSearch(async () => {
-                  const result = await searchMessagesAction(leaseId, tenant, query);
+                  const result = await searchMessagesAction(leaseId, tenant, query, threadId);
                   setSearchedThread(result ?? undefined);
                   setSearchError(result === null);
                 });
@@ -363,6 +369,7 @@ export function MessagesPanel({
                   <Bubble
                     key={message.id}
                     leaseId={leaseId}
+                    threadId={threadId}
                     message={message}
                     tenant={tenant}
                     searchQuery={displayedQuery}
@@ -386,7 +393,7 @@ export function MessagesPanel({
                   const body = String(data.get("body") ?? "").trim();
                   if (body) setOptimistic(body);
                   start(async () => {
-                    const outcome = await sendMessageAction(leaseId, tenant, data);
+                    const outcome = await sendMessageAction(leaseId, tenant, data, threadId);
                     setOptimistic(undefined);
                     setProblem(messageProblem(outcome));
                   });

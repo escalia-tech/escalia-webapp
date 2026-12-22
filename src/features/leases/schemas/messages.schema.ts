@@ -24,7 +24,8 @@ export type LeaseMessage = z.infer<typeof messageSchema>;
 
 /** `MessageThread` of the core (FR-COM-01): the messages of a lease, oldest first. */
 export const messageThreadSchema = z.object({
-  leaseId: z.string(),
+  leaseId: z.string().optional(),
+  threadId: z.string().optional(),
   readOnly: z.boolean(),
   unreadCount: z.number(),
   messages: z.array(messageSchema),

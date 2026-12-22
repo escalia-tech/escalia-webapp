@@ -36,15 +36,15 @@ describe("message inbox (FR-COM-01 I4)", () => {
     ).toBe(false);
   });
 
-  it("opens the owning lease, repair or arrears context for each thread", () => {
+  it("opens each conversation by its participant-scoped thread id", () => {
     const base = { threadId, type: "LEASE" as const, unreadCount: 0, readOnly: false };
-    expect(threadHref({ ...base, leaseId }, false)).toBe(`/leases/${leaseId}`);
-    expect(threadHref({ ...base, leaseId }, true)).toBe(`/tenant/${leaseId}`);
+    expect(threadHref({ ...base, leaseId }, false)).toBe(`/messages/threads/${threadId}`);
+    expect(threadHref({ ...base, leaseId }, true)).toBe(`/tenant/messages/threads/${threadId}`);
     expect(threadHref({ ...base, type: "REPAIR", repairRequestId: repairId }, true)).toBe(
-      `/tenant/repairs/${repairId}`,
+      `/tenant/messages/threads/${threadId}`,
     );
     expect(threadHref({ ...base, type: "ARREARS", arrearsCaseId: repairId }, false)).toBe(
-      `/payments/arrears/${repairId}`,
+      `/messages/threads/${threadId}`,
     );
   });
 

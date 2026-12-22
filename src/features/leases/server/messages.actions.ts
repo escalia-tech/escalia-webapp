@@ -11,6 +11,7 @@ import {
   editMessage,
   exportMessages,
   fetchMessageThread,
+  fetchThreadConversation,
   markMessagesRead,
   reportMessage,
   sendMessage,
@@ -25,12 +26,21 @@ function refresh(outcome: MessageOutcome, tenant: boolean): MessageOutcome {
   return outcome;
 }
 
-export async function sendMessageAction(leaseId: string, tenant: boolean, form: FormData): Promise<MessageOutcome> {
-  return refresh(await sendMessage(leaseId, form, await getLocale(), tenant), tenant);
+export async function sendMessageAction(
+  leaseId: string,
+  tenant: boolean,
+  form: FormData,
+  threadId = false,
+): Promise<MessageOutcome> {
+  return refresh(await sendMessage(leaseId, form, await getLocale(), tenant, threadId), tenant);
 }
 
-export async function markMessagesReadAction(leaseId: string, tenant: boolean): Promise<MessageOutcome> {
-  return refresh(await markMessagesRead(leaseId, await getLocale(), tenant), tenant);
+export async function markMessagesReadAction(
+  leaseId: string,
+  tenant: boolean,
+  threadId = false,
+): Promise<MessageOutcome> {
+  return refresh(await markMessagesRead(leaseId, await getLocale(), tenant, threadId), tenant);
 }
 
 export async function editMessageAction(
@@ -38,16 +48,18 @@ export async function editMessageAction(
   messageId: string,
   tenant: boolean,
   form: FormData,
+  threadId = false,
 ): Promise<MessageOutcome> {
-  return refresh(await editMessage(leaseId, messageId, form, await getLocale(), tenant), tenant);
+  return refresh(await editMessage(leaseId, messageId, form, await getLocale(), tenant, threadId), tenant);
 }
 
 export async function withdrawMessageAction(
   leaseId: string,
   messageId: string,
   tenant: boolean,
+  threadId = false,
 ): Promise<MessageOutcome> {
-  return refresh(await withdrawMessage(leaseId, messageId, await getLocale(), tenant), tenant);
+  return refresh(await withdrawMessage(leaseId, messageId, await getLocale(), tenant, threadId), tenant);
 }
 
 /** The thread as a PDF/A, kept in the documents; the page is not revalidated since the thread did not change. */
@@ -60,8 +72,9 @@ export async function reportMessageAction(
   messageId: string,
   tenant: boolean,
   form: FormData,
+  threadId = false,
 ): Promise<MessageOutcome> {
-  return refresh(await reportMessage(leaseId, messageId, form, await getLocale(), tenant), tenant);
+  return refresh(await reportMessage(leaseId, messageId, form, await getLocale(), tenant, threadId), tenant);
 }
 
 /** Returns only messages matching the caller's accent-insensitive conversation query. */
@@ -69,7 +82,10 @@ export async function searchMessagesAction(
   leaseId: string,
   tenant: boolean,
   query: string,
+  threadId = false,
 ): Promise<MessageThread | null> {
   if (query.trim().length > 200) return null;
-  return fetchMessageThread(leaseId, await getLocale(), tenant, query);
+  return threadId
+    ? fetchThreadConversation(leaseId, await getLocale(), tenant, query)
+    : fetchMessageThread(leaseId, await getLocale(), tenant, query);
 }
