@@ -168,6 +168,20 @@ describe("maintenance pages", () => {
     expect(repairDetailSchema.safeParse({ ...detail, allowedActions: undefined }).success).toBe(false);
   });
 
+  it.each(["en-CA", "fr-CA"] as const)(
+    "FR-MNT-02 AC-5: landlord and tenant repair screens do not show a lateness countdown in %s",
+    async (lang) => {
+      vi.mocked(fetchBffPage).mockResolvedValueOnce({ items: [summary], page: { page: 1, pageSize: 20, totalCount: 1 } });
+      const list = await renderList("landlord", lang);
+      const landlordDetail = await renderDetail("landlord", repairDetailSchema.parse(detail));
+      const tenantDetail = await renderDetail("tenant", repairDetailSchema.parse(detail));
+
+      for (const screen of [list, landlordDetail, tenantDetail]) {
+        expect(screen).not.toMatch(/en retard|overdue|countdown|late by/i);
+      }
+    },
+  );
+
   it("shows the participant conversation returned with an authorized repair detail", async () => {
     const html = await renderDetail("tenant", repairDetailSchema.parse({ ...detail, threadId: id }));
     expect(html).toContain(`data-thread-id="${id}"`);
