@@ -27,6 +27,18 @@ describe("FR-ARR-05: the legal disclaimer on every BR-3 screen", () => {
     });
   }
 
+  it("FR-ARR-03 AC-7: the demand draft and signed-workflow screens start with the disclaimer", () => {
+    for (const [file, nextContent] of [
+      ["src/features/arrears/components/arrears-preparation.tsx", "<Card>"],
+      ["src/features/arrears/components/arrears-workflow.tsx", "{planProgress ? null : <p role=\"status\">"],
+    ]) {
+      const source = readFileSync(join(process.cwd(), file), "utf8");
+      const disclaimer = source.indexOf('<LegalDisclaimer variant="draft" />');
+      expect(disclaimer).toBeGreaterThanOrEqual(0);
+      expect(disclaimer).toBeLessThan(source.indexOf(nextContent));
+    }
+  });
+
   it("FR-JUR-02 BR-7: the legal chip's panel carries the disclaimer and the referral page", () => {
     const chip = readFileSync(join(process.cwd(), "src/components/legal/legal-chip.tsx"), "utf8");
     expect(chip).toContain('useTranslations("common.legalDisclaimer")');
