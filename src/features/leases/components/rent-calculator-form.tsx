@@ -8,6 +8,7 @@ import { Callout } from "@/components/feedback/callout";
 import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { CurrencyInput } from "@/components/forms/currency-input";
+import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
 import { RuleChip } from "@/components/legal/rule-chip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -122,6 +123,7 @@ export function RentCalculatorForm({
 
   return (
     <>
+      <LegalDisclaimer variant="draft" />
       <form
         ref={form}
         className="grid gap-4"
