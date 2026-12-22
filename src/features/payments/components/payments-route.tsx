@@ -356,7 +356,9 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
                 label: t("month.columns.paidOn"),
                 value: row.settled?.paidOn
                   ? `${formatCalendarDate(row.settled.paidOn, locale)}${row.settled.lateDays ? ` · ${t("paidLate", { days: row.settled.lateDays })}` : ""}`
-                  : unavailable,
+                  : row.lastPaymentOn
+                    ? formatCalendarDate(row.lastPaymentOn, locale)
+                    : unavailable,
               },
             ],
           })),
@@ -407,7 +409,11 @@ async function MonthTable({ data, locale }: { data: PaymentsPage; locale: string
                 </TableCell>
                 <TableCell>{row.settled?.dueOn ? formatCalendarDate(row.settled.dueOn, locale) : ""}</TableCell>
                 <TableCell>
-                  {row.settled?.paidOn ? formatCalendarDate(row.settled.paidOn, locale) : ""}
+                  {row.settled?.paidOn
+                    ? formatCalendarDate(row.settled.paidOn, locale)
+                    : row.lastPaymentOn
+                      ? formatCalendarDate(row.lastPaymentOn, locale)
+                      : ""}
                   {row.settled?.lateDays ? (
                     <span className="block text-sm">{t("paidLate", { days: row.settled.lateDays })}</span>
                   ) : null}

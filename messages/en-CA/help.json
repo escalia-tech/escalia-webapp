@@ -12,7 +12,7 @@
       "credit": "Credit: an amount paid in excess, applied to the next rents.",
       "daysLate": "Days late: the number of days since the rent due date, while it is unpaid.",
       "dueOn": "Due on: the date the rent must be paid. Rent is due on the first day of each payment period.",
-      "paidOn": "Paid on: the date the payment was received, not the date it was recorded."
+      "paidOn": "Latest payment allocated to this rent charge, even while partly unpaid. A late-payment note appears only after the full charge is paid."
     },
     "import": {
       "confidence": "“To check”: Escalia is not sure it read this value correctly. Compare it with the document on the right.",

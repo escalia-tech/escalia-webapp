@@ -41,6 +41,7 @@ export const paymentsPageSchema = z.object({
       receivedCents: z.number().nullable().optional(),
       differenceCents: z.number().nullable().optional(),
       settled: SETTLED.nullable().optional(),
+      lastPaymentOn: z.string().nullable().optional(),
     }),
   ),
   unavailable: SOURCES,

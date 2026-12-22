@@ -115,6 +115,26 @@ describe("the month view as a CSV", () => {
     expect(unavailable.trimEnd().split("\r\n").at(-1)).toBe(",,,,,,,");
   });
 
+  it("FR-LEDG-06 AC-12: exports the last payment date for a partial rent without claiming it was late", () => {
+    const lines = monthCsv(
+      [
+        {
+          buildingName: "6-plex",
+          unitLabel: "1",
+          vacant: false,
+          chargedCents: 100_000,
+          receivedCents: 50_000,
+          differenceCents: 50_000,
+          lastPaymentOn: "2026-11-06",
+        },
+      ],
+      headers,
+      "Vacant",
+    ).replace("\uFEFF", "").trimEnd().split("\r\n");
+
+    expect(lines[1]?.split(",").slice(5)).toEqual(["", "2026-11-06", ""]);
+  });
+
   it("writes a cell that could run as a formula as text, and quotes what needs it", () => {
     const csv = monthCsv(
       [

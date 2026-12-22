@@ -12,7 +12,7 @@
       "credit": "Crédit : montant payé en trop, appliqué aux prochains loyers.",
       "daysLate": "Jours de retard : nombre de jours depuis la date d’échéance du loyer, tant qu’il n’est pas payé.",
       "dueOn": "Dû le : date à laquelle le loyer doit être payé. Le loyer est dû le premier jour de chaque période de paiement.",
-      "paidOn": "Payé le : date où le paiement a été reçu, pas la date où il a été inscrit."
+      "paidOn": "Dernier paiement affecté à ce loyer, même s’il reste un solde. Le retard est indiqué seulement lorsque le loyer est entièrement payé."
     },
     "import": {
       "confidence": "« À vérifier » : Escalia n’est pas certain d’avoir bien lu cette valeur. Comparez-la avec le document à droite.",

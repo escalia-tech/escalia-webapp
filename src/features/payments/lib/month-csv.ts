@@ -30,7 +30,7 @@ export function monthCsv(
         dollars(row.receivedCents),
         dollars(row.differenceCents),
         row.settled?.dueOn ?? "",
-        row.settled?.paidOn ?? "",
+        row.settled?.paidOn ?? row.lastPaymentOn ?? "",
         row.settled ? String(row.settled.lateDays) : "",
       ].join(","),
     );
