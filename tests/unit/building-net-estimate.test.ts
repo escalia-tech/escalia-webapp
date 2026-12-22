@@ -62,7 +62,7 @@ beforeEach(() => {
 });
 
 describe("FR-PORT-01 building overview finance cards", () => {
-  it("AC-15: subtracts recurring monthly costs from rent received and labels the result as an estimate", async () => {
+  it("FR-PORT-01 AC-15: subtracts recurring monthly costs from rent received and labels the result as an estimate", async () => {
     const { OverviewSection } = await import("@/features/payments/components/overview-section");
     const html = renderToStaticMarkup(await OverviewSection({ buildingId: "building-1" }));
 
@@ -73,7 +73,7 @@ describe("FR-PORT-01 building overview finance cards", () => {
     expect(html).toContain("Estimation : loyers reçus moins coût des contrats.");
   });
 
-  it("AC-16: keeps the rent empty state and avoids a zero estimate until rent tracking starts", async () => {
+  it("FR-PORT-01 AC-16: keeps the rent empty state and avoids a zero estimate until rent tracking starts", async () => {
     fetchOverview.mockResolvedValue(overview(null));
     const { OverviewSection } = await import("@/features/payments/components/overview-section");
     const html = renderToStaticMarkup(await OverviewSection({ buildingId: "building-1" }));
