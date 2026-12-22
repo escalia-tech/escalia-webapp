@@ -13,7 +13,7 @@
   "status": {
     "DRAFT": "Draft",
     "SIGNED": "Signed",
-    "RECORDED": "Recorded",
+    "RECORDED": "Imported, awaiting confirmation",
     "ENDED": "Ended",
     "READY": "Ready",
     "OUT_FOR_SIGNATURE": "Out for signature",

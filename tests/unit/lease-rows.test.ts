@@ -9,6 +9,7 @@ import { LeaseRows } from "@/features/leases/components/lease-rows";
 import type { LeasesByBuilding } from "@/features/leases/schemas/leases.schema";
 
 import leasesEn from "../../messages/en-CA/leases.json";
+import leasesFr from "../../messages/fr-CA/leases.json";
 
 vi.mock("@/i18n/navigation", () => ({
   Link: (props: AnchorHTMLAttributes<HTMLAnchorElement>) => createElement("a", props),
@@ -50,5 +51,19 @@ describe("lease list balance display", () => {
     const html = render();
 
     expect(html).not.toContain("Balance");
+  });
+
+  it("FR-PORT-02 AC-9: labels a recorded imported lease as imported and awaiting confirmation", () => {
+    const recorded = { ...lease, status: "RECORDED" as const };
+    const html = renderToStaticMarkup(
+      jsx(IntlProvider, {
+        locale: "fr-CA",
+        timeZone: "UTC",
+        messages: { leases: leasesFr },
+        children: jsx(LeaseRows, { leases: [recorded] }),
+      }),
+    );
+
+    expect(html).toContain("Importé, à confirmer");
   });
 });

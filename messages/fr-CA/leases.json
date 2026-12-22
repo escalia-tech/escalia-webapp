@@ -13,7 +13,7 @@
   "status": {
     "DRAFT": "Brouillon",
     "SIGNED": "Signé",
-    "RECORDED": "Enregistré",
+    "RECORDED": "Importé, à confirmer",
     "ENDED": "Terminé",
     "READY": "Prêt",
     "OUT_FOR_SIGNATURE": "En signature",
