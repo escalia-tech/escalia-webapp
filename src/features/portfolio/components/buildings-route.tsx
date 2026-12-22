@@ -28,6 +28,7 @@ import { fetchDocuments } from "../server/documents.service";
 import { fetchBuilding, fetchBuildings, fetchUnitFinances } from "../server/portfolio.service";
 import { fetchUnit } from "../server/unit.service";
 import { BuildingOverviewSections } from "./building-overview-sections";
+import { buildingTab } from "./building-tab";
 import { BuildingView } from "./building-view";
 import { BuildingsTable } from "./buildings-table";
 import { DocumentsPanel } from "./documents-panel";
@@ -111,15 +112,7 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
     const active = building.units.filter((unit) => !unit.archived);
     const occupied = active.filter((unit) => occupancy?.get(unit.id)).length;
     const { address } = building;
-    const current =
-      tab === "loyers" ||
-      tab === "units" ||
-      tab === "leases" ||
-      tab === "contracts" ||
-      tab === "bylaws" ||
-      tab === "documents"
-        ? tab
-        : "overview";
+    const current = buildingTab(tab);
     return (
       <>
         <PageHeader
