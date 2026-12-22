@@ -61,6 +61,7 @@ const tenantNoticeSchema = z.object({
   cancelled: z.boolean(),
   corrections: z.array(correctionSchema),
   opened: z.boolean(),
+  entryNoticeId: z.string().nullish(),
 });
 export type TenantNotice = z.infer<typeof tenantNoticeSchema>;
 
@@ -108,6 +109,7 @@ export type NoticeBody = {
   periodEnd: string | null;
   publishAt: string | null;
   unitIds: string[];
+  entryRequired: boolean;
 };
 
 /** Reads the publish form: a type, a title of 1 to 100 and a text of 1 to 3,000 characters (FR-COM-03 BR-1). */
@@ -131,6 +133,10 @@ export function parseNotice(form: FormData): DraftParse<NoticeBody> {
   if (periodStart === undefined || periodEnd === undefined || publishAt === undefined) {
     return { ok: false, reason: "period" };
   }
+  const entryRequired =
+    form.get("entryRequired") === "on" ||
+    ((type === "PEST_TREATMENT" || type === "SAFETY") && periodStart !== null && periodEnd !== null);
+  if (entryRequired && (periodStart === null || periodEnd === null)) return { ok: false, reason: "period" };
   return {
     ok: true,
     body: {
@@ -147,6 +153,7 @@ export function parseNotice(form: FormData): DraftParse<NoticeBody> {
       periodEnd,
       publishAt,
       unitIds: [],
+      entryRequired,
     },
   };
 }

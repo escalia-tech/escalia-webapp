@@ -1,5 +1,7 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { TenantNotices } from "@/features/notices/components/tenant-notices";
 import {
   isId,
   noticeListSchema,
@@ -16,8 +18,13 @@ const store = {
 vi.mock("next/headers", () => ({ cookies: async () => store }));
 const revalidatePath = vi.fn();
 vi.mock("next/cache", () => ({ revalidatePath: (...args: unknown[]) => revalidatePath(...args) }));
-vi.mock("next-intl/server", () => ({ getLocale: async () => "fr-CA" }));
+vi.mock("next-intl/server", () => ({
+  getLocale: async () => "fr-CA",
+  getTranslations: async () => (key: string) => key,
+  getFormatter: async () => ({ dateTime: () => "" }),
+}));
 vi.mock("@/server/config/env", () => ({ getServerEnv: () => ({ bffBaseUrl: "http://bff.test" }) }));
+vi.mock("@/components/legal/rights-link", () => ({ RightsLink: () => null }));
 
 const BUILDING = "0197a000-0000-7000-8000-000000000001";
 const NOTICE = "0197a000-0000-7000-8000-000000000009";
@@ -65,8 +72,16 @@ describe("building notices (FR-COM-03)", () => {
   it("reads the lists of the landlord and of the tenant", () => {
     expect(noticeListSchema.parse({ items: [notice] }).items[0]?.readCount).toBe(1);
     expect(tenantNoticeListSchema.safeParse({ items: [{ id: NOTICE }] }).success).toBe(false);
+    expect(tenantNoticeListSchema.parse({ items: [{ ...tenantNotice(false), entryNoticeId: NOTICE }] }).items[0]?.entryNoticeId).toBe(NOTICE);
     expect(isId(NOTICE)).toBe(true);
     expect(isId("nope")).toBe(false);
+  });
+
+  it("links the tenant to their own unit entry notice", async () => {
+    const notices = tenantNoticeListSchema.parse({ items: [{ ...tenantNotice(false), entryNoticeId: NOTICE }] }).items;
+    const html = renderToStaticMarkup(await TenantNotices({ notices }));
+    expect(html).toContain(`href="#entry-notice-${NOTICE}"`);
+    expect(html).toContain("entryNoticeLink");
   });
 
   it("reads the publish form, with optional parts left null", () => {
@@ -78,8 +93,22 @@ describe("building notices (FR-COM-03)", () => {
       instructions: null,
       titleEn: null,
       periodStart: null,
+      entryRequired: false,
     });
     expect(parsed.ok && parsed.body.publishAt).toMatch(/^2027-02-01T/);
+  });
+
+  it("requires per-unit entry notices when selected, and infers them for pest and safety visits", () => {
+    const selected = parseNotice(form({ ...valid, entryRequired: "on", periodStart: "2027-02-01T10:00", periodEnd: "2027-02-01T11:00" }));
+    expect(selected.ok && selected.body.entryRequired).toBe(true);
+    expect(parseNotice(form({ ...valid, entryRequired: "on" }))).toEqual({ ok: false, reason: "period" });
+    const pest = parseNotice(form({
+      ...valid,
+      type: "PEST_TREATMENT",
+      periodStart: "2027-02-01T10:00",
+      periodEnd: "2027-02-01T11:00",
+    }));
+    expect(pest.ok && pest.body.entryRequired).toBe(true);
   });
 
   it("refuses what the core would refuse", () => {

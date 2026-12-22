@@ -29,6 +29,11 @@ export async function TenantNotices({ notices }: { notices: TenantNotice[] }) {
               </div>
               <p className="whitespace-pre-wrap">{notice.body}</p>
               {notice.instructions ? <p className="text-muted-foreground">{notice.instructions}</p> : null}
+              {notice.entryNoticeId ? (
+                <a className="text-primary underline underline-offset-4" href={`#entry-notice-${notice.entryNoticeId}`}>
+                  {t("entryNoticeLink")}
+                </a>
+              ) : null}
               {notice.periodStart ? (
                 <span className="text-muted-foreground text-xs">
                   {format.dateTime(new Date(notice.periodStart), { dateStyle: "medium", timeStyle: "short" })}

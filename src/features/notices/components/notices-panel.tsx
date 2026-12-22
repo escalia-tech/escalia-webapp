@@ -240,6 +240,13 @@ function PublishForm({
         <Input id={`${id}-publishAt`} type="datetime-local" name="publishAt" />
         <span className="text-muted-foreground text-xs">{t("form.publishAtHint")}</span>
       </div>
+      <div className="grid gap-1 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" name="entryRequired" />
+          {t("form.entryRequired")}
+        </label>
+        <span className="text-muted-foreground text-xs">{t("form.entryRequiredHint")}</span>
+      </div>
       {units.length > 0 ? (
         <fieldset className="grid gap-1 text-sm">
           <legend>{t("form.units")}</legend>

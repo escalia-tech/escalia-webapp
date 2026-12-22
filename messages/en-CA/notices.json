@@ -41,9 +41,12 @@
     "periodEnd": "Ends (optional)",
     "publishAt": "Publish later (optional)",
     "publishAtHint": "Leave empty to publish now; up to 60 days ahead.",
+    "entryRequired": "We need to enter the homes",
+    "entryRequiredHint": "Each occupied unit will get its own entry notice. Add the visit start and end.",
     "units": "Units concerned",
     "unitsHint": "No unit ticked: the whole building is notified."
   },
+  "entryNoticeLink": "View my entry notice",
   "problems": {
     "title": "The title must be 1 to 100 characters.",
     "body": "The message must be 1 to 3,000 characters, and the instructions at most 500.",

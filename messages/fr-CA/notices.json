@@ -41,9 +41,12 @@
     "periodEnd": "Fin (facultatif)",
     "publishAt": "Publier plus tard (facultatif)",
     "publishAtHint": "Laissez vide pour publier tout de suite; au plus 60 jours à l'avance.",
+    "entryRequired": "Nous devons entrer dans les logements",
+    "entryRequiredHint": "Chaque logement occupé recevra son avis d'accès. Indiquez le début et la fin de la visite.",
     "units": "Logements visés",
     "unitsHint": "Aucun logement coché : tout l'immeuble est avisé."
   },
+  "entryNoticeLink": "Voir mon avis d'accès au logement",
   "problems": {
     "title": "Le titre doit compter de 1 à 100 caractères.",
     "body": "Le message doit compter de 1 à 3 000 caractères, et les consignes au plus 500.",
