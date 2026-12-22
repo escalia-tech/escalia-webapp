@@ -103,6 +103,24 @@ describe("the letters of a lease (FR-DOC-03 BR-8)", () => {
     });
   });
 
+  it("FR-TEN-03 AC-2: warns when the jurisdiction check finds compulsory post-dated cheque wording", async () => {
+    const { checkPostdatedChequeText } = await import("@/features/leases/server/lease-letters.service");
+    const fetcher = answer(200, {
+      allowed: true,
+      findings: [{ outcome: "WARN", ruleKey: "lease.postdated_cheques.required_allowed" }],
+    });
+    vi.stubGlobal("fetch", fetcher);
+
+    expect(await checkPostdatedChequeText("Des chèques postdatés obligatoires.", "fr-CA")).toBe(true);
+    const [url, init] = fetcher.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(url.pathname).toBe("/actions/check-postdated-cheque-text");
+    expect(init.body).toBe(JSON.stringify({ text: "Des chèques postdatés obligatoires." }));
+
+    vi.stubGlobal("fetch", answer(200, { allowed: true, findings: [] }));
+    expect(await checkPostdatedChequeText("Les chèques sont acceptés volontairement.", "fr-CA")).toBe(false);
+    expect(await checkPostdatedChequeText("   ", "fr-CA")).toBe(false);
+  });
+
   it("refreshes the lease page only after a letter was sent", async () => {
     const { sendLetterAction } = await import("@/features/leases/server/lease-letters.actions");
     vi.stubGlobal("fetch", answer(201, {}));

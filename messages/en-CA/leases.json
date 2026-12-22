@@ -908,6 +908,7 @@
       "recipients": "Recipients",
       "subject": "Subject",
       "body": "Message",
+      "postdatedChequeWarning": "This wording appears to require post-dated cheques. Quebec law does not allow them to be required; please reword this sentence.",
       "notice": "A free letter does not replace an official notice: a title such as “formal notice” or “notice of…” is refused.",
       "preview": "Preview",
       "previewTitle": "Letter preview",

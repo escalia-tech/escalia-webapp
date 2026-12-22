@@ -908,6 +908,7 @@
       "recipients": "Destinataires",
       "subject": "Objet",
       "body": "Message",
+      "postdatedChequeWarning": "Cette formulation semble rendre les chèques postdatés obligatoires. La loi québécoise ne permet pas de les imposer : reformulez cette phrase.",
       "notice": "Une lettre libre ne remplace pas un avis officiel : un titre comme « mise en demeure » ou « avis de… » est refusé.",
       "preview": "Aperçu",
       "previewTitle": "Aperçu de la lettre",

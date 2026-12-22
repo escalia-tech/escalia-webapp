@@ -34,6 +34,30 @@ export async function sendLetter(leaseId: string, form: FormData, language: stri
   return result.ok ? { status: "done" } : { status: "refused", message: result.message };
 }
 
+/** FR-TEN-03 AC-2: warn when free-letter wording makes post-dated cheques sound compulsory. */
+export async function checkPostdatedChequeText(text: string, language: string): Promise<boolean> {
+  if (!text.trim()) return false;
+  try {
+    const result = await postBffAction(
+      "lease.letter.check-postdated-cheques",
+      "/actions/check-postdated-cheque-text",
+      { text },
+      language,
+    );
+    if (!result.ok || typeof result.body !== "object" || result.body === null) return false;
+    const findings = (result.body as { findings?: unknown }).findings;
+    return (
+      Array.isArray(findings) &&
+      findings.some((finding) => {
+        if (typeof finding !== "object" || finding === null) return false;
+        return (finding as { outcome?: unknown }).outcome === "WARN";
+      })
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** The watermarked preview of a draft, as the BFF makes it; read for this request only and never cached. */
 export async function previewLetter(
   leaseId: string | null,

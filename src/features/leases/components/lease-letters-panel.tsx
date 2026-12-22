@@ -20,7 +20,7 @@ import {
   SUBJECT_MAX,
 } from "../schemas/lease-letters.schema";
 import type { Lease } from "../schemas/leases.schema";
-import { sendLetterAction } from "../server/lease-letters.actions";
+import { checkPostdatedChequeTextAction, sendLetterAction } from "../server/lease-letters.actions";
 
 /** The people who can receive a free letter: the tenants and the guarantors (FR-DOC-03 BR-8). */
 function recipientsOf(lease: Lease) {
@@ -42,6 +42,7 @@ function Composer({
   const [pending, start] = useTransition();
   const [preview, setPreview] = useState<string>();
   const [previewFailed, setPreviewFailed] = useState(false);
+  const [postdatedChequeWarning, setPostdatedChequeWarning] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const id = useId();
   const recipients = recipientsOf(lease);
@@ -109,8 +110,19 @@ function Composer({
           maxLength={BODY_MAX}
           required
           className="border-input bg-background rounded-md border p-2 text-sm"
+          onChange={() => setPostdatedChequeWarning(false)}
+          onBlur={(event) => {
+            const checkedText = event.currentTarget.value;
+            void checkPostdatedChequeTextAction(checkedText).then((warning) => {
+              const body = form.current?.elements.namedItem("body");
+              if (body instanceof HTMLTextAreaElement && body.value === checkedText) {
+                setPostdatedChequeWarning(warning);
+              }
+            });
+          }}
         />
       </label>
+      {postdatedChequeWarning ? <Callout tone="warning">{t("compose.postdatedChequeWarning")}</Callout> : null}
       <Callout tone="info">{t("compose.notice")}</Callout>
       {previewFailed ? <Callout tone="danger">{t("problems.preview")}</Callout> : null}
       {preview ? (
