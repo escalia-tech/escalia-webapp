@@ -30,12 +30,14 @@ export default async function TenantMessagesPage({
   const query = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   const unread = query(params.unread) === "true";
   const leaseId = query(params.leaseId) ?? "";
+  const requestedPage = Number(query(params.page) ?? "1");
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 10_000) : 1;
   let inbox: Inbox;
   try {
     inbox = await fetchInbox(true, locale, {
       unread: unread || undefined,
       leaseId: leaseId || undefined,
-      page: 1,
+      page,
       pageSize: 25,
     });
   } catch (error) {
@@ -82,15 +84,20 @@ export default async function TenantMessagesPage({
       />
       <MessagesInbox
         items={inbox.items}
+        pageInfo={inbox.pageInfo}
         tenant
         locale={locale}
         emptyText={t("tenantEmpty")}
+        filters={{ unread, leaseId }}
         labels={{
           conversation: t("table.conversation"),
           latest: t("table.latest"),
           unread: t("table.unread"),
           readOnly: t("table.readOnly"),
           open: t("table.open"),
+          previous: t("pagination.previous"),
+          next: t("pagination.next"),
+          pageOf: t("pagination.pageOf", { page: "{page}", pages: "{pages}" }),
         }}
       />
     </>

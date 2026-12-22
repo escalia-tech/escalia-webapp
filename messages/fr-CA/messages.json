@@ -16,6 +16,11 @@
       "readOnly": "Lecture seule",
       "open": "Ouvrir"
     },
+    "pagination": {
+      "previous": "Précédent",
+      "next": "Suivant",
+      "pageOf": "Page {page} sur {pages}"
+    },
     "filters": {
       "unread": "Non lus seulement",
       "scope": "Immeuble ou bail",

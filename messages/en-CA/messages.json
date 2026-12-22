@@ -16,6 +16,11 @@
       "readOnly": "Read only",
       "open": "Open"
     },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {pages}"
+    },
     "filters": {
       "unread": "Unread only",
       "scope": "Building or lease",

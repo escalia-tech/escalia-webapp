@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { highlightMatches } from "@/features/leases/lib/highlight-match";
+import { inboxPageHref } from "@/features/leases/lib/inbox-page-url";
 import { threadHref } from "@/features/leases/lib/inbox-route";
 import { inboxSchema } from "@/features/leases/schemas/inbox.schema";
 import { messageSchema, parseDraft } from "@/features/leases/schemas/messages.schema";
@@ -47,6 +48,16 @@ describe("message inbox (FR-COM-01 I4)", () => {
     expect(threadHref({ ...base, type: "ARREARS", arrearsCaseId: repairId }, false)).toBe(
       `/messages/threads/${threadId}`,
     );
+  });
+
+  it("preserves role-specific filters while paging through inbox results", () => {
+    expect(inboxPageHref(false, 2, { unread: true, buildingId: leaseId, type: "REPAIR" })).toBe(
+      `/messages?unread=true&buildingId=${leaseId}&type=REPAIR&page=2`,
+    );
+    expect(inboxPageHref(true, 3, { unread: true, leaseId })).toBe(
+      `/tenant/messages?unread=true&leaseId=${leaseId}&page=3`,
+    );
+    expect(inboxPageHref(true, 2, { buildingId: leaseId, type: "REPAIR" })).toBe("/tenant/messages?page=2");
   });
 
   it("accepts up to five validated attachment ids in a message draft", () => {
@@ -106,10 +117,12 @@ describe("message inbox (FR-COM-01 I4)", () => {
     );
     vi.stubGlobal("fetch", fetcher);
     const { fetchInbox } = await import("@/features/leases/server/inbox.service");
-    await fetchInbox(false, "en-CA", { unread: true, leaseId, pageSize: 5 });
-    await fetchInbox(true, "en-CA", { leaseId, unread: true });
-    expect(String(fetcher.mock.calls[0]?.[0])).toContain(`/pages/inbox?unread=true&leaseId=${leaseId}&pageSize=5`);
-    expect(String(fetcher.mock.calls[1]?.[0])).toContain(`/pages/my-messages?leaseId=${leaseId}&unread=true`);
+    await fetchInbox(false, "en-CA", { unread: true, leaseId, page: 2, pageSize: 5 });
+    await fetchInbox(true, "en-CA", { leaseId, unread: true, page: 3 });
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain(
+      `/pages/inbox?unread=true&leaseId=${leaseId}&page=2&pageSize=5`,
+    );
+    expect(String(fetcher.mock.calls[1]?.[0])).toContain(`/pages/my-messages?leaseId=${leaseId}&unread=true&page=3`);
   });
 
   it("creates a general conversation only with valid lease, subject, and selected tenant ids", async () => {

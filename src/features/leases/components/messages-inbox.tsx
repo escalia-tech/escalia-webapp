@@ -9,20 +9,34 @@ import { formatDateTime } from "@/lib/format";
 
 import { threadHref } from "../lib/inbox-route";
 import type { InboxItem } from "../schemas/inbox.schema";
+import { InboxPagination } from "./inbox-pagination";
 import { LiveRefresh } from "./live-refresh";
 
 export function MessagesInbox({
   items,
+  pageInfo,
   tenant,
   locale,
   emptyText,
   labels,
+  filters,
 }: {
   items: InboxItem[];
+  pageInfo: { page: number; pageSize: number; totalCount: number };
   tenant: boolean;
   locale: string;
   emptyText: string;
-  labels: { conversation: string; latest: string; unread: string; readOnly: string; open: string };
+  labels: {
+    conversation: string;
+    latest: string;
+    unread: string;
+    readOnly: string;
+    open: string;
+    previous: string;
+    next: string;
+    pageOf: string;
+  };
+  filters: { unread: boolean; buildingId?: string; leaseId?: string; type?: string };
 }) {
   if (items.length === 0) {
     return (
@@ -82,6 +96,7 @@ export function MessagesInbox({
           </TableBody>
         </Table>
       </div>
+      <InboxPagination tenant={tenant} {...pageInfo} filters={filters} labels={labels} />
     </>
   );
 }

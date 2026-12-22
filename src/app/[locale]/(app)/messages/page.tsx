@@ -32,13 +32,15 @@ export default async function MessagesPage({
   const buildingId = one(params.buildingId) ?? "";
   const requestedType = one(params.type) ?? "";
   const type = ["LEASE", "REPAIR", "ARREARS", "GENERAL"].includes(requestedType) ? requestedType : "";
+  const requestedPage = Number(one(params.page) ?? "1");
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 10_000) : 1;
   let inbox: Inbox;
   try {
     inbox = await fetchInbox(false, locale, {
       unread: unread || undefined,
       buildingId: buildingId || undefined,
       type: type || undefined,
-      page: 1,
+      page,
       pageSize: 25,
     });
   } catch (error) {
@@ -82,15 +84,20 @@ export default async function MessagesPage({
       />
       <MessagesInbox
         items={inbox.items}
+        pageInfo={inbox.pageInfo}
         tenant={false}
         locale={locale}
         emptyText={t("landlordEmpty")}
+        filters={{ unread, buildingId, type }}
         labels={{
           conversation: t("table.conversation"),
           latest: t("table.latest"),
           unread: t("table.unread"),
           readOnly: t("table.readOnly"),
           open: t("table.open"),
+          previous: t("pagination.previous"),
+          next: t("pagination.next"),
+          pageOf: t("pagination.pageOf", { page: "{page}", pages: "{pages}" }),
         }}
       />
     </>
