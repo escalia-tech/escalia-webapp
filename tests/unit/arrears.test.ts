@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { paymentPlanDraft } from "@/features/arrears/lib/payment-plan-draft";
 import {
   arrearsCaseListSchema,
+  arrearsCaseSchema,
   outcomeOf,
   parseLeaseReminderSettings,
   parsePause,
@@ -48,6 +49,13 @@ const arrears = {
   amountDue: CAD(150000),
   overThreeWeeks: false,
 };
+
+describe("arrears conversation thread reference (FR-COM-01 I1)", () => {
+  it("retains the optional participant-scoped thread id from the core case", () => {
+    expect(arrearsCaseSchema.parse({ ...arrears, threadId: CASE }).threadId).toBe(CASE);
+    expect(arrearsCaseSchema.parse(arrears).threadId).toBeUndefined();
+  });
+});
 
 describe("what a landlord types about an arrears case (FR-ARR-01)", () => {
   it("reads a pause until a day, or until resumed", () => {

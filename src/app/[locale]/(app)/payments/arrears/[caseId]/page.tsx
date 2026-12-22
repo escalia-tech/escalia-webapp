@@ -16,8 +16,9 @@ import {
   fetchArrearsEscalation,
   fetchArrearsPreparation,
 } from "@/features/arrears/server/arrears.service";
+import { MessagesPanel } from "@/features/leases/components/messages-panel";
 import { messagesFromThread } from "@/features/leases/schemas/messages.schema";
-import { fetchMessageThread } from "@/features/leases/server/messages.service";
+import { fetchThreadConversation } from "@/features/leases/server/messages.service";
 import { fetchEvidenceDocuments } from "@/features/portfolio/server/documents.service";
 import { Link } from "@/i18n/navigation";
 import { isApplicationError } from "@/lib/observability/errors/application-error";
@@ -48,10 +49,12 @@ export default async function PreparationPage({
   const evidenceContext = caseDetails.status === "fulfilled" ? caseDetails.value : null;
   const [thread, leaseDocumentResult, caseDocumentResult] = evidenceContext
     ? await Promise.all([
-        fetchMessageThread(evidenceContext.leaseId, locale).then(
-          (value) => ({ ok: true as const, value }),
-          () => ({ ok: false as const }),
-        ),
+        evidenceContext.threadId
+          ? fetchThreadConversation(evidenceContext.threadId, locale).then(
+              (value) => ({ ok: true as const, value }),
+              () => ({ ok: false as const }),
+            )
+          : Promise.resolve({ ok: false as const }),
         fetchEvidenceDocuments("LEASE", evidenceContext.leaseId, locale).then(
           (value) => ({ ok: true as const, value }),
           () => ({ ok: false as const }),
@@ -100,6 +103,9 @@ export default async function PreparationPage({
           messagesUnavailable={thread?.ok !== true || !thread.value}
           documents={evidenceDocuments}
         />
+      ) : null}
+      {evidenceContext?.threadId ? (
+        <MessagesPanel leaseId={evidenceContext.threadId} thread={thread?.ok ? thread.value : null} threadId />
       ) : null}
       {content}
     </div>

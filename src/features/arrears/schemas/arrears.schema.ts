@@ -15,6 +15,7 @@ export type CaseState = (typeof CASE_STATES)[number];
 /** `ArrearsCase` of the core (FR-ARR-01): a lease's rent unpaid past its due date. */
 export const arrearsCaseSchema = z.object({
   id: z.string(),
+  threadId: z.string().nullish(),
   leaseId: z.string(),
   buildingId: z.string().nullish(),
   unitLabel: z.string(),
