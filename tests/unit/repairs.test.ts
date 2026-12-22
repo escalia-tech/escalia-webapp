@@ -647,7 +647,7 @@ describe("repair list route", () => {
     expect(html).toContain("Buanderie · Bâtiment A");
   });
 
-  it("uses the shared emergency contacts and links to the repair article sections for urgent repairs", async () => {
+  it("FR-TEN-06 AC-5: the repair emergency screen uses the rights guide's shared contacts", async () => {
     vi.mocked(fetchBffPage)
       .mockResolvedValueOnce(emptyRepairPage)
       .mockResolvedValueOnce({ items: [{ kind: "UNIT", id: unitId, buildingId: id, label: "Unit 2" }] });
