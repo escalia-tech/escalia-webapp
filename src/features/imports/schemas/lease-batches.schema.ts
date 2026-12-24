@@ -493,6 +493,7 @@ const CHECK_CODES = [
   "overlap_lease",
   "same_building",
   "email_slip",
+  "rescan",
 ] as const;
 export type CheckKey = `checks.${(typeof CHECK_CODES)[number] | "refused"}`;
 

@@ -121,6 +121,7 @@ export function LeaseDropZone({ batchId, room }: { batchId: string; room: number
         }}
       >
         <span>{t("drop", { max: MAX_LEASE_FILES })}</span>
+        <span className="text-muted-foreground text-xs">{t("scanTip")}</span>
         <input
           ref={input}
           type="file"

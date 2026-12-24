@@ -149,6 +149,7 @@
     "steps": "1. Drop · 2. Review · 3. Create · 4. Confirm the signatures",
     "deposit": "1. Drop",
     "drop": "Drop up to {max} signed leases (PDF or photos, 15 MB each).",
+    "scanTip": "Tip: a flat, sharp scan or photo, taken straight on, gives better and faster results.",
     "tooMany": "This batch has room for {room} more leases only. The others were not sent.",
     "review": "2. Review",
     "summary": "{files} files: {reading} being read, {ready} ready, {review} to complete, {failed} unreadable.",
@@ -294,7 +295,8 @@
       "no_contact": "The tenant has neither email nor phone. They cannot be invited to their space.",
       "overlap_lease": "Overlaps the lease of {tenant} already in Escalia ({period}).",
       "same_building": "Same landlord as {tenant}, at another address. Are these two leases in the same building?",
-      "email_slip": "this address looks like a typo of {suggestion}. Check it before inviting the tenant."
+      "email_slip": "this address looks like a typo of {suggestion}. Check it before inviting the tenant.",
+      "rescan": "Some pages look bent or tilted, so they were read in full and some values may be missing. A flat, straight scan or photo gives better and faster results. You can send it again if you wish."
     },
     "reviewRefusals": {
       "notFound": "This file does not exist, or it does not belong to your organization.",

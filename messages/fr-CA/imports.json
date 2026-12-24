@@ -149,6 +149,7 @@
     "steps": "1. Déposer · 2. Vérifier · 3. Créer · 4. Confirmer les signatures",
     "deposit": "1. Déposer",
     "drop": "Déposez jusqu’à {max} baux signés (PDF ou photos, 15 Mo chacun).",
+    "scanTip": "Conseil : un balayage ou une photo à plat, net et pris bien droit, donne des résultats meilleurs et plus rapides.",
     "tooMany": "Ce lot n’a de place que pour {room} baux de plus. Les autres n’ont pas été envoyés.",
     "review": "2. Vérifier",
     "summary": "{files} fichiers : {reading} en lecture, {ready} prêts, {review} à compléter, {failed} illisibles.",
@@ -294,7 +295,8 @@
       "no_contact": "Le locataire n’a ni courriel ni téléphone. Il ne pourra pas être invité à son espace.",
       "overlap_lease": "Chevauche le bail de {tenant} déjà dans Escalia ({period}).",
       "same_building": "Même locateur que {tenant}, à une autre adresse. Ces deux baux sont-ils dans le même immeuble ?",
-      "email_slip": "cette adresse ressemble à une faute de frappe de {suggestion}. Vérifiez-la avant d’inviter le locataire."
+      "email_slip": "cette adresse ressemble à une faute de frappe de {suggestion}. Vérifiez-la avant d’inviter le locataire.",
+      "rescan": "Certaines pages semblent courbées ou inclinées : elles ont été lues en entier et des valeurs peuvent manquer. Un balayage ou une photo à plat et bien droit donne des résultats meilleurs et plus rapides. Vous pouvez l’envoyer de nouveau si vous le souhaitez."
     },
     "reviewRefusals": {
       "notFound": "Ce fichier n’existe pas, ou il n’appartient pas à votre organisation.",
