@@ -6,7 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { ConfirmAction } from "@/components/feedback/confirm-action";
-import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -400,7 +399,6 @@ export function ArrearsWorkflow({
         <CardTitle>{t("progress")}</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-4">
-        <LegalDisclaimer variant="draft" />
         {planProgress ? null : <p role="status">{t(`status.${document.status}`)}</p>}
         {planProgress ? (
           <section className="grid gap-2 border-t pt-3" aria-label={t("planProgress")}>

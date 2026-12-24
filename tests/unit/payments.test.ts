@@ -130,7 +130,10 @@ describe("the month view as a CSV", () => {
       ],
       headers,
       "Vacant",
-    ).replace("\uFEFF", "").trimEnd().split("\r\n");
+    )
+      .replace("\uFEFF", "")
+      .trimEnd()
+      .split("\r\n");
 
     expect(lines[1]?.split(",").slice(5)).toEqual(["", "2026-11-06", ""]);
   });

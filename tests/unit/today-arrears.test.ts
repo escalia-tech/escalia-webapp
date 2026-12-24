@@ -129,7 +129,6 @@ describe("Today and private arrears preparation (FR-ARR-01 BR-9)", () => {
       createElement(ArrearsPreparation, { preparation, kind: "demand", canStart: true }),
     );
     expect(warning).toContain("noReminder");
-    expect(warning).toContain("legal-disclaimer");
     expect(warning).not.toContain("rentTotal");
     const draft = renderToStaticMarkup(
       createElement(ArrearsPreparation, {

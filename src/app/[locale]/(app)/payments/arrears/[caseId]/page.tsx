@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Callout } from "@/components/feedback/callout";
 import { SectionError } from "@/components/feedback/section-error";
 import { PageHeader } from "@/components/layout/page-header";
+import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
 import { ArrearsPreparation } from "@/features/arrears/components/arrears-preparation";
 import { ArrearsWorkflow } from "@/features/arrears/components/arrears-workflow";
 import { EvidencePackPanel } from "@/features/arrears/components/evidence-pack-panel";
@@ -83,6 +84,7 @@ export default async function PreparationPage({
   }
   return (
     <div className="grid gap-4">
+      <LegalDisclaimer variant="draft" />
       <PageHeader
         title={t(kind)}
         description={selected ? undefined : t("draft")}

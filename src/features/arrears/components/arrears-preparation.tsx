@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 
 import { Callout } from "@/components/feedback/callout";
 import { SuccessToast } from "@/components/feedback/success-toast";
-import { LegalDisclaimer } from "@/components/legal/legal-disclaimer";
 import { RuleChip } from "@/components/legal/rule-chip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -251,7 +250,6 @@ export function ArrearsPreparation({
   const { arrears } = preparation;
   return (
     <div className="grid gap-4">
-      <LegalDisclaimer variant="draft" />
       <Card>
         <CardHeader>
           <CardTitle>{t("caseTitle", { unit: arrears.unitLabel })}</CardTitle>

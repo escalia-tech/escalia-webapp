@@ -9,8 +9,8 @@ import { join } from "node:path";
  */
 const SCREENS: Record<string, string> = {
   "FR-ARR-02 payment plan and FR-ARR-03 formal demand (drafts)":
-    "src/features/arrears/components/arrears-preparation.tsx",
-  "FR-ARR-02/03 signing, delivery and email": "src/features/arrears/components/arrears-workflow.tsx",
+    "src/app/[locale]/(app)/payments/arrears/[caseId]/page.tsx",
+  "FR-ARR-02/03 signing, delivery and email": "src/app/[locale]/(app)/payments/arrears/[caseId]/page.tsx",
   "FR-MNT-04 entry notice (showings)": "src/features/showings/components/entry-forms.tsx",
   "FR-MNT-04 entry notice (repair visit)": "src/features/repairs/components/repair-forms.tsx",
   "FR-COM-03 building notice about works": "src/features/notices/components/notices-panel.tsx",
@@ -39,15 +39,14 @@ describe("FR-ARR-05: the legal disclaimer on every BR-3 screen", () => {
   });
 
   it("FR-ARR-03 AC-7: the demand draft and signed-workflow screens start with the disclaimer", () => {
-    for (const [file, nextContent] of [
-      ["src/features/arrears/components/arrears-preparation.tsx", "<Card>"],
-      ["src/features/arrears/components/arrears-workflow.tsx", '{planProgress ? null : <p role="status">'],
-    ]) {
-      const source = readFileSync(join(process.cwd(), file), "utf8");
-      const disclaimer = source.indexOf('<LegalDisclaimer variant="draft" />');
-      expect(disclaimer).toBeGreaterThanOrEqual(0);
-      expect(disclaimer).toBeLessThan(source.indexOf(nextContent));
-    }
+    const source = readFileSync(
+      join(process.cwd(), "src/app/[locale]/(app)/payments/arrears/[caseId]/page.tsx"),
+      "utf8",
+    );
+    const disclaimer = source.indexOf('<LegalDisclaimer variant="draft" />');
+    expect(disclaimer).toBeGreaterThanOrEqual(0);
+    expect(disclaimer).toBeLessThan(source.indexOf("{current && selected ? ("));
+    expect(disclaimer).toBeLessThan(source.indexOf("{evidenceContext ? ("));
   });
 
   it("FR-ARR-05 AC-1: the rent calculator keeps the disclaimer before its form content", () => {

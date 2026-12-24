@@ -311,17 +311,21 @@ export function MessagesPanel({
   const [searchedThread, setSearchedThread] = useState<MessageThread>();
   const [searchError, setSearchError] = useState(false);
   const [searchPending, startSearch] = useTransition();
+  const [clientReady, setClientReady] = useState(false);
   const displayed = searchQuery && searchedThread ? searchedThread : thread;
   const displayedQuery = searchedThread ? searchQuery : "";
   const unread = thread?.unreadCount ?? 0;
   const router = useRouter();
   // BR-12: a new message, an edit or a read receipt shows within a second, without reloading the page.
-  useEffect(() => subscribeLiveThread({ leaseId, onChange: () => router.refresh() }), [leaseId, router]);
+  useEffect(() => {
+    setClientReady(true);
+    return subscribeLiveThread({ leaseId, onChange: () => router.refresh() });
+  }, [leaseId, router]);
   useEffect(() => {
     if (unread > 0) void markMessagesReadAction(leaseId, tenant, threadId);
   }, [unread, leaseId, tenant, threadId]);
   return (
-    <Card className="max-w-3xl">
+    <Card className="max-w-3xl" data-testid="messages-panel" data-client-ready={clientReady}>
       <CardHeader>
         <CardTitle>{t("title")}</CardTitle>
         <CardDescription>{t(tenant ? "tenantDescription" : "description")}</CardDescription>
@@ -386,23 +390,27 @@ export function MessagesPanel({
             </form>
             {searchError ? <Callout tone="warning">{t("searchUnavailable")}</Callout> : null}
             <ExportThread leaseId={leaseId} tenant={tenant} threadId={threadId} onProblem={setProblem} />
-            {displayed?.messages.length === 0 ? (
-              <p className="text-muted-foreground text-sm">{searchQuery ? t("searchEmpty") : t("empty")}</p>
-            ) : (
-              <ul className="grid gap-2">
-                {displayed?.messages.map((message) => (
-                  <Bubble
-                    key={message.id}
-                    leaseId={leaseId}
-                    threadId={threadId}
-                    message={message}
-                    tenant={tenant}
-                    searchQuery={displayedQuery}
-                    onOutcome={(next) => setProblem(messageProblem(next))}
-                  />
-                ))}
-              </ul>
-            )}
+            <div aria-live="polite" aria-busy={searchPending}>
+              {displayed?.messages.length === 0 ? (
+                <p className="text-muted-foreground text-sm" role="status" data-testid="thread-search-empty">
+                  {searchQuery ? t("searchEmpty") : t("empty")}
+                </p>
+              ) : (
+                <ul className="grid gap-2">
+                  {displayed?.messages.map((message) => (
+                    <Bubble
+                      key={message.id}
+                      leaseId={leaseId}
+                      threadId={threadId}
+                      message={message}
+                      tenant={tenant}
+                      searchQuery={displayedQuery}
+                      onOutcome={(next) => setProblem(messageProblem(next))}
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
             {optimistic ? (
               <p className="bg-primary/10 ml-auto max-w-[80%] rounded-lg p-3 text-sm whitespace-pre-wrap opacity-70">
                 {optimistic}

@@ -171,7 +171,10 @@ describe("maintenance pages", () => {
   it.each(["en-CA", "fr-CA"] as const)(
     "FR-MNT-02 AC-5: landlord and tenant repair screens do not show a lateness countdown in %s",
     async (lang) => {
-      vi.mocked(fetchBffPage).mockResolvedValueOnce({ items: [summary], page: { page: 1, pageSize: 20, totalCount: 1 } });
+      vi.mocked(fetchBffPage).mockResolvedValueOnce({
+        items: [summary],
+        page: { page: 1, pageSize: 20, totalCount: 1 },
+      });
       const list = await renderList("landlord", lang);
       const landlordDetail = await renderDetail("landlord", repairDetailSchema.parse(detail));
       const tenantDetail = await renderDetail("tenant", repairDetailSchema.parse(detail));
@@ -231,8 +234,8 @@ describe("maintenance pages", () => {
     await fetchRepair("tenant", id, "fr-CA");
     await fetchRepair("landlord", id, "en-CA");
     expect(vi.mocked(fetchBffPage).mock.calls.map(([, path, , options]) => [path, options])).toEqual([
-      ["/pages/my-repairs", { language: "fr-CA", query: { page: "2" } }],
-      ["/pages/repairs", { language: "en-CA", query: { page: "3" } }],
+      ["/pages/my-repairs", { language: "fr-CA", query: { page: "2", pageSize: "20" } }],
+      ["/pages/repairs", { language: "en-CA", query: { page: "3", pageSize: "20" } }],
       [`/pages/my-repairs/${id}`, { language: "fr-CA" }],
       [`/pages/repairs/${id}`, { language: "en-CA" }],
     ]);
