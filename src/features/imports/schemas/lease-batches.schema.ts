@@ -18,6 +18,7 @@ export const OCR_FAILURES = [
   "ENCRYPTED_PDF",
   "ENGINE_TIMEOUT",
   "ENGINE_ERROR",
+  "CLOUD_OCR_NOT_ALLOWED",
 ] as const;
 /** BR-1: 50 signed leases per batch, 15 MB each, PDF or a JPEG or PNG photo. */
 export const MAX_LEASE_FILES = 50;

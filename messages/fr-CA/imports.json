@@ -190,7 +190,8 @@
       "TOO_MANY_PAGES": "Le fichier compte plus de 12 pages.",
       "ENCRYPTED_PDF": "Ce PDF est protégé par un mot de passe. Envoyez une copie sans mot de passe.",
       "ENGINE_TIMEOUT": "La lecture a pris trop de temps. Réessayez plus tard.",
-      "ENGINE_ERROR": "La lecture a échoué. Réessayez plus tard."
+      "ENGINE_ERROR": "La lecture a échoué. Réessayez plus tard.",
+      "CLOUD_OCR_NOT_ALLOWED": "Escalia n’a pas pu lire ce fichier sur ses propres serveurs, et la lecture infonuagique est désactivée pour votre organisation. Autorisez la lecture infonuagique dans les paramètres de l’organisation, puis importez le fichier de nouveau."
     },
     "field": {
       "read": "Lu",

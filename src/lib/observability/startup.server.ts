@@ -22,11 +22,11 @@ export function logServerStartup(): void {
     otelEnabled: env.otelEnabled,
     demo: env.demoModeEnabled,
   });
-  if (env.otelEnabled) {
+  if (env.otelEnabled && !env.otlpEndpoint) {
     getLogger("instrumentation").warn(
       "telemetry.export.unconfigured",
       { reason: "no approved destination" },
-      "OTEL_ENABLED is true but no exporter is configured; nothing is exported",
+      "OTEL_ENABLED is true but OTEL_EXPORTER_OTLP_ENDPOINT is empty; nothing is exported",
     );
   }
 }

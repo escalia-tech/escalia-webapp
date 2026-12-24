@@ -190,7 +190,8 @@
       "TOO_MANY_PAGES": "The file has more than 12 pages.",
       "ENCRYPTED_PDF": "This PDF is password-protected. Send a copy without a password.",
       "ENGINE_TIMEOUT": "Reading took too long. Try again later.",
-      "ENGINE_ERROR": "Reading failed. Try again later."
+      "ENGINE_ERROR": "Reading failed. Try again later.",
+      "CLOUD_OCR_NOT_ALLOWED": "Escalia could not read this file on its own servers, and cloud reading is off for your organization. Allow cloud reading in the organization settings, then import the file again."
     },
     "field": {
       "read": "Read",

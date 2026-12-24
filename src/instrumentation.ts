@@ -1,13 +1,15 @@
 import type { Instrumentation } from "next";
 
 /**
- * Server instrumentation. Node runtime only; no remote exporter is registered (OTEL_ENABLED=false
- * by default). Next.js emits its own OpenTelemetry spans when a tracer provider is registered later.
+ * Server instrumentation. Node runtime only. Step 7: an OTLP exporter is registered only when
+ * OTEL_ENABLED=true and OTEL_EXPORTER_OTLP_ENDPOINT is set; Next.js then emits its own spans to it.
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     const { logServerStartup } = await import("./lib/observability/startup.server");
     logServerStartup();
+    const { startTelemetry } = await import("./lib/observability/tracing/otel.server");
+    await startTelemetry();
   }
 }
 

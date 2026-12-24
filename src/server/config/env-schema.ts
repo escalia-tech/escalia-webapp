@@ -35,6 +35,7 @@ const serverEnvSchema = z.object({
   NEXT_PUBLIC_CLIENT_LOGGING_ENABLED: booleanFlag,
   OTEL_ENABLED: booleanFlag,
   OTEL_SERVICE_NAME: z.preprocess(emptyToUndefined, z.string().min(1).default("escalia-webapp")),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.preprocess(emptyToUndefined, z.url().optional()),
   ESCALIA_BFF_URL: z.preprocess(emptyToUndefined, z.url().optional()),
   BFF_IMPORT_UPLOAD_TIMEOUT_MS: z.preprocess(
     emptyToUndefined,
@@ -60,6 +61,8 @@ export interface ServerEnv {
   clientLogLevel: LogLevel;
   clientLoggingEnabled: boolean;
   otelEnabled: boolean;
+  /** Base URL of the OTLP collector (traces and metrics go to `/v1/traces` and `/v1/metrics`). */
+  otlpEndpoint?: string;
   serviceName: string;
   upstreamTimeoutMs: number;
   importUploadTimeoutMs: number;
@@ -129,6 +132,7 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
     clientLoggingEnabled: data.NEXT_PUBLIC_CLIENT_LOGGING_ENABLED,
     otelEnabled: data.OTEL_ENABLED,
     serviceName: data.OTEL_SERVICE_NAME,
+    otlpEndpoint: data.OTEL_EXPORTER_OTLP_ENDPOINT,
     upstreamTimeoutMs: data.BFF_UPSTREAM_TIMEOUT_MS,
     importUploadTimeoutMs: data.BFF_IMPORT_UPLOAD_TIMEOUT_MS,
     bffBaseUrl: data.ESCALIA_BFF_URL,
