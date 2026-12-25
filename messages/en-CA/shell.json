@@ -85,7 +85,17 @@
       "demoSession": "Demo session",
       "settings": "Settings",
       "leaveDemo": "Leave demo mode",
-      "leaving": "Closing session…"
+      "leaving": "Closing session…",
+      "organizations": "Organization",
+      "switchFailed": "Could not switch organization. Try again.",
+      "roles": {
+        "OWNER": "Owner",
+        "CO_OWNER": "Co-owner",
+        "MANAGER": "Manager",
+        "ACCOUNTANT": "Accountant",
+        "MAINTENANCE": "Maintenance",
+        "VIEWER": "Read only"
+      }
     }
   },
   "breadcrumb": {

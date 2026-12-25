@@ -5,19 +5,32 @@ import { z } from "zod";
 import { fetchBffPage } from "@/server/bff-pages/client";
 import { getServerEnv } from "@/server/config/env";
 
-const shellSchema = z.object({ user: z.object({ subject: z.string(), roles: z.array(z.string()) }) });
+const shellSchema = z.object({
+  user: z.object({ subject: z.string(), roles: z.array(z.string()) }),
+  organizations: z.array(z.object({ id: z.string(), name: z.string(), role: z.string() })).default([]),
+  organizationId: z.string().nullish(),
+  role: z.string().nullish(),
+  permissions: z.array(z.string()).default([]),
+});
+
+/** What the BFF shell (`GET /pages/shell`) says about the signed-in person (ADR-0015). */
+export type Shell = z.infer<typeof shellSchema>;
 
 /**
- * The signed-in person's roles from the BFF shell (`GET /pages/shell`), used for audience-specific pages and menus. Null when there is no BFF
- * (the labelled demo) or it did not answer: the menu then keeps its default, and every page still checks access on
- * the server.
+ * The signed-in person from the BFF shell: roles, organizations, and the permissions held in the one they work in.
+ * Null when there is no BFF (the labelled demo) or it did not answer: the menu then keeps its default, and every page
+ * still checks access on the server.
  */
-export async function fetchShellRoles(language: string): Promise<string[] | null> {
+export async function fetchShell(language: string): Promise<Shell | null> {
   if (!getServerEnv().bffBaseUrl) return null;
   try {
-    const shell = await fetchBffPage("shell.get", "/pages/shell", shellSchema, { language });
-    return shell.user.roles;
+    return await fetchBffPage("shell.get", "/pages/shell", shellSchema, { language });
   } catch {
     return null;
   }
+}
+
+/** The signed-in person's roles from the BFF shell, used for audience-specific pages and menus. */
+export async function fetchShellRoles(language: string): Promise<string[] | null> {
+  return (await fetchShell(language))?.user.roles ?? null;
 }

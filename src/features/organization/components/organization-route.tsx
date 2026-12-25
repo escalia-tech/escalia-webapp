@@ -2,6 +2,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { SectionError } from "@/components/feedback/section-error";
+import { Can } from "@/components/layout/nav-audience";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PaymentInstructionsSettings } from "@/features/payment-methods/components/payment-instructions-settings";
@@ -71,7 +72,11 @@ export async function OrganizationRoute() {
                 </li>
               ))}
             </ul>
-            {organization.role === "OWNER" ? <InviteCoOwnerForm /> : null}
+            {organization.role === "OWNER" ? (
+              <Can permission="collaborators-create">
+                <InviteCoOwnerForm />
+              </Can>
+            ) : null}
           </CardContent>
         </Card>
         <CloudOcrSetting

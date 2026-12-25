@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Callout } from "@/components/feedback/callout";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { Steps } from "@/components/feedback/steps";
+import { Can } from "@/components/layout/nav-audience";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,7 +41,9 @@ export async function ImportsRoute() {
             <CardDescription>{t("upload.description")}</CardDescription>
           </CardHeader>
           <CardContent>
-            <UploadForm />
+            <Can permission="imports-edit">
+              <UploadForm />
+            </Can>
           </CardContent>
         </Card>
         <section className="grid gap-3">
@@ -168,7 +171,11 @@ export async function ImportRoute({ id }: { id: string }) {
                   </tbody>
                 </table>
               </div>
-              {job.status === "VALIDATED" ? <RunButton jobId={job.id} count={job.counts.valid} /> : null}
+              {job.status === "VALIDATED" ? (
+                <Can permission="imports-confirm">
+                  <RunButton jobId={job.id} count={job.counts.valid} />
+                </Can>
+              ) : null}
               {done ? (
                 <>
                   <Callout tone="info">{t("report.invite")}</Callout>

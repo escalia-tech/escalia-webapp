@@ -21,7 +21,11 @@
     "since": "depuis le {date}",
     "roles": {
       "OWNER": "Propriétaire",
-      "CO_OWNER": "Copropriétaire"
+      "CO_OWNER": "Copropriétaire",
+      "MANAGER": "Gestionnaire",
+      "ACCOUNTANT": "Comptable",
+      "MAINTENANCE": "Entretien",
+      "VIEWER": "Lecture seule"
     },
     "states": {
       "notConnected": "Le service des organisations n'est pas connecté dans cet environnement.",

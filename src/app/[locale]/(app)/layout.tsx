@@ -12,7 +12,7 @@ import { routing } from "@/i18n/routing";
 import { COOKIE_NAMES } from "@/lib/cookies";
 import { PATH_HEADER, safeReturnTo } from "@/lib/return-to";
 import { getSession } from "@/server/auth/session";
-import { fetchShellRoles } from "@/server/auth/shell";
+import { fetchShell } from "@/server/auth/shell";
 
 /**
  * Authenticated application area. Access control happens HERE (server side), not in the proxy and
@@ -37,10 +37,10 @@ export default async function AppLayout({
     return null;
   }
 
-  const [cookieStore, notifications, roles] = await Promise.all([
+  const [cookieStore, notifications, shell] = await Promise.all([
     cookies(),
     getNotifications(resolvedLocale),
-    fetchShellRoles(resolvedLocale),
+    fetchShell(resolvedLocale),
   ]);
   const defaultSidebarOpen = cookieStore.get(COOKIE_NAMES.sidebar)?.value !== "false";
 
@@ -49,7 +49,7 @@ export default async function AppLayout({
       defaultSidebarOpen={defaultSidebarOpen}
       user={{ displayName: session.user.displayName, initials: session.user.initials }}
       notifications={notifications}
-      navAudience={navAudience(roles)}
+      navAudience={navAudience(shell?.user.roles ?? null, shell)}
       offline={{ sessionKey: session.id, renderedAt: new Date().toISOString() }}
     >
       {children}

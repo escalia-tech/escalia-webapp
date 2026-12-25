@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { SectionError } from "@/components/feedback/section-error";
+import { Can } from "@/components/layout/nav-audience";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -96,10 +97,12 @@ export async function PaymentsRoute({ rawQuery }: { rawQuery: RawQuery }) {
       <div className="grid gap-5">
         {signals === null ? <SectionError title={t("toConfirm.title")} /> : null}
         {signals?.length ? (
-          <PaymentsToConfirm
-            signals={signals}
-            depositEmailSet={depositEmail === null ? null : Boolean(depositEmail.email)}
-          />
+          <Can permission="payments-record">
+            <PaymentsToConfirm
+              signals={signals}
+              depositEmailSet={depositEmail === null ? null : Boolean(depositEmail.email)}
+            />
+          </Can>
         ) : null}
         {depositEmail === null ? <SectionError title={t("depositEmail.title")} /> : null}
         {cases === null ? <SectionError title={t("arrears.title")} /> : null}

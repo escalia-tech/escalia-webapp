@@ -85,7 +85,17 @@
       "demoSession": "Session de démonstration",
       "settings": "Configuration",
       "leaveDemo": "Quitter le mode démo",
-      "leaving": "Fermeture de la session…"
+      "leaving": "Fermeture de la session…",
+      "organizations": "Organisation",
+      "switchFailed": "Impossible de changer d’organisation. Réessayez.",
+      "roles": {
+        "OWNER": "Propriétaire",
+        "CO_OWNER": "Copropriétaire",
+        "MANAGER": "Gestionnaire",
+        "ACCOUNTANT": "Comptable",
+        "MAINTENANCE": "Entretien",
+        "VIEWER": "Lecture seule"
+      }
     }
   },
   "breadcrumb": {

@@ -4,12 +4,12 @@ import { z } from "zod";
 export const organizationPageSchema = z.object({
   id: z.string(),
   name: z.string(),
-  role: z.enum(["OWNER", "CO_OWNER"]),
+  role: z.enum(["OWNER", "CO_OWNER", "MANAGER", "ACCOUNTANT", "MAINTENANCE", "VIEWER"]),
   members: z.array(
     z.object({
       personId: z.string(),
       displayName: z.string(),
-      role: z.enum(["OWNER", "CO_OWNER"]),
+      role: z.enum(["OWNER", "CO_OWNER", "MANAGER", "ACCOUNTANT", "MAINTENANCE", "VIEWER"]),
       acceptedAt: z.string().nullish(),
     }),
   ),

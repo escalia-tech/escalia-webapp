@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 
-import { LogOut, Monitor, Moon, Settings, Sun } from "lucide-react";
+import { Building2, LogOut, Monitor, Moon, Settings, Sun } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 
 import { writeLocaleSessionOverride } from "@/components/layout/locale-switcher";
+import { useNavAudience } from "@/components/layout/nav-audience";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { chooseOrganizationAction } from "@/features/organization/server/switch-organization.actions";
 import { LOCALE_META } from "@/i18n/config";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { isAppLocale, locales } from "@/i18n/routing";
@@ -33,6 +35,12 @@ const THEMES = [
   { value: "dark", icon: Moon },
   { value: "system", icon: Monitor },
 ] as const;
+
+const ROLES = ["OWNER", "CO_OWNER", "MANAGER", "ACCOUNTANT", "MAINTENANCE", "VIEWER"] as const;
+
+function isRole(role: string): role is (typeof ROLES)[number] {
+  return (ROLES as readonly string[]).includes(role);
+}
 
 interface AccountMenuProps {
   user: { displayName: string; initials: string };
@@ -50,6 +58,19 @@ export function AccountMenu({ user }: AccountMenuProps) {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const [leaving, setLeaving] = useState(false);
+  const { organizations = [], organizationId } = useNavAudience();
+  const [switching, setSwitching] = useState(false);
+  const [switchFailed, setSwitchFailed] = useState(false);
+
+  async function chooseOrganization(next: string) {
+    if (next === organizationId) return;
+    setSwitching(true);
+    setSwitchFailed(false);
+    const { ok } = await chooseOrganizationAction(next);
+    setSwitching(false);
+    if (ok) router.refresh();
+    else setSwitchFailed(true);
+  }
 
   async function leaveDemo() {
     setLeaving(true);
@@ -91,6 +112,35 @@ export function AccountMenu({ user }: AccountMenuProps) {
           <span className="text-foreground text-sm font-medium">{user.displayName}</span>
           <span className="text-muted-foreground text-xs">{t("account.demoSession")}</span>
         </DropdownMenuLabel>
+        {organizations.length > 1 ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-muted-foreground text-xs">
+              {t("account.organizations")}
+            </DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              value={organizationId ?? ""}
+              onValueChange={(next) => void chooseOrganization(next)}
+            >
+              {organizations.map((organization) => (
+                <DropdownMenuRadioItem key={organization.id} value={organization.id} disabled={switching}>
+                  <Building2 aria-hidden />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate">{organization.name}</span>
+                    <span className="text-muted-foreground text-xs">
+                      {isRole(organization.role) ? t(`account.roles.${organization.role}`) : organization.role}
+                    </span>
+                  </span>
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+            {switchFailed ? (
+              <p role="alert" className="text-destructive px-2 py-1 text-xs">
+                {t("account.switchFailed")}
+              </p>
+            ) : null}
+          </>
+        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>

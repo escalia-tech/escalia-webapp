@@ -1,6 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ALL_NAV, CONFIG_NAV, homePath, isNavItemActive, MAIN_NAV, navAudience, navFor } from "@/config/navigation";
+import {
+  ALL_NAV,
+  CONFIG_NAV,
+  can,
+  homePath,
+  isNavItemActive,
+  MAIN_NAV,
+  navAudience,
+  navFor,
+} from "@/config/navigation";
 
 const keys = (items: { key: string }[]) => items.map((item) => item.key);
 
@@ -50,6 +59,36 @@ describe("menu by membership (page model section 4)", () => {
     expect(keys([...ALL_NAV])).toContain("reports");
   });
 
+  it("ADR-0015: a member's menu follows the read permission of each area, whatever their role", () => {
+    const organizations = [{ id: "o1", name: "Gestion", role: "MAINTENANCE" }];
+    const maintenance = navAudience(["MAINTENANCE"], {
+      organizations,
+      organizationId: "o1",
+      permissions: ["buildings-read", "maintenance-read", "documents-read"],
+    });
+    expect(maintenance.landlord).toBe(true);
+    expect(keys(navFor(MAIN_NAV, maintenance))).toEqual([
+      "dashboard",
+      "buildings",
+      "maintenance",
+      "documents",
+      "rules",
+    ]);
+    expect(can(maintenance, "leases-read")).toBe(false);
+    expect(maintenance.organizations).toEqual(organizations);
+
+    const owner = navAudience(["OWNER"], { organizations, permissions: ["buildings-read", "leases-read"] });
+    expect(owner.organizationId).toBeNull();
+    expect(keys(navFor(MAIN_NAV, owner))).toEqual(["dashboard", "buildings", "leases", "rules"]);
+  });
+
+  it("a renter whose shell answered keeps their own leases and documents, without any permission", () => {
+    const renter = navAudience(["TENANT"], { organizations: [], permissions: [] });
+    expect(renter.landlord).toBe(false);
+    expect(keys(navFor(MAIN_NAV, renter))).toEqual(["tenant", "documents", "rules"]);
+    expect(can(navAudience(null), "leases-read")).toBe(true);
+  });
+
   it("no longer lists the units and tenants placeholders", () => {
     expect(keys([...ALL_NAV])).not.toContain("units");
     expect(keys([...ALL_NAV])).not.toContain("tenants");
@@ -78,6 +117,25 @@ describe("fetchShellRoles", () => {
     expect(await fetchShellRoles("fr-CA")).toEqual(["OWNER"]);
     vi.stubGlobal("fetch", answer(401, {}));
     expect(await fetchShellRoles("fr-CA")).toBeNull();
+  });
+
+  it("ADR-0015: reads the organizations, the current one and its permissions", async () => {
+    const { fetchShell } = await import("@/server/auth/shell");
+    vi.stubGlobal(
+      "fetch",
+      answer(200, {
+        user: { subject: "viewer-1", roles: ["VIEWER"] },
+        authMode: "dev",
+        organizations: [{ id: "o1", name: "Gestion", role: "VIEWER" }],
+        organizationId: "o1",
+        role: "VIEWER",
+        permissions: ["buildings-read"],
+      }),
+    );
+    const shell = await fetchShell("fr-CA");
+    expect(shell?.organizationId).toBe("o1");
+    expect(shell?.permissions).toEqual(["buildings-read"]);
+    expect(shell?.organizations).toHaveLength(1);
   });
 
   it("has no roles to read without a BFF", async () => {

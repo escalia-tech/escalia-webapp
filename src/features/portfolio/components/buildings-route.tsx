@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
+import { Can } from "@/components/layout/nav-audience";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { LinkTabs } from "@/components/ui/link-tabs";
@@ -271,7 +272,9 @@ export async function UnitRoute({ id, tab }: { id: string; tab?: string | undefi
               <details className="group rounded-lg border p-4">
                 <summary className="cursor-pointer text-sm font-medium">{t("unit.copyDisclosure")}</summary>
                 <div className="mt-4">
-                  <UnitCopyForm unit={unit} />
+                  <Can permission="buildings-edit">
+                    <UnitCopyForm unit={unit} />
+                  </Can>
                 </div>
               </details>
               <UnitHistory history={unit.history} />

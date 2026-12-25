@@ -2,6 +2,7 @@ import { Building2, SearchX } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/feedback/empty-state";
+import { Can } from "@/components/layout/nav-audience";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -51,9 +52,11 @@ export function BuildingsTable({ data, query }: { data: BuildingsPage; query: Bu
               </Button>
             </form>
           </search>
-          <Button asChild>
-            <Link href="/buildings/new">{t("add")}</Link>
-          </Button>
+          <Can permission="buildings-edit">
+            <Button asChild>
+              <Link href="/buildings/new">{t("add")}</Link>
+            </Button>
+          </Can>
         </div>
         <p className="text-muted-foreground text-sm" aria-live="polite">
           {t("count", { count: data.total })}
@@ -68,9 +71,11 @@ export function BuildingsTable({ data, query }: { data: BuildingsPage; query: Bu
                   <Link href="/buildings">{t("clearSearch")}</Link>
                 </Button>
               ) : (
-                <Button asChild>
-                  <Link href="/buildings/new">{t("add")}</Link>
-                </Button>
+                <Can permission="buildings-edit">
+                  <Button asChild>
+                    <Link href="/buildings/new">{t("add")}</Link>
+                  </Button>
+                </Can>
               )
             }
           />

@@ -9,6 +9,7 @@ import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { SuccessToast } from "@/components/feedback/success-toast";
 import { FormAlert } from "@/components/forms/form-alert";
 import { useKeptForm } from "@/components/forms/kept-form";
+import { Can } from "@/components/layout/nav-audience";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -220,7 +221,9 @@ export function DocumentsPanel({ page }: { page: DocumentsPage }) {
               </TableBody>
             </Table>
           )}
-          <UploadForm page={page} />
+          <Can permission="documents-upload">
+            <UploadForm page={page} />
+          </Can>
         </CardContent>
       </Card>
       <Holds page={page} />

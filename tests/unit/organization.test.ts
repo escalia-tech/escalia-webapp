@@ -34,6 +34,23 @@ describe("organization (FR-PORT-01)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("ADR-0015: the switcher posts the chosen organization, then the whole app reloads in it", async () => {
+    const { chooseOrganizationAction } = await import("@/features/organization/server/switch-organization.actions");
+    const fetcher = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetcher);
+    expect(await chooseOrganizationAction("o2")).toEqual({ ok: true });
+    expect(String((fetcher.mock.calls[0] as unknown as [string])[0])).toContain("/actions/choose-organization");
+    expect(JSON.parse(String((fetcher.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({
+      organizationId: "o2",
+    });
+    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
+
+    revalidatePath.mockClear();
+    vi.stubGlobal("fetch", answer(404, {}));
+    expect(await chooseOrganizationAction("o9")).toEqual({ ok: false });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
   it("reads the organization and its members", async () => {
     const { fetchOrganization } = await import("@/features/organization/server/organization.service");
     vi.stubGlobal(

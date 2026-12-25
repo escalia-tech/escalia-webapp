@@ -21,7 +21,11 @@
     "since": "since {date}",
     "roles": {
       "OWNER": "Owner",
-      "CO_OWNER": "Co-owner"
+      "CO_OWNER": "Co-owner",
+      "MANAGER": "Manager",
+      "ACCOUNTANT": "Accountant",
+      "MAINTENANCE": "Maintenance",
+      "VIEWER": "Read only"
     },
     "states": {
       "notConnected": "The organization service is not connected in this environment.",

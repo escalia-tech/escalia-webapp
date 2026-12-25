@@ -1,6 +1,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 
 import { SectionError } from "@/components/feedback/section-error";
+import { Can } from "@/components/layout/nav-audience";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,7 +55,11 @@ export function BuildingView({
           <CardTitle>{t("units")}</CardTitle>
         </CardHeader>
         <CardContent>
-          {building.archived ? null : <AddUnitForm buildingId={building.id} />}
+          {building.archived ? null : (
+            <Can permission="buildings-edit">
+              <AddUnitForm buildingId={building.id} />
+            </Can>
+          )}
           {building.units.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("noUnits")}</p>
           ) : (
