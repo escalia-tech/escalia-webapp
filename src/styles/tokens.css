@@ -37,6 +37,8 @@
   --secondary-foreground: #1d5c4f;
   --muted: #ecf1ee;
   --muted-foreground: #52645b;
+  /* a disabled control stays readable (WCAG 2.2 AA 4.5:1): tests/unit/disabled-control-contrast.test.ts */
+  --disabled-control-opacity: 0.7;
   --accent: #e3efeb;
   --accent-foreground: #1d5c4f;
   --destructive: #a3370a;
