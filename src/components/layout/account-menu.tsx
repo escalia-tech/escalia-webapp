@@ -43,12 +43,12 @@ function isRole(role: string): role is (typeof ROLES)[number] {
 }
 
 interface AccountMenuProps {
-  user: { displayName: string; initials: string };
+  user: { displayName: string; initials: string; kind?: "demo" | "account" };
 }
 
 /**
- * Account menu of the demo session. On narrow screens (< md) the language and theme controls move
- * inside this menu to keep the header usable down to 320px.
+ * Account menu of the signed-in person (account or demo session). On narrow screens (< md) the language and theme
+ * controls move inside this menu to keep the header usable down to 320px.
  */
 export function AccountMenu({ user }: AccountMenuProps) {
   const t = useTranslations("shell.header");
@@ -75,9 +75,10 @@ export function AccountMenu({ user }: AccountMenuProps) {
   async function leaveDemo() {
     setLeaving(true);
     try {
-      const { redirectTo } = await bffFetch<{ redirectTo: string }>(`/api/bff/demo/session?locale=${locale}`, {
-        method: "DELETE",
-      });
+      // An account session signs out at the BFF (and Tisseria); the demo session only leaves the demo.
+      const path: `/api/bff/${string}` =
+        user.kind === "account" ? "/api/bff/account/session" : `/api/bff/demo/session?locale=${locale}`;
+      const { redirectTo } = await bffFetch<{ redirectTo: string }>(path, { method: "DELETE" });
       window.location.assign(redirectTo);
     } catch (error) {
       setLeaving(false);
@@ -182,7 +183,7 @@ export function AccountMenu({ user }: AccountMenuProps) {
           }}
         >
           <LogOut aria-hidden />
-          {leaving ? t("account.leaving") : t("account.leaveDemo")}
+          {leaving ? t("account.leaving") : t(user.kind === "account" ? "account.signOut" : "account.leaveDemo")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

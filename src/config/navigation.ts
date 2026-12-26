@@ -13,6 +13,8 @@ import {
   Wrench,
 } from "lucide-react";
 
+import type { Capabilities, CapabilityFlag } from "@/config/capabilities";
+
 /**
  * Application navigation. `status: "planned"` items point to a translated placeholder page with an
  * explicit "coming soon" state: no fake actions, no invented workflow (docs/product/PRODUCT_SPECIFICATION.md).
@@ -43,8 +45,8 @@ export interface NavItem {
    * `all`: everyone signed in.
    */
   audience: "landlord" | "party" | "landlordOrParty" | "all";
-  /** The read permission of the entry's area (ADR-0015): a member without it does not see the entry. */
-  permission?: string;
+  /** The read flag of the entry's area (ADR-0015): a member without it does not see the entry. */
+  capability?: CapabilityFlag;
 }
 
 export const MAIN_NAV: readonly NavItem[] = [
@@ -55,7 +57,7 @@ export const MAIN_NAV: readonly NavItem[] = [
     icon: Building2,
     status: "available",
     audience: "landlord",
-    permission: "buildings-read",
+    capability: "canReadBuildings",
   },
   {
     key: "leases",
@@ -63,7 +65,7 @@ export const MAIN_NAV: readonly NavItem[] = [
     icon: FileSignature,
     status: "available",
     audience: "landlord",
-    permission: "leases-read",
+    capability: "canReadLeases",
   },
   { key: "tenant", href: "/tenant", icon: KeyRound, status: "available", audience: "party" },
   {
@@ -72,7 +74,7 @@ export const MAIN_NAV: readonly NavItem[] = [
     icon: Wallet,
     status: "available",
     audience: "landlord",
-    permission: "ledger-read",
+    capability: "canReadLedger",
   },
   {
     key: "maintenance",
@@ -80,7 +82,7 @@ export const MAIN_NAV: readonly NavItem[] = [
     icon: Wrench,
     status: "available",
     audience: "landlord",
-    permission: "maintenance-read",
+    capability: "canReadMaintenance",
   },
   {
     key: "documents",
@@ -88,7 +90,7 @@ export const MAIN_NAV: readonly NavItem[] = [
     icon: FileText,
     status: "available",
     audience: "landlordOrParty",
-    permission: "documents-read",
+    capability: "canReadDocuments",
   },
   {
     key: "reports",
@@ -96,7 +98,7 @@ export const MAIN_NAV: readonly NavItem[] = [
     icon: BarChart3,
     status: "planned",
     audience: "landlord",
-    permission: "ledger-read",
+    capability: "canReadLedger",
   },
   {
     key: "imports",
@@ -104,7 +106,7 @@ export const MAIN_NAV: readonly NavItem[] = [
     icon: Upload,
     status: "available",
     audience: "landlord",
-    permission: "imports-read",
+    capability: "canReadImports",
   },
   { key: "rules", href: "/rules", icon: Scale, status: "available", audience: "all" },
 ];
@@ -127,10 +129,10 @@ export interface NavAudience {
   landlord: boolean;
   party: boolean;
   /**
-   * The permission codes held in the organization the person works in (escalia-specs permission-matrix.md).
-   * Undefined or null when unknown (no BFF: the labelled demo): nothing is then hidden for a permission.
+   * What the person may do in the organization they work in (one flag per permission).
+   * Undefined or null when unknown (no BFF: the labelled demo): nothing is then hidden.
    */
-  permissions?: readonly string[] | null;
+  capabilities?: Capabilities | null;
   /** Every organization of the person; the switcher shows only when there are several. */
   organizations?: readonly ShellOrganization[];
   /** The organization the person works in. */
@@ -141,7 +143,7 @@ export interface NavAudience {
 export interface ShellAccess {
   organizations: readonly ShellOrganization[];
   organizationId?: string | null;
-  permissions: readonly string[];
+  capabilities?: Capabilities | null;
 }
 
 /** Roles that make a person a landlord or a lease party (escalia-bff `ShellUser.roles`). */
@@ -164,18 +166,18 @@ export function navAudience(roles: readonly string[] | null, access?: ShellAcces
     // a member of any organization, whatever their role, works on the landlord side (ADR-0015)
     landlord: access.organizations.length > 0 || roles.some((role) => LANDLORD_ROLES.has(role)),
     party: roles.some((role) => PARTY_ROLES.has(role)),
-    permissions: access.permissions,
+    capabilities: access.capabilities ?? null,
     organizations: access.organizations,
     organizationId: access.organizationId ?? null,
   };
 }
 
 /**
- * Whether the person holds a permission in the organization they work in. Unknown permissions (the demo) allow
- * everything. Hiding a button is not access control: the core refuses the call on its own.
+ * Whether the person may do something in the organization they work in. Unknown flags (the demo) allow everything.
+ * Hiding a button is not access control: the core refuses the call on its own.
  */
-export function can(audience: NavAudience, permission: string): boolean {
-  return audience.permissions == null || audience.permissions.includes(permission);
+export function can(audience: NavAudience, flag: CapabilityFlag): boolean {
+  return audience.capabilities == null || audience.capabilities[flag];
 }
 
 /** A person who is only a lease party has no landlord pages: their home is "Mes baux". */
@@ -190,7 +192,7 @@ export function homePath(audience: NavAudience): "/dashboard" | "/tenant" {
  */
 export function navFor(items: readonly NavItem[], audience: NavAudience): NavItem[] {
   const asLandlord = (item: NavItem) =>
-    audience.landlord && (item.permission === undefined || can(audience, item.permission));
+    audience.landlord && (item.capability === undefined || can(audience, item.capability));
   return items.filter(
     (item) =>
       item.status === "available" &&

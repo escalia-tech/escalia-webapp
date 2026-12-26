@@ -15,7 +15,7 @@ import type { NotificationsState } from "@/features/notifications/types";
 import { Link } from "@/i18n/navigation";
 
 interface AppHeaderProps {
-  user: { displayName: string; initials: string };
+  user: { displayName: string; initials: string; kind?: "demo" | "account" };
   notifications: NotificationsState;
 }
 

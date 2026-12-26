@@ -2,6 +2,7 @@
 
 import { createContext, type ReactNode, useContext } from "react";
 
+import type { CapabilityFlag } from "@/config/capabilities";
 import { can, type NavAudience } from "@/config/navigation";
 
 const NavAudienceContext = createContext<NavAudience>({ landlord: true, party: false });
@@ -15,12 +16,12 @@ export function useNavAudience(): NavAudience {
   return useContext(NavAudienceContext);
 }
 
-/** Whether the signed-in member holds a permission where they work; buttons follow it (ADR-0015). */
-export function useCan(permission: string): boolean {
-  return can(useContext(NavAudienceContext), permission);
+/** Whether the signed-in member may do something where they work; buttons follow it (ADR-0015). */
+export function useCan(flag: CapabilityFlag): boolean {
+  return can(useContext(NavAudienceContext), flag);
 }
 
-/** Shows its children only to a member who holds the permission (unknown permissions: the demo shows them). */
-export function Can({ permission, children }: { permission: string; children: ReactNode }) {
-  return useCan(permission) ? children : null;
+/** Shows its children only to a member who may do it (unknown flags: the demo shows them). */
+export function Can({ flag, children }: { flag: CapabilityFlag; children: ReactNode }) {
+  return useCan(flag) ? children : null;
 }

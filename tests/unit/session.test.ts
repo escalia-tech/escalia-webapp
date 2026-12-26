@@ -56,3 +56,46 @@ describe("getSession and requireSession", () => {
     expect(await off.getSession()).toBeNull();
   });
 });
+
+describe("account sign-in (Tisseria)", () => {
+  const account = { APP_ENV: "local", ESCALIA_SIGN_IN: "tisseria", ESCALIA_BFF_URL: "http://bff.test" };
+
+  it("is offered only with ESCALIA_SIGN_IN=tisseria and a BFF", async () => {
+    expect((await load(account)).getAuthProviderStatus().providerConfigured).toBe(true);
+    expect((await load({ ...account, ESCALIA_BFF_URL: "" })).getAuthProviderStatus().providerConfigured).toBe(false);
+    expect((await load({ ...account, ESCALIA_SIGN_IN: "" })).getAuthProviderStatus().providerConfigured).toBe(false);
+  });
+
+  it("opens an account session from its signed cookie, greeting the person by their email", async () => {
+    const auth = await load({ ...account, DEMO_MODE_ENABLED: "false" });
+    const { issueAccountSessionToken } = await import("@/server/session/account-session");
+    token = issueAccountSessionToken("paul.martin@example.test");
+
+    expect(await auth.getSession()).toEqual({
+      kind: "account",
+      id: "account",
+      user: { displayName: "paul.martin", initials: "PM", email: "paul.martin@example.test" },
+    });
+  });
+
+  it("ignores the account cookie when account sign-in is off, and a demo cookie is not an account session", async () => {
+    const off = await load({ APP_ENV: "local", DEMO_MODE_ENABLED: "false" });
+    const { issueAccountSessionToken } = await import("@/server/session/account-session");
+    token = issueAccountSessionToken("paul@example.test");
+    expect(await off.getSession()).toBeNull();
+
+    const both = await load({ ...account, DEMO_MODE_ENABLED: "true" });
+    token = both.issueDemoSessionToken();
+    expect(await both.getSession()).toMatchObject({ kind: "demo" });
+  });
+
+  it("takes initials from a one-word address too", async () => {
+    const auth = await load(account);
+    expect(auth.accountUser("camille@example.test")).toEqual({
+      displayName: "camille",
+      initials: "CA",
+      email: "camille@example.test",
+    });
+    expect(auth.accountUser("@example.test").displayName).toBe("@example.test");
+  });
+});

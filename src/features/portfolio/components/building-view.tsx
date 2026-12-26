@@ -56,7 +56,7 @@ export function BuildingView({
         </CardHeader>
         <CardContent>
           {building.archived ? null : (
-            <Can permission="buildings-edit">
+            <Can flag="canEditBuildings">
               <AddUnitForm buildingId={building.id} />
             </Can>
           )}

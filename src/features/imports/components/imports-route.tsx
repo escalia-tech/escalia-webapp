@@ -41,7 +41,7 @@ export async function ImportsRoute() {
             <CardDescription>{t("upload.description")}</CardDescription>
           </CardHeader>
           <CardContent>
-            <Can permission="imports-edit">
+            <Can flag="canEditImports">
               <UploadForm />
             </Can>
           </CardContent>
@@ -172,7 +172,7 @@ export async function ImportRoute({ id }: { id: string }) {
                 </table>
               </div>
               {job.status === "VALIDATED" ? (
-                <Can permission="imports-confirm">
+                <Can flag="canConfirmImports">
                   <RunButton jobId={job.id} count={job.counts.valid} />
                 </Can>
               ) : null}

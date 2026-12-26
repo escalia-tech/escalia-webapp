@@ -17,6 +17,8 @@ export const COOKIE_NAMES = {
   preferences: "escalia_prefs",
   /** Demo session (HMAC signed, HttpOnly). Exists only when demo mode is enabled (never in production). */
   demoSession: "escalia_demo_session",
+  /** Account session (HMAC signed, HttpOnly): who signed in with their email and password, beside the BFF session. */
+  accountSession: "escalia_account_session",
 } as const;
 
 export const STORAGE_KEYS = {
@@ -27,7 +29,7 @@ export const STORAGE_KEYS = {
 export interface CookieInventoryItem {
   name: string;
   storage: "cookie" | "localStorage" | "sessionStorage";
-  purposeKey: "locale" | "localeSession" | "sidebar" | "preferences" | "demoSession" | "theme";
+  purposeKey: "locale" | "localeSession" | "sidebar" | "preferences" | "demoSession" | "accountSession" | "theme";
   duration: "session" | "1y" | "8h" | "persistent";
   httpOnly: boolean;
   necessary: boolean;
@@ -70,6 +72,14 @@ export const COOKIE_INVENTORY: readonly CookieInventoryItem[] = [
     name: COOKIE_NAMES.demoSession,
     storage: "cookie",
     purposeKey: "demoSession",
+    duration: "8h",
+    httpOnly: true,
+    necessary: true,
+  },
+  {
+    name: COOKIE_NAMES.accountSession,
+    storage: "cookie",
+    purposeKey: "accountSession",
     duration: "8h",
     httpOnly: true,
     necessary: true,

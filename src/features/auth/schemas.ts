@@ -25,6 +25,20 @@ export const resetPasswordSchema = z
   });
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 
+/** Reset with the code the identity provider sent by email (account sign-in on). */
+export const resetWithCodeSchema = z
+  .object({
+    email,
+    code: z.string().trim().min(1, "required").max(16),
+    password,
+    confirmPassword: z.string().min(1, "required"),
+  })
+  .refine((values) => values.password === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "passwordMismatch",
+  });
+export type ResetWithCodeValues = z.infer<typeof resetWithCodeSchema>;
+
 export const registerSchema = z
   .object({
     firstName: required.max(80),
@@ -37,7 +51,11 @@ export const registerSchema = z
   })
   .superRefine((values, context) => {
     if (values.phone.length > 0 && !isValidPhoneNumber(values.phone, values.phoneCountry as CountryCode)) {
-      context.addIssue({ code: "custom", path: ["phone"], message: "phoneInvalid" });
+      context.addIssue({
+        code: "custom",
+        path: ["phone"],
+        message: "phoneInvalid",
+      });
     }
   });
 export type RegisterValues = z.infer<typeof registerSchema>;

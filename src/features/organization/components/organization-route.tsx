@@ -73,7 +73,7 @@ export async function OrganizationRoute() {
               ))}
             </ul>
             {organization.role === "OWNER" ? (
-              <Can permission="collaborators-create">
+              <Can flag="canCreateCollaborators">
                 <InviteCoOwnerForm />
               </Can>
             ) : null}

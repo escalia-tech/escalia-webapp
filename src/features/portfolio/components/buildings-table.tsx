@@ -52,7 +52,7 @@ export function BuildingsTable({ data, query }: { data: BuildingsPage; query: Bu
               </Button>
             </form>
           </search>
-          <Can permission="buildings-edit">
+          <Can flag="canEditBuildings">
             <Button asChild>
               <Link href="/buildings/new">{t("add")}</Link>
             </Button>
@@ -71,7 +71,7 @@ export function BuildingsTable({ data, query }: { data: BuildingsPage; query: Bu
                   <Link href="/buildings">{t("clearSearch")}</Link>
                 </Button>
               ) : (
-                <Can permission="buildings-edit">
+                <Can flag="canEditBuildings">
                   <Button asChild>
                     <Link href="/buildings/new">{t("add")}</Link>
                   </Button>

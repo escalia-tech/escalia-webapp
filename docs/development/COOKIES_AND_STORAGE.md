@@ -15,6 +15,7 @@ le thème visuel.**
 | `escalia_sidebar` | cookie | État ouvert/réduit du menu latéral (évite le saut de mise en page) | 1 an | non | composant Sidebar |
 | `escalia_prefs` | cookie | Adaptateur **de démonstration** des préférences (langue, fuseau) | 1 an | oui | BFF `/api/bff/preferences` |
 | `escalia_demo_session` | cookie | Session de démonstration signée HMAC. N'existe que si le mode démo est actif (jamais en production) | 8 h | oui | BFF `/api/bff/demo/session` |
+| `escalia_account_session` | cookie | Session du compte signée HMAC : la personne connectée avec son courriel et son mot de passe (connexion Tisseria). Ne contient que son courriel ; ce qu'elle peut voir vient du BFF à chaque appel | 8 h | oui | BFF `/api/bff/account/sign-in` |
 | `escalia-theme` | localStorage | Thème `light` / `dark` / `system` | persistant | n/a | next-themes |
 
 Attributs : `Path=/` et `SameSite=Lax` partout. `Secure` est posé quand `NODE_ENV=production` sur les cookies

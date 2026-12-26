@@ -97,7 +97,7 @@ export async function PaymentsRoute({ rawQuery }: { rawQuery: RawQuery }) {
       <div className="grid gap-5">
         {signals === null ? <SectionError title={t("toConfirm.title")} /> : null}
         {signals?.length ? (
-          <Can permission="payments-record">
+          <Can flag="canRecordPayments">
             <PaymentsToConfirm
               signals={signals}
               depositEmailSet={depositEmail === null ? null : Boolean(depositEmail.email)}

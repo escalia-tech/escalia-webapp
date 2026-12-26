@@ -1,0 +1,28 @@
+/** What the account routes answer; shared by the forms (no server import). */
+
+export type AccountChallenge =
+  | "EMAIL_OTP_REQUIRED"
+  | "SMS_OTP_REQUIRED"
+  | "SMS_MFA_REQUIRED"
+  | "TOTP_MFA_REQUIRED"
+  | "MFA_SETUP_REQUIRED"
+  | "MFA_SELECTION_REQUIRED"
+  | "PASSWORD_CHANGE_REQUIRED";
+
+export type AccountSignInAnswer = { redirectTo: string } & (
+  | { outcome: "signedIn" }
+  | {
+      outcome: "challenge";
+      challenge: AccountChallenge;
+      destination?: string;
+      secretCode?: string;
+    }
+  | {
+      outcome: "invalidCredentials" | "challengeExpired" | "tooManyAttempts" | "refused";
+    }
+);
+
+/** The second steps answered with a code; the others ask for a new password or cannot be done here. */
+export function asksForCode(challenge: AccountChallenge): boolean {
+  return challenge !== "PASSWORD_CHANGE_REQUIRED" && challenge !== "MFA_SELECTION_REQUIRED";
+}

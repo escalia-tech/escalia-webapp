@@ -272,7 +272,7 @@ export async function UnitRoute({ id, tab }: { id: string; tab?: string | undefi
               <details className="group rounded-lg border p-4">
                 <summary className="cursor-pointer text-sm font-medium">{t("unit.copyDisclosure")}</summary>
                 <div className="mt-4">
-                  <Can permission="buildings-edit">
+                  <Can flag="canEditBuildings">
                     <UnitCopyForm unit={unit} />
                   </Can>
                 </div>

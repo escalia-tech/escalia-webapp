@@ -6,11 +6,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 
+import { Callout } from "@/components/feedback/callout";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldContent, FieldError, FieldLabel } from "@/components/ui/field";
 import { Link } from "@/i18n/navigation";
+import { bffFetch } from "@/lib/bff-client";
 import { getClientLogger } from "@/lib/observability/logger/logger.client";
+import { useErrorMessage } from "@/lib/use-error-message";
 
 import { type RegisterValues, registerSchema } from "../schemas";
 import { PasswordField } from "./password-field";
@@ -36,14 +39,21 @@ function LegalLink({ href, children }: { href: "/terms" | "/privacy"; children: 
   );
 }
 
+type SignUpOutcome = "created" | "rejected" | "tooManyAttempts";
+
 /**
- * Demonstrative sign-up form: first name, last name, email, optional international phone, password
- * and terms. No role, organisation or subscription is requested or implied. Nothing is sent.
+ * Sign-up form: first name, last name, email, optional international phone, password and terms. No role,
+ * organisation or subscription is requested or implied. With account sign-in on (`enabled`), the email and password
+ * open an account; otherwise nothing is sent and the form says so.
  */
-export function RegisterForm() {
+export function RegisterForm({ enabled = false }: { enabled?: boolean }) {
   const t = useTranslations("auth");
   const message = useValidationMessage();
+  const toErrorMessage = useErrorMessage();
   const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [outcome, setOutcome] = useState<SignUpOutcome | null>(null);
+  const [failure, setFailure] = useState<{ message: string; reference?: string } | null>(null);
   const {
     register,
     control,
@@ -62,15 +72,44 @@ export function RegisterForm() {
     },
   });
 
-  function onSubmit() {
-    logger.info("auth.register.provider_unavailable", { outcome: "not_configured" });
-    setSubmitted(true);
+  async function onSubmit(values: RegisterValues) {
+    if (!enabled) {
+      logger.info("auth.register.provider_unavailable", { outcome: "not_configured" });
+      setSubmitted(true);
+      return;
+    }
+    setBusy(true);
+    setFailure(null);
+    try {
+      const answer = await bffFetch<{ outcome: SignUpOutcome }>("/api/bff/account/sign-up", {
+        method: "POST",
+        body: { email: values.email, password: values.password },
+      });
+      setOutcome(answer.outcome);
+    } catch (error) {
+      setFailure(toErrorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (outcome === "created") {
+    return (
+      <div className="space-y-4">
+        <Callout tone="success" role="status" title={t("register.createdTitle")}>
+          {t("register.created")}
+        </Callout>
+        <Button asChild className="w-full">
+          <Link href="/login">{t("register.signIn")}</Link>
+        </Button>
+      </div>
+    );
   }
 
   const termsError = message(errors.acceptTerms);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4" aria-busy={busy}>
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
           label={t("fields.firstName")}
@@ -149,8 +188,19 @@ export function RegisterForm() {
       />
 
       {submitted ? <UnavailableNotice /> : null}
-      <Button type="submit" className="w-full">
-        {t("register.submit")}
+      {outcome ? (
+        <Callout tone="danger" role="alert">
+          {t(`register.refusal.${outcome}`)}
+        </Callout>
+      ) : null}
+      {failure ? (
+        <Callout tone="danger" role="alert">
+          {failure.message}
+          {failure.reference ? <span className="block font-mono text-xs">{failure.reference}</span> : null}
+        </Callout>
+      ) : null}
+      <Button type="submit" className="w-full" disabled={busy}>
+        {busy ? t("register.submitting") : t("register.submit")}
       </Button>
       <p className="text-muted-foreground text-center text-sm">
         {t("register.haveAccount")}{" "}

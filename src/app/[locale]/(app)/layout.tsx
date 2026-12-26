@@ -47,7 +47,7 @@ export default async function AppLayout({
   return (
     <AppShell
       defaultSidebarOpen={defaultSidebarOpen}
-      user={{ displayName: session.user.displayName, initials: session.user.initials }}
+      user={{ displayName: session.user.displayName, initials: session.user.initials, kind: session.kind }}
       notifications={notifications}
       navAudience={navAudience(shell?.user.roles ?? null, shell)}
       offline={{ sessionKey: session.id, renderedAt: new Date().toISOString() }}

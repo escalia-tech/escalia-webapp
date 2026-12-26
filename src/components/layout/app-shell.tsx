@@ -17,7 +17,7 @@ interface AppShellProps {
   children: ReactNode;
   /** Sidebar state read from the `escalia_sidebar` cookie on the server (no layout flash). */
   defaultSidebarOpen: boolean;
-  user: { displayName: string; initials: string };
+  user: { displayName: string; initials: string; kind?: "demo" | "account" };
   notifications: NotificationsState;
   /** Which menu entries this person sees (landlord, lease party, or both). */
   navAudience: NavAudience;

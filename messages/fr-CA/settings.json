@@ -104,6 +104,7 @@
       "sidebar": "Mémorise l’état ouvert ou réduit du menu latéral.",
       "preferences": "Adaptateur de démonstration des préférences (langue, fuseau horaire).",
       "demoSession": "Session de démonstration signée. Existe uniquement hors production.",
+      "accountSession": "Session signée de la personne connectée avec son courriel et son mot de passe. Ne contient que son courriel.",
       "theme": "Mémorise le thème clair, sombre ou système."
     },
     "dataExport": {

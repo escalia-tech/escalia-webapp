@@ -104,6 +104,7 @@
       "sidebar": "Remembers whether the side menu is open or collapsed.",
       "preferences": "Demo adapter for preferences (language, time zone).",
       "demoSession": "Signed demo session. Exists outside production only.",
+      "accountSession": "Signed session of the person who signed in with their email and password. Holds their email only.",
       "theme": "Remembers the light, dark or system theme."
     },
     "dataExport": {

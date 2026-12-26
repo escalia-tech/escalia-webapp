@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { capabilitiesWith } from "@/config/capabilities";
 import {
   ALL_NAV,
   CONFIG_NAV,
@@ -59,12 +60,12 @@ describe("menu by membership (page model section 4)", () => {
     expect(keys([...ALL_NAV])).toContain("reports");
   });
 
-  it("ADR-0015: a member's menu follows the read permission of each area, whatever their role", () => {
+  it("ADR-0015: a member's menu follows the read flag of each area, whatever their role", () => {
     const organizations = [{ id: "o1", name: "Gestion", role: "MAINTENANCE" }];
     const maintenance = navAudience(["MAINTENANCE"], {
       organizations,
       organizationId: "o1",
-      permissions: ["buildings-read", "maintenance-read", "documents-read"],
+      capabilities: capabilitiesWith("canReadBuildings", "canReadMaintenance", "canReadDocuments"),
     });
     expect(maintenance.landlord).toBe(true);
     expect(keys(navFor(MAIN_NAV, maintenance))).toEqual([
@@ -74,19 +75,22 @@ describe("menu by membership (page model section 4)", () => {
       "documents",
       "rules",
     ]);
-    expect(can(maintenance, "leases-read")).toBe(false);
+    expect(can(maintenance, "canReadLeases")).toBe(false);
     expect(maintenance.organizations).toEqual(organizations);
 
-    const owner = navAudience(["OWNER"], { organizations, permissions: ["buildings-read", "leases-read"] });
+    const owner = navAudience(["OWNER"], {
+      organizations,
+      capabilities: capabilitiesWith("canReadBuildings", "canReadLeases"),
+    });
     expect(owner.organizationId).toBeNull();
     expect(keys(navFor(MAIN_NAV, owner))).toEqual(["dashboard", "buildings", "leases", "rules"]);
   });
 
-  it("a renter whose shell answered keeps their own leases and documents, without any permission", () => {
-    const renter = navAudience(["TENANT"], { organizations: [], permissions: [] });
+  it("a renter whose shell answered keeps their own leases and documents, without any organization", () => {
+    const renter = navAudience(["TENANT"], { organizations: [], capabilities: null });
     expect(renter.landlord).toBe(false);
     expect(keys(navFor(MAIN_NAV, renter))).toEqual(["tenant", "documents", "rules"]);
-    expect(can(navAudience(null), "leases-read")).toBe(true);
+    expect(can(navAudience(null), "canReadLeases")).toBe(true);
   });
 
   it("no longer lists the units and tenants placeholders", () => {
@@ -119,7 +123,7 @@ describe("fetchShellRoles", () => {
     expect(await fetchShellRoles("fr-CA")).toBeNull();
   });
 
-  it("ADR-0015: reads the organizations, the current one and its permissions", async () => {
+  it("ADR-0015: reads the organizations, the current one and what the person may do there", async () => {
     const { fetchShell } = await import("@/server/auth/shell");
     vi.stubGlobal(
       "fetch",
@@ -129,12 +133,13 @@ describe("fetchShellRoles", () => {
         organizations: [{ id: "o1", name: "Gestion", role: "VIEWER" }],
         organizationId: "o1",
         role: "VIEWER",
-        permissions: ["buildings-read"],
+        capabilities: capabilitiesWith("canReadBuildings"),
       }),
     );
     const shell = await fetchShell("fr-CA");
     expect(shell?.organizationId).toBe("o1");
-    expect(shell?.permissions).toEqual(["buildings-read"]);
+    expect(shell?.capabilities?.canReadBuildings).toBe(true);
+    expect(shell?.capabilities?.canEditLeases).toBe(false);
     expect(shell?.organizations).toHaveLength(1);
   });
 

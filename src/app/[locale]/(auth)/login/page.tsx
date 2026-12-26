@@ -48,7 +48,7 @@ export default async function LoginPage({
       {/* UX audit C4: the demo is the seeded organization on the real stack, offered wherever it can open. */}
       {demoAvailable ? <DemoEntry returnTo={returnTo} /> : null}
       {providerConfigured ? null : <Callout tone="info">{t("notAvailable")}</Callout>}
-      <LoginForm />
+      <LoginForm enabled={providerConfigured} returnTo={returnTo} />
     </>
   );
 }

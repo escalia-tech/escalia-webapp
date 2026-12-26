@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
+import { CAPABILITY_FLAGS, type CapabilityFlag } from "@/config/capabilities";
 import { fetchBffPage } from "@/server/bff-pages/client";
 import { getServerEnv } from "@/server/config/env";
 
@@ -10,14 +11,18 @@ const shellSchema = z.object({
   organizations: z.array(z.object({ id: z.string(), name: z.string(), role: z.string() })).default([]),
   organizationId: z.string().nullish(),
   role: z.string().nullish(),
-  permissions: z.array(z.string()).default([]),
+  capabilities: z
+    .object(
+      Object.fromEntries(CAPABILITY_FLAGS.map((flag) => [flag, z.boolean()])) as Record<CapabilityFlag, z.ZodBoolean>,
+    )
+    .nullish(),
 });
 
 /** What the BFF shell (`GET /pages/shell`) says about the signed-in person (ADR-0015). */
 export type Shell = z.infer<typeof shellSchema>;
 
 /**
- * The signed-in person from the BFF shell: roles, organizations, and the permissions held in the one they work in.
+ * The signed-in person from the BFF shell: roles, organizations, and what they may do in the one they work in.
  * Null when there is no BFF (the labelled demo) or it did not answer: the menu then keeps its default, and every page
  * still checks access on the server.
  */

@@ -37,6 +37,8 @@ const serverEnvSchema = z.object({
   OTEL_SERVICE_NAME: z.preprocess(emptyToUndefined, z.string().min(1).default("escalia-webapp")),
   OTEL_EXPORTER_OTLP_ENDPOINT: z.preprocess(emptyToUndefined, z.url().optional()),
   ESCALIA_BFF_URL: z.preprocess(emptyToUndefined, z.url().optional()),
+  ESCALIA_SIGN_IN: z.preprocess(emptyToUndefined, z.enum(["tisseria"]).optional()),
+  SESSION_SECRET: z.preprocess(emptyToUndefined, z.string().min(32).optional()),
   BFF_IMPORT_UPLOAD_TIMEOUT_MS: z.preprocess(
     emptyToUndefined,
     z.coerce.number().int().min(100).max(120_000).default(35_000),
@@ -68,6 +70,13 @@ export interface ServerEnv {
   importUploadTimeoutMs: number;
   /** Base URL of escalia-bff. Without it, pages that need the real domain data say so instead of faking it. */
   bffBaseUrl: string | undefined;
+  /**
+   * Email and password sign-in on Escalia's own screens, through the BFF in Tisseria mode (ESCALIA_SIGN_IN=tisseria).
+   * Needs the BFF; in production it also needs SESSION_SECRET, or the forms stay closed.
+   */
+  accountSignInEnabled: boolean;
+  /** Signs the webapp's own account-session cookie. Required in production for account sign-in. */
+  sessionSecret: string | undefined;
 }
 
 export class EnvironmentConfigError extends Error {
@@ -136,5 +145,10 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
     upstreamTimeoutMs: data.BFF_UPSTREAM_TIMEOUT_MS,
     importUploadTimeoutMs: data.BFF_IMPORT_UPLOAD_TIMEOUT_MS,
     bffBaseUrl: data.ESCALIA_BFF_URL,
+    accountSignInEnabled:
+      data.ESCALIA_SIGN_IN === "tisseria" &&
+      data.ESCALIA_BFF_URL !== undefined &&
+      (!isProduction || data.SESSION_SECRET !== undefined),
+    sessionSecret: data.SESSION_SECRET,
   };
 }

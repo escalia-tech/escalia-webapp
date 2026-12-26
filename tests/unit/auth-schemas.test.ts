@@ -58,3 +58,23 @@ describe("auth schemas", () => {
     expect(toE164("06 12 34 56 78", "FR")).toBe("+33612345678");
   });
 });
+
+describe("reset with a code", () => {
+  it("needs the email, the code and the same password twice", async () => {
+    const { resetWithCodeSchema } = await import("@/features/auth/schemas");
+    const valid = { email: "a@b.test", code: " 123 ", password: "N3w-password!", confirmPassword: "N3w-password!" };
+    expect(resetWithCodeSchema.parse(valid).code).toBe("123");
+    const result = resetWithCodeSchema.safeParse({ ...valid, confirmPassword: "other" });
+    expect(result.error?.issues[0]).toMatchObject({ message: "passwordMismatch", path: ["confirmPassword"] });
+    expect(resetWithCodeSchema.safeParse({ ...valid, code: "" }).success).toBe(false);
+  });
+});
+
+describe("asksForCode", () => {
+  it("is true for code steps only", async () => {
+    const { asksForCode } = await import("@/features/auth/account-outcomes");
+    expect(asksForCode("EMAIL_OTP_REQUIRED")).toBe(true);
+    expect(asksForCode("PASSWORD_CHANGE_REQUIRED")).toBe(false);
+    expect(asksForCode("MFA_SELECTION_REQUIRED")).toBe(false);
+  });
+});

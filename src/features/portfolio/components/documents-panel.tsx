@@ -221,7 +221,7 @@ export function DocumentsPanel({ page }: { page: DocumentsPage }) {
               </TableBody>
             </Table>
           )}
-          <Can permission="documents-upload">
+          <Can flag="canUploadDocuments">
             <UploadForm page={page} />
           </Can>
         </CardContent>
