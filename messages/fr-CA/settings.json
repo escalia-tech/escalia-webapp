@@ -64,7 +64,31 @@
     "providerTitle": "Fournisseur d’identité non configuré",
     "providerBody": "Le mot de passe, la vérification en deux étapes et la gestion des sessions seront disponibles lorsque le fournisseur d’identité aura été retenu et ses contrats confirmés. Aucune action de sécurité factice n’est proposée.",
     "sessionTitle": "Session actuelle",
-    "sessionBody": "Session de démonstration signée, de type HttpOnly, valide 8 heures. Elle ne contient aucune information personnelle réelle et n’existe pas en production."
+    "sessionBody": "Session de démonstration signée, de type HttpOnly, valide 8 heures. Elle ne contient aucune information personnelle réelle et n’existe pas en production.",
+    "authenticatorApp": {
+      "title": "Application d'authentification",
+      "on": "Activée",
+      "recommended": "Recommandée",
+      "inUseBody": "Vous vous connectez avec les codes affichés par votre application d'authentification. Gardez-la sur votre téléphone; si vous changez de téléphone, ajoutez Escalia au nouveau avant de retirer l'ancien.",
+      "offBody": "Une application d'authentification affiche un nouveau code toutes les 30 secondes sur votre téléphone. Elle est plus sûre que le code par courriel et évite d'attendre un courriel.",
+      "setUp": "Configurer une application d'authentification",
+      "starting": "Préparation…",
+      "stepScan": "1. Balayez ce code QR avec votre application d'authentification",
+      "qrAlt": "Code QR pour ajouter Escalia à votre application d'authentification",
+      "keyHelp": "Impossible de balayer? Dans l'application, choisissez d'entrer une clé et tapez celle-ci. Gardez-la confidentielle.",
+      "copyKey": "Copier la clé",
+      "copied": "Copiée",
+      "stepCode": "2. Entrez le code à 6 chiffres affiché par l'application",
+      "codeHelp": "Le code change toutes les 30 secondes. Entrez le code actuel.",
+      "codeShape": "Entrez les 6 chiffres affichés dans l'application.",
+      "codeInvalid": "Ce code ne correspond pas. Vérifiez l'heure de votre téléphone, puis entrez le code le plus récent.",
+      "confirm": "Activer",
+      "confirming": "Vérification…",
+      "cancel": "Annuler",
+      "addedTitle": "Application d'authentification activée",
+      "addedBody": "La prochaine fois qu'Escalia demande un code, ouvrez votre application d'authentification.",
+      "emailCodeNote": "Sans application, Escalia continue de vous envoyer un code par courriel au besoin."
+    }
   },
   "privacy": {
     "title": "Confidentialité",

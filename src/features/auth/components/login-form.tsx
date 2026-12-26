@@ -15,6 +15,7 @@ import { useErrorMessage } from "@/lib/use-error-message";
 
 import type { AccountSignInAnswer } from "../account-outcomes";
 import { type LoginValues, loginSchema } from "../schemas";
+import { AuthenticatorAppPrompt } from "./authenticator-app-prompt";
 import { PasswordField } from "./password-field";
 import { SignInChallenge } from "./sign-in-challenge";
 import { TextField } from "./text-field";
@@ -45,6 +46,8 @@ export function LoginForm({ enabled = false, returnTo = "/dashboard" }: { enable
     reference?: string;
   } | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
+  // Set when Escalia recommends the authenticator app after this sign-in: where to go if the person says not now.
+  const [recommendation, setRecommendation] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -55,6 +58,12 @@ export function LoginForm({ enabled = false, returnTo = "/dashboard" }: { enable
   });
 
   function settle(answer: AccountSignInAnswer, email: string) {
+    if (answer.outcome === "signedIn" && answer.recommendAuthenticatorApp) {
+      setBusy(false);
+      setPending(null);
+      setRecommendation(answer.redirectTo);
+      return;
+    }
     if (answer.outcome === "signedIn") {
       // Full navigation so the new HttpOnly cookies are used for the first authenticated render.
       window.location.assign(answer.redirectTo);
@@ -90,6 +99,10 @@ export function LoginForm({ enabled = false, returnTo = "/dashboard" }: { enable
       setBusy(false);
       setFailure(toErrorMessage(error));
     }
+  }
+
+  if (recommendation) {
+    return <AuthenticatorAppPrompt continueTo={recommendation} />;
   }
 
   if (pending) {

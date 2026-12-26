@@ -22,7 +22,7 @@ export const CHALLENGES = [
 export type Challenge = (typeof CHALLENGES)[number];
 
 export type SignInOutcome =
-  | { outcome: "signedIn" }
+  | { outcome: "signedIn"; recommendAuthenticatorApp?: true }
   | {
       outcome: "challenge";
       challenge: Challenge;
@@ -91,7 +91,12 @@ function unavailable(status: number): ApplicationError {
 }
 
 function signInOutcome(response: Response, json: unknown): SignInOutcome {
-  if (response.ok && field(json, "status") === "SIGNED_IN") return { outcome: "signedIn" };
+  if (response.ok && field(json, "status") === "SIGNED_IN") {
+    // Escalia recommends the authenticator app to a person who signs in with the email code; never required.
+    return field(json, "recommendAuthenticatorApp") === "true"
+      ? { outcome: "signedIn", recommendAuthenticatorApp: true }
+      : { outcome: "signedIn" };
+  }
   const challenge = field(json, "challenge");
   if (response.ok && field(json, "status") === "CHALLENGE" && CHALLENGES.includes(challenge as Challenge)) {
     const destination = field(json, "destination");

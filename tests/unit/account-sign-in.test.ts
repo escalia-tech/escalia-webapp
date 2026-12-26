@@ -35,6 +35,18 @@ describe("signIn", () => {
     expect(JSON.parse(init.body as string)).toEqual({ email: "paul@example.test", password: "secret" });
   });
 
+  it("passes on Escalia's recommendation of the authenticator app, and nothing else", async () => {
+    const recommended = vi
+      .fn()
+      .mockResolvedValue(json(200, { status: "SIGNED_IN", recommendAuthenticatorApp: "true" }));
+    expect((await signIn(call(recommended), "a@b.test", "x")).result).toEqual({
+      outcome: "signedIn",
+      recommendAuthenticatorApp: true,
+    });
+    const other = vi.fn().mockResolvedValue(json(200, { status: "SIGNED_IN", recommendAuthenticatorApp: "yes" }));
+    expect((await signIn(call(other), "a@b.test", "x")).result).toEqual({ outcome: "signedIn" });
+  });
+
   it("returns a second step with what the screen needs, and only known steps", async () => {
     const fetcher = vi
       .fn()

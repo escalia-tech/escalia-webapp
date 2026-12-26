@@ -64,7 +64,31 @@
     "providerTitle": "Identity provider not configured",
     "providerBody": "Password, two-step verification and session management will be available once the identity provider is selected and its contracts are confirmed. No fake security action is offered.",
     "sessionTitle": "Current session",
-    "sessionBody": "Signed HttpOnly demo session, valid for 8 hours. It holds no real personal information and does not exist in production."
+    "sessionBody": "Signed HttpOnly demo session, valid for 8 hours. It holds no real personal information and does not exist in production.",
+    "authenticatorApp": {
+      "title": "Authenticator app",
+      "on": "On",
+      "recommended": "Recommended",
+      "inUseBody": "You sign in with the codes your authenticator app shows. Keep the app on your phone; if you change phones, add Escalia to the new one before removing the old one.",
+      "offBody": "An authenticator app gives you a new code every 30 seconds on your phone. It is stronger than the email code and works without waiting for an email.",
+      "setUp": "Set up an authenticator app",
+      "starting": "Preparing…",
+      "stepScan": "1. Scan this QR code with your authenticator app",
+      "qrAlt": "QR code to add Escalia to your authenticator app",
+      "keyHelp": "Can't scan? In the app, choose to enter a key and type this one. Keep it private.",
+      "copyKey": "Copy key",
+      "copied": "Copied",
+      "stepCode": "2. Enter the 6-digit code the app shows",
+      "codeHelp": "The code changes every 30 seconds. Enter the current one.",
+      "codeShape": "Enter the 6 digits shown in the app.",
+      "codeInvalid": "That code didn't match. Check the time on your phone, then enter the newest code.",
+      "confirm": "Turn on",
+      "confirming": "Checking…",
+      "cancel": "Cancel",
+      "addedTitle": "Authenticator app on",
+      "addedBody": "Next time Escalia asks for a code, open your authenticator app.",
+      "emailCodeNote": "Without an app, Escalia keeps sending you a code by email when it needs one."
+    }
   },
   "privacy": {
     "title": "Privacy",

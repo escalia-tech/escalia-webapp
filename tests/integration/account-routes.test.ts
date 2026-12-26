@@ -279,3 +279,63 @@ describe("DELETE /api/bff/account/session", () => {
     expect(jar.size).toBe(0);
   });
 });
+
+describe("the authenticator app routes", () => {
+  const signedIn = { kind: "account", id: "account", user: { displayName: "a", initials: "A", email: "a@b.test" } };
+  const get = () =>
+    new Request(`${origin}/api/bff/account/authenticator-app`, { headers: { origin, host: "localhost:3000" } });
+  const setup = {
+    secretCode: "JBSWY3DPEHPK3PXP",
+    otpauthUri: "otpauth://totp/Escalia%3Aa%40b.test?secret=JBSWY3DPEHPK3PXP&issuer=Escalia",
+    qrCode: "data:image/svg+xml;base64,PHN2Zy8+",
+  };
+
+  it("reads the status, starts the setup and confirms the first code, with the browser's BFF cookies", async () => {
+    environment();
+    getSession.mockResolvedValue(signedIn);
+    jar.set("ESCALIA_SESSION", "s1");
+    jar.set("XSRF-TOKEN", "tok");
+    answer(200, { inUse: false, recommended: true });
+    answer(200, setup);
+    bff.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    const status = await import("@/app/api/bff/account/authenticator-app/route");
+    const start = await import("@/app/api/bff/account/authenticator-app/setup/route");
+    const confirm = await import("@/app/api/bff/account/authenticator-app/confirm/route");
+
+    expect(await (await status.GET(get(), routeContext)).json()).toEqual({ inUse: false, recommended: true });
+    expect(await (await start.POST(post("/api/bff/account/authenticator-app/setup", {}), routeContext)).json()).toEqual(
+      setup,
+    );
+    const done = await confirm.POST(
+      post("/api/bff/account/authenticator-app/confirm", { code: " 123456 " }),
+      routeContext,
+    );
+    expect(await done.json()).toEqual({ outcome: "added" });
+    const [, init] = bff.mock.calls[2] as [URL, RequestInit];
+    expect(JSON.parse(init.body as string)).toEqual({ code: "123456" });
+    expect(init.headers).toMatchObject({ cookie: "ESCALIA_SESSION=s1; XSRF-TOKEN=tok", "x-xsrf-token": "tok" });
+  });
+
+  it("refuses a code that is not six digits, and is unavailable when account sign-in is off", async () => {
+    environment();
+    getSession.mockResolvedValue(signedIn);
+    const confirm = await import("@/app/api/bff/account/authenticator-app/confirm/route");
+    const bad = await confirm.POST(post("/api/bff/account/authenticator-app/confirm", { code: "12a" }), routeContext);
+    expect(bad.status).toBe(400);
+    expect(bff).not.toHaveBeenCalled();
+
+    environment({ ESCALIA_SIGN_IN: "" });
+    getSession.mockResolvedValue(signedIn);
+    const status = await import("@/app/api/bff/account/authenticator-app/route");
+    const start = await import("@/app/api/bff/account/authenticator-app/setup/route");
+    const off = await import("@/app/api/bff/account/authenticator-app/confirm/route");
+    for (const response of [
+      await status.GET(get(), routeContext),
+      await start.POST(post("/api/bff/account/authenticator-app/setup", {}), routeContext),
+      await off.POST(post("/api/bff/account/authenticator-app/confirm", { code: "123456" }), routeContext),
+    ]) {
+      expect((await response.json()).error.code).toBe("auth.provider_unavailable");
+    }
+    expect(bff).not.toHaveBeenCalled();
+  });
+});

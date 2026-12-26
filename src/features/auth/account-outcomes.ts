@@ -10,7 +10,7 @@ export type AccountChallenge =
   | "PASSWORD_CHANGE_REQUIRED";
 
 export type AccountSignInAnswer = { redirectTo: string } & (
-  | { outcome: "signedIn" }
+  | { outcome: "signedIn"; recommendAuthenticatorApp?: true }
   | {
       outcome: "challenge";
       challenge: AccountChallenge;
@@ -25,4 +25,17 @@ export type AccountSignInAnswer = { redirectTo: string } & (
 /** The second steps answered with a code; the others ask for a new password or cannot be done here. */
 export function asksForCode(challenge: AccountChallenge): boolean {
   return challenge !== "PASSWORD_CHANGE_REQUIRED" && challenge !== "MFA_SELECTION_REQUIRED";
+}
+
+/** The signed-in person's authenticator app, as the security settings show it. */
+export interface AuthenticatorAppStatus {
+  inUse: boolean;
+  recommended: boolean;
+}
+
+/** What the app needs to be added: a QR code to scan, or the key to type, and the link both hold. */
+export interface AuthenticatorAppSetup {
+  secretCode: string;
+  otpauthUri: string;
+  qrCode: string;
 }
