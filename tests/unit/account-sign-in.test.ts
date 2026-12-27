@@ -123,14 +123,30 @@ describe("resetPassword", () => {
 
 describe("signUp", () => {
   const values = { email: "a@b.test", password: "long-enough-1" };
-  const answer = (status: number, body: unknown) =>
-    signUp(call(vi.fn().mockResolvedValue(json(status, body)), []), values);
+  const answer = async (status: number, body: unknown) =>
+    (await signUp(call(vi.fn().mockResolvedValue(json(status, body)), []), values)).result;
 
-  it("says created, rejected, too many attempts, or throws", async () => {
-    expect(await answer(201, { status: "CREATED" })).toBe("created");
-    expect(await answer(422, { code: "auth.sign_up_rejected" })).toBe("rejected");
-    expect(await answer(429, {})).toBe("tooManyAttempts");
+  it("hands back the email code step with the BFF session that holds it: one code, no second sign-in", async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(
+        json(201, { status: "CHALLENGE", challenge: "EMAIL_OTP_REQUIRED" }, "ESCALIA_SESSION=s2; Path=/"),
+      );
+
+    const { result, cookies } = await signUp(call(fetcher, []), values);
+
+    expect(result).toEqual({ outcome: "challenge", challenge: "EMAIL_OTP_REQUIRED" });
+    expect(cookies).toEqual([{ name: "ESCALIA_SESSION", value: "s2" }]);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect((fetcher.mock.calls[0] as [URL])[0].pathname).toBe("/auth/sign-up");
+  });
+
+  it("says signed in, rejected, too many attempts, or throws", async () => {
+    expect(await answer(201, { status: "SIGNED_IN" })).toEqual({ outcome: "signedIn" });
+    expect(await answer(422, { code: "auth.sign_up_rejected" })).toEqual({ outcome: "rejected" });
+    expect(await answer(429, {})).toEqual({ outcome: "tooManyAttempts" });
     await expect(answer(404, {})).rejects.toMatchObject({ code: "auth.provider_unavailable" });
+    await expect(answer(201, { status: "CREATED" })).rejects.toMatchObject({ code: "auth.provider_unavailable" });
   });
 });
 

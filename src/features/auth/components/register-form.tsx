@@ -15,9 +15,12 @@ import { bffFetch } from "@/lib/bff-client";
 import { getClientLogger } from "@/lib/observability/logger/logger.client";
 import { useErrorMessage } from "@/lib/use-error-message";
 
+import type { AccountSignInAnswer } from "../account-outcomes";
 import { type RegisterValues, registerSchema } from "../schemas";
+import { AuthenticatorAppPrompt } from "./authenticator-app-prompt";
 import { PasswordField } from "./password-field";
 import { PhoneField } from "./phone-field";
+import { SignInChallenge } from "./sign-in-challenge";
 import { TextField } from "./text-field";
 import { UnavailableNotice } from "./unavailable-notice";
 import { useValidationMessage } from "./use-validation-message";
@@ -39,12 +42,16 @@ function LegalLink({ href, children }: { href: "/terms" | "/privacy"; children: 
   );
 }
 
-type SignUpOutcome = "created" | "rejected" | "tooManyAttempts";
+type SignUpAnswer = AccountSignInAnswer | { outcome: "rejected"; redirectTo: string };
+type Pending = Extract<AccountSignInAnswer, { outcome: "challenge" }> & { email: string };
+type Refusal = Exclude<SignUpAnswer["outcome"], "signedIn" | "challenge">;
 
 /**
  * Sign-up form: first name, last name, email, optional international phone, password and terms. No role,
  * organisation or subscription is requested or implied. With account sign-in on (`enabled`), the email and password
- * open an account; otherwise nothing is sent and the form says so.
+ * open an account and the same screen asks for the code Tisseria has just sent, which signs the person in: one code,
+ * no second sign-in. An email that already had an account sees the same step. Otherwise nothing is sent and the form
+ * says so.
  */
 export function RegisterForm({ enabled = false }: { enabled?: boolean }) {
   const t = useTranslations("auth");
@@ -52,7 +59,11 @@ export function RegisterForm({ enabled = false }: { enabled?: boolean }) {
   const toErrorMessage = useErrorMessage();
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [outcome, setOutcome] = useState<SignUpOutcome | null>(null);
+  const [refusal, setRefusal] = useState<Refusal | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [codeRefused, setCodeRefused] = useState(false);
+  // Set when Escalia recommends the authenticator app after this first sign-in: where to go if the person says not now.
+  const [recommendation, setRecommendation] = useState<string | null>(null);
   const [failure, setFailure] = useState<{ message: string; reference?: string } | null>(null);
   const {
     register,
@@ -72,6 +83,31 @@ export function RegisterForm({ enabled = false }: { enabled?: boolean }) {
     },
   });
 
+  function settle(answer: SignUpAnswer, email: string) {
+    if (answer.outcome === "signedIn" && answer.recommendAuthenticatorApp) {
+      setPending(null);
+      setRecommendation(answer.redirectTo);
+      return;
+    }
+    if (answer.outcome === "signedIn") {
+      // Full navigation so the new HttpOnly cookies are used for the first authenticated render.
+      window.location.assign(answer.redirectTo);
+      return;
+    }
+    if (answer.outcome === "challenge") {
+      setCodeRefused(false);
+      setPending({ ...answer, email });
+      return;
+    }
+    if (answer.outcome === "invalidCredentials" && pending) {
+      // A wrong code, or an email that already had an account (no code was sent): the step stays.
+      setCodeRefused(true);
+      return;
+    }
+    setPending(null);
+    setRefusal(answer.outcome);
+  }
+
   async function onSubmit(values: RegisterValues) {
     if (!enabled) {
       logger.info("auth.register.provider_unavailable", { outcome: "not_configured" });
@@ -79,13 +115,14 @@ export function RegisterForm({ enabled = false }: { enabled?: boolean }) {
       return;
     }
     setBusy(true);
+    setRefusal(null);
     setFailure(null);
     try {
-      const answer = await bffFetch<{ outcome: SignUpOutcome }>("/api/bff/account/sign-up", {
+      const answer = await bffFetch<SignUpAnswer>("/api/bff/account/sign-up", {
         method: "POST",
         body: { email: values.email, password: values.password },
       });
-      setOutcome(answer.outcome);
+      settle(answer, values.email);
     } catch (error) {
       setFailure(toErrorMessage(error));
     } finally {
@@ -93,13 +130,28 @@ export function RegisterForm({ enabled = false }: { enabled?: boolean }) {
     }
   }
 
-  if (outcome === "created") {
+  if (recommendation) {
+    return <AuthenticatorAppPrompt continueTo={recommendation} />;
+  }
+
+  if (pending) {
     return (
       <div className="space-y-4">
         <Callout tone="success" role="status" title={t("register.createdTitle")}>
           {t("register.created")}
         </Callout>
-        <Button asChild className="w-full">
+        {codeRefused ? (
+          <Callout tone="danger" role="alert">
+            {t("register.codeRefused")}
+          </Callout>
+        ) : null}
+        <SignInChallenge
+          pending={pending}
+          returnTo="/dashboard"
+          onAnswer={(answer) => settle(answer, pending.email)}
+          onRestart={() => setPending(null)}
+        />
+        <Button asChild variant="outline" className="w-full">
           <Link href="/login">{t("register.signIn")}</Link>
         </Button>
       </div>
@@ -188,9 +240,11 @@ export function RegisterForm({ enabled = false }: { enabled?: boolean }) {
       />
 
       {submitted ? <UnavailableNotice /> : null}
-      {outcome ? (
+      {refusal ? (
         <Callout tone="danger" role="alert">
-          {t(`register.refusal.${outcome}`)}
+          {refusal === "rejected" || refusal === "tooManyAttempts"
+            ? t(`register.refusal.${refusal}`)
+            : t(`login.refusal.${refusal}`)}
         </Callout>
       ) : null}
       {failure ? (

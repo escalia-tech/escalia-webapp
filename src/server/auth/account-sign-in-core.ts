@@ -145,19 +145,23 @@ export async function requestReset(call: BffCall, email: string): Promise<"sent"
   throw unavailable(response.status);
 }
 
+export type SignUpOutcome = SignInOutcome | { outcome: "rejected" };
+
 /**
- * Opens an account (no organization, no role). The answer is the same whether the email already had one; Tisseria
- * asks for a code by email at the first sign-in.
+ * Opens an account (no organization, no role). Tisseria then signs the person in and sends the email code: the
+ * outcome is that step (asked on the same screen, so only one code is sent) or, rarely, signed in at once. The answer
+ * is the same whether the email already had an account.
  */
 export async function signUp(
   call: BffCall,
   values: { email: string; password: string },
-): Promise<"created" | "rejected" | "tooManyAttempts"> {
+): Promise<Relayed<SignUpOutcome>> {
   const { response, json } = await post(call, "/auth/sign-up", values);
-  if (response.status === 201) return "created";
-  if (response.status === 429) return "tooManyAttempts";
-  if (field(json, "code") === "auth.sign_up_rejected") return "rejected";
-  throw unavailable(response.status);
+  const cookies = parseSetCookies(response.headers.getSetCookie());
+  if (response.status === 429) return { result: { outcome: "tooManyAttempts" }, cookies };
+  if (field(json, "code") === "auth.sign_up_rejected") return { result: { outcome: "rejected" }, cookies };
+  if (response.status !== 201) throw unavailable(response.status);
+  return { result: signInOutcome(response, json), cookies };
 }
 
 /** Sets a new password with the emailed code. */

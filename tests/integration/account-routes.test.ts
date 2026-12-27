@@ -210,7 +210,7 @@ describe("password reset routes", () => {
 describe("POST /api/bff/account/sign-up", () => {
   it("opens an account with the email and password only", async () => {
     environment();
-    answer(201, { status: "CREATED" });
+    answer(201, { status: "CHALLENGE", challenge: "EMAIL_OTP_REQUIRED" }, ["ESCALIA_SESSION=s2; Path=/"]);
     const { POST } = await import("@/app/api/bff/account/sign-up/route");
 
     const response = await POST(
@@ -218,11 +218,32 @@ describe("POST /api/bff/account/sign-up", () => {
       routeContext,
     );
 
-    expect(await response.json()).toEqual({ outcome: "created" });
+    expect(await response.json()).toEqual({
+      outcome: "challenge",
+      challenge: "EMAIL_OTP_REQUIRED",
+      redirectTo: "/dashboard",
+    });
+    expect(bff).toHaveBeenCalledTimes(1);
     const [url, init] = bff.mock.calls[0] as [URL, RequestInit];
     expect(url.pathname).toBe("/auth/sign-up");
     expect(JSON.parse(init.body as string)).toEqual({ email: "luc@example.test", password: "long-enough-1" });
-    expect(jar.size).toBe(0);
+    // The BFF session holds the pending code step; no account session before the code is entered.
+    expect(jar.get("ESCALIA_SESSION")).toBe("s2");
+    expect(jar.has("escalia_account_session")).toBe(false);
+  });
+
+  it("opens the account session when Tisseria signs the new account in at once", async () => {
+    environment();
+    answer(201, { status: "SIGNED_IN" }, ["ESCALIA_SESSION=s3; Path=/"]);
+    const { POST } = await import("@/app/api/bff/account/sign-up/route");
+
+    const response = await POST(
+      post("/api/bff/account/sign-up", { email: "luc@example.test", password: "long-enough-1" }),
+      routeContext,
+    );
+
+    expect(await response.json()).toEqual({ outcome: "signedIn", redirectTo: "/dashboard" });
+    expect(jar.has("escalia_account_session")).toBe(true);
   });
 
   it("is unavailable when account sign-in is off, and refuses a short password", async () => {
