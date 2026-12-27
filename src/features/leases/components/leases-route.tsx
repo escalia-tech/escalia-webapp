@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Callout } from "@/components/feedback/callout";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { SectionError } from "@/components/feedback/section-error";
+import { StreamedSection } from "@/components/feedback/streamed-section";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -215,49 +216,31 @@ export async function LeaseRoute({ id }: { id: string }) {
   const [t, tCommon, locale] = await Promise.all([getTranslations("leases"), getTranslations("common"), getLocale()]);
   try {
     const { lease, place } = await fetchLeaseWithPlace(id, locale);
-    const [
-      language,
-      annexes,
-      signing,
-      ledger,
-      schedule,
-      events,
-      letters,
-      split,
-      receipts,
-      statements,
-      thread,
-      generalThreads,
-      paymentMethods,
-      reminderSettings,
-      tPayments,
-      tPaymentMethods,
-      notices,
-      calculations,
-      moveOut,
-    ] = await Promise.all([
-      settle(fetchLeaseLanguage(id, locale)),
-      settle(fetchLeaseAnnexes(id, locale)),
+    // UX B1: every load starts now; the header waits only for what it shows, each section streams in on its own.
+    const language = settle(fetchLeaseLanguage(id, locale));
+    const annexes = settle(fetchLeaseAnnexes(id, locale));
+    const schedule = settle(fetchLeaseSchedule(id, locale));
+    const events = settle(fetchLeaseEvents(id, locale));
+    const letters = settle(fetchLeaseLetters(id, locale));
+    const split = settle(fetchRentSplit(id, locale));
+    const receipts = Promise.all([settle(fetchLeaseReceipts(id, locale)), settle(fetchLeaseStatements(id, locale))]);
+    const thread = settle(fetchMessageThread(id, locale));
+    const generalThreads = settle(fetchInbox(false, locale, { leaseId: id, type: "GENERAL", page: 1, pageSize: 100 }));
+    const paymentMethods = settle(fetchLeasePaymentMethods(id, locale));
+    const reminderSettings = settle(fetchLeaseReminderSettings(id, locale));
+    const renewal = renewable(lease.status)
+      ? Promise.all([settle(fetchLeaseNotices(id, locale)), settle(fetchLeaseCalculations(id, lease.unitId, locale))])
+      : undefined;
+    const [signing, ledger, tPayments, tPaymentMethods, moveOut] = await Promise.all([
       settle(fetchLeaseSigning(id, locale)),
       settle(fetchLeaseLedger(id, locale)),
-      settle(fetchLeaseSchedule(id, locale)),
-      settle(fetchLeaseEvents(id, locale)),
-      settle(fetchLeaseLetters(id, locale)),
-      settle(fetchRentSplit(id, locale)),
-      settle(fetchLeaseReceipts(id, locale)),
-      settle(fetchLeaseStatements(id, locale)),
-      settle(fetchMessageThread(id, locale)),
-      settle(fetchInbox(false, locale, { leaseId: id, type: "GENERAL", page: 1, pageSize: 100 })),
-      settle(fetchLeasePaymentMethods(id, locale)),
-      settle(fetchLeaseReminderSettings(id, locale)),
       getTranslations("payments.arrears.leaseSettings"),
       getTranslations("payments.methods.lease"),
-      renewable(lease.status) ? settle(fetchLeaseNotices(id, locale)) : undefined,
-      renewable(lease.status) ? settle(fetchLeaseCalculations(id, lease.unitId, locale)) : undefined,
       settle(fetchLeaseMoveOut(id, locale)),
     ]);
     const title = t("one.title");
     const failed = (name: string) => <SectionError title={name} />;
+    const terms = lease.terms;
     return (
       <div className="grid gap-6">
         <PageHeader
@@ -289,19 +272,31 @@ export async function LeaseRoute({ id }: { id: string }) {
         </LeaseSectionBlock>
         <LeaseSectionBlock id="signature" open={leaseSectionOpen(lease.status, "signature")}>
           {signing.ok ? <SigningPanel lease={lease} signing={signing.value} /> : failed(t("signing.title"))}
-          {annexes.ok ? <AnnexesPanel lease={lease} annexes={annexes.value} /> : failed(t("annexes.title"))}
-          {letters.ok ? <LeaseLettersPanel lease={lease} letters={letters.value} /> : failed(t("letters.title"))}
+          <StreamedSection load={annexes}>
+            {(loaded) =>
+              loaded.ok ? <AnnexesPanel lease={lease} annexes={loaded.value} /> : failed(t("annexes.title"))
+            }
+          </StreamedSection>
+          <StreamedSection load={letters}>
+            {(loaded) =>
+              loaded.ok ? <LeaseLettersPanel lease={lease} letters={loaded.value} /> : failed(t("letters.title"))
+            }
+          </StreamedSection>
         </LeaseSectionBlock>
         <LeaseSectionBlock id="money" open={leaseSectionOpen(lease.status, "money")}>
-          {notices && lease.terms ? (
-            <LeaseRenewalSection
-              leaseId={lease.id}
-              currentRentCents={lease.terms.rentCents}
-              notices={notices}
-              calculations={calculations}
-              noticeTitle={t("renewalNotice.title")}
-              calculationTitle={t("renewalNotice.calculation.label")}
-            />
+          {renewal && terms ? (
+            <StreamedSection load={renewal}>
+              {([notices, calculations]) => (
+                <LeaseRenewalSection
+                  leaseId={lease.id}
+                  currentRentCents={terms.rentCents}
+                  notices={notices}
+                  calculations={calculations}
+                  noticeTitle={t("renewalNotice.title")}
+                  calculationTitle={t("renewalNotice.calculation.label")}
+                />
+              )}
+            </StreamedSection>
           ) : null}
           {ledger.ok ? (
             <LedgerPanel
@@ -312,55 +307,91 @@ export async function LeaseRoute({ id }: { id: string }) {
           ) : (
             failed(t("ledger.title"))
           )}
-          {!paymentMethods.ok
-            ? failed(tPaymentMethods("title"))
-            : paymentMethods.value && <LeasePaymentMethodsPanel leaseId={lease.id} view={paymentMethods.value} />}
-          {reminderSettings.ok ? (
-            <LeaseReminderSettingsPanel leaseId={lease.id} settings={reminderSettings.value} />
-          ) : (
-            failed(tPayments("title"))
-          )}
-          {receipts.ok && statements.ok ? (
-            <ReceiptsPanel
-              leaseId={lease.id}
-              receipts={receipts.value}
-              statements={statements.value}
-              names={Object.fromEntries(lease.parties.map((one) => [one.personId, one.legalName]))}
-            />
-          ) : (
-            failed(t("receipts.title"))
-          )}
-          {schedule.ok ? <SchedulePanel schedule={schedule.value} leaseId={lease.id} /> : failed(t("schedule.title"))}
-          {split.ok ? <RentSplitPanel leaseId={lease.id} split={split.value} /> : failed(t("split.title"))}
+          <StreamedSection load={paymentMethods}>
+            {(loaded) =>
+              !loaded.ok
+                ? failed(tPaymentMethods("title"))
+                : loaded.value && <LeasePaymentMethodsPanel leaseId={lease.id} view={loaded.value} />
+            }
+          </StreamedSection>
+          <StreamedSection load={reminderSettings}>
+            {(loaded) =>
+              loaded.ok ? (
+                <LeaseReminderSettingsPanel leaseId={lease.id} settings={loaded.value} />
+              ) : (
+                failed(tPayments("title"))
+              )
+            }
+          </StreamedSection>
+          <StreamedSection load={receipts} rows={3}>
+            {([receiptList, statements]) =>
+              receiptList.ok && statements.ok ? (
+                <ReceiptsPanel
+                  leaseId={lease.id}
+                  receipts={receiptList.value}
+                  statements={statements.value}
+                  names={Object.fromEntries(lease.parties.map((one) => [one.personId, one.legalName]))}
+                />
+              ) : (
+                failed(t("receipts.title"))
+              )
+            }
+          </StreamedSection>
+          <StreamedSection load={schedule}>
+            {(loaded) =>
+              loaded.ok ? <SchedulePanel schedule={loaded.value} leaseId={lease.id} /> : failed(t("schedule.title"))
+            }
+          </StreamedSection>
+          <StreamedSection load={split}>
+            {(loaded) =>
+              loaded.ok ? <RentSplitPanel leaseId={lease.id} split={loaded.value} /> : failed(t("split.title"))
+            }
+          </StreamedSection>
         </LeaseSectionBlock>
         <LeaseSectionBlock id="communication" open={leaseSectionOpen(lease.status, "communication")}>
           <InvitationsPanel lease={lease} />
-          {thread.ok ? <MessagesPanel leaseId={lease.id} thread={thread.value} /> : failed(t("messages.title"))}
-          {generalThreads.ok ? (
-            <GeneralThreadsPanel
-              leaseId={lease.id}
-              threads={generalThreads.value.items}
-              tenants={lease.parties
-                .filter((party) => party.role === "TENANT" && !party.leftOn)
-                .map((party) => ({ personId: party.personId, legalName: party.legalName }))}
-            />
-          ) : (
-            failed(t("messages.general.title"))
-          )}
-          {events.ok ? (
-            <LeaseEventsPanel
-              leaseId={lease.id}
-              events={events.value}
-              assignors={lease.parties
-                .filter((one) => one.role === "TENANT" && !one.leftOn)
-                .map((one) => ({ personId: one.personId, legalName: one.legalName }))}
-            />
-          ) : (
-            failed(t("events.title"))
-          )}
+          <StreamedSection load={thread} rows={3}>
+            {(loaded) =>
+              loaded.ok ? <MessagesPanel leaseId={lease.id} thread={loaded.value} /> : failed(t("messages.title"))
+            }
+          </StreamedSection>
+          <StreamedSection load={generalThreads}>
+            {(loaded) =>
+              loaded.ok ? (
+                <GeneralThreadsPanel
+                  leaseId={lease.id}
+                  threads={loaded.value.items}
+                  tenants={lease.parties
+                    .filter((party) => party.role === "TENANT" && !party.leftOn)
+                    .map((party) => ({ personId: party.personId, legalName: party.legalName }))}
+                />
+              ) : (
+                failed(t("messages.general.title"))
+              )
+            }
+          </StreamedSection>
+          <StreamedSection load={events}>
+            {(loaded) =>
+              loaded.ok ? (
+                <LeaseEventsPanel
+                  leaseId={lease.id}
+                  events={loaded.value}
+                  assignors={lease.parties
+                    .filter((one) => one.role === "TENANT" && !one.leftOn)
+                    .map((one) => ({ personId: one.personId, legalName: one.legalName }))}
+                />
+              ) : (
+                failed(t("events.title"))
+              )
+            }
+          </StreamedSection>
         </LeaseSectionBlock>
         <LeaseSectionBlock id="settings" open={leaseSectionOpen(lease.status, "settings")}>
-          {language.ok ? <LanguagePanel leaseId={lease.id} language={language.value} /> : failed(t("language.title"))}
+          <StreamedSection load={language} rows={1}>
+            {(loaded) =>
+              loaded.ok ? <LanguagePanel leaseId={lease.id} language={loaded.value} /> : failed(t("language.title"))
+            }
+          </StreamedSection>
         </LeaseSectionBlock>
       </div>
     );

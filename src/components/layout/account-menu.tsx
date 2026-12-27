@@ -145,7 +145,7 @@ export function AccountMenu({ user }: AccountMenuProps) {
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
-            <Link href="/settings/preferences">
+            <Link href="/settings/profile">
               <Settings aria-hidden />
               {t("account.settings")}
             </Link>

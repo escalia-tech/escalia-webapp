@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
+import { Streamed } from "@/components/feedback/streamed-section";
 import { Can } from "@/components/layout/nav-audience";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -148,36 +149,68 @@ export async function BuildingRoute({ id, tab }: { id: string; tab?: string | un
           <BuildingOverviewSections
             sections={{
               maintenance: (
-                <PreventiveSection
-                  buildingId={building.id}
-                  units={building.units
-                    .filter((unit) => !unit.archived)
-                    .map(({ id: unitId, label }) => ({ id: unitId, label }))}
-                />
+                <Streamed>
+                  <PreventiveSection
+                    buildingId={building.id}
+                    units={building.units
+                      .filter((unit) => !unit.archived)
+                      .map(({ id: unitId, label }) => ({ id: unitId, label }))}
+                  />
+                </Streamed>
               ),
               notices: (
-                <NoticesSection
-                  buildingId={building.id}
-                  units={building.units
-                    .filter((unit) => !unit.archived)
-                    .map(({ id: unitId, label }) => ({ id: unitId, label }))}
-                />
+                <Streamed>
+                  <NoticesSection
+                    buildingId={building.id}
+                    units={building.units
+                      .filter((unit) => !unit.archived)
+                      .map(({ id: unitId, label }) => ({ id: unitId, label }))}
+                  />
+                </Streamed>
               ),
-              finances: <OverviewSection buildingId={building.id} />,
-              paymentSettings: <BuildingDepositEmail buildingId={building.id} />,
+              finances: (
+                <Streamed rows={3}>
+                  <OverviewSection buildingId={building.id} />
+                </Streamed>
+              ),
+              paymentSettings: (
+                <Streamed rows={1}>
+                  <BuildingDepositEmail buildingId={building.id} />
+                </Streamed>
+              ),
             }}
           />
         ) : null}
-        {current === "leases" ? <BuildingLeases buildingId={building.id} /> : null}
-        {current === "contracts" ? <ContractsSection buildingId={building.id} /> : null}
-        {current === "bylaws" ? <BylawsPanel buildingId={building.id} /> : null}
+        {current === "leases" ? (
+          <Streamed>
+            <BuildingLeases buildingId={building.id} />
+          </Streamed>
+        ) : null}
+        {current === "contracts" ? (
+          <Streamed>
+            <ContractsSection buildingId={building.id} />
+          </Streamed>
+        ) : null}
+        {current === "bylaws" ? (
+          <Streamed>
+            <BylawsPanel buildingId={building.id} />
+          </Streamed>
+        ) : null}
         {current === "loyers" ? (
           <div className="grid gap-6">
-            <LoyersSection buildingId={building.id} />
-            <RentCalculatorSection buildingId={building.id} />
+            <Streamed>
+              <LoyersSection buildingId={building.id} />
+            </Streamed>
+            <Streamed>
+              <RentCalculatorSection buildingId={building.id} />
+            </Streamed>
           </div>
         ) : null}
-        {current === "documents" ? <DocumentsSection subjectType="BUILDING" subjectId={building.id} /> : null}
+        {current === "documents" ? (
+          <Streamed>
+            <DocumentsSection subjectType="BUILDING" subjectId={building.id} />
+          </Streamed>
+        ) : null}
         {current === "units" ? (
           <BuildingView
             building={building}

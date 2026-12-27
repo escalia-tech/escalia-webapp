@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Callout } from "@/components/feedback/callout";
 import { SectionError } from "@/components/feedback/section-error";
+import { StreamedSection } from "@/components/feedback/streamed-section";
 import { Can } from "@/components/layout/nav-audience";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -86,28 +87,36 @@ export async function PaymentsRoute({ rawQuery }: { rawQuery: RawQuery }) {
       </>
     );
   }
-  const [toConfirm, deposit, arrears, settings] = await sections;
-  const signals = toConfirm.ok ? toConfirm.value : null;
-  const depositEmail = deposit.ok ? deposit.value : null;
-  const cases = arrears.ok ? arrears.value : null;
-  const arrearsSettings = settings.ok ? settings.value : null;
+  // UX B1: the overview shows as soon as the payments page is in; payments to confirm and arrears stream in above it.
   return (
     <>
       {header}
       <div className="grid gap-5">
-        {signals === null ? <SectionError title={t("toConfirm.title")} /> : null}
-        {signals?.length ? (
-          <Can flag="canRecordPayments">
-            <PaymentsToConfirm
-              signals={signals}
-              depositEmailSet={depositEmail === null ? null : Boolean(depositEmail.email)}
-            />
-          </Can>
-        ) : null}
-        {depositEmail === null ? <SectionError title={t("depositEmail.title")} /> : null}
-        {cases === null ? <SectionError title={t("arrears.title")} /> : null}
-        {cases?.length ? <ArrearsCases cases={cases} settings={arrearsSettings} /> : null}
-        {arrearsSettings === null ? <SectionError title={t("arrears.threshold.title")} /> : null}
+        <StreamedSection load={sections} rows={3}>
+          {([toConfirm, deposit, arrears, settings]) => {
+            const signals = toConfirm.ok ? toConfirm.value : null;
+            const depositEmail = deposit.ok ? deposit.value : null;
+            const cases = arrears.ok ? arrears.value : null;
+            const arrearsSettings = settings.ok ? settings.value : null;
+            return (
+              <>
+                {signals === null ? <SectionError title={t("toConfirm.title")} /> : null}
+                {signals?.length ? (
+                  <Can flag="canRecordPayments">
+                    <PaymentsToConfirm
+                      signals={signals}
+                      depositEmailSet={depositEmail === null ? null : Boolean(depositEmail.email)}
+                    />
+                  </Can>
+                ) : null}
+                {depositEmail === null ? <SectionError title={t("depositEmail.title")} /> : null}
+                {cases === null ? <SectionError title={t("arrears.title")} /> : null}
+                {cases?.length ? <ArrearsCases cases={cases} settings={arrearsSettings} /> : null}
+                {arrearsSettings === null ? <SectionError title={t("arrears.threshold.title")} /> : null}
+              </>
+            );
+          }}
+        </StreamedSection>
         <Overview data={data} query={query} locale={locale} />
       </div>
     </>

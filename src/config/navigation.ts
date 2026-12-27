@@ -112,7 +112,7 @@ export const MAIN_NAV: readonly NavItem[] = [
 ];
 
 export const CONFIG_NAV: readonly NavItem[] = [
-  { key: "settings", href: "/settings/preferences", icon: Settings, status: "available", audience: "all" },
+  { key: "settings", href: "/settings/profile", icon: Settings, status: "available", audience: "all" },
 ];
 
 export const ALL_NAV: readonly NavItem[] = [...MAIN_NAV, ...CONFIG_NAV];
