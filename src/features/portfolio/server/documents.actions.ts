@@ -6,12 +6,17 @@ import { getLocale } from "next-intl/server";
 
 import { appPage } from "@/server/routes";
 
-import type { PanelSubject } from "../schemas/documents.schema";
+import type { DirectUploadDraft, PanelSubject } from "../schemas/documents.schema";
 import {
   changeSharing,
+  confirmDirectUpload,
+  type DirectOpen,
+  type DirectState,
   type DocumentOutcome,
+  directUploadState,
   downloadLink,
   liftHold,
+  openDirectUpload,
   placeHold,
   tenantDownloadLink,
   uploadDocument,
@@ -34,6 +39,30 @@ export async function uploadDocumentAction(
   form: FormData,
 ): Promise<DocumentFormState> {
   return finish(await uploadDocument(subjectType, subjectId, form, await getLocale()));
+}
+
+/** M2: opens an upload the browser sends straight to Tisseria Media (bytes never pass through here). */
+export async function openDirectUploadAction(
+  subjectType: PanelSubject,
+  subjectId: string,
+  draft: DirectUploadDraft,
+): Promise<DirectOpen> {
+  return openDirectUpload(subjectType, subjectId, draft, await getLocale());
+}
+
+/** M2: the file has been sent; Media checks it. */
+export async function confirmDirectUploadAction(uploadId: string): Promise<DirectState> {
+  return refreshed(await confirmDirectUpload(uploadId, await getLocale()));
+}
+
+/** M2: where the upload stands; the panel is refreshed once the document exists. */
+export async function directUploadStateAction(uploadId: string): Promise<DirectState> {
+  return refreshed(await directUploadState(uploadId, await getLocale()));
+}
+
+async function refreshed(state: DirectState): Promise<DirectState> {
+  if (state.status === "done") await finish({ status: "done" });
+  return state;
 }
 
 export async function sharingAction(documentId: string, share: boolean): Promise<DocumentOutcome> {

@@ -160,3 +160,47 @@ export function parseHoldReason(raw: FormData): string | null {
   const text = typeof reason === "string" ? reason.trim() : "";
   return text === "" ? null : text.slice(0, 300);
 }
+
+/** M2: the types the vault takes, as the browser names them before it sends a file straight to Tisseria Media. */
+export const UPLOAD_TYPES = ["application/pdf", "image/jpeg", "image/png"] as const;
+
+/** M2: what the browser says about the file before Escalia opens its upload. */
+export type DirectUploadDraft = {
+  category: string;
+  title?: string;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+};
+
+/** M2: where the browser sends the file. */
+export const directUploadSchema = z.object({
+  uploadId: z.string(),
+  uploadUrl: z.string().url(),
+  method: z.literal("PUT"),
+  requiredHeaders: z.record(z.string(), z.string()),
+  expiresAt: z.string(),
+});
+
+/** M2: where an upload stands. */
+export const directUploadStatusSchema = z.object({
+  uploadId: z.string(),
+  state: z.enum(["OPEN", "CHECKING", "AVAILABLE", "REFUSED", "EXPIRED"]),
+  documentId: z.string().nullish(),
+});
+
+/** M2: the draft, checked as the upload form checks a file. */
+export function parseDirectUpload(draft: DirectUploadDraft): DirectUploadDraft | "file" | "tooLarge" | "category" {
+  if (!Number.isSafeInteger(draft.sizeBytes) || draft.sizeBytes <= 0) return "file";
+  if (!(UPLOAD_TYPES as readonly string[]).includes(draft.contentType)) return "file";
+  if (draft.sizeBytes > MAX_UPLOAD_BYTES) return "tooLarge";
+  if (!(CATEGORIES as readonly string[]).includes(draft.category)) return "category";
+  const title = draft.title?.trim();
+  return {
+    category: draft.category,
+    ...(title ? { title: title.slice(0, 120) } : {}),
+    fileName: draft.fileName.slice(0, 255) || "document",
+    contentType: draft.contentType,
+    sizeBytes: draft.sizeBytes,
+  };
+}

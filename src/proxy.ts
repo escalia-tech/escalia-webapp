@@ -45,6 +45,20 @@ export function upgradesInsecureRequests(request: NextRequest): boolean {
   return !(scheme === "http" && loopback);
 }
 
+/**
+ * M2: the origins the browser sends vault files to (Tisseria Media's storage), space separated, from
+ * ESCALIA_MEDIA_UPLOAD_ORIGINS. Anything that is not a plain http(s) origin is left out.
+ */
+export function mediaUploadOrigins(value: string | undefined): string {
+  const origins = (value ?? "")
+    .split(/\s+/)
+    .filter((origin) => URL.canParse(origin))
+    .map((origin) => new URL(origin))
+    .filter((url) => (url.protocol === "https:" || url.protocol === "http:") && url.pathname === "/" && !url.search)
+    .map((url) => url.origin);
+  return [...new Set(origins)].map((origin) => ` ${origin}`).join("");
+}
+
 function buildCsp(nonce: string, upgradeInsecure: boolean): string {
   const isDev = process.env.NODE_ENV === "development";
   const directives = [
@@ -56,7 +70,7 @@ function buildCsp(nonce: string, upgradeInsecure: boolean): string {
     "style-src-attr 'unsafe-inline'",
     `img-src 'self' blob: data:`,
     "font-src 'self'",
-    `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+    `connect-src 'self'${mediaUploadOrigins(process.env.ESCALIA_MEDIA_UPLOAD_ORIGINS)}${isDev ? " ws: wss:" : ""}`,
     "object-src 'none'",
     // The service worker of the tenant pages (FR-TEN-01 BR-9): 'strict-dynamic' would otherwise refuse it.
     "worker-src 'self'",

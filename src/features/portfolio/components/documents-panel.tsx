@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 
 import { useFormatter, useTranslations } from "next-intl";
 
@@ -17,35 +17,75 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 import { CATEGORIES, type DocumentSummary, type DocumentsPage } from "../schemas/documents.schema";
 import {
+  confirmDirectUploadAction,
   type DocumentFormState,
+  directUploadStateAction,
   downloadAction,
   liftHoldAction,
+  openDirectUploadAction,
   placeHoldAction,
   uploadDocumentAction,
 } from "../server/documents.actions";
+import { sendDirect, type UploadState } from "./direct-upload";
 
 const megabytes = (bytes: number) => Math.max(1, Math.round(bytes / (1024 * 1024)));
 
-function Outcome({ state }: { state: DocumentFormState }) {
+function Outcome({ state }: { state: UploadState }) {
   const t = useTranslations("documents");
   if (state === undefined) return null;
+  if (state.status === "late") return <Callout tone="info">{t("upload.late")}</Callout>;
   if (state.status === "done") return <SuccessToast message={t("done")} of={state} />;
   if (state.status === "invalid") return <FormAlert of={state}>{t(`invalid.${state.reason ?? "file"}`)}</FormAlert>;
   if (state.status === "refused") return <FormAlert of={state}>{state.message ?? t("refused")}</FormAlert>;
   return null;
 }
 
+/** M2: the file goes straight to Tisseria Media when the vault keeps its files there, else through the usual form. */
+async function send(page: DocumentsPage, previous: UploadState, form: FormData, checking: () => void) {
+  const file = form.get("file");
+  const category = form.get("category");
+  const title = form.get("title");
+  if (file instanceof File && file.size > 0 && typeof category === "string") {
+    const sent = await sendDirect(file, {
+      open: () =>
+        openDirectUploadAction(page.subjectType, page.subjectId, {
+          category,
+          title: typeof title === "string" ? title : undefined,
+          fileName: file.name,
+          contentType: file.type,
+          sizeBytes: file.size,
+        }),
+      confirm: confirmDirectUploadAction,
+      state: directUploadStateAction,
+      put: (url, init) => fetch(url, init),
+      wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+      checking,
+    });
+    if (sent !== "fallback") return sent;
+  }
+  return uploadDocumentAction(
+    page.subjectType,
+    page.subjectId,
+    previous?.status === "late" ? undefined : previous,
+    form,
+  );
+}
+
 function UploadForm({ page }: { page: DocumentsPage }) {
   const t = useTranslations("documents");
-  const [state, action, pending] = useActionState<DocumentFormState, FormData>(
-    uploadDocumentAction.bind(null, page.subjectType, page.subjectId),
-    undefined,
-  );
+  const [checking, setChecking] = useState(false);
+  const [state, action, pending] = useActionState<UploadState, FormData>(async (previous, form) => {
+    try {
+      return await send(page, previous, form, () => setChecking(true));
+    } finally {
+      setChecking(false);
+    }
+  }, undefined);
   const kept = useKeptForm(action, state, (value) => value?.status === "done");
   return (
     <form ref={kept.ref} onSubmit={kept.onSubmit} className="grid gap-3">
       <div aria-live="polite">
-        <Outcome state={state} />
+        {checking ? <p className="text-muted-foreground text-sm">{t("upload.checking")}</p> : <Outcome state={state} />}
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="grid gap-1 text-sm">

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { COOKIE_NAMES } from "@/lib/cookies";
-import { proxy, upgradesInsecureRequests } from "@/proxy";
+import { mediaUploadOrigins, proxy, upgradesInsecureRequests } from "@/proxy";
 
 // The language routing is next-intl's own; only the headers the proxy sets matter here.
 vi.mock("next-intl/middleware", () => ({
@@ -78,5 +78,24 @@ describe("proxy: legacy locale prefixes", () => {
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe("http://localhost/login?returnTo=%2Fdashboard");
     expect(response.cookies.get(COOKIE_NAMES.locale)?.value).toBe("en-CA");
+  });
+});
+
+describe("M2: the browser may send files to Media's storage (CSP connect-src)", () => {
+  it("names the configured storage origins in connect-src", () => {
+    vi.stubEnv("ESCALIA_MEDIA_UPLOAD_ORIGINS", "https://media.example.test");
+    expect(cspOf(requestOf("https://app.escalia.example/login"))).toContain(
+      "connect-src 'self' https://media.example.test",
+    );
+  });
+
+  it("keeps plain http(s) origins only, once each", () => {
+    expect(mediaUploadOrigins(undefined)).toBe("");
+    expect(
+      mediaUploadOrigins(
+        "https://media.s3.ca-central-1.amazonaws.com http://s3.localhost:19167 https://media.s3.ca-central-1.amazonaws.com" +
+          " ftp://x.test https://a.test/path https://b.test/?q=1 not-a-url",
+      ),
+    ).toBe(" https://media.s3.ca-central-1.amazonaws.com http://s3.localhost:19167");
   });
 });

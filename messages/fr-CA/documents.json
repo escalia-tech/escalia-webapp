@@ -26,7 +26,12 @@
     "previous": "Précédent",
     "next": "Suivant",
     "pageCount": "Page {page} sur {pages}",
-    "columns": { "subject": "Dossier", "version": "Version", "size": "Taille", "actions": "Actions" },
+    "columns": {
+      "subject": "Dossier",
+      "version": "Version",
+      "size": "Taille",
+      "actions": "Actions"
+    },
     "shared": "Partagé avec les locataires",
     "bytes": "octets"
   },
@@ -74,7 +79,9 @@
     "category": "Catégorie",
     "title": "Titre (facultatif)",
     "submit": "Téléverser",
-    "hint": "PDF, JPEG ou PNG, 25 Mo au maximum. La position GPS des photos est retirée."
+    "hint": "PDF, JPEG ou PNG, 25 Mo au maximum. La position GPS des photos est retirée.",
+    "checking": "Vérification du fichier…",
+    "late": "Le fichier est encore en vérification. Il apparaîtra dans la liste dès qu'il sera prêt."
   },
   "invalid": {
     "file": "Choisissez un fichier.",

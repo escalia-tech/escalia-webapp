@@ -26,7 +26,12 @@
     "previous": "Previous",
     "next": "Next",
     "pageCount": "Page {page} of {pages}",
-    "columns": { "subject": "Record", "version": "Version", "size": "Size", "actions": "Actions" },
+    "columns": {
+      "subject": "Record",
+      "version": "Version",
+      "size": "Size",
+      "actions": "Actions"
+    },
     "shared": "Shared with tenants",
     "bytes": "bytes"
   },
@@ -74,7 +79,9 @@
     "category": "Category",
     "title": "Title (optional)",
     "submit": "Upload",
-    "hint": "PDF, JPEG or PNG, 25 MB at most. The GPS position of photos is removed."
+    "hint": "PDF, JPEG or PNG, 25 MB at most. The GPS position of photos is removed.",
+    "checking": "Checking the file…",
+    "late": "The file is still being checked. It will appear in the list as soon as it is ready."
   },
   "invalid": {
     "file": "Choose a file.",

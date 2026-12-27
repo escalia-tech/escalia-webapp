@@ -3,15 +3,19 @@ import "server-only";
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import {
+  type DirectUploadDraft,
   type DocumentHubCategory,
   type DocumentHubPage,
   type DocumentSubjectType,
   type DocumentsPage,
+  directUploadSchema,
+  directUploadStatusSchema,
   documentHubPageSchema,
   documentsPageSchema,
   type MyDocumentsPage,
   myDocumentsPageSchema,
   type PanelSubject,
+  parseDirectUpload,
   parseHoldReason,
   parseUploadForm,
 } from "../schemas/documents.schema";
@@ -120,6 +124,80 @@ export async function uploadDocument(
   if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
   const result = await relay("documents.upload", "/actions/upload-document", parsed.form, language);
   return result.ok ? { status: "done" } : { status: "refused", message: result.message };
+}
+
+/** M2: the outcome of opening a direct upload; "unavailable" means the usual upload form. */
+export type DirectOpen =
+  | { status: "opened"; uploadId: string; url: string; headers: Record<string, string> }
+  | { status: "unavailable" }
+  | { status: "invalid"; reason: "file" | "tooLarge" | "category" | "id" }
+  | { status: "refused"; message: string | undefined };
+
+/** M2: where an upload stands, as the form shows it. */
+export type DirectState =
+  | { status: "checking" }
+  | { status: "done" }
+  | { status: "refused"; message: string | undefined };
+
+export async function openDirectUpload(
+  subjectType: PanelSubject,
+  subjectId: string,
+  draft: DirectUploadDraft,
+  language: string,
+): Promise<DirectOpen> {
+  if (!ID.test(subjectId)) return { status: "invalid", reason: "id" };
+  const parsed = parseDirectUpload(draft);
+  if (typeof parsed === "string") return { status: "invalid", reason: parsed };
+  const result = await relay(
+    "documents.direct-upload.open",
+    "/actions/open-document-upload",
+    { subjectType, subjectId, ...parsed },
+    language,
+  );
+  if (!result.ok) {
+    return result.code === "documents.direct_upload_unavailable"
+      ? { status: "unavailable" }
+      : { status: "refused", message: result.message };
+  }
+  const opened = directUploadSchema.safeParse(result.body);
+  return opened.success
+    ? {
+        status: "opened",
+        uploadId: opened.data.uploadId,
+        url: opened.data.uploadUrl,
+        headers: opened.data.requiredHeaders,
+      }
+    : { status: "refused", message: undefined };
+}
+
+function directState(state: string): DirectState {
+  if (state === "AVAILABLE") return { status: "done" };
+  if (state === "CHECKING" || state === "OPEN") return { status: "checking" };
+  return { status: "refused", message: undefined };
+}
+
+export async function confirmDirectUpload(uploadId: string, language: string): Promise<DirectState> {
+  if (!ID.test(uploadId)) return { status: "refused", message: undefined };
+  const result = await relay(
+    "documents.direct-upload.confirm",
+    `/actions/confirm-document-upload/${uploadId}`,
+    {},
+    language,
+  );
+  if (!result.ok) return { status: "refused", message: result.message };
+  const status = directUploadStatusSchema.safeParse(result.body);
+  return status.success ? directState(status.data.state) : { status: "refused", message: undefined };
+}
+
+export async function directUploadState(uploadId: string, language: string): Promise<DirectState> {
+  if (!ID.test(uploadId)) return { status: "refused", message: undefined };
+  const status = await fetchBffPage(
+    "documents.direct-upload.status",
+    `/pages/document-uploads/${uploadId}`,
+    directUploadStatusSchema,
+    { language },
+  );
+  return directState(status.state);
 }
 
 export async function changeSharing(documentId: string, share: boolean, language: string): Promise<DocumentOutcome> {
