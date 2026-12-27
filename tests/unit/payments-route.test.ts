@@ -21,5 +21,6 @@ describe("payments route access", () => {
 
     await expect(PaymentsRoute({ rawQuery: {} })).rejects.toThrow("navigation redirect");
     expect(redirect).toHaveBeenCalledWith({ href: "/tenant", locale: "fr-CA" });
-  });
+    // The first import of the payments page is slow while the full suite runs with coverage.
+  }, 20_000);
 });

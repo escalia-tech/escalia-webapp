@@ -12,6 +12,8 @@ const ID = z.guid();
 /** A chunk the browser sends; the client cuts 2 MB, the core takes at most 16 MB. */
 const MAX_CHUNK = 8 * 1024 * 1024;
 const BFF_RELAY = "/actions/repair-media-uploads";
+/** Photos and videos are added from the tenant's screens; the core checks the person is a party to the lease. */
+const RESERVE = `${BFF_RELAY}?view=tenant`;
 const TUS_HEADERS = ["tus-resumable", "upload-offset", "upload-length"] as const;
 const PASSED = new Set([400, 401, 403, 404, 409, 413, 422, 429]);
 const draftSchema = z.object({
@@ -46,7 +48,7 @@ export async function reserveRepairMedia(request: Request, fetcher: typeof fetch
   const draft = draftSchema.safeParse(await request.json().catch(() => null));
   if (!baseUrl) return failure(404);
   if (!draft.success) return failure(400);
-  const upstream = await fetcher(new URL(BFF_RELAY, baseUrl), {
+  const upstream = await fetcher(new URL(RESERVE, baseUrl), {
     method: "POST",
     headers: await bffHeaders({ accept: "application/json", "content-type": "application/json" }),
     body: JSON.stringify(draft.data),

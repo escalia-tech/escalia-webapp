@@ -119,7 +119,8 @@ export async function createRepair(form: FormData, language: string) {
     description: intake.description,
     ...(media.length ? { mediaDocumentIds: media } : {}),
   };
-  return send("repairs.create", "/actions/create-repair-request", body, language);
+  // Filing is the tenant's screen: the core serves it to a party to the lease only (option A, no roles in the BFF).
+  return send("repairs.create", "/actions/create-repair-request?view=tenant", body, language);
 }
 
 export async function updateRepair(
@@ -144,7 +145,7 @@ export async function updateRepair(
   }
   const body = parseRepairAction(action, form);
   if (!body) return { status: "invalid" } satisfies RepairFailure;
-  const query = view === "tenant" && action === "CANCEL" ? "?view=tenant" : "";
+  const query = action === "CANCEL" ? `?view=${view}` : "";
   const verb = action.toLowerCase();
   return send(`repairs.${verb}`, `/actions/${verb}-repair/${id}${query}`, body, language, id);
 }

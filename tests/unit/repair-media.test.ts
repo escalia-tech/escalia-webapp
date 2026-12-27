@@ -277,7 +277,7 @@ describe("the app's relay to the BFF", () => {
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(await response.json()).toMatchObject({ uploadUrl: RELAY });
     const [url, init] = bff.mock.calls[0] as unknown as [URL, RequestInit];
-    expect(String(url)).toBe("http://bff.test/actions/repair-media-uploads");
+    expect(String(url)).toBe("http://bff.test/actions/repair-media-uploads?view=tenant");
     expect((init.headers as Record<string, string>)["x-xsrf-token"]).toBe("tok");
 
     const elsewhere = vi.fn(async () =>

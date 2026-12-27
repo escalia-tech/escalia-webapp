@@ -366,7 +366,7 @@ describe("repair intake and transitions", () => {
     });
     expect(postBffAction).toHaveBeenCalledWith(
       "repairs.create",
-      "/actions/create-repair-request",
+      "/actions/create-repair-request?view=tenant",
       {
         unitId,
         category: "PLUMBING",
@@ -391,7 +391,7 @@ describe("repair intake and transitions", () => {
     expect(await createRepair(input, "fr-CA")).toEqual({ status: "done", id });
     expect(postBffAction).toHaveBeenCalledWith(
       "repairs.create",
-      "/actions/create-repair-request",
+      "/actions/create-repair-request?view=tenant",
       expect.objectContaining({ petNotes: "Un chat", accessNotes: "Code 4512", mediaDocumentIds: [id, unitId] }),
       "fr-CA",
     );
@@ -425,7 +425,7 @@ describe("repair intake and transitions", () => {
     expect(await createRepair(input, "en-CA")).toEqual({ status: "done", id });
     expect(postBffAction).toHaveBeenCalledWith(
       "repairs.create",
-      "/actions/create-repair-request",
+      "/actions/create-repair-request?view=tenant",
       {
         commonAreaId: unitId,
         entryPermission: false,
@@ -450,7 +450,7 @@ describe("repair intake and transitions", () => {
     expect(vi.mocked(postBffAction).mock.calls).toEqual([
       ["repairs.complete", `/actions/complete-repair/${id}`, { note: "Replaced seal" }, "en-CA"],
       ["repairs.cancel", `/actions/cancel-repair/${id}?view=tenant`, { reason: "Duplicate" }, "en-CA"],
-      ["repairs.cancel", `/actions/cancel-repair/${id}`, { reason: "Duplicate" }, "en-CA"],
+      ["repairs.cancel", `/actions/cancel-repair/${id}?view=landlord`, { reason: "Duplicate" }, "en-CA"],
       ["repairs.confirm", `/actions/confirm-repair/${id}`, {}, "en-CA"],
     ]);
   });
