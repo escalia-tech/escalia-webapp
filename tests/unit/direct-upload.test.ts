@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { POLL_TIMES, sendDirect } from "@/features/portfolio/components/direct-upload";
+import { POLL_TIMES, sendDirect, sha256Hex } from "@/features/portfolio/components/direct-upload";
 import { parseDirectUpload } from "@/features/portfolio/schemas/documents.schema";
 
 const store = {
@@ -14,7 +14,15 @@ vi.mock("next-intl/server", () => ({ getLocale: async () => "fr-CA" }));
 
 const ID = "0197a000-0000-7000-8000-000000000001";
 const UPLOAD = "0197a000-0000-7000-8000-0000000000e1";
-const DRAFT = { category: "BUILDING_RECORDS", fileName: "plan.pdf", contentType: "application/pdf", sizeBytes: 45 };
+// The SHA-256 of the three bytes 1, 2, 3.
+const SHA = "039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81";
+const DRAFT = {
+  category: "BUILDING_RECORDS",
+  fileName: "plan.pdf",
+  contentType: "application/pdf",
+  sizeBytes: 45,
+  sha256: SHA,
+};
 const file = new File([new Uint8Array([1, 2, 3])], "plan.pdf", { type: "application/pdf" });
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
 
@@ -30,6 +38,20 @@ describe("M2: the draft the browser gives before it sends a file", () => {
     expect(parseDirectUpload({ ...DRAFT, contentType: "text/plain" })).toBe("file");
     expect(parseDirectUpload({ ...DRAFT, sizeBytes: 26 * 1024 * 1024 })).toBe("tooLarge");
     expect(parseDirectUpload({ ...DRAFT, category: "NOPE" })).toBe("category");
+    expect(parseDirectUpload({ ...DRAFT, sha256: "ABC" })).toBe("file");
+  });
+});
+
+describe("M2: the browser measures the file", () => {
+  it("gives the file's SHA-256 in hex, and none where the page has no digest", async () => {
+    expect(await sha256Hex(file)).toBe(SHA);
+    vi.stubGlobal("crypto", {});
+    try {
+      expect(await sha256Hex(file)).toBeUndefined();
+      expect(await sendDirect(file, { open: vi.fn() } as never)).toBe("fallback");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 
@@ -51,6 +73,7 @@ describe("M2: sending a file straight to Media", () => {
   it("puts the file at Media's address with its headers, then follows Media's check until it is done", async () => {
     const given = steps();
     expect(await sendDirect(file, given)).toEqual({ status: "done" });
+    expect(given.open).toHaveBeenCalledWith(SHA);
     expect(given.put).toHaveBeenCalledWith("https://s3.test/put", { method: "PUT", headers: { a: "1" }, body: file });
     expect(given.checking).toHaveBeenCalled();
     expect(given.state).toHaveBeenCalledTimes(1);

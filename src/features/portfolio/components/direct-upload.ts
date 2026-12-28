@@ -6,7 +6,8 @@ export type UploadState = DocumentFormState | { status: "late" };
 
 /** The steps of a direct upload, given so the form and its tests can each supply their own. */
 export type DirectSteps = {
-  open: () => Promise<DirectOpen>;
+  /** Opens the upload with the file's SHA-256, which Media's storage holds the bytes to. */
+  open: (sha256: string) => Promise<DirectOpen>;
   confirm: (uploadId: string) => Promise<DirectState>;
   state: (uploadId: string) => Promise<DirectState>;
   put: (url: string, init: RequestInit) => Promise<Response>;
@@ -23,7 +24,10 @@ export const POLL_TIMES = 40;
  * the file instead. Escalia's checks come first (open), Media's after the file arrives (confirm, then state).
  */
 export async function sendDirect(file: File, steps: DirectSteps): Promise<UploadState | "fallback"> {
-  const opened = await steps.open();
+  const sha256 = await sha256Hex(file);
+  // Without the browser's digest (a page served without HTTPS), the usual form sends the file instead.
+  if (sha256 === undefined) return "fallback";
+  const opened = await steps.open(sha256);
   if (opened.status === "unavailable") return "fallback";
   if (opened.status !== "opened") return opened;
   const sent = await steps
@@ -37,4 +41,12 @@ export async function sendDirect(file: File, steps: DirectSteps): Promise<Upload
     current = await steps.state(opened.uploadId);
   }
   return current.status === "checking" ? { status: "late" } : current;
+}
+
+/** The file's SHA-256 in hex, or none where the browser offers no digest. */
+export async function sha256Hex(file: Blob): Promise<string | undefined> {
+  const subtle = globalThis.crypto?.subtle;
+  if (subtle === undefined) return undefined;
+  const digest = await subtle.digest("SHA-256", await file.arrayBuffer());
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }

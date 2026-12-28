@@ -47,13 +47,14 @@ async function send(page: DocumentsPage, previous: UploadState, form: FormData, 
   const title = form.get("title");
   if (file instanceof File && file.size > 0 && typeof category === "string") {
     const sent = await sendDirect(file, {
-      open: () =>
+      open: (sha256) =>
         openDirectUploadAction(page.subjectType, page.subjectId, {
           category,
           title: typeof title === "string" ? title : undefined,
           fileName: file.name,
           contentType: file.type,
           sizeBytes: file.size,
+          sha256,
         }),
       confirm: confirmDirectUploadAction,
       state: directUploadStateAction,

@@ -171,7 +171,11 @@ export type DirectUploadDraft = {
   fileName: string;
   contentType: string;
   sizeBytes: number;
+  /** The file's SHA-256 (hex), measured by the browser: Media's storage refuses other bytes. */
+  sha256: string;
 };
+
+const SHA256 = /^[0-9a-f]{64}$/;
 
 /** M2: where the browser sends the file. */
 export const directUploadSchema = z.object({
@@ -195,6 +199,7 @@ export function parseDirectUpload(draft: DirectUploadDraft): DirectUploadDraft |
   if (!(UPLOAD_TYPES as readonly string[]).includes(draft.contentType)) return "file";
   if (draft.sizeBytes > MAX_UPLOAD_BYTES) return "tooLarge";
   if (!(CATEGORIES as readonly string[]).includes(draft.category)) return "category";
+  if (!SHA256.test(draft.sha256)) return "file";
   const title = draft.title?.trim();
   return {
     category: draft.category,
@@ -202,5 +207,6 @@ export function parseDirectUpload(draft: DirectUploadDraft): DirectUploadDraft |
     fileName: draft.fileName.slice(0, 255) || "document",
     contentType: draft.contentType,
     sizeBytes: draft.sizeBytes,
+    sha256: draft.sha256,
   };
 }
