@@ -1,16 +1,29 @@
+# Not on every push: when a pull request is opened, reopened or marked ready, and when the "ci" label is added
+# (remove it and add it again to check the latest commits). Also by hand. Drafts wait for the label.
 name: webapp
 
 on:
-  push:
-    branches: [main, step-1-and-2, step-7]
   pull_request:
+    types: [opened, reopened, ready_for_review, labeled]
+    paths-ignore: ["**/*.md"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  # A newer run replaces the one in progress; an unrelated label never stops it.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'ci' && github.run_id || 'ci' }}
+  cancel-in-progress: true
+
 jobs:
   check:
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.action == 'labeled' && github.event.label.name == 'ci')
+      || (github.event.action != 'labeled' && !github.event.pull_request.draft)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
