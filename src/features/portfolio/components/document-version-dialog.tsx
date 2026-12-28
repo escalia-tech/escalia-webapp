@@ -116,7 +116,7 @@ export function NewVersionButton({ document }: { document: DocumentSummary }) {
                 {t("version.cancel")}
               </Button>
               <Button type="submit" pending={pending}>
-                {t("version.submit", { next })}
+                {t("version.submit")}
               </Button>
             </DialogFooter>
           </form>
