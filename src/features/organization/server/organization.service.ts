@@ -5,9 +5,13 @@ import { z } from "zod";
 import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import {
+  type ClosureOutcome,
+  closureOutcome,
   coOwnerTokenSchema,
   invitationSentSchema,
+  type OrganizationClosure,
   type OrganizationPage,
+  organizationClosureSchema,
   organizationNameSchema,
   organizationPageSchema,
 } from "../schemas/organization.schema";
@@ -85,4 +89,21 @@ export async function acceptCoOwnerInvitation(token: string, language: string): 
   const result = await postBffAction("organization.accept", "/actions/accept-invitation", { token }, language);
   if (result.ok) return { status: "joined" };
   return { status: "refused", reason: REFUSAL_REASONS[result.status], message: result.message };
+}
+
+/** FR-PORT-07: what closing the organization would do, or the closure and its grace period. */
+export function fetchOrganizationClosure(language: string): Promise<OrganizationClosure> {
+  return fetchBffPage("organization.closure", "/pages/organization/closure", organizationClosureSchema, { language });
+}
+
+/** FR-PORT-07 BR-4: the core checks the owner, the exact name, the recent sign-in and what blocks the closure. */
+export async function closeOrganization(name: string, language: string): Promise<ClosureOutcome> {
+  const result = await postBffAction("organization.close", "/actions/close-organization", { name }, language);
+  return closureOutcome(result);
+}
+
+/** FR-PORT-07 BR-9: the owner reopens during the grace period. */
+export async function reopenOrganization(language: string): Promise<ClosureOutcome> {
+  const result = await postBffAction("organization.reopen", "/actions/reopen-organization", {}, language);
+  return closureOutcome(result);
 }

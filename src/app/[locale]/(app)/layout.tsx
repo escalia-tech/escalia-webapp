@@ -7,12 +7,13 @@ import { hasLocale } from "next-intl";
 import { AppShell } from "@/components/layout/app-shell";
 import { navAudience } from "@/config/navigation";
 import { getNotifications } from "@/features/notifications/server/notifications.service";
+import { ClosedOrganization } from "@/features/organization/components/closed-organization";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { COOKIE_NAMES } from "@/lib/cookies";
 import { PATH_HEADER, safeReturnTo } from "@/lib/return-to";
 import { getSession } from "@/server/auth/session";
-import { fetchShell } from "@/server/auth/shell";
+import { closedOrganization, fetchShell } from "@/server/auth/shell";
 
 /**
  * Authenticated application area. Access control happens HERE (server side), not in the proxy and
@@ -43,6 +44,8 @@ export default async function AppLayout({
     fetchShell(resolvedLocale),
   ]);
   const defaultSidebarOpen = cookieStore.get(COOKIE_NAMES.sidebar)?.value !== "false";
+  // FR-PORT-07: the members of a closed organization see only its closed page (the core refuses the rest anyway).
+  const closed = closedOrganization(shell);
 
   return (
     <AppShell
@@ -52,7 +55,7 @@ export default async function AppLayout({
       navAudience={navAudience(shell?.user.roles ?? null, shell)}
       offline={{ sessionKey: session.id, renderedAt: new Date().toISOString() }}
     >
-      {children}
+      {closed ? <ClosedOrganization name={closed.name} /> : children}
     </AppShell>
   );
 }

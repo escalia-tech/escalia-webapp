@@ -8,7 +8,9 @@ import { getServerEnv } from "@/server/config/env";
 
 const shellSchema = z.object({
   user: z.object({ subject: z.string(), roles: z.array(z.string()) }),
-  organizations: z.array(z.object({ id: z.string(), name: z.string(), role: z.string() })).default([]),
+  organizations: z
+    .array(z.object({ id: z.string(), name: z.string(), role: z.string(), closed: z.boolean().default(false) }))
+    .default([]),
   organizationId: z.string().nullish(),
   role: z.string().nullish(),
   capabilities: z
@@ -38,4 +40,10 @@ export async function fetchShell(language: string): Promise<Shell | null> {
 /** The signed-in person's roles from the BFF shell, used for audience-specific pages and menus. */
 export async function fetchShellRoles(language: string): Promise<string[] | null> {
   return (await fetchShell(language))?.user.roles ?? null;
+}
+
+/** FR-PORT-07: the organization the person works in, when it is closed; null otherwise. */
+export function closedOrganization(shell: Shell | null): { id: string; name: string } | null {
+  const current = shell?.organizations.find((organization) => organization.id === shell.organizationId);
+  return current?.closed ? { id: current.id, name: current.name } : null;
 }
