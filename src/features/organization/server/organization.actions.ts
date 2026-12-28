@@ -7,14 +7,17 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { appPage } from "@/server/routes";
 
+import type { ClosureOutcome } from "../schemas/organization.schema";
 import {
   type AcceptCoOwnerOutcome,
   acceptCoOwnerInvitation,
+  closeOrganization,
   createOrganization,
   type InviteCoOwnerOutcome,
   inviteCoOwner,
   type OrganizationOutcome,
   renameOrganization,
+  reopenOrganization,
   setCloudOcr,
 } from "./organization.service";
 
@@ -63,5 +66,19 @@ export async function acceptCoOwnerInvitationAction(token: string): Promise<Acce
     revalidatePath("/", "layout");
     redirect({ href: "/settings/organization", locale: locale as "fr-CA" | "en-CA" });
   }
+  return outcome;
+}
+
+/** FR-PORT-07: the owner closes the organization; every page then shows the closed page. */
+export async function closeOrganizationAction(name: string): Promise<ClosureOutcome> {
+  const outcome = await closeOrganization(name, await getLocale());
+  if (outcome.status === "done") revalidatePath("/", "layout");
+  return outcome;
+}
+
+/** FR-PORT-07 BR-9: the owner reopens; everything is as it was. */
+export async function reopenOrganizationAction(): Promise<ClosureOutcome> {
+  const outcome = await reopenOrganization(await getLocale());
+  if (outcome.status === "done") revalidatePath("/", "layout");
   return outcome;
 }

@@ -69,5 +69,64 @@
     "refused": "Votre choix n'a pas pu être enregistré.",
     "unavailable": "La lecture infonuagique n'est pas encore offerte sur ce serveur.",
     "ownerOnly": "Seul le propriétaire peut changer ce choix."
+  },
+  "closure": {
+    "title": "Zone de danger",
+    "description": "Fermer l'organisation arrête tout son travail. Vous gardez {days} jours pour changer d'avis.",
+    "unavailable": "La fermeture par le propriétaire n'est pas encore offerte. Pour fermer l'organisation, écrivez au soutien Escalia.",
+    "blockedTitle": "Ce qui empêche la fermeture",
+    "blockers": {
+      "LEASE_IN_FORCE": "{count, plural, one {# bail en vigueur} other {# baux en vigueur}}",
+      "PAYMENT_PLAN_IN_FORCE": "{count, plural, one {# entente de paiement en cours} other {# ententes de paiement en cours}}",
+      "ESCALATION_AWAITING_SIGNATURES": "{count, plural, one {# document qui attend des signatures} other {# documents qui attendent des signatures}}"
+    },
+    "leaseFallback": "Bail",
+    "blockedHelp": "Terminez ces baux et ces démarches d'abord. Si l'organisation doit fermer avant, écrivez au soutien Escalia.",
+    "closeTitle": "Fermer l'organisation",
+    "closeHint": "Ses membres ne pourront plus l'utiliser. Réouverture possible pendant {days} jours.",
+    "close": "Fermer l'organisation",
+    "dialogTitle": "Fermer {name} ?",
+    "stepConsequences": "Étape 1 sur 2 : lisez ce qui va se passer.",
+    "stepName": "Étape 2 sur 2 : confirmez avec le nom de l'organisation.",
+    "consequences": {
+      "members": "Vous et les autres membres ne verrez plus que la page de l'organisation fermée.",
+      "renters": "Vos locataires sont avisés : pendant {days} jours, ils peuvent consulter et exporter leurs données, sans rien modifier. Ensuite, ils n'y ont plus accès.",
+      "messages": "Plus aucun rappel, avis ni courriel n'est envoyé au nom de l'organisation.",
+      "grace": "Rien n'est supprimé pendant {days} jours : vous pouvez rouvrir l'organisation et tout retrouver.",
+      "after": "Après ce délai, l'organisation ne peut plus être rouverte et ses données suivent leurs règles de conservation."
+    },
+    "counts": "Ce qui est gardé : {buildings, plural, one {# immeuble} other {# immeubles}}, {units, plural, one {# logement} other {# logements}}, {members, plural, one {# membre} other {# membres}}, {renters, plural, one {# locataire} other {# locataires}}, {documents, plural, one {# document} other {# documents}}.",
+    "understood": "J'ai compris : l'organisation ferme maintenant, et je peux la rouvrir pendant {days} jours.",
+    "typeName": "Écrivez le nom de l'organisation : {name}",
+    "recentSignIn": "Par sécurité, une connexion récente est demandée.",
+    "cancel": "Annuler",
+    "continue": "Continuer",
+    "confirm": "Oui, fermer l'organisation",
+    "reauthenticate": "Reconnectez-vous pour confirmer la fermeture.",
+    "reauthenticateAction": "Se reconnecter",
+    "refused": "La fermeture a été refusée. Réessayez dans un instant.",
+    "closed": {
+      "title": "{name} est fermée",
+      "byOwner": "Le propriétaire a fermé l'organisation",
+      "byPlatform": "Escalia a fermé l'organisation",
+      "on": "le {date}.",
+      "kept": "Ses données sont gardées jusqu'au {date}. D'ici là, le propriétaire peut la rouvrir et tout retrouver.",
+      "renters": "Les locataires peuvent consulter et exporter leurs données jusqu'au {date}.",
+      "ended": "Le délai de réouverture est passé : l'organisation ne peut plus être rouverte.",
+      "ownerOnly": "Seul le propriétaire peut rouvrir l'organisation.",
+      "other": "Si vous faites partie d'une autre organisation, choisissez-la dans le sélecteur en haut de la page.",
+      "reopen": "Rouvrir l'organisation",
+      "reopenHint": "Possible jusqu'au {date}.",
+      "reopened": "L'organisation est rouverte.",
+      "refused": "La réouverture a été refusée. Réessayez dans un instant.",
+      "states": {
+        "notConnected": "Le service des organisations n'est pas connecté dans cet environnement.",
+        "unauthenticated": "Connectez-vous pour voir votre organisation.",
+        "forbidden": "Vous n'avez pas accès à cette organisation.",
+        "notFound": "L'organisation est introuvable.",
+        "unavailable": "L'organisation n'a pas pu être chargée. Réessayez dans un instant."
+      }
+    },
+    "ownerOnly": "Seul le propriétaire peut fermer l'organisation."
   }
 }

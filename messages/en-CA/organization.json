@@ -69,5 +69,64 @@
     "refused": "Your choice could not be saved.",
     "unavailable": "Cloud reading is not offered on this server yet.",
     "ownerOnly": "Only the owner can change this choice."
+  },
+  "closure": {
+    "title": "Danger zone",
+    "description": "Closing the organization stops all its work. You keep {days} days to change your mind.",
+    "unavailable": "Closing by the owner is not offered yet. To close the organization, write to Escalia support.",
+    "blockedTitle": "What stops the closure",
+    "blockers": {
+      "LEASE_IN_FORCE": "{count, plural, one {# lease in force} other {# leases in force}}",
+      "PAYMENT_PLAN_IN_FORCE": "{count, plural, one {# payment plan in progress} other {# payment plans in progress}}",
+      "ESCALATION_AWAITING_SIGNATURES": "{count, plural, one {# document awaiting signatures} other {# documents awaiting signatures}}"
+    },
+    "leaseFallback": "Lease",
+    "blockedHelp": "End these leases and steps first. If the organization must close before that, write to Escalia support.",
+    "closeTitle": "Close the organization",
+    "closeHint": "Its members can no longer use it. It can be reopened for {days} days.",
+    "close": "Close the organization",
+    "dialogTitle": "Close {name}?",
+    "stepConsequences": "Step 1 of 2: read what will happen.",
+    "stepName": "Step 2 of 2: confirm with the organization's name.",
+    "consequences": {
+      "members": "You and the other members will only see the closed organization's page.",
+      "renters": "Your renters are told: for {days} days they can view and export their data, without changing anything. After that, they no longer have access.",
+      "messages": "No more reminders, notices or emails are sent on the organization's behalf.",
+      "grace": "Nothing is deleted for {days} days: you can reopen the organization and find everything again.",
+      "after": "After that, the organization can no longer be reopened and its data follows its retention rules."
+    },
+    "counts": "What is kept: {buildings, plural, one {# building} other {# buildings}}, {units, plural, one {# unit} other {# units}}, {members, plural, one {# member} other {# members}}, {renters, plural, one {# renter} other {# renters}}, {documents, plural, one {# document} other {# documents}}.",
+    "understood": "I understand: the organization closes now, and I can reopen it for {days} days.",
+    "typeName": "Type the organization's name: {name}",
+    "recentSignIn": "For security, a recent sign-in is required.",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "confirm": "Yes, close the organization",
+    "reauthenticate": "Sign in again to confirm the closure.",
+    "reauthenticateAction": "Sign in again",
+    "refused": "The closure was refused. Try again in a moment.",
+    "closed": {
+      "title": "{name} is closed",
+      "byOwner": "The owner closed the organization",
+      "byPlatform": "Escalia closed the organization",
+      "on": "on {date}.",
+      "kept": "Its data is kept until {date}. Until then, the owner can reopen it and find everything again.",
+      "renters": "Renters can view and export their data until {date}.",
+      "ended": "The time to reopen has passed: the organization can no longer be reopened.",
+      "ownerOnly": "Only the owner can reopen the organization.",
+      "other": "If you belong to another organization, choose it in the switcher at the top of the page.",
+      "reopen": "Reopen the organization",
+      "reopenHint": "Possible until {date}.",
+      "reopened": "The organization is open again.",
+      "refused": "The reopening was refused. Try again in a moment.",
+      "states": {
+        "notConnected": "The organization service is not connected in this environment.",
+        "unauthenticated": "Sign in to see your organization.",
+        "forbidden": "You are not allowed to see this organization.",
+        "notFound": "The organization could not be found.",
+        "unavailable": "The organization could not be loaded. Try again in a moment."
+      }
+    },
+    "ownerOnly": "Only the owner can close the organization."
   }
 }
