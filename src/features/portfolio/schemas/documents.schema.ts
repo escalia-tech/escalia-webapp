@@ -154,6 +154,18 @@ export function parseUploadForm(subjectType: PanelSubject, subjectId: string, ra
   return { ok: true, form };
 }
 
+/** FR-DOC-01: a new version of a document is its file alone; the title, category and place stay the document's. */
+export function parseVersionForm(
+  raw: FormData,
+): { ok: true; form: FormData } | { ok: false; reason: "file" | "tooLarge" } {
+  const file = raw.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, reason: "file" };
+  if (file.size > MAX_UPLOAD_BYTES) return { ok: false, reason: "tooLarge" };
+  const form = new FormData();
+  form.set("file", file);
+  return { ok: true, form };
+}
+
 /** The legal-hold form: a reason is required. */
 export function parseHoldReason(raw: FormData): string | null {
   const reason = raw.get("reason");
@@ -175,6 +187,9 @@ export type DirectUploadDraft = {
   sha256: string;
 };
 
+/** M2: a new version sent straight to Media: the file only, measured by the browser. */
+export type DirectVersionDraft = Omit<DirectUploadDraft, "category" | "title">;
+
 const SHA256 = /^[0-9a-f]{64}$/;
 
 /** M2: where the browser sends the file. */
@@ -195,18 +210,35 @@ export const directUploadStatusSchema = z.object({
 
 /** M2: the draft, checked as the upload form checks a file. */
 export function parseDirectUpload(draft: DirectUploadDraft): DirectUploadDraft | "file" | "tooLarge" | "category" {
-  if (!Number.isSafeInteger(draft.sizeBytes) || draft.sizeBytes <= 0) return "file";
-  if (!(UPLOAD_TYPES as readonly string[]).includes(draft.contentType)) return "file";
-  if (draft.sizeBytes > MAX_UPLOAD_BYTES) return "tooLarge";
+  const refused = fileProblem(draft);
+  if (refused) return refused;
   if (!(CATEGORIES as readonly string[]).includes(draft.category)) return "category";
-  if (!SHA256.test(draft.sha256)) return "file";
   const title = draft.title?.trim();
   return {
     category: draft.category,
     ...(title ? { title: title.slice(0, 120) } : {}),
+    ...fileFacts(draft),
+  };
+}
+
+/** What the vault refuses in a file before it is sent: no bytes, a type it does not take, too large, no digest. */
+function fileProblem(draft: DirectVersionDraft): "file" | "tooLarge" | undefined {
+  if (!Number.isSafeInteger(draft.sizeBytes) || draft.sizeBytes <= 0) return "file";
+  if (!(UPLOAD_TYPES as readonly string[]).includes(draft.contentType)) return "file";
+  if (draft.sizeBytes > MAX_UPLOAD_BYTES) return "tooLarge";
+  return SHA256.test(draft.sha256) ? undefined : "file";
+}
+
+function fileFacts(draft: DirectVersionDraft): DirectVersionDraft {
+  return {
     fileName: draft.fileName.slice(0, 255) || "document",
     contentType: draft.contentType,
     sizeBytes: draft.sizeBytes,
     sha256: draft.sha256,
   };
+}
+
+/** M2: a new version's draft, checked as the version form checks a file. */
+export function parseDirectVersion(draft: DirectVersionDraft): DirectVersionDraft | "file" | "tooLarge" {
+  return fileProblem(draft) ?? fileFacts(draft);
 }

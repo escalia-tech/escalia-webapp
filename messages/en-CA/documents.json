@@ -117,5 +117,15 @@
       "title": "Lift this legal hold?",
       "description": "Reason: {reason}. The documents it covers follow the retention periods again and may be destroyed when they are due."
     }
+  },
+  "version": {
+    "action": "New version",
+    "actionLabel": "Upload a new version of “{title}”",
+    "title": "New version",
+    "description": "“{title}” will go from version {current} to version {next}. Earlier versions stay kept in the vault.",
+    "submit": "Add version {next}",
+    "cancel": "Cancel",
+    "done": "Version {next} added.",
+    "late": "The file is still being checked. Version {next} will appear in the list as soon as it is ready."
   }
 }

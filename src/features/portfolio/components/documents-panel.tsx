@@ -27,6 +27,7 @@ import {
   uploadDocumentAction,
 } from "../server/documents.actions";
 import { sendDirect, type UploadState } from "./direct-upload";
+import { NewVersionButton, takesNewVersion } from "./document-version-dialog";
 
 const megabytes = (bytes: number) => Math.max(1, Math.round(bytes / (1024 * 1024)));
 
@@ -154,11 +155,18 @@ function Row({ document }: { document: DocumentSummary }) {
       <TableCell className="tabular-nums">v{document.currentVersion}</TableCell>
       <TableCell>{format.dateTime(new Date(document.createdAt), { dateStyle: "medium" })}</TableCell>
       <TableCell className="text-right">
-        {document.contentDestroyed ? null : (
-          <Button type="button" variant="outline" size="sm" disabled={pending} onClick={download}>
-            {t("download")}
-          </Button>
-        )}
+        <div className="flex flex-wrap justify-end gap-2">
+          {takesNewVersion(document) ? (
+            <Can flag="canUploadDocuments">
+              <NewVersionButton document={document} />
+            </Can>
+          ) : null}
+          {document.contentDestroyed ? null : (
+            <Button type="button" variant="outline" size="sm" disabled={pending} onClick={download}>
+              {t("download")}
+            </Button>
+          )}
+        </div>
       </TableCell>
     </TableRow>
   );

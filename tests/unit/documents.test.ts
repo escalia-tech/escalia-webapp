@@ -7,6 +7,7 @@ import {
   parseDocumentHubQuery,
   parseHoldReason,
   parseUploadForm,
+  parseVersionForm,
 } from "@/features/portfolio/schemas/documents.schema";
 
 const store = {
@@ -58,6 +59,16 @@ describe("documents form parsing (FR-DOC-01)", () => {
     const noCategory = upload();
     noCategory.delete("category");
     expect(parseUploadForm("UNIT", ID, noCategory)).toEqual({ ok: false, reason: "category" });
+  });
+
+  it("a new version is its file alone, refused when missing, empty or too large", () => {
+    const parsed = parseVersionForm(upload({ title: "ignored" }));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect([...parsed.form.keys()]).toEqual(["file"]);
+    expect(parseVersionForm(new FormData())).toEqual({ ok: false, reason: "file" });
+    expect(parseVersionForm(upload({ file: new File([], "empty.pdf") }))).toEqual({ ok: false, reason: "file" });
+    const big = new File([new Uint8Array(MAX_UPLOAD_BYTES + 1)], "big.pdf", { type: "application/pdf" });
+    expect(parseVersionForm(upload({ file: big }))).toEqual({ ok: false, reason: "tooLarge" });
   });
 
   it("needs a reason for a hold", () => {
@@ -256,6 +267,22 @@ describe("documents server code (FR-DOC-01)", () => {
       status: "invalid",
       reason: "file",
     });
+  });
+
+  it("adds a version as multipart to the document; the pages refresh, a refusal says why", async () => {
+    const fetcher = answer(201, {});
+    vi.stubGlobal("fetch", fetcher);
+    const { addVersionAction } = await import("@/features/portfolio/server/documents.actions");
+
+    expect(await addVersionAction(DOC, upload())).toEqual({ status: "done" });
+    const [url, init] = fetcher.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(url.pathname).toBe(`/actions/add-document-version/${DOC}`);
+    expect(init.body).toBeInstanceOf(FormData);
+    expect(revalidatePath).toHaveBeenCalled();
+    expect(await addVersionAction("x", upload())).toEqual({ status: "invalid", reason: "id" });
+    expect(await addVersionAction(DOC, new FormData())).toEqual({ status: "invalid", reason: "file" });
+    vi.stubGlobal("fetch", answer(409, { code: "documents.signed_immutable", detail: "Copie signée." }));
+    expect(await addVersionAction(DOC, upload())).toEqual({ status: "refused", message: "Copie signée." });
   });
 
   it("shows the core's refusal of an infected file", async () => {

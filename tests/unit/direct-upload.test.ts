@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { POLL_TIMES, sendDirect, sha256Hex } from "@/features/portfolio/components/direct-upload";
-import { parseDirectUpload } from "@/features/portfolio/schemas/documents.schema";
+import { parseDirectUpload, parseDirectVersion } from "@/features/portfolio/schemas/documents.schema";
 
 const store = {
   toString: () => "ESCALIA_SESSION=abc; XSRF-TOKEN=tok",
@@ -39,6 +39,22 @@ describe("M2: the draft the browser gives before it sends a file", () => {
     expect(parseDirectUpload({ ...DRAFT, sizeBytes: 26 * 1024 * 1024 })).toBe("tooLarge");
     expect(parseDirectUpload({ ...DRAFT, category: "NOPE" })).toBe("category");
     expect(parseDirectUpload({ ...DRAFT, sha256: "ABC" })).toBe("file");
+  });
+});
+
+describe("M2: the draft of a new version", () => {
+  const VERSION = { fileName: "plan.pdf", contentType: "application/pdf", sizeBytes: 45, sha256: SHA };
+
+  it("keeps the file's facts only, and names a nameless file", () => {
+    expect(parseDirectVersion(VERSION)).toEqual(VERSION);
+    expect(parseDirectVersion({ ...VERSION, fileName: "" })).toEqual({ ...VERSION, fileName: "document" });
+  });
+
+  it("refuses what the upload form refuses", () => {
+    expect(parseDirectVersion({ ...VERSION, sizeBytes: 0 })).toBe("file");
+    expect(parseDirectVersion({ ...VERSION, contentType: "text/plain" })).toBe("file");
+    expect(parseDirectVersion({ ...VERSION, sha256: "abc" })).toBe("file");
+    expect(parseDirectVersion({ ...VERSION, sizeBytes: 26 * 1024 * 1024 })).toBe("tooLarge");
   });
 });
 
@@ -161,6 +177,51 @@ describe("M2: the server side of a direct upload", () => {
     expect(await openDirectUpload("UNIT", ID, DRAFT, "fr-CA")).toEqual({ status: "refused", message: undefined });
     expect(await openDirectUpload("UNIT", "nope", DRAFT, "fr-CA")).toEqual({ status: "invalid", reason: "id" });
     expect(await openDirectUpload("UNIT", ID, { ...DRAFT, sizeBytes: 0 }, "fr-CA")).toEqual({
+      status: "invalid",
+      reason: "file",
+    });
+  });
+
+  it("opens a new version at the BFF with the document and the file's facts only", async () => {
+    const fetcher = vi.fn(async () =>
+      json(201, {
+        uploadId: UPLOAD,
+        uploadUrl: "https://s3.test/put",
+        method: "PUT",
+        requiredHeaders: { "x-amz-checksum-sha256": "c2hh" },
+        expiresAt: "2026-12-27T20:00:00Z",
+      }),
+    );
+    vi.stubGlobal("fetch", fetcher);
+    const { openDirectVersionAction } = await import("@/features/portfolio/server/documents.actions");
+    const version = { fileName: "plan.pdf", contentType: "application/pdf", sizeBytes: 45, sha256: SHA };
+
+    expect(await openDirectVersionAction(ID, version)).toEqual({
+      status: "opened",
+      uploadId: UPLOAD,
+      url: "https://s3.test/put",
+      headers: { "x-amz-checksum-sha256": "c2hh" },
+    });
+    const [url, init] = fetcher.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(url.pathname).toBe(`/actions/open-document-version-upload/${ID}`);
+    expect(JSON.parse(String(init.body))).toEqual(version);
+  });
+
+  it("a new version: 'not offered here' is the usual form; a pending one, a bad id or file is refused", async () => {
+    const { openDirectVersionUpload } = await import("@/features/portfolio/server/documents.service");
+    const version = { fileName: "plan.pdf", contentType: "application/pdf", sizeBytes: 45, sha256: SHA };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json(404, { code: "documents.direct_upload_unavailable" })),
+    );
+    expect(await openDirectVersionUpload(ID, version, "fr-CA")).toEqual({ status: "unavailable" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json(409, { code: "documents.version_upload_pending", detail: "En cours" })),
+    );
+    expect(await openDirectVersionUpload(ID, version, "fr-CA")).toEqual({ status: "refused", message: "En cours" });
+    expect(await openDirectVersionUpload("nope", version, "fr-CA")).toEqual({ status: "invalid", reason: "id" });
+    expect(await openDirectVersionUpload(ID, { ...version, sizeBytes: 0 }, "fr-CA")).toEqual({
       status: "invalid",
       reason: "file",
     });

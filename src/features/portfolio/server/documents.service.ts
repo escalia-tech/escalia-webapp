@@ -4,6 +4,7 @@ import { fetchBffPage, postBffAction } from "@/server/bff-pages/client";
 
 import {
   type DirectUploadDraft,
+  type DirectVersionDraft,
   type DocumentHubCategory,
   type DocumentHubPage,
   type DocumentSubjectType,
@@ -16,8 +17,10 @@ import {
   myDocumentsPageSchema,
   type PanelSubject,
   parseDirectUpload,
+  parseDirectVersion,
   parseHoldReason,
   parseUploadForm,
+  parseVersionForm,
 } from "../schemas/documents.schema";
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -148,24 +151,66 @@ export async function openDirectUpload(
   if (!ID.test(subjectId)) return { status: "invalid", reason: "id" };
   const parsed = parseDirectUpload(draft);
   if (typeof parsed === "string") return { status: "invalid", reason: parsed };
+  return opened(
+    await relay(
+      "documents.direct-upload.open",
+      "/actions/open-document-upload",
+      { subjectType, subjectId, ...parsed },
+      language,
+    ),
+  );
+}
+
+/** FR-DOC-01: a new version of a document, sent through the vault (the usual form). */
+export async function addDocumentVersion(
+  documentId: string,
+  raw: FormData,
+  language: string,
+): Promise<DocumentOutcome> {
+  if (!ID.test(documentId)) return { status: "invalid", reason: "id" };
+  const parsed = parseVersionForm(raw);
+  if (!parsed.ok) return { status: "invalid", reason: parsed.reason };
   const result = await relay(
-    "documents.direct-upload.open",
-    "/actions/open-document-upload",
-    { subjectType, subjectId, ...parsed },
+    "documents.version.add",
+    `/actions/add-document-version/${documentId}`,
+    parsed.form,
     language,
   );
+  return result.ok ? { status: "done" } : { status: "refused", message: result.message };
+}
+
+/** M2: opens a new version the browser sends straight to Tisseria Media; Media's check files it as the next one. */
+export async function openDirectVersionUpload(
+  documentId: string,
+  draft: DirectVersionDraft,
+  language: string,
+): Promise<DirectOpen> {
+  if (!ID.test(documentId)) return { status: "invalid", reason: "id" };
+  const parsed = parseDirectVersion(draft);
+  if (typeof parsed === "string") return { status: "invalid", reason: parsed };
+  return opened(
+    await relay(
+      "documents.direct-version.open",
+      `/actions/open-document-version-upload/${documentId}`,
+      parsed,
+      language,
+    ),
+  );
+}
+
+function opened(result: Awaited<ReturnType<typeof relay>>): DirectOpen {
   if (!result.ok) {
     return result.code === "documents.direct_upload_unavailable"
       ? { status: "unavailable" }
       : { status: "refused", message: result.message };
   }
-  const opened = directUploadSchema.safeParse(result.body);
-  return opened.success
+  const answer = directUploadSchema.safeParse(result.body);
+  return answer.success
     ? {
         status: "opened",
-        uploadId: opened.data.uploadId,
-        url: opened.data.uploadUrl,
-        headers: opened.data.requiredHeaders,
+        uploadId: answer.data.uploadId,
+        url: answer.data.uploadUrl,
+        headers: answer.data.requiredHeaders,
       }
     : { status: "refused", message: undefined };
 }

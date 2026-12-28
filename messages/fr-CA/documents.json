@@ -117,5 +117,15 @@
       "title": "Lever cette conservation légale ?",
       "description": "Motif : {reason}. Les documents visés suivront de nouveau les durées de conservation et pourront être détruits à leur échéance."
     }
+  },
+  "version": {
+    "action": "Nouvelle version",
+    "actionLabel": "Téléverser une nouvelle version de « {title} »",
+    "title": "Nouvelle version",
+    "description": "« {title} » passera de la version {current} à la version {next}. Les versions précédentes restent conservées dans le coffre.",
+    "submit": "Ajouter la version {next}",
+    "cancel": "Annuler",
+    "done": "Version {next} ajoutée.",
+    "late": "Le fichier est encore en vérification. La version {next} apparaîtra dans la liste dès qu'elle sera prête."
   }
 }

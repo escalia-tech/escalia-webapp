@@ -6,8 +6,9 @@ import { getLocale } from "next-intl/server";
 
 import { appPage } from "@/server/routes";
 
-import type { DirectUploadDraft, PanelSubject } from "../schemas/documents.schema";
+import type { DirectUploadDraft, DirectVersionDraft, PanelSubject } from "../schemas/documents.schema";
 import {
+  addDocumentVersion,
   changeSharing,
   confirmDirectUpload,
   type DirectOpen,
@@ -17,6 +18,7 @@ import {
   downloadLink,
   liftHold,
   openDirectUpload,
+  openDirectVersionUpload,
   placeHold,
   tenantDownloadLink,
   uploadDocument,
@@ -48,6 +50,16 @@ export async function openDirectUploadAction(
   draft: DirectUploadDraft,
 ): Promise<DirectOpen> {
   return openDirectUpload(subjectType, subjectId, draft, await getLocale());
+}
+
+/** FR-DOC-01: a new version of a document, through the vault. */
+export async function addVersionAction(documentId: string, form: FormData): Promise<DocumentFormState> {
+  return finish(await addDocumentVersion(documentId, form, await getLocale()));
+}
+
+/** M2: opens a new version the browser sends straight to Tisseria Media. */
+export async function openDirectVersionAction(documentId: string, draft: DirectVersionDraft): Promise<DirectOpen> {
+  return openDirectVersionUpload(documentId, draft, await getLocale());
 }
 
 /** M2: the file has been sent; Media checks it. */
