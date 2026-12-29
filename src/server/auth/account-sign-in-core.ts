@@ -154,7 +154,7 @@ export type SignUpOutcome = SignInOutcome | { outcome: "rejected" };
  */
 export async function signUp(
   call: BffCall,
-  values: { email: string; password: string },
+  values: { email: string; password: string; name?: string },
 ): Promise<Relayed<SignUpOutcome>> {
   const { response, json } = await post(call, "/auth/sign-up", values);
   const cookies = parseSetCookies(response.headers.getSetCookie());
