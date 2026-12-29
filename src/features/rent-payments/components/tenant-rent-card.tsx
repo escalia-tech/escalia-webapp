@@ -86,9 +86,12 @@ export function TenantRentCard({ rent, method }: { rent: TenantRent; method?: Te
         ) : null}
         <dl className="grid gap-4 sm:grid-cols-3">
           <div className="grid gap-1">
-            <dt className="text-muted-foreground text-sm">{t("balance")}</dt>
+            {/* A balance below zero is money the tenant has paid ahead: shown as a credit, never as "-1 437,10 $" due. */}
+            <dt className="text-muted-foreground text-sm">
+              {rent.balance && rent.balance.amountCents < 0 ? t("credit") : t("balance")}
+            </dt>
             <dd className="text-2xl font-semibold">
-              {rent.balance ? <Money cents={rent.balance.amountCents} /> : t("unavailable")}
+              {rent.balance ? <Money cents={Math.abs(rent.balance.amountCents)} /> : t("unavailable")}
             </dd>
           </div>
           {rent.share ? (

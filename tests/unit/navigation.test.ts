@@ -25,7 +25,8 @@ describe("menu by membership (page model section 4)", () => {
 
   it("shows a tenant, an occupant or a guarantor only their leases and the shared entries", () => {
     for (const role of ["TENANT", "OCCUPANT", "GUARANTOR"]) {
-      expect(keys(navFor(MAIN_NAV, navAudience([role])))).toEqual(["tenant", "documents", "rules"]);
+      // The rules page is the landlord's guide (FR-TEN-06): a renter reads "Mes droits" from their lease instead.
+      expect(keys(navFor(MAIN_NAV, navAudience([role])))).toEqual(["tenant", "documents"]);
     }
   });
 
@@ -33,7 +34,7 @@ describe("menu by membership (page model section 4)", () => {
     const both = keys(navFor(MAIN_NAV, navAudience(["OWNER", "TENANT"])));
     expect(both).toContain("leases");
     expect(both).toContain("tenant");
-    expect(keys(navFor(MAIN_NAV, navAudience(["APPLICANT"])))).toEqual(["rules"]);
+    expect(keys(navFor(MAIN_NAV, navAudience(["APPLICANT"])))).toEqual([]);
     expect(keys(navFor(CONFIG_NAV, navAudience([])))).toEqual(["settings"]);
   });
 
@@ -89,7 +90,7 @@ describe("menu by membership (page model section 4)", () => {
   it("a renter whose shell answered keeps their own leases and documents, without any organization", () => {
     const renter = navAudience(["TENANT"], { organizations: [], capabilities: null });
     expect(renter.landlord).toBe(false);
-    expect(keys(navFor(MAIN_NAV, renter))).toEqual(["tenant", "documents", "rules"]);
+    expect(keys(navFor(MAIN_NAV, renter))).toEqual(["tenant", "documents"]);
     expect(can(navAudience(null), "canReadLeases")).toBe(true);
   });
 

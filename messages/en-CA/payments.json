@@ -191,6 +191,7 @@
     },
     "next": "Next rent: <amount></amount> on <date></date>",
     "balance": "Balance due",
+    "credit": "Credit in your favour",
     "unavailable": "Unavailable",
     "balanceUnavailable": "Your personal balance is unavailable because some payments or the rent split cannot be attributed. No other tenant's amount is included.",
     "overdue": "Overdue: <amount></amount> remains due.",

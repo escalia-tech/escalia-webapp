@@ -14,6 +14,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea";
 import { inviteAction } from "@/features/leases/server/leases.actions";
 import type { InviteOutcome } from "@/features/leases/server/leases.service";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useRouter } from "@/i18n/navigation";
 
 import {
@@ -92,6 +93,8 @@ export function SignaturePanel({ check }: { check: SignatureCheck }) {
   const t = useTranslations("imports.leases.signatures");
   const tLeases = useTranslations("imports.leases");
   const { pending, failure, run } = useConfirm();
+  // A tick made before the page is hydrated would be lost (the pitch run saw it): the boxes wait for it.
+  const hydrated = useHydrated();
   const [verified, setVerified] = useState<string[]>([]);
   const [statement, setStatement] = useState(false);
   const [reason, setReason] = useState<ConfirmReason | "">("");
@@ -126,7 +129,7 @@ export function SignaturePanel({ check }: { check: SignatureCheck }) {
                   <Checkbox
                     id={`verified-${line.label}`}
                     checked={verified.includes(line.label)}
-                    disabled={pending}
+                    disabled={pending || !hydrated}
                     onCheckedChange={(checked) =>
                       setVerified((all) =>
                         checked === true ? [...all, line.label] : all.filter((label) => label !== line.label),
@@ -226,7 +229,7 @@ export function SignaturePanel({ check }: { check: SignatureCheck }) {
             <Checkbox
               id="confirm-statement"
               checked={statement}
-              disabled={pending}
+              disabled={pending || !hydrated}
               onCheckedChange={(checked) => setStatement(checked === true)}
             />
             <label htmlFor="confirm-statement">{t("statement")}</label>

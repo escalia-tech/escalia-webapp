@@ -191,6 +191,7 @@
     },
     "next": "Prochain loyer : <amount></amount> le <date></date>",
     "balance": "Solde dû",
+    "credit": "Crédit en votre faveur",
     "unavailable": "Indisponible",
     "balanceUnavailable": "Votre solde personnel est indisponible : certains paiements ou la répartition du loyer ne peuvent pas être attribués. Aucun montant d'un autre locataire n'est inclus.",
     "overdue": "En retard : <amount></amount> reste dû.",
