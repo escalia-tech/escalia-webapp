@@ -194,6 +194,7 @@
     "previewLandlord": "Invitation de {landlord}.",
     "previewCity": "Cette invitation concerne un logement à {city}.",
     "signIn": "Se connecter",
+    "createAccount": "Créer un compte",
     "previewUnavailable": "Les détails de cette invitation sont temporairement indisponibles."
   },
   "tenant": {

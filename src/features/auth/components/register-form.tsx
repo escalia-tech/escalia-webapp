@@ -13,6 +13,7 @@ import { Field, FieldContent, FieldError, FieldLabel } from "@/components/ui/fie
 import { Link } from "@/i18n/navigation";
 import { bffFetch } from "@/lib/bff-client";
 import { getClientLogger } from "@/lib/observability/logger/logger.client";
+import { withReturnTo } from "@/lib/return-to";
 import { useErrorMessage } from "@/lib/use-error-message";
 
 import type { AccountSignInAnswer } from "../account-outcomes";
@@ -53,7 +54,7 @@ type Refusal = Exclude<SignUpAnswer["outcome"], "signedIn" | "challenge">;
  * no second sign-in. An email that already had an account sees the same step. Otherwise nothing is sent and the form
  * says so.
  */
-export function RegisterForm({ enabled = false }: { enabled?: boolean }) {
+export function RegisterForm({ enabled = false, returnTo = "/dashboard" }: { enabled?: boolean; returnTo?: string }) {
   const t = useTranslations("auth");
   const message = useValidationMessage();
   const toErrorMessage = useErrorMessage();
@@ -120,7 +121,7 @@ export function RegisterForm({ enabled = false }: { enabled?: boolean }) {
     try {
       const answer = await bffFetch<SignUpAnswer>("/api/bff/account/sign-up", {
         method: "POST",
-        body: { email: values.email, password: values.password },
+        body: { email: values.email, password: values.password, returnTo },
       });
       settle(answer, values.email);
     } catch (error) {
@@ -147,12 +148,12 @@ export function RegisterForm({ enabled = false }: { enabled?: boolean }) {
         ) : null}
         <SignInChallenge
           pending={pending}
-          returnTo="/dashboard"
+          returnTo={returnTo}
           onAnswer={(answer) => settle(answer, pending.email)}
           onRestart={() => setPending(null)}
         />
         <Button asChild variant="outline" className="w-full">
-          <Link href="/login">{t("register.signIn")}</Link>
+          <Link href={withReturnTo("/login", returnTo)}>{t("register.signIn")}</Link>
         </Button>
       </div>
     );
@@ -259,7 +260,7 @@ export function RegisterForm({ enabled = false }: { enabled?: boolean }) {
       <p className="text-muted-foreground text-center text-sm">
         {t("register.haveAccount")}{" "}
         <Link
-          href="/login"
+          href={withReturnTo("/login", returnTo)}
           className="text-foreground focus-visible:ring-ring rounded-sm font-medium underline underline-offset-4 focus-visible:ring-2"
         >
           {t("register.signIn")}

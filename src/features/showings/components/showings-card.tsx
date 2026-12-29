@@ -329,7 +329,11 @@ export function ShowingsCard({ listingId, board }: { listingId: string; board: S
         {board?.noticeSentAt ? (
           <p className="text-muted-foreground text-xs">
             {t("noticeSent", {
-              date: format.dateTime(new Date(board.noticeSentAt), { dateStyle: "medium", timeStyle: "short" }),
+              date: format.dateTime(new Date(board.noticeSentAt), {
+                dateStyle: "medium",
+                timeStyle: "short",
+                timeZone: TIME_ZONE,
+              }),
             })}
           </p>
         ) : null}

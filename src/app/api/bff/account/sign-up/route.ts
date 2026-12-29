@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { ApplicationError } from "@/lib/observability/errors/application-error";
 import { getLogger } from "@/lib/observability/logger/logger.server";
+import { safeReturnTo } from "@/lib/return-to";
 import { bffCookiesFrom, keepBffCookies, openAccountSession } from "@/server/auth/account-session-cookies";
 import { signUp } from "@/server/auth/account-sign-in-core";
 import { parseJsonBody, publicBffHandler } from "@/server/bff/with-bff";
@@ -12,6 +13,7 @@ import { getServerEnv } from "@/server/config/env";
 const signUpSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email()).pipe(z.string().max(254)),
   password: z.string().min(8).max(256),
+  returnTo: z.string().max(500).optional(),
 });
 
 /**
@@ -29,7 +31,7 @@ export const POST = publicBffHandler(
     if (!env.accountSignInEnabled || !env.bffBaseUrl) {
       throw new ApplicationError("auth.provider_unavailable", "Email and password sign-in is not configured");
     }
-    const values = await parseJsonBody(signUpSchema, request);
+    const { returnTo, ...values } = await parseJsonBody(signUpSchema, request);
     const store = await cookies();
     const { result, cookies: bffCookies } = await signUp(
       {
@@ -44,6 +46,6 @@ export const POST = publicBffHandler(
       openAccountSession(store, values.email, env.secureCookies);
     }
     getLogger("account-session", "bff").info("account.sign_up.answered", { outcome: result.outcome });
-    return { data: { ...result, redirectTo: "/dashboard" } };
+    return { data: { ...result, redirectTo: safeReturnTo(returnTo, "/dashboard") } };
   },
 );

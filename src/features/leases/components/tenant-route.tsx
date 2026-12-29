@@ -337,7 +337,14 @@ export async function InvitationRoute({ token }: { token: string }) {
       {signedIn && preview.state !== "USED" ? (
         <AcceptInvitationForm token={token} expired={preview.state === "EXPIRED"} />
       ) : (
-        <Link href={login}>{t("accept.signIn")}</Link>
+        <p className="flex flex-wrap gap-x-4 gap-y-2">
+          <Link href={login}>{t("accept.signIn")}</Link>
+          {preview.state === "USED" ? null : (
+            <Link href={`/register?returnTo=${encodeURIComponent(`/invitation/${token}`)}`}>
+              {t("accept.createAccount")}
+            </Link>
+          )}
+        </p>
       )}
     </>
   );

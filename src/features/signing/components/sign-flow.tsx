@@ -13,6 +13,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 import type { RefusalKey, SignerView, Who } from "../schemas/signing.schema";
+import { signerRole } from "../schemas/signing.schema";
 import {
   consentAction,
   declineAction,
@@ -44,6 +45,10 @@ function stepOf(needsCode: boolean, consented: boolean): "code" | "consent" | "s
 
 export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
   const t = useTranslations("signing");
+  const roleOf = (role: string) => {
+    const known = signerRole(role);
+    return known ? t(`roles.${known}`) : role;
+  };
   const format = useFormatter();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -126,7 +131,10 @@ export function SignFlow({ who, view }: { who: Who; view: SignerView }) {
           <CardHeader>
             <CardTitle>{view.title}</CardTitle>
             <CardDescription>
-              {t("meta", { role: view.role, date: format.dateTime(new Date(view.expiresAt), { dateStyle: "long" }) })}
+              {t("meta", {
+                role: roleOf(view.role),
+                date: format.dateTime(new Date(view.expiresAt), { dateStyle: "long" }),
+              })}
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">

@@ -9,6 +9,14 @@ export const PATH_HEADER = "x-escalia-path";
 
 const MAX_LENGTH = 500;
 
+/**
+ * `path` carrying the return target along (from sign-in to sign-up and back), so the person still lands where they
+ * started. The default target is left out of the address.
+ */
+export function withReturnTo<T extends `/${string}`>(path: T, returnTo: string): T | `${T}?returnTo=${string}` {
+  return returnTo === "/dashboard" ? path : `${path}?returnTo=${encodeURIComponent(returnTo)}`;
+}
+
 export function safeReturnTo<T extends `/${string}`>(
   value: string | string[] | undefined | null,
   fallback: T,

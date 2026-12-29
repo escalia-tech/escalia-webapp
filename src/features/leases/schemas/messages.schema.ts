@@ -40,7 +40,11 @@ export type MessageAttachment = z.infer<typeof messageAttachmentSchema>;
 /** `MessageThread` of the core (FR-COM-01): the messages of a lease, oldest first. */
 export const messageThreadSchema = z.object({
   leaseId: z.string().optional(),
-  threadId: z.string().optional(),
+  // A lease has no thread id before its first message; an older core sent it as null.
+  threadId: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? undefined),
   readOnly: z.boolean(),
   unreadCount: z.number(),
   messages: z.array(messageSchema),

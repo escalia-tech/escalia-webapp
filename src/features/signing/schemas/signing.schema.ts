@@ -3,6 +3,13 @@ import { z } from "zod";
 /** The signing pages of escalia-bff (`SignPage` and `VerifyPage` in `pages.yaml`), as the core's models shape them. */
 export const SIGNING_STATES = ["OPEN", "COMPLETED", "DECLINED", "EXPIRED", "WITHDRAWN"] as const;
 export const SIGNER_STATES = ["WAITING", "INVITED", "SIGNED", "DECLINED"] as const;
+export const SIGNER_ROLES = ["LANDLORD", "TENANT", "GUARANTOR"] as const;
+export type SignerRole = (typeof SIGNER_ROLES)[number];
+
+/** The signer's role as a key of the `signing.roles` labels; undefined for a role this screen does not know yet. */
+export function signerRole(role: string): SignerRole | undefined {
+  return (SIGNER_ROLES as readonly string[]).includes(role) ? (role as SignerRole) : undefined;
+}
 export const AUTH_LEVELS = ["SESSION", "SESSION_OTP", "LINK_OTP"] as const;
 
 export const signerViewSchema = z.object({

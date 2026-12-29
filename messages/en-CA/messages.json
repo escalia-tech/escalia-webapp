@@ -40,6 +40,12 @@
       "arrears": "Rent balance",
       "general": "General",
       "apply": "Apply filters"
+    },
+    "types": {
+      "LEASE": "Lease",
+      "REPAIR": "Repair",
+      "ARREARS": "Rent balance",
+      "GENERAL": "General conversation"
     }
   }
 }

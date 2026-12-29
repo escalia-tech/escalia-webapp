@@ -232,6 +232,35 @@ describe("POST /api/bff/account/sign-up", () => {
     expect(jar.has("escalia_account_session")).toBe(false);
   });
 
+  it("keeps where the person came from, an invitation, and never sends it to the BFF", async () => {
+    environment();
+    answer(201, { status: "CHALLENGE", challenge: "EMAIL_OTP_REQUIRED" }, ["ESCALIA_SESSION=s2; Path=/"]);
+    const { POST } = await import("@/app/api/bff/account/sign-up/route");
+
+    const back = await POST(
+      post("/api/bff/account/sign-up", {
+        email: "luc@example.test",
+        password: "long-enough-1",
+        returnTo: "/invitation/abc",
+      }),
+      routeContext,
+    );
+    expect((await back.json()).redirectTo).toBe("/invitation/abc");
+    const [, init] = bff.mock.calls[0] as [URL, RequestInit];
+    expect(JSON.parse(init.body as string)).toEqual({ email: "luc@example.test", password: "long-enough-1" });
+
+    answer(201, { status: "CHALLENGE", challenge: "EMAIL_OTP_REQUIRED" }, ["ESCALIA_SESSION=s2; Path=/"]);
+    const elsewhere = await POST(
+      post("/api/bff/account/sign-up", {
+        email: "luc@example.test",
+        password: "long-enough-1",
+        returnTo: "//evil.test",
+      }),
+      routeContext,
+    );
+    expect((await elsewhere.json()).redirectTo).toBe("/dashboard");
+  });
+
   it("opens the account session when Tisseria signs the new account in at once", async () => {
     environment();
     answer(201, { status: "SIGNED_IN" }, ["ESCALIA_SESSION=s3; Path=/"]);

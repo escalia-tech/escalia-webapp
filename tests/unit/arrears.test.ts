@@ -142,6 +142,11 @@ describe("the arrears calls to the BFF (FR-ARR-01)", () => {
     expect(await fetchArrearsCases("fr-CA", "nope")).toBeNull();
     vi.stubGlobal("fetch", answer(200, { thresholdCents: 1000 }));
     expect(await fetchArrearsSettings("fr-CA")).toEqual({ thresholdCents: 1000 });
+    // A new organization: the core sends null for the personal line nobody has written yet.
+    const fresh = { thresholdCents: 1000, personalLine: null, remindOnDay1: true, reminderTone: "CORDIAL" };
+    vi.stubGlobal("fetch", answer(200, fresh));
+    expect(await fetchArrearsSettings("fr-CA")).toMatchObject({ thresholdCents: 1000, reminderTone: "CORDIAL" });
+    expect((await fetchArrearsSettings("fr-CA"))?.personalLine).toBeNull();
     vi.stubGlobal("fetch", answer(500, {}));
     expect(await fetchArrearsCases("fr-CA")).toBeNull();
     expect(await fetchArrearsSettings("fr-CA")).toBeNull();

@@ -42,6 +42,14 @@ export async function fetchShellRoles(language: string): Promise<string[] | null
   return (await fetchShell(language))?.user.roles ?? null;
 }
 
+/**
+ * FR-PORT-01 BR-1: a landlord who has just opened an account belongs to no organization yet and starts by creating one.
+ * True only when the shell answered and lists none; a shell that did not answer says nothing.
+ */
+export function withoutOrganization(shell: Shell | null): boolean {
+  return shell !== null && shell.organizations.length === 0;
+}
+
 /** FR-PORT-07: the organization the person works in, when it is closed; null otherwise. */
 export function closedOrganization(shell: Shell | null): { id: string; name: string } | null {
   const current = shell?.organizations.find((organization) => organization.id === shell.organizationId);

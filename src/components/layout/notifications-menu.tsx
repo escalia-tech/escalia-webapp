@@ -12,6 +12,7 @@ import { subscribeLiveEvent } from "@/features/leases/lib/live-thread";
 import { markAllReadAction, markReadAction } from "@/features/notifications/server/notifications.actions";
 import type { NotificationsState } from "@/features/notifications/types";
 import { Link, useRouter } from "@/i18n/navigation";
+import { TIME_ZONE } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /**
@@ -93,7 +94,11 @@ export function NotificationsMenu({ state }: { state: NotificationsState }) {
                     <p className="text-muted-foreground mt-0.5 text-sm">{item.body}</p>
                     <p className="text-muted-foreground mt-1 flex items-center justify-between gap-2 text-xs">
                       <time dateTime={item.createdAt}>
-                        {format.dateTime(new Date(item.createdAt), { dateStyle: "medium", timeStyle: "short" })}
+                        {format.dateTime(new Date(item.createdAt), {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                          timeZone: TIME_ZONE,
+                        })}
                       </time>
                       {unread(item) ? (
                         <Button

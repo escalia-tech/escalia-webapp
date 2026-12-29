@@ -19,6 +19,7 @@ import {
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
+import { TIME_ZONE } from "@/lib/format";
 
 import {
   type ApplicationDetail,
@@ -239,7 +240,11 @@ function Notes({ detail, onOutcome }: { detail: ApplicationDetail; onOutcome: (o
           <li key={note.id} className="rounded-md border p-2">
             <p className="whitespace-pre-line">{note.text}</p>
             <p className="text-muted-foreground text-xs">
-              {format.dateTime(new Date(note.createdAt), { dateStyle: "medium", timeStyle: "short" })}
+              {format.dateTime(new Date(note.createdAt), {
+                dateStyle: "medium",
+                timeStyle: "short",
+                timeZone: TIME_ZONE,
+              })}
               {note.purpose ? ` · ${purposes(note.purpose)}` : ""}
             </p>
             {note.consentWithdrawnAt ? (
