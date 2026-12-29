@@ -227,7 +227,12 @@
       "terms": "{scope} · {duration}",
       "max": "Montant maximal : {amount}"
     },
-    "leftOn": "Vous avez quitté ce bail le {on} (cession). Vous pouvez consulter son historique, mais plus rien y modifier."
+    "leftOn": "Vous avez quitté ce bail le {on} (cession). Vous pouvez consulter son historique, mais plus rien y modifier.",
+    "toSign": {
+      "title": "Votre bail attend votre signature",
+      "text": "Lisez-le, puis signez-le en ligne.",
+      "open": "Lire et signer le bail"
+    }
   },
   "terms": {
     "title": "Conditions du bail",

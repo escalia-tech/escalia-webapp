@@ -171,7 +171,17 @@ export async function TenantLeaseRoute({ id, tab }: { id: string; tab?: string |
       ]);
       tabContent = (
         <>
-          <section aria-label={t("tenant.todo")} className="grid gap-4">
+          <section aria-label={t("tenant.todo")} className="grid gap-4 empty:hidden">
+            {lease.role !== "OCCUPANT" && lease.status === "OUT_FOR_SIGNATURE" ? (
+              <Callout tone="info" title={t("tenant.toSign.title")}>
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  {t("tenant.toSign.text")}
+                  <Link href={`/tenant/${id}?tab=lease` as `/${string}`} className="font-medium underline">
+                    {t("tenant.toSign.open")}
+                  </Link>
+                </span>
+              </Callout>
+            ) : null}
             {part(toAnswer, tRenewal("toAnswer.title"), (value) =>
               value ? <TenantNoticesToAnswer leaseId={id} notices={value} /> : null,
             )}

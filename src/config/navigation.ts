@@ -108,7 +108,8 @@ export const MAIN_NAV: readonly NavItem[] = [
     audience: "landlord",
     capability: "canReadImports",
   },
-  { key: "rules", href: "/rules", icon: Scale, status: "available", audience: "all" },
+  // FR-TEN-06: the rules page is the landlord's guide; a tenant reads "Mes droits" from their lease pages instead.
+  { key: "rules", href: "/rules", icon: Scale, status: "available", audience: "landlord" },
 ];
 
 export const CONFIG_NAV: readonly NavItem[] = [

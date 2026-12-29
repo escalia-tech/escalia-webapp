@@ -227,7 +227,12 @@
       "terms": "{scope} · {duration}",
       "max": "Maximum amount: {amount}"
     },
-    "leftOn": "You left this lease on {on} (assignment). You can still read its history but can no longer change anything."
+    "leftOn": "You left this lease on {on} (assignment). You can still read its history but can no longer change anything.",
+    "toSign": {
+      "title": "Your lease is waiting for your signature",
+      "text": "Read it, then sign it online.",
+      "open": "Read and sign the lease"
+    }
   },
   "terms": {
     "title": "Lease terms",

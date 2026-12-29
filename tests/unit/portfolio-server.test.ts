@@ -253,7 +253,7 @@ describe("portfolio server code", () => {
       return body;
     };
 
-    await expect(createBuildingAction(undefined, data(form))).rejects.toThrow(`redirect:/fr-CA/buildings/${ID}`);
+    await expect(createBuildingAction(undefined, data(form))).rejects.toThrow(`redirect:/buildings/${ID}`);
     expect(await createBuildingAction(undefined, data({ ...form, street: "" }))).toEqual({ error: "invalid" });
     vi.stubGlobal("fetch", answer(422, { detail: "Non." }));
     expect(await createBuildingAction(undefined, data(form))).toEqual({ error: "refused", message: "Non." });
