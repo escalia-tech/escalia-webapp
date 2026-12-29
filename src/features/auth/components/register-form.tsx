@@ -121,7 +121,12 @@ export function RegisterForm({ enabled = false, returnTo = "/dashboard" }: { ena
     try {
       const answer = await bffFetch<SignUpAnswer>("/api/bff/account/sign-up", {
         method: "POST",
-        body: { email: values.email, password: values.password, returnTo },
+        body: {
+          email: values.email,
+          password: values.password,
+          name: `${values.firstName.trim()} ${values.lastName.trim()}`.trim(),
+          returnTo,
+        },
       });
       settle(answer, values.email);
     } catch (error) {

@@ -232,7 +232,7 @@ describe("POST /api/bff/account/sign-up", () => {
     expect(jar.has("escalia_account_session")).toBe(false);
   });
 
-  it("keeps where the person came from, an invitation, and never sends it to the BFF", async () => {
+  it("keeps where the person came from, an invitation, and sends the typed name to the BFF", async () => {
     environment();
     answer(201, { status: "CHALLENGE", challenge: "EMAIL_OTP_REQUIRED" }, ["ESCALIA_SESSION=s2; Path=/"]);
     const { POST } = await import("@/app/api/bff/account/sign-up/route");
@@ -241,13 +241,19 @@ describe("POST /api/bff/account/sign-up", () => {
       post("/api/bff/account/sign-up", {
         email: "luc@example.test",
         password: "long-enough-1",
+        name: " Luc Tremblay ",
         returnTo: "/invitation/abc",
       }),
       routeContext,
     );
     expect((await back.json()).redirectTo).toBe("/invitation/abc");
+    // The typed name goes to the BFF (so others see the person by name); the return target stays here.
     const [, init] = bff.mock.calls[0] as [URL, RequestInit];
-    expect(JSON.parse(init.body as string)).toEqual({ email: "luc@example.test", password: "long-enough-1" });
+    expect(JSON.parse(init.body as string)).toEqual({
+      email: "luc@example.test",
+      password: "long-enough-1",
+      name: "Luc Tremblay",
+    });
 
     answer(201, { status: "CHALLENGE", challenge: "EMAIL_OTP_REQUIRED" }, ["ESCALIA_SESSION=s2; Path=/"]);
     const elsewhere = await POST(

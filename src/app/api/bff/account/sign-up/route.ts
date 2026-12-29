@@ -13,6 +13,8 @@ import { getServerEnv } from "@/server/config/env";
 const signUpSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email()).pipe(z.string().max(254)),
   password: z.string().min(8).max(256),
+  // The name typed on the form: landlords and tenants then see each other by name, not by email.
+  name: z.string().trim().min(1).max(120).optional(),
   returnTo: z.string().max(500).optional(),
 });
 
