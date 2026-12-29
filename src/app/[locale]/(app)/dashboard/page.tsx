@@ -25,7 +25,7 @@ import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { formatMoney, formatMonth, formatNumber } from "@/lib/format";
 import { isApplicationError } from "@/lib/observability/errors/application-error";
-import { fetchShellRoles } from "@/server/auth/shell";
+import { fetchShell, withoutOrganization } from "@/server/auth/shell";
 import { isMissingOrganization } from "@/server/bff-pages/failure";
 import { getServerEnv } from "@/server/config/env";
 
@@ -49,20 +49,24 @@ export default async function DashboardPage() {
     );
   }
   // A person who is only a lease party has no landlord dashboard: their home is "Mes baux".
-  if (homePath(navAudience(await fetchShellRoles(locale))) === "/tenant") {
+  const shell = await fetchShell(locale);
+  if (homePath(navAudience(shell?.user.roles ?? null)) === "/tenant") {
     redirect({ href: "/tenant", locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale });
   }
-  const view = await loadView(locale).catch((error: unknown) => {
-    if (isMissingOrganization(error)) return null;
-    // The BFF session is gone while the webapp's remains: sign in again rather than show a server error.
-    if (isApplicationError(error) && error.code === "auth.unauthenticated") {
-      redirect({
-        href: "/login?returnTo=%2Fdashboard",
-        locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,
+  // With no organization yet, every figure would read "Non disponible": the page offers to create one instead.
+  const view = withoutOrganization(shell)
+    ? null
+    : await loadView(locale).catch((error: unknown) => {
+        if (isMissingOrganization(error)) return null;
+        // The BFF session is gone while the webapp's remains: sign in again rather than show a server error.
+        if (isApplicationError(error) && error.code === "auth.unauthenticated") {
+          redirect({
+            href: "/login?returnTo=%2Fdashboard",
+            locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,
+          });
+        }
+        throw error;
       });
-    }
-    throw error;
-  });
   if (view === null) {
     // FR-PORT-01 BR-1: a person without an organization starts by creating one.
     return (

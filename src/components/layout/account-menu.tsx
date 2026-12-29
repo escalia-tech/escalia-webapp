@@ -111,7 +111,9 @@ export function AccountMenu({ user }: AccountMenuProps) {
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="flex flex-col gap-0.5 font-normal">
           <span className="text-foreground text-sm font-medium">{user.displayName}</span>
-          <span className="text-muted-foreground text-xs">{t("account.demoSession")}</span>
+          {user.kind === "account" ? null : (
+            <span className="text-muted-foreground text-xs">{t("account.demoSession")}</span>
+          )}
         </DropdownMenuLabel>
         {organizations.length > 1 ? (
           <>

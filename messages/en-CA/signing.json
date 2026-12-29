@@ -96,5 +96,10 @@
     "sign": "Sign",
     "done": "(done)"
   },
-  "technical": "Technical details"
+  "technical": "Technical details",
+  "roles": {
+    "LANDLORD": "landlord",
+    "TENANT": "tenant",
+    "GUARANTOR": "guarantor"
+  }
 }

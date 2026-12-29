@@ -24,11 +24,14 @@ export function formatPercent(ratio: number | null, locale: string): string | nu
   return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(ratio);
 }
 
+/** Escalia serves Québec: a moment (a message, a notification) is shown in Montréal time, whatever the server's zone. */
+export const TIME_ZONE = "America/Toronto";
+
 export function formatDateTime(value: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
-    timeZone: "UTC",
+    timeZone: TIME_ZONE,
   }).format(new Date(value));
 }
 

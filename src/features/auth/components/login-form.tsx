@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { bffFetch } from "@/lib/bff-client";
 import { getClientLogger } from "@/lib/observability/logger/logger.client";
+import { withReturnTo } from "@/lib/return-to";
 import { useErrorMessage } from "@/lib/use-error-message";
 
 import type { AccountSignInAnswer } from "../account-outcomes";
@@ -161,7 +162,7 @@ export function LoginForm({ enabled = false, returnTo = "/dashboard" }: { enable
       <p className="text-muted-foreground text-center text-sm">
         {t("login.noAccount")}{" "}
         <Link
-          href="/register"
+          href={withReturnTo("/register", returnTo)}
           className="text-foreground focus-visible:ring-ring rounded-sm font-medium underline underline-offset-4 focus-visible:ring-2"
         >
           {t("login.createAccount")}

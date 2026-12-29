@@ -95,6 +95,12 @@ export default async function MessagesPage({
           unread: t("table.unread"),
           readOnly: t("table.readOnly"),
           open: t("table.open"),
+          types: {
+            LEASE: t("types.LEASE"),
+            REPAIR: t("types.REPAIR"),
+            ARREARS: t("types.ARREARS"),
+            GENERAL: t("types.GENERAL"),
+          },
           previous: t("pagination.previous"),
           next: t("pagination.next"),
           pageOf: t("pagination.pageOf", { page: "{page}", pages: "{pages}" }),

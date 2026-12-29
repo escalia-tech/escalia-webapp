@@ -96,5 +96,10 @@
     "sign": "Signer",
     "done": "(terminé)"
   },
-  "technical": "Détails techniques"
+  "technical": "Détails techniques",
+  "roles": {
+    "LANDLORD": "locateur",
+    "TENANT": "locataire",
+    "GUARANTOR": "caution"
+  }
 }

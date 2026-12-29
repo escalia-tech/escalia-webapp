@@ -58,6 +58,13 @@ describe("the messages of a lease (FR-COM-01)", () => {
     expect(messageThreadSchema.safeParse({ leaseId: LEASE }).success).toBe(false);
   });
 
+  it("reads a lease thread that has no id yet, whether the id is missing or null", () => {
+    const empty = { leaseId: LEASE, readOnly: false, unreadCount: 0, messages: [] };
+    expect(messageThreadSchema.parse(empty).threadId).toBeUndefined();
+    expect(messageThreadSchema.parse({ ...empty, threadId: null }).threadId).toBeUndefined();
+    expect(messageThreadSchema.parse({ ...empty, threadId: MESSAGE }).threadId).toBe(MESSAGE);
+  });
+
   it("treats a missing message thread as no available messages", () => {
     expect(messagesFromThread(null)).toEqual([]);
     expect(messagesFromThread(messageThreadSchema.parse(thread))).toHaveLength(1);

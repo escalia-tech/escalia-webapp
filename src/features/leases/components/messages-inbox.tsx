@@ -32,6 +32,8 @@ export function MessagesInbox({
     unread: string;
     readOnly: string;
     open: string;
+    /** The conversation's kind in words, for a thread that has no subject or address. */
+    types: Record<string, string>;
     previous: string;
     next: string;
     pageOf: string;
@@ -70,7 +72,7 @@ export function MessagesInbox({
               <TableRow key={item.threadId}>
                 <TableCell className="min-w-64">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium">{item.subjectOrAddress ?? item.type}</span>
+                    <span className="font-medium">{item.subjectOrAddress ?? labels.types[item.type] ?? item.type}</span>
                     {item.readOnly ? <Badge variant="secondary">{labels.readOnly}</Badge> : null}
                     {item.unreadCount > 0 ? <Badge>{item.unreadCount}</Badge> : null}
                   </div>

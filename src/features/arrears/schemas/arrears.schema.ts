@@ -186,7 +186,8 @@ const reminderToneSchema = z.enum(REMINDER_TONES);
 export const arrearsSettingsSchema = z.object({
   thresholdCents: z.number(),
   reminderTone: reminderToneSchema.optional(),
-  personalLine: z.string().optional(),
+  // The core sends null when no personal line was written.
+  personalLine: z.string().nullish(),
   remindOnDay1: z.boolean().optional(),
   remindOnDay5: z.boolean().optional(),
   remindOnDay10: z.boolean().optional(),

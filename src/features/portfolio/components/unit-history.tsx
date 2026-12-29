@@ -2,6 +2,7 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TIME_ZONE } from "@/lib/format";
 
 import type { UnitAttributesVersion } from "../schemas/unit.schema";
 
@@ -33,7 +34,11 @@ export function UnitHistory({ history }: { history: UnitAttributesVersion[] }) {
                 <TableRow key={entry.version}>
                   <TableCell className="tabular-nums">{entry.version}</TableCell>
                   <TableCell>
-                    {format.dateTime(new Date(entry.changedAt), { dateStyle: "medium", timeStyle: "short" })}
+                    {format.dateTime(new Date(entry.changedAt), {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                      timeZone: TIME_ZONE,
+                    })}
                   </TableCell>
                   <TableCell>
                     {t("history.line", {

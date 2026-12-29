@@ -40,6 +40,12 @@
       "arrears": "Solde de loyer",
       "general": "Générale",
       "apply": "Appliquer les filtres"
+    },
+    "types": {
+      "LEASE": "Bail",
+      "REPAIR": "Réparation",
+      "ARREARS": "Solde de loyer",
+      "GENERAL": "Conversation générale"
     }
   }
 }

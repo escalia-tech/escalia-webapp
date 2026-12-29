@@ -111,4 +111,14 @@ describe("organization closure (FR-PORT-07)", () => {
     expect(closedOrganization({ ...shell, organizationId: "o2" })).toBeNull();
     expect(closedOrganization(null)).toBeNull();
   });
+
+  it("FR-PORT-01 BR-1: a new landlord with no organization is told to create one, not shown empty figures", async () => {
+    const { withoutOrganization } = await import("@/server/auth/shell");
+    const shell = { user: { subject: "u", roles: [] }, organizations: [] };
+    expect(withoutOrganization(shell)).toBe(true);
+    expect(
+      withoutOrganization({ ...shell, organizations: [{ id: "o1", name: "Gestion", role: "OWNER", closed: false }] }),
+    ).toBe(false);
+    expect(withoutOrganization(null)).toBe(false);
+  });
 });

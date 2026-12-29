@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
+import { TIME_ZONE } from "@/lib/format";
 
 import { highlightMatches } from "../lib/highlight-match";
 import { subscribeLiveThread } from "../lib/live-thread";
@@ -137,7 +138,11 @@ function Bubble({
   const format = useFormatter();
   const [editing, setEditing] = useState(false);
   const [pending, start] = useTransition();
-  const when = format.dateTime(new Date(message.createdAt), { dateStyle: "medium", timeStyle: "short" });
+  const when = format.dateTime(new Date(message.createdAt), {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: TIME_ZONE,
+  });
   let content: ReactNode;
   if (message.withdrawn) {
     content = <p className="text-muted-foreground italic">{t("withdrawn")}</p>;

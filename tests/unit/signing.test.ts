@@ -4,6 +4,7 @@ import {
   PNG_DATA_URL,
   parseSignatureForm,
   refusalKey,
+  signerRole,
   signerViewSchema,
   verifyPageSchema,
 } from "@/features/signing/schemas/signing.schema";
@@ -48,6 +49,12 @@ function form(values: Record<string, string>) {
 }
 
 describe("signing schemas (FR-DOC-02)", () => {
+  it("names a known signer role so the screen shows it in words, never as a code", () => {
+    expect(signerRole("TENANT")).toBe("TENANT");
+    expect(signerRole("LANDLORD")).toBe("LANDLORD");
+    expect(signerRole("WITNESS")).toBeUndefined();
+  });
+
   it("reads the signer's page and the public check", () => {
     expect(signerViewSchema.parse(view).authLevel).toBe("SESSION_OTP");
     expect(verifyPageSchema.parse({ result: { found: false } }).result.found).toBe(false);

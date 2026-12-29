@@ -39,9 +39,12 @@ export function AppHeader({ user, notifications }: AppHeaderProps) {
       {/* Reserved for the future portfolio / organisation selector: intentionally inert. */}
       <div data-slot="portfolio-slot" aria-hidden className="hidden w-4 lg:block" />
 
-      <Badge variant="secondary" className="hidden shrink-0 lg:inline-flex" title={tc("demo.description")}>
-        {tc("demo.environmentLabel")}
-      </Badge>
+      {/* Only a demo session is a demonstration: a person signed in with their own account sees no such badge. */}
+      {user.kind === "account" ? null : (
+        <Badge variant="secondary" className="hidden shrink-0 lg:inline-flex" title={tc("demo.description")}>
+          {tc("demo.environmentLabel")}
+        </Badge>
+      )}
 
       <div className="flex min-w-0 flex-1 justify-center px-1 sm:px-4">
         <SearchCommand />

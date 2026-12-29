@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { RightsLink } from "@/components/legal/rights-link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { TIME_ZONE } from "@/lib/format";
 
 import type { TenantNotice } from "../schemas/notices.schema";
 
@@ -36,9 +37,13 @@ export async function TenantNotices({ notices }: { notices: TenantNotice[] }) {
               ) : null}
               {notice.periodStart ? (
                 <span className="text-muted-foreground text-xs">
-                  {format.dateTime(new Date(notice.periodStart), { dateStyle: "medium", timeStyle: "short" })}
+                  {format.dateTime(new Date(notice.periodStart), {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: TIME_ZONE,
+                  })}
                   {notice.periodEnd
-                    ? ` – ${format.dateTime(new Date(notice.periodEnd), { dateStyle: "medium", timeStyle: "short" })}`
+                    ? ` – ${format.dateTime(new Date(notice.periodEnd), { dateStyle: "medium", timeStyle: "short", timeZone: TIME_ZONE })}`
                     : ""}
                 </span>
               ) : null}

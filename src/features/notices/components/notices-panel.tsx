@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { TIME_ZONE } from "@/lib/format";
 
 import {
   BODY_MAX,
@@ -102,7 +103,7 @@ function Row({ notice, onOutcome }: { notice: BuildingNotice; onOutcome: (outcom
       {notice.instructions ? <p className="text-muted-foreground">{notice.instructions}</p> : null}
       {when ? (
         <span className="text-muted-foreground text-xs">
-          {format.dateTime(new Date(when), { dateStyle: "medium", timeStyle: "short" })}
+          {format.dateTime(new Date(when), { dateStyle: "medium", timeStyle: "short", timeZone: TIME_ZONE })}
         </span>
       ) : null}
       {notice.status === "PUBLISHED" ? (
