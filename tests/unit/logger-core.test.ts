@@ -40,6 +40,13 @@ describe("logger core", () => {
     expect(emitted[0]?.message).toBe("buildings list completed");
   });
 
+  it("redacts the optional message as well as the metadata", () => {
+    const { logger, emitted } = setup();
+    logger.warn("auth.login.failed", { reason: "denied" }, "sign-in refused for jane@example.test");
+    expect(emitted[0]?.message).not.toContain("jane@example.test");
+    expect(emitted[0]?.message).toContain("sign-in refused for");
+  });
+
   it("lets explicit bindings override ambient context", () => {
     const { logger, emitted } = setup();
     logger.child({ correlationId: "explicit" }).info("app.test.child");

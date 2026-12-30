@@ -1,6 +1,6 @@
 import { shouldLog } from "./logger.config";
 import type { Logger, LoggerBindings, LogLayer, LogLevel, LogMetadata } from "./logger.types";
-import { sanitizeMetadata } from "./redaction";
+import { redactString, sanitizeMetadata } from "./redaction";
 
 /**
  * Isomorphic logger core shared by the server (Pino sink) and browser (console sink) loggers.
@@ -58,7 +58,7 @@ export function createLoggerCore(options: LoggerCoreOptions): Logger {
         if (fields[key] === undefined) delete fields[key];
       }
 
-      options.emit(level, fields, message ?? humanizeEvent(event));
+      options.emit(level, fields, redactString(message ?? humanizeEvent(event)));
     } catch {
       // A logging failure must never alter or block the business operation.
     }
