@@ -364,10 +364,16 @@ describe("the rent payment calls to the BFF (FR-TEN-02)", () => {
     expect(await verifyDepositEmail(form({ code: "123456" }), "fr-CA")).toEqual({ status: "done" });
     expect(pathOf(fetcher, 1)).toBe("/actions/verify-deposit-email");
     expect(await verifyDepositEmail(form({}), "fr-CA")).toEqual({ status: "invalid", reason: "code" });
-    vi.stubGlobal("fetch", answer(422, { code: "ledger.deposit_email.wrong_code", detail: "Code erroné" }));
+    vi.stubGlobal(
+      "fetch",
+      answer(422, {
+        code: "ledger.deposit_email.wrong_code",
+        detail: "Ce code ne correspond pas. Vérifiez le courriel reçu.",
+      }),
+    );
     expect(await verifyDepositEmail(form({ code: "123456" }), "fr-CA")).toEqual({
       status: "refused",
-      message: "Code erroné",
+      message: "Ce code ne correspond pas. Vérifiez le courriel reçu.",
     });
   });
 

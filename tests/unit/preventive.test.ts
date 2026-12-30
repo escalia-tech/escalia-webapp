@@ -297,8 +297,11 @@ describe("the preventive maintenance of a building", () => {
     stubFetch(200, {});
     expect(await scheduleOccurrence(ID, visit, "fr-CA")).toEqual({ status: "saved" });
 
-    stubFetch(422, { code: "maintenance.occurrence.state", detail: "Déjà fait" });
-    expect(await addRecommended(ID, recommended, "fr-CA")).toEqual({ status: "refused", message: "Déjà fait" });
+    stubFetch(422, { code: "maintenance.occurrence.state", detail: "Cette échéance est déjà faite ou sautée." });
+    expect(await addRecommended(ID, recommended, "fr-CA")).toEqual({
+      status: "refused",
+      message: "Cette échéance est déjà faite ou sautée.",
+    });
     expect(await completeOccurrence(ID, TODAY, form({ doneOn: TODAY }), "fr-CA")).toMatchObject({ status: "refused" });
     expect(await scheduleOccurrence(ID, visit, "fr-CA")).toMatchObject({ status: "refused" });
     expect(await skipOccurrence(ID, "fr-CA")).toMatchObject({ status: "refused" });

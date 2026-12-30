@@ -65,8 +65,9 @@ export default async function LocaleLayout({
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
   const env = getServerEnv();
 
-  // Legal texts are only needed on their own pages (rendered on the server); keep them out of the client payload.
-  const { legal: _legal, ...clientMessages } = messages as Record<string, unknown>;
+  // Legal texts are only needed on their own pages (rendered on the server), and refusal texts are chosen on the
+  // server by problem code: keep both out of the client payload.
+  const { legal: _legal, errors: _errors, ...clientMessages } = messages as Record<string, unknown>;
 
   return (
     <html lang={LOCALE_META[locale].htmlLang} className={fontVariables} suppressHydrationWarning>

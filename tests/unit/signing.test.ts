@@ -170,9 +170,17 @@ describe("signing service and actions", () => {
 
   it("explains the core's refusal and the masked address of a sent code", async () => {
     const s = await service();
-    vi.stubGlobal("fetch", answer(422, { code: "signing.otp_wrong", detail: "Invalid" }));
-    expect(await s.consent(session, "fr-CA")).toEqual({ status: "refused", reason: "otpWrong", message: "Invalid" });
-    expect(await s.sendCode(session, "fr-CA")).toEqual({ status: "refused", reason: "otpWrong", message: "Invalid" });
+    vi.stubGlobal("fetch", answer(422, { code: "signing.otp_wrong", detail: "Code invalide." }));
+    expect(await s.consent(session, "fr-CA")).toEqual({
+      status: "refused",
+      reason: "otpWrong",
+      message: "Code invalide.",
+    });
+    expect(await s.sendCode(session, "fr-CA")).toEqual({
+      status: "refused",
+      reason: "otpWrong",
+      message: "Code invalide.",
+    });
 
     vi.stubGlobal("fetch", answer(200, { maskedEmail: "al***@example.test" }));
     expect(await s.sendCode(link, "fr-CA")).toEqual({ status: "sent", maskedEmail: "al***@example.test" });

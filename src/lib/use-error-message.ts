@@ -10,7 +10,7 @@ export function useErrorMessage() {
 
   return (error: unknown): { message: string; reference?: string } => {
     if (error instanceof BffError) {
-      const key = `codes.${error.code.replace(".", "_")}` as Parameters<typeof t>[0];
+      const key = `codes.${error.code.replaceAll(".", "_")}` as Parameters<typeof t>[0];
       return {
         message: t.has(key) ? t(key) : t("description"),
         reference: error.correlationId,

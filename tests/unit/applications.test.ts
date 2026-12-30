@@ -274,10 +274,13 @@ describe("the applicant's link token travels in a cookie, then a header", () => 
     const { openApplication, fetchMyApplication, submitApplication } = await import(
       "@/features/applications/server/applications.service"
     );
-    vi.stubGlobal("fetch", answer(404, { code: "screening.application.not_found", detail: "Introuvable." }));
+    vi.stubGlobal(
+      "fetch",
+      answer(404, { code: "screening.application.not_found", detail: "Candidature introuvable." }),
+    );
     expect(await openApplication(ID, TOKEN, "fr-CA")).toEqual({
       status: "refused",
-      message: "Introuvable.",
+      message: "Candidature introuvable.",
       code: "screening.application.not_found",
     });
     expect(set).not.toHaveBeenCalled();
@@ -350,7 +353,13 @@ describe("the landlord's section", () => {
     vi.stubGlobal("fetch", answer(500, {}));
     expect(await service.fetchApplication(ID, "fr-CA")).toBeUndefined();
     expect(await service.fetchRetentionDays("fr-CA")).toBeUndefined();
-    vi.stubGlobal("fetch", answer(422, { code: "screening.application.state", detail: "Non." }));
+    vi.stubGlobal(
+      "fetch",
+      answer(422, {
+        code: "screening.application.state",
+        detail: "Cette candidature n'est pas dans l'état voulu pour cette action.",
+      }),
+    );
     expect((await service.requestWaitlist(ID, "fr-CA")).status).toBe("refused");
     expect((await service.prepareLease(ID, "fr-CA")).status).toBe("refused");
     for (const call of [
@@ -480,7 +489,11 @@ describe("FR-TEN-05 BR-6, option A: 'Joindre mon historique Escalia'", () => {
 
     vi.stubGlobal(
       "fetch",
-      answer(422, { code: "screening.rental_record.email_mismatch", detail: "Pas le même courriel." }),
+      answer(422, {
+        code: "screening.rental_record.email_mismatch",
+        detail:
+          "Le compte Escalia connecté n'a pas la même adresse courriel que cette candidature. Connectez-vous avec le compte de cette adresse.",
+      }),
     );
     expect(
       await attachRecord(ID, form({ period: "LAST_24", consentTextId: TEXT, agree: "on" }), "fr-CA"),

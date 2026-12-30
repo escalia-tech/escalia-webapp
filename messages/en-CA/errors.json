@@ -1,0 +1,622 @@
+{
+  "arrears": {
+    "case": {
+      "not_open": "Only an open case can be paused.",
+      "not_paused": "This case is not paused.",
+      "pause_until": "A pause ends between today and 60 days from now.",
+      "preparation_unavailable": "The case must be open with an overdue balance and no payment awaiting review."
+    },
+    "delivery": {
+      "file_encoding": "The proof file cannot be read.",
+      "file_size": "The proof file must be at most 5 MB."
+    },
+    "draft": {
+      "concurrent_save": "The draft changed while saving. Refresh the page and try again.",
+      "invalid_instalments": "Instalments must be dated and cannot exceed the overdue balance.",
+      "invalid_line": "A draft line cannot be empty.",
+      "no_overdue_rent": "There are no overdue rent charges.",
+      "reminder_acknowledgement": "Confirm you want to continue without a prior reminder.",
+      "rent_changed": "The rent balance changed. Refresh the preview before saving the draft."
+    },
+    "evidence_pack": {
+      "in_progress": "An evidence pack is already being generated.",
+      "input": "The evidence pack period or selection is invalid."
+    },
+    "lease": {
+      "not_found": "Lease not found."
+    },
+    "payment_plan": {
+      "tenant_only": "Only a tenant on the lease can view the payment plan progress."
+    },
+    "reminder": {
+      "personal_line_too_long": "The personal line must be at most 300 characters."
+    },
+    "workflow": {
+      "cannot_start": "The case must be open with no other active escalation. Confirm that you read the disclaimer.",
+      "delivery_already_recorded": "Delivery was already recorded for this reference.",
+      "email_unverified": "The recipient must accept the lease invitation before the document can be sent by email.",
+      "invalid_delivery": "Delivery requires a recipient of the signed demand, a valid date and a proof of delivery.",
+      "private_allocation_required": "Joint obligations require individual documents."
+    }
+  },
+  "auth": {
+    "access_rule_missing": "Access denied.",
+    "permission_denied": "Your role does not allow this action."
+  },
+  "communication": {
+    "building": {
+      "not_found": "Building not found."
+    },
+    "category": {
+      "locked": "Official notices, account alerts and emergencies are always sent by email and in the app."
+    },
+    "inbox": {
+      "invalid_cursor": "This page cursor is not valid. Reload the inbox."
+    },
+    "lease": {
+      "not_found": "Lease not found."
+    },
+    "message": {
+      "attachments": "Attach up to five completed and scanned PDF, JPEG or PNG files, each no larger than 10 MB.",
+      "body": "Write a message of 5,000 characters or fewer.",
+      "immutable": "A message can only be edited or withdrawn within 5 minutes, while no one has read it.",
+      "not_found": "Message not found.",
+      "own_report": "You cannot report your own message.",
+      "report_reason": "The reason for the report must be 500 characters or fewer."
+    },
+    "notice": {
+      "entry_period": "Provide the visit start and end so the entry notices can be prepared.",
+      "not_found": "Notice not found.",
+      "pins": "Only three notices can be pinned in a building.",
+      "schedule": "A notice can be scheduled up to 60 days ahead, and its period must end after it starts.",
+      "state": "This notice is not published, or it is already cancelled.",
+      "text": "Write a title and a text for the notice.",
+      "units": "Choose only units of this building."
+    },
+    "notification": {
+      "not_found": "Notification not found."
+    },
+    "thread": {
+      "read_only": "This lease has ended. You can read your messages but not write new ones."
+    }
+  },
+  "documents": {
+    "cannot_unshare": "A notice or a signed document cannot be taken away from the tenants.",
+    "data_export": {
+      "not_found": "This export cannot be found or is no longer available."
+    },
+    "direct_upload": {
+      "not_found": "Upload not found."
+    },
+    "direct_upload_unavailable": "Direct upload is not offered here: send the file through the usual form.",
+    "document": {
+      "destroyed": "Document removed (retention ended).",
+      "not_found": "Document not found."
+    },
+    "file": {
+      "empty": "This file is empty.",
+      "infected": "This file was refused by the antivirus.",
+      "type_not_accepted": "This file type is not accepted. Accepted formats: PDF, JPEG, PNG."
+    },
+    "legal_hold": {
+      "not_found": "Legal hold not found.",
+      "reason_required": "Give the reason for the hold."
+    },
+    "not_shareable": "Only an uploaded document filed under a lease can be shared with the tenants.",
+    "organization_closed": "This organization is closed: its files can no longer be uploaded or opened. Its records are kept.",
+    "quota_exceeded": "Your storage space is full. Remove documents or write to us.",
+    "scanner_unavailable": "The antivirus check is unavailable. Try again in a moment.",
+    "signed_immutable": "A signed document cannot have a new version.",
+    "subject": {
+      "not_found": "Subject not found."
+    },
+    "template": {
+      "language_not_available": "This template is not available in this language.",
+      "not_found": "Template not found.",
+      "review_pending": "Template awaiting legal review: it cannot be finalized."
+    },
+    "version_upload_pending": "A new version of this document is being checked. Try again in a moment."
+  },
+  "identity": {
+    "erasure": {
+      "blocked": "You have a lease in force or manage an organization: you can close your account later. You can erase your optional data now.",
+      "confirmation": "Type EFFACER to confirm the erasure.",
+      "last_owner": "Transfer your organization to another member first, then erase your account."
+    },
+    "invitation": {
+      "email_mismatch": "This invitation was sent to another email address.",
+      "expired": "This invitation has expired",
+      "not_found": "Invitation not found."
+    },
+    "member": {
+      "not_found": "Member not found."
+    },
+    "organization": {
+      "not_found": "Organization not found."
+    },
+    "tisseria": {
+      "email_not_verified": "Confirm your email address first: sign in again and enter the code you receive.",
+      "organization_limit": "You have reached the maximum number of organizations you can create.",
+      "refused": "The identity platform refused this action.",
+      "unavailable": "The identity platform is not answering. Try again in a moment."
+    }
+  },
+  "imports": {
+    "batch": {
+      "done": "This batch is finished.",
+      "file_empty": "The file is empty.",
+      "file_too_big": "The file is larger than 15 MB.",
+      "file_type": "Send a PDF, or a JPEG or PNG photo, of the signed lease.",
+      "file_unreadable": "We cannot open this photo. Send it as a PDF.",
+      "full": "A batch holds 50 leases at most. Start another batch for the next ones.",
+      "not_found": "Batch not found."
+    },
+    "confirm": {
+      "reason_text": "Give the reason in 10 characters or more.",
+      "statement": "Confirm that this lease was signed by all parties."
+    },
+    "field": {
+      "unknown": "Unknown field."
+    },
+    "file": {
+      "closed": "This file can no longer be changed.",
+      "not_failed": "Only an unreadable file can be read again.",
+      "not_found": "File not found.",
+      "purged": "The file was deleted 7 days after the import.",
+      "too_big": "The file is larger than 2 MB."
+    },
+    "finished": "This import is finished.",
+    "lease": {
+      "not_found": "Lease not found.",
+      "not_recorded": "This lease is no longer waiting for confirmation."
+    },
+    "mapping": {
+      "locked": "The import has started. Its columns can no longer be changed."
+    },
+    "not_checked": "Check the columns before importing.",
+    "not_found": "Import not found.",
+    "page": {
+      "not_found": "Page not found."
+    },
+    "signatures": {
+      "missing": "A signature was not detected. Check it or say why you confirm anyway."
+    }
+  },
+  "jurisdiction": {
+    "rights": {
+      "article_not_found": "Article not found."
+    },
+    "text_review": {
+      "already_requested": "A review has already been requested for this block.",
+      "block_mismatch": "The text does not match the blocked text.",
+      "block_missing": "Blocked text was not found.",
+      "request_missing": "Review request was not found or is already decided.",
+      "reviewer_only": "This queue is restricted to Escalia reviewers."
+    }
+  },
+  "lease": {
+    "annex": {
+      "cannot_acknowledge": "Your role on this lease does not allow acknowledging this annex.",
+      "document": "The annex must be a PDF filed under this lease.",
+      "guarantor": "The selected guarantor is not a party to this lease.",
+      "kind": "Choose an ordinary annex or associate the guarantee with a guarantor on this lease.",
+      "limit": "A lease can have at most 10 added annexes.",
+      "locked": "Annexes can no longer be added to this lease."
+    },
+    "annex_not_found": "Annex not found.",
+    "building_not_found": "Building not found.",
+    "bylaws": {
+      "template_unavailable": "No by-law template is offered."
+    },
+    "bylaws_not_found": "By-laws version not found.",
+    "cancel": {
+      "not_allowed": "Only a lease that is not signed can be cancelled."
+    },
+    "copy_delivery": {
+      "date": "The delivery date cannot be in the future.",
+      "not_found": "This person has no copy due on this lease."
+    },
+    "event": {
+      "assignment_people": "Choose the tenant who assigns their lease, and give the name and email of the person who replaces them (not already on the lease).",
+      "cancel_reason": "Give the reason for cancelling.",
+      "closed": "This event no longer waits for an answer.",
+      "lease_state": "Only a signed, active or recorded lease takes events.",
+      "not_found": "Lease event not found.",
+      "person": "Give the proposed person and their contact.",
+      "serious_reason": "Give a serious reason.",
+      "type": "This kind of event is not recorded by hand: renewal is automatic."
+    },
+    "guarantee": {
+      "unknown_tenant": "A guarantee can only cover a tenant of this lease."
+    },
+    "invitation": {
+      "email_mismatch": "This invitation was sent to a different email address. Sign in with that one, or ask your landlord to correct the address.",
+      "email_required": "An email address is needed to invite this person.",
+      "expired": "This invitation has expired. Ask your landlord to send you a new one.",
+      "not_found": "Invitation not found.",
+      "used": "This invitation has already been used. Sign in."
+    },
+    "language": {
+      "closed": "The lease is out for signature or signed: the language no longer changes.",
+      "not_requested": "No English version was requested for this lease.",
+      "own_choice_only": "Only a tenant or guarantor of the lease chooses the language, for themselves."
+    },
+    "letter": {
+      "address": "The mailing address fits on 4 lines of 80 characters at most.",
+      "recipients": "Choose at least one tenant or guarantor of this lease.",
+      "reserved_title": "This title is reserved for official notices. Use the matching wizard."
+    },
+    "move_out": {
+      "address": "Give your address after you leave, or choose not to give it.",
+      "keys_date": "The day the keys were returned cannot be in the future.",
+      "no_keys": "Your landlord has not recorded the keys yet.",
+      "none": "No move-out is planned for this lease."
+    },
+    "non_renewal": {
+      "already_given": "You have already given your notice of non-renewal.",
+      "indeterminate": "Your lease has no end date, so there is no term not to renew. Talk to your landlord."
+    },
+    "not_found": "Lease not found.",
+    "not_recorded": "Only an imported lease waiting for its confirmation can be confirmed.",
+    "not_signed": "Confirm the signed lease first.",
+    "occupant_not_found": "Occupant not found.",
+    "out_for_signature": "Withdraw the lease from signing to change it.",
+    "overlap": "Another signed lease already covers part of this period for this unit.",
+    "parties": {
+      "after_signing": "The lease is signed: to add or remove a tenant, use \"Lease events\".",
+      "shares": "The shares must add up to 100%.",
+      "tenant_required": "A lease needs at least one tenant."
+    },
+    "party": {
+      "contact_required": "An email or a phone number is required to reach this person.",
+      "duplicate": "A person can have only one role on a lease.",
+      "email_invalid": "This email address is not valid.",
+      "left": "You have left this lease: you can read its history, but not change anything.",
+      "name_required": "The name is required."
+    },
+    "payment_method": {
+      "already_accepted": "Your lease already accepts this payment method.",
+      "cheques_not_accepted": "Your lease does not accept cheques.",
+      "not_accepted": "This payment method is not accepted on your lease. You can ask your landlord to accept it.",
+      "other_label": "Name the other payment method (60 characters at most).",
+      "other_note": "Say which other payment method you want.",
+      "reason_required": "Tell the tenant why you decline.",
+      "request_decided": "This request was already answered.",
+      "request_not_found": "Request not found.",
+      "request_pending": "You already asked for this payment method. Your landlord has not answered yet.",
+      "tenants_only": "Only the tenants of the lease choose the payment method."
+    },
+    "payment_methods": {
+      "closed": "This lease is over: its payment methods no longer change.",
+      "required": "Choose at least one payment method."
+    },
+    "signing": {
+      "not_open": "This lease is not out for signature.",
+      "not_ready": "Only a ready lease (terms filled in, nothing blocking) can be sent for signature."
+    },
+    "terms": {
+      "missing": "Enter the start date of the lease first."
+    },
+    "unit_not_found": "Unit not found."
+  },
+  "ledger": {
+    "amount": "The amount must be positive and at most $100,000.00.",
+    "arrears_interest": {
+      "allowed": "Interest on arrears is not allowed here."
+    },
+    "blocked": "Manual entries are paused on this lease while it is checked.",
+    "credit_refund": {
+      "exceeds_credit": "The refund is more than the available credit."
+    },
+    "deposit_email": {
+      "building": "This building cannot be found.",
+      "code_expired": "This code expired or was tried too many times. Ask for a new one.",
+      "no_building_email": "This building already uses the organization's address.",
+      "no_code": "No code is waiting. Enter the address first.",
+      "wrong_code": "This code does not match. Check the email you received."
+    },
+    "document_not_found": "Document not found.",
+    "entry": {
+      "already_reversed": "This entry is already corrected.",
+      "before_start": "The date cannot be before the start of the lease.",
+      "credit_used": "The credit from this payment has already paid a charge.",
+      "exceeds_balance": "The amount is more than is owed on the lease.",
+      "not_reversible": "This entry cannot be corrected directly.",
+      "paid": "A payment or credit pays this charge: correct it first."
+    },
+    "entry_not_found": "Entry not found.",
+    "forbidden": "Your role on this lease does not give access to this ledger.",
+    "idempotency": {
+      "conflict": "This key was already used for another command."
+    },
+    "lease_not_found": "Lease not found.",
+    "nsf": {
+      "proof_required": "Attach proof of the actual bank charges (bank statement)."
+    },
+    "payment": {
+      "date": "The date received cannot be in the future.",
+      "designated_invalid": "The charge to pay first does not exist or is already paid."
+    },
+    "reason_required": "Give the reason, in 200 characters or fewer.",
+    "receipt_not_found": "Receipt not found.",
+    "rent_change": {
+      "exists": "A rent change from this date is already recorded.",
+      "not_period_start": "The new rent starts on the due date of a period of the lease.",
+      "same": "This is already the rent in force on that date."
+    },
+    "rent_split": {
+      "not_found": "Split proposal not found.",
+      "past": "A new split starts after today.",
+      "tenants": "The split must give a share to each tenant of the lease, and only to them.",
+      "total": "The shares must add up to the rent and services of a period (amounts) or to 100 % (percentages)."
+    },
+    "schedule": {
+      "none": "This lease has no schedule yet: it starts when the lease is signed."
+    },
+    "signal": {
+      "decided": "This signal was already handled. Refresh the page.",
+      "designated": "This charge is no longer due: choose another one or none.",
+      "different_note": "Say in a few words why the amount received is different.",
+      "not_found": "Payment signal not found.",
+      "not_linkable": "This payment cannot be linked: it is not of this lease, it is reversed or already linked.",
+      "note": "The note is at most 300 characters.",
+      "received_on": "The date received goes from the day before it was sent to today.",
+      "rejection_text": "Say why you reject it (300 characters at most).",
+      "sent_on": "The date sent must be today or within the last 60 days.",
+      "tenants_only": "Only the tenants of the lease can see the rent and signal a payment."
+    },
+    "statement": {
+      "year": "An annual statement covers a year that has ended."
+    }
+  },
+  "maintenance": {
+    "building": {
+      "not_found": "Building not found."
+    },
+    "dates": "The date cannot be in the future.",
+    "document": "One of the attached documents was not found.",
+    "entry_notice": {
+      "no_agreement": "This notice does not ask for your agreement.",
+      "not_found": "Entry notice not found.",
+      "state": "This notice is no longer active.",
+      "text": "Give the reason and who will enter.",
+      "windows": "Each window must end after it starts and last at most 4 hours."
+    },
+    "equipment": "This equipment is not in this building.",
+    "location": "Choose units or a common area of this building.",
+    "major_work": {
+      "start": "The start date cannot be in the past."
+    },
+    "occurrence": {
+      "not_found": "Occurrence not found.",
+      "state": "This occurrence is already done or skipped."
+    },
+    "recurrence": "Give the interval in months (1 to 240) or the month of the year.",
+    "repair": {
+      "description": "The description must be between 10 and 2,000 characters.",
+      "entry_notice_required": "Confirm that the entry notice will be sent to schedule the visit inside the unit.",
+      "entry_permission": "The tenant must have allowed entry and provided availability for this repair.",
+      "media_attachments": "Attach up to 6 photos and 1 video, fully uploaded for this same place.",
+      "media_chunk": "Each chunk holds at most 16 MB.",
+      "media_not_found": "Upload not found or expired.",
+      "media_offset": "The upload resumed at the wrong place. Resume from the position given.",
+      "media_too_large": "A photo can weigh up to 10 MB and a video up to 100 MB.",
+      "media_too_long": "The video must be 60 seconds or less.",
+      "media_type": "Send a JPEG or PNG photo. On iPhone, choose it from your photo library and it will be converted automatically. For video, send an MP4 or MOV file.",
+      "media_unreadable": "This video cannot be read. Try an MP4 or MOV video.",
+      "not_found": "Repair request not found.",
+      "transition": "This action is not available for this request.",
+      "unavailable": "This repair option is not available.",
+      "urgency": "Choose a different urgency and provide a reason for an open request."
+    },
+    "task": {
+      "not_found": "Task not found."
+    },
+    "template": "Unknown task template.",
+    "unit": {
+      "not_found": "Unit not found.",
+      "vacant": "Nobody lives in this unit, so there is nobody to notify."
+    },
+    "urgent_entry": {
+      "future": "An urgent entry is recorded afterwards: the date cannot be in the future."
+    }
+  },
+  "ocr": {
+    "document": {
+      "not_found": "Document not found."
+    },
+    "job": {
+      "not_done": "The reading is not finished.",
+      "not_found": "Reading not found.",
+      "released": "The result has been erased."
+    }
+  },
+  "organization": {
+    "already_closed": "The organization is already closed.",
+    "closure_blocked": "You cannot close the organization while leases are in force.",
+    "closure_name": "Type the organization's exact name to confirm.",
+    "closure_owner_only": "Only the owner can close or reopen the organization.",
+    "closure_unavailable": "Closing by the owner is not offered yet. Write to Escalia support.",
+    "grace_period_over": "The time to reopen the organization has passed.",
+    "not_closed": "The organization is not closed."
+  },
+  "portfolio": {
+    "building": {
+      "archived": "This building is archived.",
+      "code_locked": "The code is locked: a lease already uses it.",
+      "duplicate_name": "A building already has this name.",
+      "not_found": "Building not found."
+    },
+    "city": {
+      "invalid": "Enter the city of the building."
+    },
+    "common_area": {
+      "not_found": "Common area not found."
+    },
+    "limit_reached": "You have reached the pilot phase limit. Write to us.",
+    "name": {
+      "invalid": "Enter a valid name."
+    },
+    "portfolio": {
+      "duplicate_name": "A portfolio already has this name.",
+      "not_found": "Portfolio not found."
+    },
+    "postal_code": {
+      "invalid": "The postal code must have the format A1A 1A1.",
+      "province_mismatch": "This postal code is not a Quebec code (it must start with G, H or J)."
+    },
+    "province": {
+      "unsupported": "Escalia is only available in Quebec for now."
+    },
+    "unit": {
+      "duplicate_label": "A unit of this building already has this number.",
+      "has_history": "This unit has a history (lease, ledger entries or documents). Archive it instead.",
+      "invalid_label": "The unit number must have 1 to 20 characters.",
+      "not_found": "Unit not found."
+    },
+    "unit_attributes": {
+      "invalid_area": "The area is not valid.",
+      "invalid_floor": "The floor is not valid.",
+      "invalid_spaces": "The number of spaces must be 0 to 9.",
+      "nothing_to_copy": "The source unit has no attributes to copy yet."
+    },
+    "unit_spec": {
+      "numbers_only": "Use numbers, for example 1-6. Letters are not accepted for now."
+    }
+  },
+  "renewals": {
+    "building": {
+      "not_found": "Building not found."
+    },
+    "notice": {
+      "above_calculation_acknowledgement_required": "The proposed amount is above the TAL method calculation. If the tenant refuses, the TAL will set the rent. Confirm to continue.",
+      "already_active": "This lease already has a notice of modification for this renewal. Withdraw it to prepare another one.",
+      "already_answered": "This notice has already been answered.",
+      "calculation_not_found": "This saved calculation does not cover this unit.",
+      "disclaimer_required": "Confirm you read the disclaimer before preparing the notices.",
+      "effective_date_required": "This lease has no end date: choose a saved calculation that gives the effective date.",
+      "file_encoding": "The file cannot be read.",
+      "file_size": "The file must be at most 5 MB.",
+      "invalid_delivery": "Invalid proof of delivery: check the tenant, the date and the reference.",
+      "invalid_state": "This action is not possible at this stage of the notice.",
+      "late_acknowledgement_required": "The window has passed: this notice will not change the renewal rent. Confirm to continue.",
+      "lease_not_renewable": "This lease is not signed or in force: no notice can be prepared.",
+      "mixed_buildings": "Prepare the notices of one building at a time.",
+      "not_found": "Notice of modification not found.",
+      "not_signed": "The notice must be signed before it is sent.",
+      "receipt_required": "First confirm that you received the notice.",
+      "too_early": "This send date is before the window to give the notice opens."
+    },
+    "rent": {
+      "calculation_not_found": "Calculation not found.",
+      "document_not_found": "Supporting document not found.",
+      "effective_date_required": "Enter the renewal effective date for this unit.",
+      "legacy_method_required": "A notice sent before January 1, 2026 follows the former TAL method.",
+      "nothing_to_share": "No rented unit of this calculation has an active lease to share it with."
+    }
+  },
+  "screening": {
+    "application": {
+      "anonymized": "The data of this application was anonymized.",
+      "co_applicant_contact": "Give an email or a phone for each person applying with you.",
+      "co_applicants": "An application has at most 4 adults.",
+      "document_not_found": "Document not found.",
+      "document_proof": "Choose this proof in your application first.",
+      "document_size": "A document is at most 10 MB.",
+      "documents": "Add at most 5 documents.",
+      "duplicate": "An application already exists for this email address. The link to your file was sent again.",
+      "hold": "No hold is in place for this application.",
+      "listing_closed": "This listing no longer takes applications.",
+      "not_found": "Application not found.",
+      "not_verified": "Confirm your email address first with the link you received.",
+      "proof_kinds": "Choose each proof only once.",
+      "reason": "Choose a reason from the list to decline an application.",
+      "reason_not_allowed": "A reason only goes with a decline.",
+      "retention": "Choose between 7 and 90 days.",
+      "state": "This application is not in the right state for this action.",
+      "waitlist": "The waitlist can no longer be extended."
+    },
+    "consent": {
+      "missing": "The applicant did not allow access to their documents (not authorized).",
+      "purpose": "This consent does not apply to your application.",
+      "text": "This consent text is out of date. Reload the page."
+    },
+    "listing": {
+      "already_open": "This unit already has a listing. Close it before creating another.",
+      "availability_required": "Enter the availability date.",
+      "closed": "This listing is closed.",
+      "criteria_locked": "The criteria can no longer be changed: applications have been received.",
+      "description_required": "The description must be 50 to 3,000 characters.",
+      "invalid": "The title must be at most 80 characters, the description at most 3,000, and the rent positive.",
+      "not_found": "Listing not found.",
+      "photo_required": "Add at least one photo.",
+      "rent_required": "Enter the monthly rent.",
+      "state": "This listing is not in the right state for this action.",
+      "title_required": "Add a title of 80 characters or less.",
+      "too_many_photos": "A listing has at most 20 photos.",
+      "warnings_not_acknowledged": "A listing cannot exclude people for a protected ground (age, civil status, social condition...). Confirm to publish anyway."
+    },
+    "photo": {
+      "alt_required": "Describe the photo (for example a kitchen with a wooden counter).",
+      "not_found": "Photo not found."
+    },
+    "rental_record": {
+      "email_mismatch": "The Escalia account signed in does not have the same email address as this application. Sign in with the account of that address.",
+      "none": "This account has no rent history in Escalia yet."
+    },
+    "showing": {
+      "already_booked": "You already have a visit for this unit with this email.",
+      "code_expired": "This code is no longer valid. Book a visit again.",
+      "code_invalid": "This code is not right.",
+      "not_yet": "Attendance is marked after the visit has started.",
+      "slot_unavailable": "This time is no longer available. Pick another."
+    },
+    "showing_booking": {
+      "not_found": "Booking not found."
+    },
+    "showing_window": {
+      "invalid": "The window must be in the future and last from one visit to 4 hours, with visits of 15, 20 or 30 minutes.",
+      "not_found": "Window not found.",
+      "nothing_to_publish": "There is no window to publish.",
+      "state": "This window is already cancelled."
+    },
+    "unit": {
+      "no_attributes": "Enter the unit's type first to create a listing.",
+      "not_found": "Unit not found."
+    }
+  },
+  "servicecontracts": {
+    "building": {
+      "not_found": "Building not found."
+    },
+    "contract": {
+      "already_ended": "This contract has already ended.",
+      "end_before_start": "The contract cannot end before it starts.",
+      "not_found": "Contract not found."
+    },
+    "contractor": {
+      "invalid": "Enter the contractor's name (and a 10-digit NEQ, if there is one).",
+      "not_found": "Contractor not found."
+    }
+  },
+  "signing": {
+    "already_done": "You already answered this request.",
+    "batch_not_allowed": "These documents need a code: sign them one at a time.",
+    "closed": "This link has expired or the request is closed.",
+    "consent_required": "Accept to sign electronically to continue.",
+    "document_invalid": "This document cannot be signed (a PDF is required).",
+    "drawing_invalid": "The drawn signature is not valid (a PNG of at most 200 KB).",
+    "hash_mismatch": "This document has changed since it was sent. It cannot be signed. We told the requester.",
+    "name_variation": "This name differs from yours. Confirm the variation to sign.",
+    "not_found": "Signing request not found.",
+    "not_your_turn": "It is not your turn to sign yet.",
+    "otp_blocked": "Code blocked. Ask for a new code.",
+    "otp_expired": "This code has expired. Ask for a new one.",
+    "otp_not_needed": "No code is needed.",
+    "otp_rate": "Too many codes requested. Try again later.",
+    "otp_required": "Confirm your identity with the code sent by email.",
+    "otp_wrong": "Invalid code.",
+    "signers_invalid": "A request has 1 to 20 signers, all different.",
+    "verify_rate": "Too many checks. Try again later."
+  }
+}

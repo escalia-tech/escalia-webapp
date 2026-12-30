@@ -167,7 +167,12 @@ describe("M2: the server side of a direct upload", () => {
     expect(await openDirectUpload("UNIT", ID, DRAFT, "fr-CA")).toEqual({ status: "unavailable" });
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => json(422, { code: "documents.quota_exceeded", detail: "Plein" })),
+      vi.fn(async () =>
+        json(422, {
+          code: "documents.quota_exceeded",
+          detail: "Votre espace de stockage est plein. Retirez des documents ou écrivez-nous.",
+        }),
+      ),
     );
     expect((await openDirectUpload("UNIT", ID, DRAFT, "fr-CA")).status).toBe("refused");
     vi.stubGlobal(
@@ -217,9 +222,17 @@ describe("M2: the server side of a direct upload", () => {
     expect(await openDirectVersionUpload(ID, version, "fr-CA")).toEqual({ status: "unavailable" });
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => json(409, { code: "documents.version_upload_pending", detail: "En cours" })),
+      vi.fn(async () =>
+        json(409, {
+          code: "documents.version_upload_pending",
+          detail: "Une nouvelle version de ce document est en cours de vérification. Réessayez dans un instant.",
+        }),
+      ),
     );
-    expect(await openDirectVersionUpload(ID, version, "fr-CA")).toEqual({ status: "refused", message: "En cours" });
+    expect(await openDirectVersionUpload(ID, version, "fr-CA")).toEqual({
+      status: "refused",
+      message: "Une nouvelle version de ce document est en cours de vérification. Réessayez dans un instant.",
+    });
     expect(await openDirectVersionUpload("nope", version, "fr-CA")).toEqual({ status: "invalid", reason: "id" });
     expect(await openDirectVersionUpload(ID, { ...version, sizeBytes: 0 }, "fr-CA")).toEqual({
       status: "invalid",
@@ -257,7 +270,13 @@ describe("M2: the server side of a direct upload", () => {
     const service = await import("@/features/portfolio/server/documents.service");
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => json(403, { code: "documents.organization_closed", detail: "Fermée" })),
+      vi.fn(async () =>
+        json(403, {
+          code: "documents.organization_closed",
+          detail:
+            "Cette organisation est fermée : ses fichiers ne peuvent plus être déposés ni ouverts. Ses dossiers sont conservés.",
+        }),
+      ),
     );
     expect((await service.confirmDirectUpload(UPLOAD, "fr-CA")).status).toBe("refused");
     vi.stubGlobal(

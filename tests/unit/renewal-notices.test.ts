@@ -299,7 +299,7 @@ describe("FR-REN-04: BFF calls", () => {
 
   it("returns the core's refusal, or a generic one, and refreshes nothing", async () => {
     const actions = await import("@/features/leases/server/renewal-notices.actions");
-    const detail = "Cette date d'envoi est avant le début du délai.";
+    const detail = "Cette date d'envoi est avant le début du délai pour donner l'avis.";
     vi.stubGlobal("fetch", answer(422, { code: "renewals.notice.too_early", detail }));
     const preparation = form({ targetSendDate: "2026-12-01", newRent: "1031", acknowledgeDisclaimer: "on" });
     expect(await actions.prepareNoticeAction(LEASE, preparation)).toEqual({ status: "refused", message: detail });
@@ -356,10 +356,13 @@ describe("FR-REN-04: BFF calls", () => {
     expect(bodyOf(answered)).toEqual({ answer: "ACCEPT" });
     vi.stubGlobal("fetch", answer(200, tenantNotice));
     expect(await actions.answerNoticeAction(LEASE, NOTICE, "LEAVE")).toEqual({ status: "done", signHere: undefined });
-    vi.stubGlobal("fetch", answer(422, { code: "renewals.notice.already_answered", detail: "Déjà répondu." }));
+    vi.stubGlobal(
+      "fetch",
+      answer(422, { code: "renewals.notice.already_answered", detail: "Une réponse a déjà été donnée à cet avis." }),
+    );
     expect(await actions.answerNoticeAction(LEASE, NOTICE, "REFUSE")).toEqual({
       status: "refused",
-      message: "Déjà répondu.",
+      message: "Une réponse a déjà été donnée à cet avis.",
     });
     vi.stubGlobal("fetch", answer(200, { unexpected: true }));
     expect(await actions.answerNoticeAction(LEASE, NOTICE, "REFUSE")).toEqual({

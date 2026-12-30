@@ -239,10 +239,16 @@ describe("showings (FR-APP-07, FR-MNT-04)", () => {
     expect(await actions.bookShowingAction(SLUG, form(visitor))).toEqual({ status: "done", bookingId: BOOKING });
     vi.stubGlobal("fetch", answer(202, {}));
     expect(await actions.bookShowingAction(SLUG, form(visitor))).toEqual({ status: "refused", message: undefined });
-    vi.stubGlobal("fetch", answer(409, { code: "screening.showing.slot_unavailable", detail: "Plus offerte." }));
+    vi.stubGlobal(
+      "fetch",
+      answer(409, {
+        code: "screening.showing.slot_unavailable",
+        detail: "Cette heure n'est plus offerte. Choisissez-en une autre.",
+      }),
+    );
     expect(await actions.bookShowingAction(SLUG, form(visitor))).toEqual({
       status: "refused",
-      message: "Plus offerte.",
+      message: "Cette heure n'est plus offerte. Choisissez-en une autre.",
       code: "screening.showing.slot_unavailable",
     });
     expect(await actions.bookShowingAction("x", form(visitor))).toEqual({ status: "invalid", reason: "id" });

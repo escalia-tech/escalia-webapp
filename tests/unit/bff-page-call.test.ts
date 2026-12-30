@@ -127,6 +127,13 @@ describe("callBffAction", () => {
       message: undefined,
     });
     expect(
+      await callBffAction({
+        ...action,
+        language: "en-CA",
+        fetcher: answer(409, { code: "arrears.case.not_paused", detail: "Ce dossier n'est pas en pause." }),
+      }),
+    ).toEqual({ ok: false, status: 409, code: "arrears.case.not_paused", message: "This case is not paused." });
+    expect(
       await callBffAction({ ...action, fetcher: vi.fn(async () => new Response("not json", { status: 400 })) }),
     ).toMatchObject({ ok: false, status: 400 });
   });

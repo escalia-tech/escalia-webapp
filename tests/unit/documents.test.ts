@@ -281,17 +281,29 @@ describe("documents server code (FR-DOC-01)", () => {
     expect(revalidatePath).toHaveBeenCalled();
     expect(await addVersionAction("x", upload())).toEqual({ status: "invalid", reason: "id" });
     expect(await addVersionAction(DOC, new FormData())).toEqual({ status: "invalid", reason: "file" });
-    vi.stubGlobal("fetch", answer(409, { code: "documents.signed_immutable", detail: "Copie signée." }));
-    expect(await addVersionAction(DOC, upload())).toEqual({ status: "refused", message: "Copie signée." });
+    vi.stubGlobal(
+      "fetch",
+      answer(409, {
+        code: "documents.signed_immutable",
+        detail: "Un document signé ne peut pas avoir de nouvelle version.",
+      }),
+    );
+    expect(await addVersionAction(DOC, upload())).toEqual({
+      status: "refused",
+      message: "Un document signé ne peut pas avoir de nouvelle version.",
+    });
   });
 
   it("shows the core's refusal of an infected file", async () => {
-    vi.stubGlobal("fetch", answer(422, { code: "documents.file.infected", detail: "Refusé par l'antivirus." }));
+    vi.stubGlobal(
+      "fetch",
+      answer(422, { code: "documents.file.infected", detail: "Ce fichier a été refusé par l'antivirus." }),
+    );
     const { uploadDocument } = await import("@/features/portfolio/server/documents.service");
 
     expect(await uploadDocument("BUILDING", ID, upload(), "fr-CA")).toEqual({
       status: "refused",
-      message: "Refusé par l'antivirus.",
+      message: "Ce fichier a été refusé par l'antivirus.",
     });
   });
 

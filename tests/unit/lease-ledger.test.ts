@@ -224,11 +224,17 @@ describe("ledger service and actions (FR-LEDG-01)", () => {
   it("explains a refusal with our words when we have them and the core's otherwise", async () => {
     const service = await import("@/features/leases/server/ledger.service");
     const reason = form({ reason: "Erreur" });
-    vi.stubGlobal("fetch", answer(422, { code: "ledger.entry.paid", detail: "x" }));
+    vi.stubGlobal(
+      "fetch",
+      answer(422, {
+        code: "ledger.entry.paid",
+        detail: "Un paiement ou un crédit sert à payer cette charge : corrigez-le d'abord.",
+      }),
+    );
     expect(await service.reverseEntry(ID, ENTRY, KEY, reason, "fr-CA")).toEqual({
       status: "refused",
       reason: "entryPaid",
-      message: "x",
+      message: "Un paiement ou un crédit sert à payer cette charge : corrigez-le d'abord.",
     });
     vi.stubGlobal("fetch", answer(422, { code: "ledger.late_fee.allowed", detail: "Frais de retard refusés." }));
     expect(await service.reverseEntry(ID, ENTRY, KEY, reason, "fr-CA")).toEqual({

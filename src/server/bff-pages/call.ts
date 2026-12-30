@@ -2,6 +2,8 @@ import type { ZodType } from "zod";
 
 import { ApplicationError } from "@/lib/observability/errors/application-error";
 
+import { refusalText } from "./refusal-text";
+
 /**
  * One GET to escalia-bff, validated against the page contract (escalia-bff `pages.yaml`). The browser's session
  * cookie is forwarded as it is: the webapp never holds a token. Failures become application errors so the page
@@ -92,7 +94,10 @@ export type BffActionResult =
   | { ok: true; body: unknown }
   | { ok: false; status: number; code: string | undefined; message: string | undefined };
 
-/** One POST to an action of escalia-bff. A refusal of the core comes back as data (RFC 9457), never as an exception. */
+/**
+ * One POST to an action of escalia-bff. A refusal of the core comes back as data (RFC 9457), never as an exception;
+ * its message is the webapp's own text for the problem's code, else the core's detail.
+ */
 export async function callBffAction(call: BffAction): Promise<BffActionResult> {
   if (!call.baseUrl) {
     throw new ApplicationError("upstream.unavailable", "The BFF is not configured", { retryable: false });
@@ -122,10 +127,7 @@ export async function callBffAction(call: BffAction): Promise<BffActionResult> {
   const payload: unknown = await response.json().catch(() => ({}));
   if (response.ok) return { ok: true, body: payload };
   const problem = typeof payload === "object" && payload !== null ? (payload as Record<string, unknown>) : {};
-  return {
-    ok: false,
-    status: response.status,
-    code: typeof problem.code === "string" ? problem.code : undefined,
-    message: typeof problem.detail === "string" ? problem.detail : undefined,
-  };
+  const code = typeof problem.code === "string" ? problem.code : undefined;
+  const detail = typeof problem.detail === "string" ? problem.detail : undefined;
+  return { ok: false, status: response.status, code, message: refusalText(code, detail, call.language) };
 }

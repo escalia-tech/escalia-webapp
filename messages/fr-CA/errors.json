@@ -1,0 +1,622 @@
+{
+  "arrears": {
+    "case": {
+      "not_open": "Seul un dossier ouvert peut être mis en pause.",
+      "not_paused": "Ce dossier n'est pas en pause.",
+      "pause_until": "La pause se termine entre aujourd'hui et dans 60 jours.",
+      "preparation_unavailable": "Ce dossier doit être ouvert, sans paiement à vérifier, et présenter un solde en retard."
+    },
+    "delivery": {
+      "file_encoding": "Le fichier de preuve est illisible.",
+      "file_size": "Le fichier de preuve doit faire au plus 5 Mo."
+    },
+    "draft": {
+      "concurrent_save": "Le brouillon a changé pendant l’enregistrement. Actualisez la page et réessayez.",
+      "invalid_instalments": "Les versements doivent être datés et ne pas dépasser le solde en retard.",
+      "invalid_line": "Une ligne ne peut pas être vide.",
+      "no_overdue_rent": "Aucun loyer en retard.",
+      "reminder_acknowledgement": "Confirmez que vous souhaitez continuer sans rappel préalable.",
+      "rent_changed": "Le solde de loyer a changé. Actualisez l’aperçu avant d’enregistrer le brouillon."
+    },
+    "evidence_pack": {
+      "in_progress": "Un dossier de preuve est déjà en préparation.",
+      "input": "La période ou la sélection du dossier de preuve est invalide."
+    },
+    "lease": {
+      "not_found": "Bail introuvable."
+    },
+    "payment_plan": {
+      "tenant_only": "Seul un locataire du bail peut consulter le suivi de l'entente."
+    },
+    "reminder": {
+      "personal_line_too_long": "La phrase personnalisée doit compter au plus 300 caractères."
+    },
+    "workflow": {
+      "cannot_start": "Ce dossier doit être ouvert, sans autre démarche en cours. Confirmez avoir lu l’avis.",
+      "delivery_already_recorded": "La remise a déjà été consignée pour cette référence.",
+      "email_unverified": "Le destinataire doit avoir accepté l’invitation au bail pour recevoir le document par courriel.",
+      "invalid_delivery": "La remise doit viser un destinataire de la mise en demeure signée et être accompagnée d’une preuve valide.",
+      "private_allocation_required": "Les obligations conjointes exigent des documents individuels."
+    }
+  },
+  "auth": {
+    "access_rule_missing": "Accès refusé.",
+    "permission_denied": "Votre rôle ne permet pas cette action."
+  },
+  "communication": {
+    "building": {
+      "not_found": "Immeuble introuvable."
+    },
+    "category": {
+      "locked": "Les avis officiels, les alertes de compte et les urgences sont toujours envoyés par courriel et dans l'application."
+    },
+    "inbox": {
+      "invalid_cursor": "Ce curseur de page n’est pas valide. Rechargez la boîte de réception."
+    },
+    "lease": {
+      "not_found": "Bail introuvable."
+    },
+    "message": {
+      "attachments": "Joignez au plus cinq fichiers PDF, JPEG ou PNG terminés et analysés, de 10 Mo chacun au plus.",
+      "body": "Écrivez un message de 5 000 caractères ou moins.",
+      "immutable": "Un message ne peut être modifié ou retiré que dans les 5 minutes qui suivent, tant que personne ne l'a lu.",
+      "not_found": "Message introuvable.",
+      "own_report": "Vous ne pouvez pas signaler votre propre message.",
+      "report_reason": "La raison du signalement doit faire 500 caractères au plus."
+    },
+    "notice": {
+      "entry_period": "Indiquez le début et la fin de la visite pour préparer les avis d'accès.",
+      "not_found": "Avis introuvable.",
+      "pins": "Trois avis seulement peuvent être épinglés dans un immeuble.",
+      "schedule": "La publication peut être planifiée jusqu'à 60 jours à l'avance, et la période doit finir après son début.",
+      "state": "Cet avis n'est pas publié, ou il est déjà annulé.",
+      "text": "Écrivez un titre et un texte pour l'avis.",
+      "units": "Choisissez seulement des logements de cet immeuble."
+    },
+    "notification": {
+      "not_found": "Notification introuvable."
+    },
+    "thread": {
+      "read_only": "Ce bail est terminé. Vous pouvez lire vos messages, mais plus en écrire."
+    }
+  },
+  "documents": {
+    "cannot_unshare": "Un avis ou un document signé ne peut pas être retiré aux locataires.",
+    "data_export": {
+      "not_found": "Cet export est introuvable ou n'est plus disponible."
+    },
+    "direct_upload": {
+      "not_found": "Envoi introuvable."
+    },
+    "direct_upload_unavailable": "L'envoi direct n'est pas offert ici : envoyez le fichier par le formulaire habituel.",
+    "document": {
+      "destroyed": "Document retiré (conservation terminée).",
+      "not_found": "Document introuvable."
+    },
+    "file": {
+      "empty": "Ce fichier est vide.",
+      "infected": "Ce fichier a été refusé par l'antivirus.",
+      "type_not_accepted": "Ce type de fichier n'est pas accepté. Formats acceptés : PDF, JPEG, PNG."
+    },
+    "legal_hold": {
+      "not_found": "Conservation introuvable.",
+      "reason_required": "Indiquez la raison de la conservation."
+    },
+    "not_shareable": "Seul un document téléversé et rattaché à un bail peut être partagé avec les locataires.",
+    "organization_closed": "Cette organisation est fermée : ses fichiers ne peuvent plus être déposés ni ouverts. Ses dossiers sont conservés.",
+    "quota_exceeded": "Votre espace de stockage est plein. Retirez des documents ou écrivez-nous.",
+    "scanner_unavailable": "La vérification antivirus est indisponible. Réessayez dans un instant.",
+    "signed_immutable": "Un document signé ne peut pas avoir de nouvelle version.",
+    "subject": {
+      "not_found": "Sujet introuvable."
+    },
+    "template": {
+      "language_not_available": "Ce modèle n'existe pas dans cette langue.",
+      "not_found": "Modèle introuvable.",
+      "review_pending": "Modèle en attente de validation juridique : il ne peut pas être finalisé."
+    },
+    "version_upload_pending": "Une nouvelle version de ce document est en cours de vérification. Réessayez dans un instant."
+  },
+  "identity": {
+    "erasure": {
+      "blocked": "Vous avez un bail en cours ou vous gérez une organisation : vous pourrez fermer votre compte plus tard. Vous pouvez dès maintenant effacer vos données facultatives.",
+      "confirmation": "Tapez EFFACER pour confirmer l'effacement.",
+      "last_owner": "Transférez d'abord votre organisation à un autre membre, puis effacez votre compte."
+    },
+    "invitation": {
+      "email_mismatch": "Cette invitation a été envoyée à une autre adresse courriel.",
+      "expired": "Cette invitation a expiré",
+      "not_found": "Invitation introuvable."
+    },
+    "member": {
+      "not_found": "Membre introuvable."
+    },
+    "organization": {
+      "not_found": "Organisation introuvable."
+    },
+    "tisseria": {
+      "email_not_verified": "Confirmez d'abord votre adresse courriel : reconnectez-vous et saisissez le code reçu.",
+      "organization_limit": "Vous avez atteint le nombre maximal d'organisations que vous pouvez créer.",
+      "refused": "La plateforme d'identité a refusé cette action.",
+      "unavailable": "La plateforme d'identité ne répond pas. Réessayez dans un moment."
+    }
+  },
+  "imports": {
+    "batch": {
+      "done": "Ce lot est terminé.",
+      "file_empty": "Le fichier est vide.",
+      "file_too_big": "Le fichier dépasse 15 Mo.",
+      "file_type": "Envoyez un PDF ou une photo JPEG ou PNG du bail signé.",
+      "file_unreadable": "Nous n'arrivons pas à ouvrir cette photo. Envoyez-la en PDF.",
+      "full": "Un lot compte au plus 50 baux. Commencez un autre lot pour les suivants.",
+      "not_found": "Lot introuvable."
+    },
+    "confirm": {
+      "reason_text": "Précisez la raison en 10 caractères ou plus.",
+      "statement": "Confirmez que ce bail a été signé par toutes les parties."
+    },
+    "field": {
+      "unknown": "Champ inconnu."
+    },
+    "file": {
+      "closed": "Ce fichier ne peut plus être modifié.",
+      "not_failed": "Seul un fichier illisible peut être relu.",
+      "not_found": "Fichier introuvable.",
+      "purged": "Le fichier a été supprimé 7 jours après l'import.",
+      "too_big": "Le fichier dépasse 2 Mo."
+    },
+    "finished": "Cet import est terminé.",
+    "lease": {
+      "not_found": "Bail introuvable.",
+      "not_recorded": "Ce bail n'attend plus de confirmation."
+    },
+    "mapping": {
+      "locked": "L’import a commencé. Les colonnes ne peuvent plus être modifiées."
+    },
+    "not_checked": "Vérifiez les colonnes avant d'importer.",
+    "not_found": "Import introuvable.",
+    "page": {
+      "not_found": "Page introuvable."
+    },
+    "signatures": {
+      "missing": "Une signature n'a pas été détectée. Vérifiez-la ou indiquez pourquoi vous confirmez quand même."
+    }
+  },
+  "jurisdiction": {
+    "rights": {
+      "article_not_found": "Article introuvable."
+    },
+    "text_review": {
+      "already_requested": "Une révision a déjà été demandée pour ce blocage.",
+      "block_mismatch": "Le texte ne correspond pas au texte bloqué.",
+      "block_missing": "Blocage introuvable.",
+      "request_missing": "Demande de révision introuvable ou déjà traitée.",
+      "reviewer_only": "Cette file est réservée à l'équipe Escalia."
+    }
+  },
+  "lease": {
+    "annex": {
+      "cannot_acknowledge": "Votre rôle sur ce bail ne permet pas d'accuser réception de cette annexe.",
+      "document": "L'annexe doit être un PDF classé sous ce bail.",
+      "guarantor": "La caution choisie ne fait pas partie de ce bail.",
+      "kind": "Choisissez une annexe ordinaire ou associez le cautionnement à une caution du bail.",
+      "limit": "Un bail peut avoir au plus 10 annexes ajoutées.",
+      "locked": "On ne peut plus ajouter d'annexe à ce bail."
+    },
+    "annex_not_found": "Annexe introuvable.",
+    "building_not_found": "Immeuble introuvable.",
+    "bylaws": {
+      "template_unavailable": "Aucun modèle de règlement n'est offert."
+    },
+    "bylaws_not_found": "Version du règlement introuvable.",
+    "cancel": {
+      "not_allowed": "Seul un bail non signé peut être annulé."
+    },
+    "copy_delivery": {
+      "date": "La date de remise ne peut pas être dans le futur.",
+      "not_found": "Cette personne n'a pas de copie à recevoir sur ce bail."
+    },
+    "event": {
+      "assignment_people": "Choisissez le locataire qui cède son bail, et indiquez le nom et le courriel de la personne qui le remplace (elle ne doit pas déjà être sur le bail).",
+      "cancel_reason": "Indiquez la raison de l'annulation.",
+      "closed": "Cet événement n'attend plus de réponse.",
+      "lease_state": "Seul un bail signé, en vigueur ou consigné reçoit des événements.",
+      "not_found": "Événement du bail introuvable.",
+      "person": "Indiquez la personne proposée et ses coordonnées.",
+      "serious_reason": "Indiquez un motif sérieux.",
+      "type": "Ce type d'événement n'est pas enregistré à la main : le renouvellement est automatique."
+    },
+    "guarantee": {
+      "unknown_tenant": "Une caution ne peut garantir qu'un locataire de ce bail."
+    },
+    "invitation": {
+      "email_mismatch": "Cette invitation a été envoyée à une autre adresse courriel. Connectez-vous avec celle-ci, ou demandez à votre locateur de corriger l'adresse.",
+      "email_required": "Un courriel est nécessaire pour inviter cette personne.",
+      "expired": "Cette invitation a expiré. Demandez à votre locateur de vous en envoyer une nouvelle.",
+      "not_found": "Invitation introuvable.",
+      "used": "Cette invitation a déjà été utilisée. Connectez-vous."
+    },
+    "language": {
+      "closed": "Le bail est en signature ou signé : la langue ne change plus.",
+      "not_requested": "Aucune version anglaise n'a été demandée pour ce bail.",
+      "own_choice_only": "Seul un locataire ou une caution du bail choisit la langue, pour lui-même."
+    },
+    "letter": {
+      "address": "L'adresse postale tient sur 4 lignes d'au plus 80 caractères.",
+      "recipients": "Choisissez au moins un locataire ou une caution de ce bail.",
+      "reserved_title": "Ce titre est réservé aux avis officiels. Utilisez l'assistant correspondant."
+    },
+    "move_out": {
+      "address": "Indiquez votre adresse après le départ, ou choisissez de ne pas la donner.",
+      "keys_date": "La date de remise ne peut pas être dans le futur.",
+      "no_keys": "Votre locateur n'a pas encore indiqué la remise des clés.",
+      "none": "Aucun départ n'est prévu pour ce bail."
+    },
+    "non_renewal": {
+      "already_given": "Vous avez déjà donné votre avis de non-renouvellement.",
+      "indeterminate": "Votre bail est à durée indéterminée : il n'a pas de fin à ne pas renouveler. Parlez-en à votre locateur."
+    },
+    "not_found": "Bail introuvable.",
+    "not_recorded": "Seul un bail importé qui attend sa confirmation peut être confirmé.",
+    "not_signed": "Confirmez d'abord le bail signé.",
+    "occupant_not_found": "Occupant introuvable.",
+    "out_for_signature": "Retirez le bail de la signature pour le modifier.",
+    "overlap": "Un autre bail signé couvre déjà une partie de cette période pour ce logement.",
+    "parties": {
+      "after_signing": "Le bail est signé : pour ajouter ou retirer un locataire, utilisez « Événements du bail ».",
+      "shares": "La somme des parts doit être 100 %.",
+      "tenant_required": "Un bail a besoin d'au moins un locataire."
+    },
+    "party": {
+      "contact_required": "Un courriel ou un téléphone est obligatoire pour joindre cette personne.",
+      "duplicate": "Une personne ne peut avoir qu'un seul rôle sur un bail.",
+      "email_invalid": "Ce courriel n'est pas valide.",
+      "left": "Vous avez quitté ce bail : vous pouvez consulter son historique, sans rien y changer.",
+      "name_required": "Le nom est obligatoire."
+    },
+    "payment_method": {
+      "already_accepted": "Votre bail accepte déjà ce mode de paiement.",
+      "cheques_not_accepted": "Votre bail n'accepte pas les chèques.",
+      "not_accepted": "Ce mode de paiement n'est pas accepté pour votre bail. Vous pouvez demander à votre locateur de l'accepter.",
+      "other_label": "Précisez l'autre mode de paiement (60 caractères au plus).",
+      "other_note": "Précisez quel autre mode de paiement vous souhaitez.",
+      "reason_required": "Expliquez au locataire pourquoi vous refusez.",
+      "request_decided": "Cette demande a déjà reçu une réponse.",
+      "request_not_found": "Demande introuvable.",
+      "request_pending": "Vous avez déjà demandé ce mode de paiement. Votre locateur n'a pas encore répondu.",
+      "tenants_only": "Seuls les locataires du bail choisissent le mode de paiement."
+    },
+    "payment_methods": {
+      "closed": "Ce bail est terminé : ses modes de paiement ne changent plus.",
+      "required": "Choisissez au moins un mode de paiement."
+    },
+    "signing": {
+      "not_open": "Ce bail n'est pas en cours de signature.",
+      "not_ready": "Seul un bail prêt (conditions remplies, aucun blocage) peut être envoyé pour signature."
+    },
+    "terms": {
+      "missing": "Indiquez d'abord la date de début du bail."
+    },
+    "unit_not_found": "Logement introuvable."
+  },
+  "ledger": {
+    "amount": "Le montant doit être positif et d'au plus 100 000,00 $.",
+    "arrears_interest": {
+      "allowed": "Les intérêts sur arrérages ne sont pas permis ici."
+    },
+    "blocked": "Les écritures manuelles sont suspendues sur ce bail, le temps d'une vérification.",
+    "credit_refund": {
+      "exceeds_credit": "Le remboursement dépasse le crédit disponible."
+    },
+    "deposit_email": {
+      "building": "Cet immeuble est introuvable.",
+      "code_expired": "Ce code a expiré ou a été essayé trop de fois. Demandez-en un nouveau.",
+      "no_building_email": "Cet immeuble utilise déjà l'adresse de l'organisation.",
+      "no_code": "Aucun code n'attend de vérification. Saisissez d'abord l'adresse.",
+      "wrong_code": "Ce code ne correspond pas. Vérifiez le courriel reçu."
+    },
+    "document_not_found": "Document introuvable.",
+    "entry": {
+      "already_reversed": "Cette écriture est déjà corrigée.",
+      "before_start": "La date ne peut pas précéder le début du bail.",
+      "credit_used": "Le crédit de ce paiement a déjà servi à payer une charge.",
+      "exceeds_balance": "Le montant dépasse ce qui est dû sur le bail.",
+      "not_reversible": "Cette écriture ne peut pas être corrigée directement.",
+      "paid": "Un paiement ou un crédit sert à payer cette charge : corrigez-le d'abord."
+    },
+    "entry_not_found": "Écriture introuvable.",
+    "forbidden": "Votre rôle sur ce bail ne donne pas accès à ce relevé.",
+    "idempotency": {
+      "conflict": "Cette clé a déjà été utilisée pour une autre commande."
+    },
+    "lease_not_found": "Bail introuvable.",
+    "nsf": {
+      "proof_required": "Joignez la preuve des frais bancaires réels (relevé bancaire)."
+    },
+    "payment": {
+      "date": "La date de réception ne peut pas être dans le futur.",
+      "designated_invalid": "Le montant à payer en premier n'existe pas ou est déjà payé."
+    },
+    "reason_required": "Indiquez la raison, en 200 caractères ou moins.",
+    "receipt_not_found": "Reçu introuvable.",
+    "rent_change": {
+      "exists": "Un changement de loyer à cette date est déjà enregistré.",
+      "not_period_start": "Le nouveau loyer commence le jour d'échéance d'une période du bail.",
+      "same": "Ce loyer est déjà celui en vigueur à cette date."
+    },
+    "rent_split": {
+      "not_found": "Proposition de partage introuvable.",
+      "past": "Un nouveau partage commence après aujourd'hui.",
+      "tenants": "Le partage doit donner une part à chaque locataire du bail, et à eux seuls.",
+      "total": "Les parts doivent totaliser le loyer et les services d'une période (montants) ou 100 % (pourcentages)."
+    },
+    "schedule": {
+      "none": "Ce bail n'a pas encore d'échéancier : il commence quand le bail est signé."
+    },
+    "signal": {
+      "decided": "Ce signalement a déjà été traité. Actualisez la page.",
+      "designated": "Ce montant n'est plus dû : choisissez un autre montant ou aucun.",
+      "different_note": "Expliquez en quelques mots pourquoi le montant reçu est différent.",
+      "not_found": "Signalement de paiement introuvable.",
+      "not_linkable": "Ce paiement ne peut pas être lié : il n'est pas de ce bail, il est annulé ou déjà lié.",
+      "note": "La note fait au plus 300 caractères.",
+      "received_on": "La date de réception va de la veille de l'envoi à aujourd'hui.",
+      "rejection_text": "Précisez la raison du refus (300 caractères au plus).",
+      "sent_on": "La date d'envoi doit être aujourd'hui ou dans les 60 derniers jours.",
+      "tenants_only": "Seuls les locataires du bail peuvent voir le loyer et signaler un paiement."
+    },
+    "statement": {
+      "year": "Le relevé annuel porte sur une année terminée."
+    }
+  },
+  "maintenance": {
+    "building": {
+      "not_found": "Immeuble introuvable."
+    },
+    "dates": "La date ne peut pas être dans le futur.",
+    "document": "Un des documents joints est introuvable.",
+    "entry_notice": {
+      "no_agreement": "Cet avis ne demande pas votre accord.",
+      "not_found": "Avis d'accès introuvable.",
+      "state": "Cet avis n'est plus actif.",
+      "text": "Indiquez la raison et la personne qui entrera.",
+      "windows": "Chaque plage doit finir après son début et durer au plus 4 heures."
+    },
+    "equipment": "Cet équipement n'est pas dans cet immeuble.",
+    "location": "Choisissez des logements ou un espace commun de cet immeuble.",
+    "major_work": {
+      "start": "La date de début ne peut pas être dans le passé."
+    },
+    "occurrence": {
+      "not_found": "Échéance introuvable.",
+      "state": "Cette échéance est déjà faite ou sautée."
+    },
+    "recurrence": "Indiquez l'intervalle en mois (1 à 240) ou le mois de l'année.",
+    "repair": {
+      "description": "La description doit compter de 10 à 2 000 caractères.",
+      "entry_notice_required": "Confirmez l’envoi de l’avis d’accès pour planifier la visite dans le logement.",
+      "entry_permission": "La permission d’entrer et les disponibilités indiquées par le locataire sont requises.",
+      "media_attachments": "Joignez au plus 6 photos et 1 vidéo, envoyées complètement pour ce même endroit.",
+      "media_chunk": "Chaque envoi contient au plus 16 Mo.",
+      "media_not_found": "Envoi introuvable ou expiré.",
+      "media_offset": "L’envoi a repris au mauvais endroit. Reprenez à partir de la position indiquée.",
+      "media_too_large": "Une photo pèse au plus 10 Mo et une vidéo au plus 100 Mo.",
+      "media_too_long": "La vidéo doit durer 60 secondes au plus.",
+      "media_type": "Envoyez une photo JPEG ou PNG. Sur iPhone, choisissez-la depuis la galerie : elle est convertie automatiquement. Pour une vidéo, envoyez un fichier MP4 ou MOV.",
+      "media_unreadable": "Cette vidéo est illisible. Essayez une vidéo MP4 ou MOV.",
+      "not_found": "Demande de réparation introuvable.",
+      "transition": "Cette action est impossible pour cette demande.",
+      "unavailable": "Cette option de réparation n’est pas disponible.",
+      "urgency": "Choisissez une autre urgence et indiquez la raison pour une demande ouverte."
+    },
+    "task": {
+      "not_found": "Tâche introuvable."
+    },
+    "template": "Modèle de tâche inconnu.",
+    "unit": {
+      "not_found": "Logement introuvable.",
+      "vacant": "Personne n'habite ce logement : il n'y a personne à aviser."
+    },
+    "urgent_entry": {
+      "future": "Une entrée d'urgence s'inscrit après coup : la date ne peut pas être dans le futur."
+    }
+  },
+  "ocr": {
+    "document": {
+      "not_found": "Document introuvable."
+    },
+    "job": {
+      "not_done": "La lecture n’est pas terminée.",
+      "not_found": "Lecture introuvable.",
+      "released": "Le résultat a été effacé."
+    }
+  },
+  "organization": {
+    "already_closed": "L'organisation est déjà fermée.",
+    "closure_blocked": "Vous ne pouvez pas fermer l'organisation tant que des baux sont en vigueur.",
+    "closure_name": "Écrivez le nom exact de l'organisation pour confirmer.",
+    "closure_owner_only": "Seul le propriétaire peut fermer ou rouvrir l'organisation.",
+    "closure_unavailable": "La fermeture par le propriétaire n'est pas encore offerte. Écrivez au soutien Escalia.",
+    "grace_period_over": "Le délai pour rouvrir l'organisation est passé.",
+    "not_closed": "L'organisation n'est pas fermée."
+  },
+  "portfolio": {
+    "building": {
+      "archived": "Cet immeuble est archivé.",
+      "code_locked": "Le code est verrouillé : un bail l'utilise déjà.",
+      "duplicate_name": "Un immeuble porte déjà ce nom.",
+      "not_found": "Immeuble introuvable."
+    },
+    "city": {
+      "invalid": "Indiquez la ville de l'immeuble."
+    },
+    "common_area": {
+      "not_found": "Partie commune introuvable."
+    },
+    "limit_reached": "Vous avez atteint la limite de la phase pilote. Écrivez-nous.",
+    "name": {
+      "invalid": "Indiquez un nom valide."
+    },
+    "portfolio": {
+      "duplicate_name": "Un portefeuille porte déjà ce nom.",
+      "not_found": "Portefeuille introuvable."
+    },
+    "postal_code": {
+      "invalid": "Le code postal doit avoir le format A1A 1A1.",
+      "province_mismatch": "Ce code postal n'est pas un code du Québec (il doit commencer par G, H ou J)."
+    },
+    "province": {
+      "unsupported": "Escalia est offert au Québec pour l'instant."
+    },
+    "unit": {
+      "duplicate_label": "Un logement de cet immeuble porte déjà ce numéro.",
+      "has_history": "Ce logement a un historique (bail, écritures ou documents). Archivez-le plutôt.",
+      "invalid_label": "Le numéro du logement doit avoir de 1 à 20 caractères.",
+      "not_found": "Logement introuvable."
+    },
+    "unit_attributes": {
+      "invalid_area": "La superficie n'est pas valide.",
+      "invalid_floor": "L'étage n'est pas valide.",
+      "invalid_spaces": "Le nombre de places doit être de 0 à 9.",
+      "nothing_to_copy": "Le logement d'origine n'a pas encore de caractéristiques à copier."
+    },
+    "unit_spec": {
+      "numbers_only": "Utilisez des numéros, par exemple 1-6. Les lettres ne sont pas acceptées pour l'instant."
+    }
+  },
+  "renewals": {
+    "building": {
+      "not_found": "Immeuble introuvable."
+    },
+    "notice": {
+      "above_calculation_acknowledgement_required": "Le montant proposé dépasse le calcul selon la méthode du TAL. Si le locataire refuse, le TAL fixera le loyer. Confirmez pour continuer.",
+      "already_active": "Ce bail a déjà un avis de modification pour ce renouvellement. Retirez-le pour en préparer un autre.",
+      "already_answered": "Une réponse a déjà été donnée à cet avis.",
+      "calculation_not_found": "Ce calcul enregistré ne couvre pas ce logement.",
+      "disclaimer_required": "Confirmez avoir lu l'avertissement avant de préparer les avis.",
+      "effective_date_required": "Ce bail n'a pas de date de fin : choisissez un calcul enregistré qui donne la date d'effet.",
+      "file_encoding": "Le fichier est illisible.",
+      "file_size": "Le fichier doit faire au plus 5 Mo.",
+      "invalid_delivery": "Preuve de remise invalide : vérifiez le locataire, la date et la référence.",
+      "invalid_state": "Cette action n'est pas possible à cette étape de l'avis.",
+      "late_acknowledgement_required": "Le délai est passé : cet avis ne modifiera pas le loyer du renouvellement. Confirmez pour continuer.",
+      "lease_not_renewable": "Ce bail n'est pas signé ou en cours : aucun avis ne peut être préparé.",
+      "mixed_buildings": "Préparez les avis d'un seul immeuble à la fois.",
+      "not_found": "Avis de modification introuvable.",
+      "not_signed": "L'avis doit être signé avant d'être envoyé.",
+      "receipt_required": "Confirmez d'abord avoir reçu l'avis.",
+      "too_early": "Cette date d'envoi est avant le début du délai pour donner l'avis."
+    },
+    "rent": {
+      "calculation_not_found": "Calcul introuvable.",
+      "document_not_found": "Pièce justificative introuvable.",
+      "effective_date_required": "Indiquez la date d'effet du renouvellement de ce logement.",
+      "legacy_method_required": "Un avis envoyé avant le 1er janvier 2026 suit l'ancienne méthode du TAL.",
+      "nothing_to_share": "Aucun logement loué de ce calcul n'a de bail actif à qui le partager."
+    }
+  },
+  "screening": {
+    "application": {
+      "anonymized": "Les données de cette candidature ont été anonymisées.",
+      "co_applicant_contact": "Indiquez un courriel ou un téléphone pour chaque personne qui postule avec vous.",
+      "co_applicants": "Une candidature compte au plus 4 adultes.",
+      "document_not_found": "Document introuvable.",
+      "document_proof": "Choisissez d'abord cette preuve dans votre candidature.",
+      "document_size": "Un document fait au plus 10 Mo.",
+      "documents": "Ajoutez au plus 5 documents.",
+      "duplicate": "Une candidature existe déjà pour cette adresse courriel. Le lien vers votre dossier vient de vous être renvoyé.",
+      "hold": "Aucune suspension n'est en cours pour cette candidature.",
+      "listing_closed": "Cette annonce n'accepte plus de candidatures.",
+      "not_found": "Candidature introuvable.",
+      "not_verified": "Confirmez d'abord votre adresse courriel avec le lien reçu.",
+      "proof_kinds": "Choisissez chaque preuve une seule fois.",
+      "reason": "Choisissez un motif dans la liste pour refuser une candidature.",
+      "reason_not_allowed": "Un motif accompagne seulement un refus.",
+      "retention": "Choisissez entre 7 et 90 jours.",
+      "state": "Cette candidature n'est pas dans l'état voulu pour cette action.",
+      "waitlist": "La liste d'attente ne peut plus être prolongée."
+    },
+    "consent": {
+      "missing": "Le candidat n'a pas autorisé l'accès à ses documents (non autorisé).",
+      "purpose": "Cette autorisation ne s'applique pas à votre candidature.",
+      "text": "Ce texte d'autorisation n'est plus à jour. Rechargez la page."
+    },
+    "listing": {
+      "already_open": "Ce logement a déjà une annonce. Fermez-la avant d'en créer une autre.",
+      "availability_required": "Indiquez la date de disponibilité.",
+      "closed": "Cette annonce est fermée.",
+      "criteria_locked": "Les critères ne peuvent plus être modifiés : des candidatures ont été reçues.",
+      "description_required": "La description doit compter de 50 à 3 000 caractères.",
+      "invalid": "Le titre doit compter au plus 80 caractères, la description au plus 3 000, et le loyer doit être positif.",
+      "not_found": "Annonce introuvable.",
+      "photo_required": "Ajoutez au moins une photo.",
+      "rent_required": "Indiquez le loyer mensuel.",
+      "state": "Cette annonce n'est pas dans l'état voulu pour cette action.",
+      "title_required": "Ajoutez un titre de 80 caractères ou moins.",
+      "too_many_photos": "Une annonce a au plus 20 photos.",
+      "warnings_not_acknowledged": "Une annonce ne peut pas exclure des personnes pour un motif protégé (âge, état civil, condition sociale...). Confirmez pour publier tout de même."
+    },
+    "photo": {
+      "alt_required": "Décrivez la photo (ex. : cuisine avec comptoir en bois).",
+      "not_found": "Photo introuvable."
+    },
+    "rental_record": {
+      "email_mismatch": "Le compte Escalia connecté n'a pas la même adresse courriel que cette candidature. Connectez-vous avec le compte de cette adresse.",
+      "none": "Ce compte n'a pas encore d'historique de loyer dans Escalia."
+    },
+    "showing": {
+      "already_booked": "Vous avez déjà une visite pour ce logement avec ce courriel.",
+      "code_expired": "Ce code n'est plus valide. Réservez une visite de nouveau.",
+      "code_invalid": "Ce code n'est pas le bon.",
+      "not_yet": "La présence se note après le début de la visite.",
+      "slot_unavailable": "Cette heure n'est plus offerte. Choisissez-en une autre."
+    },
+    "showing_booking": {
+      "not_found": "Réservation introuvable."
+    },
+    "showing_window": {
+      "invalid": "La plage doit être à venir, durer de la longueur d'une visite à 4 heures, avec des visites de 15, 20 ou 30 minutes.",
+      "not_found": "Plage introuvable.",
+      "nothing_to_publish": "Aucune plage à publier.",
+      "state": "Cette plage est déjà annulée."
+    },
+    "unit": {
+      "no_attributes": "Renseignez d'abord le type du logement pour créer une annonce.",
+      "not_found": "Logement introuvable."
+    }
+  },
+  "servicecontracts": {
+    "building": {
+      "not_found": "Immeuble introuvable."
+    },
+    "contract": {
+      "already_ended": "Ce contrat est déjà terminé.",
+      "end_before_start": "La fin du contrat ne peut pas précéder son début.",
+      "not_found": "Contrat introuvable."
+    },
+    "contractor": {
+      "invalid": "Indiquez le nom du prestataire (et un NEQ de 10 chiffres, s'il y en a un).",
+      "not_found": "Prestataire introuvable."
+    }
+  },
+  "signing": {
+    "already_done": "Vous avez déjà répondu à cette demande.",
+    "batch_not_allowed": "Ces documents demandent un code: signez-les un à la fois.",
+    "closed": "Ce lien a expiré ou la demande est terminée.",
+    "consent_required": "Acceptez de signer électroniquement pour continuer.",
+    "document_invalid": "Ce document ne peut pas être signé (PDF requis).",
+    "drawing_invalid": "La signature dessinée n'est pas valide (PNG de 200 Ko au plus).",
+    "hash_mismatch": "Ce document a changé depuis l'envoi. Il ne peut pas être signé. Nous avons avisé le demandeur.",
+    "name_variation": "Ce nom diffère du vôtre. Confirmez cette variation pour signer.",
+    "not_found": "Demande de signature introuvable.",
+    "not_your_turn": "Ce n'est pas encore votre tour de signer.",
+    "otp_blocked": "Code bloqué. Demandez un nouveau code.",
+    "otp_expired": "Ce code a expiré. Demandez-en un nouveau.",
+    "otp_not_needed": "Aucun code n'est nécessaire.",
+    "otp_rate": "Trop de codes demandés. Réessayez plus tard.",
+    "otp_required": "Confirmez votre identité avec le code envoyé par courriel.",
+    "otp_wrong": "Code invalide.",
+    "signers_invalid": "Une demande a de 1 à 20 signataires, tous différents.",
+    "verify_rate": "Trop de vérifications. Réessayez plus tard."
+  }
+}

@@ -107,10 +107,13 @@ describe("receipts and yearly statements (FR-LEDG-03)", () => {
     expect(JSON.parse(init.body as string)).toEqual({ year: Number(last) });
     expect(revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/leases/[leaseId]", "page");
     revalidatePath.mockClear();
-    vi.stubGlobal("fetch", answer(422, { code: "ledger.statement.year", detail: "Année non terminée" }));
+    vi.stubGlobal(
+      "fetch",
+      answer(422, { code: "ledger.statement.year", detail: "Le relevé annuel porte sur une année terminée." }),
+    );
     expect(await generateStatementsAction(LEASE, year(last))).toEqual({
       status: "refused",
-      message: "Année non terminée",
+      message: "Le relevé annuel porte sur une année terminée.",
     });
     expect(await generateStatementsAction(LEASE, year("1999"))).toEqual({ status: "invalid", reason: "year" });
     expect(await generateStatementsAction("nope", year(last))).toEqual({ status: "invalid", reason: "id" });

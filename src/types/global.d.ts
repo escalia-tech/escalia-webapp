@@ -8,6 +8,7 @@ import type common from "../../messages/fr-CA/common.json";
 import type contracts from "../../messages/fr-CA/contracts.json";
 import type dashboard from "../../messages/fr-CA/dashboard.json";
 import type documents from "../../messages/fr-CA/documents.json";
+import type errors from "../../messages/fr-CA/errors.json";
 import type feedback from "../../messages/fr-CA/feedback.json";
 import type gallery from "../../messages/fr-CA/gallery.json";
 import type help from "../../messages/fr-CA/help.json";
@@ -59,6 +60,7 @@ declare module "next-intl" {
       signing: typeof signing;
       settings: typeof settings;
       organization: typeof organization;
+      errors: typeof errors;
       feedback: typeof feedback;
       modules: typeof modules;
       gallery: typeof gallery;
