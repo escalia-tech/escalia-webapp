@@ -15,7 +15,7 @@ import type { LogMetadata } from "./logger.types";
  */
 
 const SENSITIVE_KEY =
-  /(pass(word|wd|phrase)?|pwd|secret|token|authorization|cookie|session|apikey|credential|otp|mfa|csrf|email|courriel|phone|telephone|mobile|firstname|lastname|fullname|givenname|surname|prenom|address|adresse|postalcode|zipcode|iban|cardnumber|cvv|cvc|signature|jwt|bearer|birth|body|payload)/i;
+  /(pass(word|wd|phrase)?|pwd|secret|token|authorization|cookie|session|apikey|credential|otp|mfa|csrf|email|courriel|phone|telephone|mobile|firstname|lastname|fullname|givenname|surname|prenom|address|adresse|postalcode|zipcode|iban|cardnumber|cvv|cvc|signature|jwt|bearer|birth|body|payload|displayname|tenantname|landlordname|ownername|visitor|occupant|confirmationnumber)/i;
 const SENSITIVE_EXACT_KEY = /^(sin|nas|ssn|dob|pin|cc|card|name|nom)$/i;
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
@@ -29,6 +29,10 @@ const INLINE_SECRET_ASSIGNMENT =
   /\b(password|passwd|pwd|passphrase|secret|token|api[_-]?key|apikey|authorization|session[_-]?id|otp|signature)(\s*[=:]\s*)[^\s&,;"'}]+/gi;
 const PHONE = /(?<![\w.])\+?\d{1,3}[\s.-]?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(?![\w.])/g;
 const CARD_CANDIDATE = /(?<![\w.])(?:\d[ -]?){13,19}(?![\w.])/g;
+/** A 9-digit run that passes the Luhn check: a social insurance number (SIN / NAS). */
+const SIN_CANDIDATE = /(?<![\w.])\d{3}[\s-]?\d{3}[\s-]?\d{3}(?![\w.])/g;
+/** A Canadian postal code (A1A 1A1): with a street address it locates a home. */
+const POSTAL_CODE = /\b[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][ -]?\d[ABCEGHJ-NPRSTV-Z]\d\b/gi;
 const LONG_HEX = /\b[A-Fa-f0-9]{40,}\b/g;
 const HOME_PATH = /(\/Users|\/home)\/[^/\s]+/g;
 
@@ -66,6 +70,8 @@ export function redactString(input: string): string {
       return digits.length >= 13 && digits.length <= 19 && luhn(digits) ? `${REDACTED}:card` : match;
     })
     .replace(PHONE, `${REDACTED}:phone`)
+    .replace(SIN_CANDIDATE, (match) => (luhn(match.replace(/\D/g, "")) ? `${REDACTED}:sin` : match))
+    .replace(POSTAL_CODE, `${REDACTED}:postal`)
     .replace(LONG_HEX, `${REDACTED}:token`)
     .replace(HOME_PATH, "$1/[user]");
 

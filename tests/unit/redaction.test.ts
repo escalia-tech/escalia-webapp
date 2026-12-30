@@ -41,16 +41,39 @@ describe("redactString", () => {
     expect(redactString("at /Users/marie/project/file.ts")).not.toContain("marie");
   });
 
+  it("redacts social insurance numbers that pass the Luhn check but keeps other 9-digit runs", () => {
+    expect(redactString("NAS 046 454 286")).toBe(`NAS ${REDACTED}:sin`);
+    expect(redactString("sin 046-454-286")).not.toContain("046");
+    expect(redactString("order 123456789")).toBe("order 123456789");
+  });
+
+  it("redacts Canadian postal codes", () => {
+    expect(redactString("3500 rue Rachel, Montréal H2W 1A1")).not.toContain("H2W");
+    expect(redactString("code h2w1a1")).toBe(`code ${REDACTED}:postal`);
+    expect(redactString("status D1A failed")).toBe("status D1A failed");
+  });
+
   it("truncates very long strings", () => {
     expect(redactString("a".repeat(5000)).length).toBeLessThan(600);
   });
 });
 
 describe("isSensitiveKey", () => {
-  it.each(["password", "newPassword", "access_token", "Authorization", "set-cookie", "iban", "otp", "apiKey"])(
-    "flags %s",
-    (key) => expect(isSensitiveKey(key)).toBe(true),
-  );
+  it.each([
+    "password",
+    "newPassword",
+    "access_token",
+    "Authorization",
+    "set-cookie",
+    "iban",
+    "otp",
+    "apiKey",
+    "displayName",
+    "tenantName",
+    "landlordName",
+    "visitorEmail",
+    "confirmationNumber",
+  ])("flags %s", (key) => expect(isSensitiveKey(key)).toBe(true));
   it.each(["durationMs", "route", "statusCode", "operation"])("does not flag %s", (key) =>
     expect(isSensitiveKey(key)).toBe(false),
   );

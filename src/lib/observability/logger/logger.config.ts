@@ -56,6 +56,9 @@ export const ALLOWED_METADATA_KEYS: ReadonlySet<string> = new Set([
   "logLevel",
   "logFormat",
   "version",
+  "appName",
+  "appVersion",
+  "appRevision",
   // browser metrics
   "metric",
   "value",
