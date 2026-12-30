@@ -74,11 +74,14 @@ describe("FR-LEASE-06 BR-5: the tenant's non-renewal notice", () => {
     revalidatePath.mockClear();
     vi.stubGlobal(
       "fetch",
-      answer(409, { code: "lease.non_renewal.already_given", detail: "Un avis a déjà été donné." }),
+      answer(409, {
+        code: "lease.non_renewal.already_given",
+        detail: "Vous avez déjà donné votre avis de non-renouvellement.",
+      }),
     );
     expect(await giveNonRenewalNoticeAction(LEASE)).toEqual({
       status: "refused",
-      message: "Un avis a déjà été donné.",
+      message: "Vous avez déjà donné votre avis de non-renouvellement.",
     });
     expect(await giveNonRenewalNoticeAction("nope")).toEqual({ status: "invalid" });
     expect(revalidatePath).not.toHaveBeenCalled();

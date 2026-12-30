@@ -140,8 +140,17 @@ describe("FR-TEN-07 through the BFF", () => {
     expect(revalidatePath).toHaveBeenLastCalledWith("/[locale]/(app)/leases/[leaseId]", "page");
 
     revalidatePath.mockClear();
-    vi.stubGlobal("fetch", answer(409, { code: "lease.move_out.no_keys", detail: "Pas encore." }));
-    expect(await confirmKeysAction(LEASE)).toEqual({ status: "refused", message: "Pas encore." });
+    vi.stubGlobal(
+      "fetch",
+      answer(409, {
+        code: "lease.move_out.no_keys",
+        detail: "Votre locateur n'a pas encore indiqué la remise des clés.",
+      }),
+    );
+    expect(await confirmKeysAction(LEASE)).toEqual({
+      status: "refused",
+      message: "Votre locateur n'a pas encore indiqué la remise des clés.",
+    });
     expect(revalidatePath).not.toHaveBeenCalled();
     expect(await recordKeysAction(LEASE, form({ returnedOn: "x", count: "2" }))).toEqual({
       status: "invalid",

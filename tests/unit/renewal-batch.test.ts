@@ -234,7 +234,7 @@ describe("FR-REN-04 BR-4: the building's batch through the BFF", () => {
 
   it("says when the name differs from the account, and checks the signature before any call", async () => {
     const actions = await import("@/features/leases/server/renewal-notices.actions");
-    const detail = "Le nom diffère.";
+    const detail = "Ce nom diffère du vôtre. Confirmez cette variation pour signer.";
     vi.stubGlobal(
       "fetch",
       answers(
@@ -261,7 +261,7 @@ describe("FR-REN-04 BR-4: the building's batch through the BFF", () => {
     vi.stubGlobal("fetch", answer(422, { code: "renewals.notice.invalid_state", detail }));
     expect(await actions.signNoticesAtOnceAction([NOTICE], form(signature))).toEqual({
       status: "refused",
-      message: detail,
+      message: "Cette action n'est pas possible à cette étape de l'avis.",
     });
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);
@@ -296,7 +296,7 @@ describe("FR-REN-04 BR-4: the building's batch through the BFF", () => {
     expect(calls).toHaveBeenCalledTimes(2);
     expect(urlOf(calls, 1).pathname).toBe(`/actions/send-renewal-notice/${NOTICE}`);
 
-    const detail = "Pas encore signé.";
+    const detail = "L'avis doit être signé avant d'être envoyé.";
     const stuck = answer(422, { code: "renewals.notice.not_signed", detail });
     vi.stubGlobal("fetch", stuck);
     const giving = actions.sendNoticesAction([NOTICE]);

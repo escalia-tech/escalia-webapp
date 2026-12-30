@@ -233,10 +233,18 @@ describe("the payment method calls to the BFF (FR-TEN-03)", () => {
       message: "Bloqué",
       selfHelp: true,
     });
-    vi.stubGlobal("fetch", answer(422, { code: "lease.payment_method.not_accepted", detail: "Non" }));
+    vi.stubGlobal(
+      "fetch",
+      answer(422, {
+        code: "lease.payment_method.not_accepted",
+        detail:
+          "Ce mode de paiement n'est pas accepté pour votre bail. Vous pouvez demander à votre locateur de l'accepter.",
+      }),
+    );
     expect(await actions.choosePaymentMethodAction(LEASE, form({ method: "CASH" }))).toEqual({
       status: "refused",
-      message: "Non",
+      message:
+        "Ce mode de paiement n'est pas accepté pour votre bail. Vous pouvez demander à votre locateur de l'accepter.",
     });
     expect(revalidatePath).not.toHaveBeenCalled();
   });
